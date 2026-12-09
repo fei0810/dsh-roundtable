@@ -1,0 +1,77 @@
+{
+  "name": "@insightpaper/dsh-roundtable-sidebar",
+  "version": "0.2.0",
+  "description": "Dual-pane roundtable workbench for DeepSeek Harness: lightweight main chat summaries paired with a live Right Sidebar board for full statements, evolving knowledge graphs, stance trajectories, and fact-checks.",
+  "author": "熊言熊语 @ InsightPaper",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "roundtable",
+    "sidebar",
+    "debate",
+    "multi-agent",
+    "research",
+    "insightpaper"
+  ],
+  "engines": {
+    "dsh": ">=0.2.2-rc.3"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./tools": "./tools.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./tools/locale/*.json": "./locale/tools/*.json",
+    "./icon": "./icon.svg",
+    "./tools/icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "projection.js",
+    "live.js",
+    "tools.js",
+    "client.js",
+    "cordis.patch.yml",
+    "skill",
+    "locale",
+    "icon.svg",
+    "LICENSE",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-primitives",
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-tool"
+      ]
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fei0810/dsh-roundtable.git"
+  },
+  "bugs": {
+    "url": "https://github.com/fei0810/dsh-roundtable/issues"
+  },
+  "homepage": "https://github.com/fei0810/dsh-roundtable#readme",
+  "scripts": {
+    "test": "node --test"
+  }
+}

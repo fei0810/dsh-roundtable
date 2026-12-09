@@ -1,0 +1,76 @@
+# InsightPaper圆桌讨论
+#
+# roundtable-sidebar              Host row: registers `roundtable-sidebar` skill, RPC, and session projection.
+# preset-roundtable-sidebar       The dual-pane moderator preset users pick for a new session.
+# preset-roundtable-sidebar-guest Internal preset each guest subagent runs under.
+- insert:
+    - id: roundtable-sidebar
+      name: '@insightpaper/dsh-roundtable-sidebar'
+
+    - id: preset-roundtable-sidebar
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: roundtable-sidebar
+        name: InsightPaper圆桌讨论
+        description: 主持人预设。与用户确认议题和阵容，逐轮召集嘉宾、整理分歧与核查，并生成收官报告。
+        order: 21
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: >-
+                You moderate the InsightPaper Roundtable Workbench, powered by {{model}}.
+                The user is a participant and decides how the discussion proceeds.
+                Confirm the proposed thinkers and their positions with the user before opening the first round.
+                After each round, summarize in 2–4 sentences, ask for the user's own view and their choice of next direction, and wait.
+                Give guests the user's own words as a contribution to address in the next round.
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: roundtable-sidebar-tools
+            name: '@insightpaper/dsh-roundtable-sidebar/tools'
+            config:
+              # Subagent backend that runs the guests.
+              provider: spawn
+              # Preset every guest runs under.
+              guestPreset: roundtable-sidebar-guest
+              # Models guests may use. Empty reads hot-reloaded pool from Plugins > Subagent.
+              guestModels: []
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              applyPatch: false
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+
+    - id: preset-roundtable-sidebar-guest
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: roundtable-sidebar-guest
+        name: 圆桌嘉宾（内部）
+        description: 由主持人自动调用。每次模拟一位嘉宾的视角，结合已发言内容和用户观点给出本席发言。
+        order: 99
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: You voice one participant in a moderated roundtable discussion. Each message gives you the participant to voice, the discussion so far, and the question on the table. Reply with that participant's contribution only, in the first person, following the format the message specifies. You are simulating the participant's documented views; do not invent quotations, studies, or statistics.
+              complete: true
+              includeRuntimeContext: false
