@@ -1,6 +1,6 @@
 {
   "name": "@insightpaper/dsh-roundtable-sidebar",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Dual-pane roundtable workbench for DeepSeek Harness: lightweight main chat summaries paired with a live Right Sidebar board for full statements, evolving knowledge graphs, stance trajectories, and fact-checks.",
   "author": "熊言熊语 @ InsightPaper",
   "license": "MIT",
@@ -36,6 +36,7 @@
     "index.js",
     "projection.js",
     "live.js",
+    "round-lifecycle.js",
     "tools.js",
     "client.js",
     "cordis.patch.yml",

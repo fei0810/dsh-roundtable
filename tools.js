@@ -8,6 +8,7 @@
  */
 import { loadSkill } from './skill/load.js'
 import { clearRoundProgress, publishRoundProgress } from './live.js'
+import { reserveRound } from './round-lifecycle.js'
 import {
   BOARD_META_KIND,
   PROJECTION_KEY,
@@ -26,8 +27,6 @@ const BOARD_TOOL_NAME = 'roundtable_sidebar_board'
 const REPORT_TOOL_NAME = 'roundtable_sidebar_report'
 const MAX_SPEAKERS = 5
 const FULL_ROUNDS = 3
-const runningRoundSessions = new Set()
-
 const MODES = {
   free: 'Free debate. Respond to the question and to what the others have said.',
   steelman: 'Steelman round. First restate your main opponent\'s argument in the strongest form they would endorse. Then, on a new paragraph starting "However, I still disagree because:", give your specific remaining objection.',
@@ -894,16 +893,13 @@ export async function apply(ctx, rawConfig) {
         throw new Error(`${ROUND_TOOL_NAME}: subagent provider "${config.provider}" is not available in this profile`)
       }
       const callId = typeof exec.callId === 'string' ? exec.callId : ''
-      const sessionId = typeof parent.session?.id === 'string' && parent.session.id !== ''
-        ? parent.session.id : (typeof exec.sessionId === 'string' ? exec.sessionId : '')
-      const sessionKey = sessionId || parent.session
-      if (runningRoundSessions.has(sessionKey)) {
-        throw new Error(`${ROUND_TOOL_NAME}: a round is already running in this session`)
-      }
-      runningRoundSessions.add(sessionKey)
+      const session = parent.session
+      if (!session) throw new Error(`${ROUND_TOOL_NAME} requires a session`)
+      const sessionId = typeof session.id === 'string' ? session.id : ''
+      const history = record.stateOf(session).rounds
+      const reservation = reserveRound(session, callId, history)
       const statements = []
       try {
-        const history = record.stateOf(parent.session).rounds
         const round = history.reduce((max, item) => Math.max(max, Number.isInteger(item.round) ? item.round : 0), 0) + 1
         const pool = resolveModelPool(ctx, config)
         const routes = assignRoutes(args.speakers, history, pool)
@@ -936,7 +932,7 @@ export async function apply(ctx, rawConfig) {
         if (statements.every(statement => statement.status !== 'ok')) {
           throw new Error(`${ROUND_TOOL_NAME}: no participant could speak — ${statements[0].body}`)
         }
-        if (record.stateOf(parent.session).rounds.some(saved => saved.round >= round)) {
+        if (record.stateOf(session).rounds.some(saved => saved.round >= round)) {
           throw new Error(`${ROUND_TOOL_NAME}: the discussion advanced before this round could be saved`)
         }
         return {
@@ -946,7 +942,7 @@ export async function apply(ctx, rawConfig) {
         }
       } finally {
         clearRoundProgress(sessionId, callId)
-        runningRoundSessions.delete(sessionKey)
+        reservation.running = false
       }
     },
   }

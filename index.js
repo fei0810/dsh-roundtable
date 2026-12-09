@@ -7,6 +7,7 @@
 import { loadSkill } from './skill/load.js'
 import { watchRoundProgress } from './live.js'
 import { projectionDefinition } from './projection.js'
+import { observeRoundSessionEvent } from './round-lifecycle.js'
 
 export const name = 'insightpaper-roundtable-sidebar'
 export const inject = ['skills']
@@ -19,6 +20,8 @@ export function apply(ctx) {
     source: 'bundled',
     content: skill.content,
   }), 'roundtableSidebar.skill()')
+
+  ctx.on('session/event', observeRoundSessionEvent)
 
   if (typeof ctx.inject === 'function') {
     ctx.inject(['sessionProjections'], (child) => {
