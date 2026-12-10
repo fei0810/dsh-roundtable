@@ -1,0 +1,251 @@
+[
+  {
+    "round": 1,
+    "accepted": {
+      "cruxes": [
+        {
+          "id": "peak-reads-chromatin",
+          "question": "主峰位置能直接读出源组织的染色质状态吗？",
+          "status": "open",
+          "raisedBy": "lin-heji",
+          "settleBy": "同一批样本内看主峰随染色质状态漂移，还是随 DNASE1L3/DFFB 活性漂移。",
+          "positions": [
+            {
+              "speakerId": "lin-heji",
+              "text": "主峰归染色质：核小体缠绕保护约 147 bp，主峰就是这层结构的读出。",
+              "move": "new"
+            },
+            {
+              "speakerId": "han-qiemei",
+              "text": "主峰稳定源于酶恒定，是常数项，不是染色质因果。",
+              "move": "new"
+            }
+          ],
+          "evidence": [
+            "nucleosome-map"
+          ]
+        },
+        {
+          "id": "motif-nuclease",
+          "question": "末端基序是核酸酶身份与剂量的指纹吗？",
+          "status": "open",
+          "raisedBy": "han-qiemei",
+          "settleBy": "换酶不换底的体外实验：末端基序是否随酶改变而底物不变。",
+          "positions": [
+            {
+              "speakerId": "han-qiemei",
+              "text": "长度与基序同出一刀，末端基序就是酶的指纹。",
+              "move": "new"
+            },
+            {
+              "speakerId": "lin-heji",
+              "text": "尾部与末端归核酸酶，主峰另当别论。",
+              "move": "new"
+            }
+          ],
+          "evidence": [
+            "endmotif-mds"
+          ]
+        },
+        {
+          "id": "preprocessing-first",
+          "question": "比较片段特征前，必须先排除前处理与长度依赖的混杂吗？",
+          "status": "open",
+          "raisedBy": "cheng-jiaopian",
+          "settleBy": "GC 分层与 spike-in 校正之后，组间差异是否仍然存在。",
+          "positions": [
+            {
+              "speakerId": "cheng-jiaopian",
+              "text": "先消掉前处理混淆，再判主峰和基序该归谁。",
+              "move": "new"
+            }
+          ],
+          "evidence": [
+            "gc-bias"
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "ref": "r1-lin-heji",
+          "crux": "peak-reads-chromatin",
+          "kind": "raise"
+        },
+        {
+          "ref": "r1-han-qiemei",
+          "crux": "motif-nuclease",
+          "kind": "raise"
+        },
+        {
+          "ref": "r1-han-qiemei",
+          "crux": "peak-reads-chromatin",
+          "kind": "oppose"
+        },
+        {
+          "ref": "r1-cheng-jiaopian",
+          "crux": "preprocessing-first",
+          "kind": "raise"
+        }
+      ]
+    }
+  },
+  {
+    "round": 2,
+    "accepted": {
+      "cruxes": [
+        {
+          "id": "user-counterexample",
+          "question": "肝癌与妊娠早筛的反例能当判决证据吗？",
+          "status": "settled",
+          "raisedBy": "user",
+          "resolution": "不能：两组人群在组织构成、肿瘤分数与前处理上都不可比。",
+          "positions": [
+            {
+              "speakerId": "user",
+              "text": "遮蔽窗口几乎一样，CCCA 比例却差很多。",
+              "move": "new"
+            },
+            {
+              "speakerId": "han-qiemei",
+              "text": "人群不可比这一条让步，但反例的形状正是可分离性。",
+              "move": "new"
+            },
+            {
+              "speakerId": "cheng-jiaopian",
+              "text": "缺长度分层的限定，一平一动在饱和读数下也能生成。",
+              "move": "new"
+            }
+          ]
+        },
+        {
+          "id": "peak-reads-chromatin",
+          "status": "settled",
+          "resolution": "不能：染色质的读数应落在组织特异启动子的位点级占据上，而非主峰位置。",
+          "positions": [
+            {
+              "speakerId": "lin-heji",
+              "text": "把「峰位＝染色质状态」改成「位点级占据＝染色质状态」。",
+              "move": "conceded"
+            }
+          ]
+        },
+        {
+          "id": "preprocessing-first",
+          "status": "converging",
+          "positions": [
+            {
+              "speakerId": "han-qiemei",
+              "text": "校正只衰减差异、不生成方向，但校正本身必须先做。",
+              "move": "shifted"
+            }
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "ref": "r2-han-qiemei",
+          "crux": "user-counterexample",
+          "kind": "concede"
+        },
+        {
+          "ref": "r2-han-qiemei",
+          "crux": "peak-reads-chromatin",
+          "kind": "oppose"
+        },
+        {
+          "ref": "r2-cheng-jiaopian",
+          "crux": "user-counterexample",
+          "kind": "settle"
+        },
+        {
+          "ref": "r2-lin-heji",
+          "crux": "peak-reads-chromatin",
+          "kind": "concede"
+        }
+      ]
+    }
+  },
+  {
+    "round": 3,
+    "accepted": {
+      "cruxes": [
+        {
+          "id": "scale-vs-position",
+          "question": "判决量该放在信号幅度，还是峰位坐标？",
+          "status": "open",
+          "raisedBy": "moderator",
+          "axis": {
+            "left": "看峰位",
+            "right": "先撑开酶轴"
+          },
+          "settleBy": "长度三层内配对比较 WPS 峰位：峰位不变而 CCCA 随基因型走，染色质一方落空。",
+          "positions": [
+            {
+              "speakerId": "lin-heji",
+              "text": "峰位坐标对乘性标尺免疫，分层不会动摇染色质这一层。",
+              "move": "new",
+              "position": 8
+            },
+            {
+              "speakerId": "cheng-jiaopian",
+              "text": "任何读数先过长度分层与回收标尺，方向只能由样本内配对产生。",
+              "move": "new",
+              "position": 50
+            },
+            {
+              "speakerId": "han-qiemei",
+              "text": "先用基因剂量给酶轴撑开量程，否则分层也剥不掉酶的贡献。",
+              "move": "new",
+              "position": 90
+            }
+          ],
+          "evidence": [
+            "gc-bias"
+          ]
+        },
+        {
+          "id": "motif-nuclease",
+          "status": "converging",
+          "positions": [
+            {
+              "speakerId": "han-qiemei",
+              "text": "承认血浆酶活量程窄，把基因型降为分层变量。",
+              "move": "shifted"
+            }
+          ],
+          "evidence": [
+            "endmotif-mds",
+            "dnase1l3-size"
+          ]
+        },
+        {
+          "id": "preprocessing-first",
+          "status": "settled",
+          "resolution": "三方同意：长度分层、GC 匹配与 spike-in 定回收是比较片段特征的第一道门槛。"
+        }
+      ],
+      "effects": [
+        {
+          "ref": "r3-cheng-jiaopian",
+          "crux": "preprocessing-first",
+          "kind": "settle"
+        },
+        {
+          "ref": "r3-lin-heji",
+          "crux": "scale-vs-position",
+          "kind": "raise"
+        },
+        {
+          "ref": "r3-han-qiemei",
+          "crux": "motif-nuclease",
+          "kind": "push"
+        },
+        {
+          "ref": "r3-han-qiemei",
+          "crux": "scale-vs-position",
+          "kind": "oppose"
+        }
+      ]
+    }
+  }
+]

@@ -1,38 +1,61 @@
 /**
  * Moderator-side tools for `@insightpaper/dsh-roundtable-sidebar`:
- * - `roundtable_sidebar_round`: runs guest subagents sequentially, streaming per-speaker
- *   progress over ./live.js for both the left anchor card and Right Sidebar workbench.
- * - `roundtable_sidebar_board`: updates the persistent Right Sidebar board projection
- *   (evolving ASCII knowledge graph, core contradiction, blind spots, stance trajectories,
- *   and fact-checks) while keeping the left main conversation ultra-clean.
+ * - `roundtable_sidebar_models`: read-only discovery of the guest subagent model pool and moderator route.
+ * - `roundtable_sidebar_round`: runs guest subagents sequentially with grounding dossiers and per-guest
+ *   timeout/fallback, streaming per-speaker progress over ./live.js.
+ * - `roundtable_sidebar_board`: updates the persistent Right Sidebar board projection with
+ *   search-verified fact-checks, dialectical knowledge graphs, and stance trajectories.
+ * - `roundtable_sidebar_report`: saves and confirms type-matched closing reports (`explore` vs `execute`).
  */
 import { loadSkill } from './skill/load.js'
 import { clearRoundProgress, publishRoundProgress } from './live.js'
-import { reserveRound } from './round-lifecycle.js'
+import { addressesUserInput, speakerNameTokens } from './metrics.js'
+import { getOpenGoalTurnRound, getSearchesInCurrentRound, peekOpeningHumanTexts, peekPendingUserInputs, reserveRound } from './round-lifecycle.js'
 import {
   BOARD_META_KIND,
+  CRUX_STATUSES,
+  DUPLICATE_SIMILARITY,
+  EFFECT_KINDS,
+  EXECUTE_REPORT_SECTIONS,
+  EXPLORE_REPORT_SECTIONS,
+  MAX_ACTIVE_CRUXES,
+  MAX_PATCH_CRUXES,
+  POSITION_MOVES,
   PROJECTION_KEY,
+  QUESTION_TYPES,
   REPORT_META_KIND,
-  REPORT_SECTIONS,
   ROUND_META_KIND,
+  SIMILAR_SIMILARITY,
+  USER_ID,
+  deriveRoster,
+  deriveSessionLedger,
+  foldLedger,
+  ledgerMap,
+  normalizeCheckId,
   projectionDefinition,
   renderAsciiGraph,
+  textSimilarity,
+  validateCruxPatch,
 } from './projection.js'
 
 export const name = 'insightpaper-roundtable-sidebar-tools'
 export const inject = ['tools', 'subagents', 'systemPrompt', 'sessionProjections']
 
+const MODELS_TOOL_NAME = 'roundtable_sidebar_models'
 const ROUND_TOOL_NAME = 'roundtable_sidebar_round'
 const BOARD_TOOL_NAME = 'roundtable_sidebar_board'
 const REPORT_TOOL_NAME = 'roundtable_sidebar_report'
+const WRITER_PROVIDER_NAME = 'roundtable-sidebar-writer'
+const DEFAULT_WRITER_TIMEOUT_MS = 75_000
 const MAX_SPEAKERS = 5
 const FULL_ROUNDS = 3
+const DEFAULT_GUEST_TIMEOUT_MS = 180_000
 const MODES = {
-  free: 'Free debate. Respond to the question and to what the others have said.',
-  steelman: 'Steelman round. First restate your main opponent\'s argument in the strongest form they would endorse. Then, on a new paragraph starting "However, I still disagree because:", give your specific remaining objection.',
-  assumptions: 'Hidden assumption hunt. Name one premise that every position at this table, including yours, takes for granted, and explore what follows if it is false.',
-  stress: 'Extreme scenario stress test. Apply your position to the scenario in the question and say honestly where it holds and where it breaks.',
-  'so-what': 'Ground it in practice. Give one specific, actionable recommendation ("do X because Y") grounded in your position, and acknowledge the strongest objection raised against it in this discussion. Do not hedge with "it depends".',
+  free: 'Open discussion. Respond directly to the question on the table and to what other participants have said.',
+  steelman: 'Counterpart restatement. First state the strongest case for your main opponent\'s view in a form they would endorse. Then, in a new paragraph, state clearly why you still disagree and what specific point remains unresolved.',
+  assumptions: 'Unstated premise check. Point out one default premise that the positions at this table take for granted, and explain what changes if that premise does not hold.',
+  stress: 'Extreme-case check. Test your position against the concrete scenario or boundary condition in the question, and state plainly where it holds and where it breaks down.',
+  'so-what': 'Practical recommendation. Give one specific, actionable recommendation ("do X because Y") grounded in your view, and address the strongest objection raised against it so far. Do not hedge with "it depends".',
 }
 
 const SHIFT_KINDS = ['new', 'unchanged', 'refined', 'shifted', 'conceded']
@@ -40,6 +63,28 @@ const FACT_STATUSES = ['verified', 'disputed', 'unverified']
 const NODE_KINDS = ['question', 'position', 'tension', 'synthesis', 'assumption']
 const NODE_STATUSES = ['steady', 'new', 'shifted']
 const EDGE_KINDS = ['clashes', 'supports', 'derives', 'shifts']
+const ALL_REPORT_SECTIONS = [...new Set([...EXECUTE_REPORT_SECTIONS, ...EXPLORE_REPORT_SECTIONS])]
+
+const UNVERIFIABLE_SOURCE_RE = /^(?:n\/?a|none|null|unknown|memory|model(?:\s+memory)?|common\s+(?:sense|knowledge)|general\s+knowledge|常识|模型记忆|未知|无|暂无|待补充|略)$/iu
+const LOCATABLE_URL_RE = /https?:\/\/[^\s<>]{4,}/iu
+const LOCATABLE_ACADEMIC_ID_RE = /\b(?:doi:\s*10\.\d{4,9}\/\S+|10\.\d{4,9}\/\S+|arxiv:\s*\d{4}\.\d{4,5}(?:v\d+)?|pmid:\s*\d{4,9}|pmcid:\s*pmc\d+|nct\d{8})\b/iu
+const LOCATABLE_FILE_PATH_RE = /(?:file:\/\/\S+|(?:^|[\s(])(?:(?:\.{1,2}\/|\/)[\w.-]+\/[\w./-]*|[\w.-]+\/[\w./-]*\.(?:md|txt|json|jsonl|ya?ml|csv|tsv|pdf|html?|xml|js|mjs|cjs|ts|tsx|jsx|py|r|sh|sql|toml|ini|cfg|log|tex|bib)|[\w.-]+\/[\w./-]+(?=#L\d+))(?:#L\d+(?:-L?\d+)?)?)/iu
+const DATED_CITATION_RE = /\b(?:19|20)\d{2}[a-z]?\b/u
+const NON_PANEL_ACTORS = new Set(['user', 'moderator', 'you', 'host', '你', '用户', '主持人'])
+
+function isNonPanelActor(val) {
+  return typeof val === 'string' && NON_PANEL_ACTORS.has(val.trim().toLowerCase())
+}
+
+export function isLocatableFactSource(source) {
+  if (typeof source !== 'string') return false
+  const trimmed = source.trim()
+  if (trimmed === '' || UNVERIFIABLE_SOURCE_RE.test(trimmed)) return false
+  if (LOCATABLE_URL_RE.test(trimmed) || LOCATABLE_ACADEMIC_ID_RE.test(trimmed) || LOCATABLE_FILE_PATH_RE.test(trimmed)) {
+    return true
+  }
+  return trimmed.length >= 16 && DATED_CITATION_RE.test(trimmed)
+}
 
 function normalizeConfig(config) {
   const source = config ?? {}
@@ -56,7 +101,15 @@ function normalizeConfig(config) {
       guestModels.push({ provider: route.provider, model: route.model })
     }
   }
-  return { provider, guestPreset, guestModels }
+  let guestTimeoutMs = DEFAULT_GUEST_TIMEOUT_MS
+  if (source.guestTimeoutMs !== undefined) {
+    if (typeof source.guestTimeoutMs !== 'number' || !Number.isInteger(source.guestTimeoutMs)
+      || source.guestTimeoutMs < 50 || source.guestTimeoutMs > 3_600_000) {
+      throw new Error('roundtable-sidebar: guestTimeoutMs must be an integer between 50 and 3600000')
+    }
+    guestTimeoutMs = source.guestTimeoutMs
+  }
+  return { provider, guestPreset, guestModels, guestTimeoutMs }
 }
 
 function isRecord(value) {
@@ -152,13 +205,322 @@ export function renderHistory(rounds) {
   }).join('\n\n')
 }
 
-export function guestPrompt({ args, speaker, round, history, spoken }) {
+const BUDGET_UNIT_RE = '(汉字|字(?!节|段|符|母|词|句|样|数|形|体|号|典|幕)|词(?!汇|语|条|曲|典)|words?)'
+const BUDGET_SCOPE_RE = '(?:每(?:轮|席|人|位|篇)(?:每(?:轮|席|人|位|篇))?|单(?:席|人|位|篇)|各(?:席|位)|发言|正文|篇幅|字数|speech\\s+length|word\\s*count)'
+const BUDGET_COMP_RE = '(?:不超过|不超|以内|少于|低于|不大于|不高于|至多|最多|上限(?:为)?|控制在|限(?:制在)?|约|<=?|≤|≦|＜=?|under|max(?:imum)?(?:\\s+of)?|at\\s+most|no\\s+more\\s+than|within)'
+const BUDGET_STRICT_COMP_RE = '(?:不超过|不超|至多|最多|上限(?:为)?|<=?|≤|≦|＜=?|under|max(?:imum)?(?:\\s+of)?|at\\s+most|no\\s+more\\s+than)'
+const BUDGET_PER_SEAT_STRICT_RE = '(?:\\s*(?:[/／每]\\s*(?:席|人|位|轮|篇|speakers?|seats?|turns?|rounds?|speech)|per\\s+(?:speaker|seat|turn|round|speech)))'
+const BUDGET_PER_SEAT_OPT_RE = `${BUDGET_PER_SEAT_STRICT_RE}?`
+
+const RANGE_BUDGET_SCOPED_RE = new RegExp(
+  `(?:${BUDGET_SCOPE_RE}[^。\\n]{0,12}?(\\d{2,4})\\s*[-~～—–至到]\\s*(\\d{2,4})\\s*个?${BUDGET_UNIT_RE}${BUDGET_PER_SEAT_OPT_RE}|(\\d{2,4})\\s*[-~～—–至到]\\s*(\\d{2,4})\\s*个?${BUDGET_UNIT_RE}${BUDGET_PER_SEAT_STRICT_RE})`,
+  'iu',
+)
+const RANGE_BUDGET_BARE_RE = new RegExp(
+  `(?:${BUDGET_SCOPE_RE}[^。\\n]{0,12}?)?(\\d{2,4})\\s*[-~～—–至到]\\s*(\\d{2,4})\\s*个?${BUDGET_UNIT_RE}${BUDGET_PER_SEAT_OPT_RE}`,
+  'iu',
+)
+const BOUND_BUDGET_SCOPED_RE = new RegExp(
+  `(?:${BUDGET_SCOPE_RE}[^。\\n]{0,16}?${BUDGET_COMP_RE}\\s*(\\d{2,4})\\s*个?${BUDGET_UNIT_RE}${BUDGET_PER_SEAT_OPT_RE}`
+  + `|${BUDGET_STRICT_COMP_RE}\\s*(\\d{2,4})\\s*个?${BUDGET_UNIT_RE}${BUDGET_PER_SEAT_STRICT_RE}`
+  + `|${BUDGET_SCOPE_RE}[^。\\n]{0,8}?(\\d{2,4})\\s*个?${BUDGET_UNIT_RE}\\s*(?:以内|以下|上限|封顶)`
+  + `|(\\d{2,4})\\s*个?${BUDGET_UNIT_RE}${BUDGET_PER_SEAT_STRICT_RE})`,
+  'iu',
+)
+const BOUND_BUDGET_BARE_RE = new RegExp(
+  `(?:${BUDGET_SCOPE_RE}[^。\\n]{0,16}?${BUDGET_COMP_RE}\\s*(\\d{2,4})\\s*个?${BUDGET_UNIT_RE}${BUDGET_PER_SEAT_OPT_RE}`
+  + `|${BUDGET_STRICT_COMP_RE}\\s*(\\d{2,4})\\s*个?${BUDGET_UNIT_RE}${BUDGET_PER_SEAT_OPT_RE}`
+  + `|(\\d{2,4})\\s*个?${BUDGET_UNIT_RE}\\s*(?:以内|以下|上限|封顶)`
+  + `|(\\d{2,4})\\s*个?${BUDGET_UNIT_RE}${BUDGET_PER_SEAT_STRICT_RE})`,
+  'iu',
+)
+const BARE_BUDGET_RE = new RegExp(
+  `^\\s*(?:${BUDGET_SCOPE_RE}\\s*)?(?:${BUDGET_COMP_RE}\\s*)?(\\d{2,4})\\s*个?${BUDGET_UNIT_RE}${BUDGET_PER_SEAT_OPT_RE}\\s*$`,
+  'iu',
+)
+
+export function countHanChars(text) {
+  return (String(text || '').match(/\p{Script=Han}/gu) || []).length
+}
+
+function countWords(text) {
+  return (String(text || '').trim().match(/\S+/gu) || []).length
+}
+
+export function parseLengthBudget(text, allowBare = false) {
+  if (typeof text !== 'string' || text.trim() === '') return null
+  const rangeMatch = (allowBare ? RANGE_BUDGET_BARE_RE : RANGE_BUDGET_SCOPED_RE).exec(text)
+  if (rangeMatch) {
+    const min = Number(rangeMatch[1] ?? rangeMatch[4])
+    const max = Number(rangeMatch[2] ?? rangeMatch[5])
+    const unitRaw = rangeMatch[3] ?? rangeMatch[6]
+    if (Number.isInteger(min) && Number.isInteger(max) && max >= 40 && max <= 5000 && min <= max) {
+      return { raw: rangeMatch[0].trim(), min, max, unit: /words?/iu.test(unitRaw) ? 'word' : 'han' }
+    }
+  }
+  const boundMatch = (allowBare ? BOUND_BUDGET_BARE_RE : BOUND_BUDGET_SCOPED_RE).exec(text)
+  if (boundMatch) {
+    const max = Number(boundMatch[1] ?? boundMatch[3] ?? boundMatch[5] ?? boundMatch[7])
+    const unitRaw = boundMatch[2] ?? boundMatch[4] ?? boundMatch[6] ?? boundMatch[8]
+    if (Number.isInteger(max) && max >= 40 && max <= 5000) {
+      return { raw: boundMatch[0].trim(), min: 0, max, unit: /words?/iu.test(unitRaw) ? 'word' : 'han' }
+    }
+  }
+  if (allowBare) {
+    const bareMatch = BARE_BUDGET_RE.exec(text)
+    if (bareMatch) {
+      const max = Number(bareMatch[1])
+      const unitRaw = bareMatch[2]
+      if (Number.isInteger(max) && max >= 40 && max <= 5000) {
+        return { raw: bareMatch[0].trim(), min: 0, max, unit: /words?/iu.test(unitRaw) ? 'word' : 'han' }
+      }
+    }
+  }
+  return null
+}
+
+export function resolveLengthBudget(args, history = [], fallbackTexts = []) {
+  const directGuidance = parseLengthBudget(args?.lengthGuidance, true)
+  if (directGuidance) return directGuidance
+  if (Array.isArray(history)) {
+    for (let i = history.length - 1; i >= 0; i -= 1) {
+      const histGuidance = parseLengthBudget(history[i]?.lengthGuidance, true)
+      if (histGuidance) return histGuidance
+    }
+  }
+  const directRoster = parseLengthBudget(args?.context?.rosterDecision, false)
+  if (directRoster) return directRoster
+  if (Array.isArray(history)) {
+    for (let i = history.length - 1; i >= 0; i -= 1) {
+      const histRoster = parseLengthBudget(history[i]?.context?.rosterDecision, false)
+      if (histRoster) return histRoster
+    }
+  }
+  if (Array.isArray(fallbackTexts)) {
+    for (let i = fallbackTexts.length - 1; i >= 0; i -= 1) {
+      const parsed = parseLengthBudget(fallbackTexts[i], false)
+      if (parsed) return parsed
+    }
+  }
+  const directDir = parseLengthBudget(args?.context?.direction, false)
+  if (directDir) return directDir
+  if (Array.isArray(history)) {
+    for (let i = history.length - 1; i >= 0; i -= 1) {
+      const histDir = parseLengthBudget(history[i]?.context?.direction, false)
+      if (histDir) return histDir
+    }
+  }
+  return null
+}
+
+function hardTruncateUnits(text, unit, maxUnits) {
+  if (maxUnits <= 0) return ''
+  if (unit === 'word') return text.trim().split(/\s+/u).slice(0, maxUnits).join(' ')
+  let han = 0
+  let cut = 0
+  for (const ch of text) {
+    if (/\p{Script=Han}/u.test(ch)) {
+      if (han + 1 > maxUnits) break
+      han += 1
+    }
+    cut += ch.length
+  }
+  return text.slice(0, cut).trim()
+}
+
+function finalizeBudgetText(raw, unit) {
+  let out = raw.replace(/[，,;；：:\s]+$/u, '').trim()
+  const boldMarkers = (out.match(/\*\*/gu) || []).length
+  if (boldMarkers % 2 === 1) out += '**'
+  if (out !== '' && !/[。！？!?]$/u.test(out)) {
+    out += unit === 'word' ? '.' : '。'
+  }
+  return out
+}
+
+export function enforceBodyLengthBudget(body, budget, args) {
+  if (!budget || typeof body !== 'string' || body.trim() === '') return body
+  const countUnits = text => (budget.unit === 'word' ? countWords(text) : countHanChars(text))
+  if (countUnits(body) <= budget.max) return body
+
+  const peerTokens = new Set()
+  for (const sp of args?.speakers || []) {
+    for (const tok of speakerNameTokens(sp?.name)) {
+      const lower = tok.toLowerCase()
+      if (lower.length >= 2) peerTokens.add(lower)
+    }
+  }
+  const userInput = typeof args?.context?.userInput === 'string' ? args.context.userInput : ''
+
+  const paragraphs = body.trim().split(/\n\s*\n/u).map(p => p.trim()).filter(Boolean)
+  const items = []
+  let orderIdx = 0
+  paragraphs.forEach((para, pIdx) => {
+    const sentences = (para.match(/[^。！？!?;；\n]+[。！？!?;；]?/gu) || [para])
+      .map(s => s.trim())
+      .filter(Boolean)
+    sentences.forEach((text, sIdx) => {
+      const lower = text.toLowerCase()
+      const isLead = pIdx === 0 && sIdx === 0
+      const isUser = userInput !== '' && addressesUserInput(text, userInput)
+      const isPeer = [...peerTokens].some(tok => lower.includes(tok))
+        || /(?:"[^"\n]{3,}"|“[^”\n]{3,}”|「[^」\n]{3,}」|『[^』\n]{3,}』)/u.test(text)
+      let priority = 50 - orderIdx * 0.1
+      if (isLead) priority = 100
+      else if (isUser) priority = 90 - orderIdx * 0.01
+      else if (isPeer || /(?:PMID|DOI|arXiv|NCT|\b(?:19|20)\d{2}\b)/iu.test(text)) priority = 80 - orderIdx * 0.01
+      items.push({ pIdx, sIdx, cIdx: 0, text, units: countUnits(text), priority, isLead, isUser, isPeer })
+      orderIdx += 1
+    })
+  })
+
+  if (items.length === 0) return finalizeBudgetText(hardTruncateUnits(body, budget.unit, budget.max), budget.unit)
+
+  const packClauses = (item, cap, preferredTokens = []) => {
+    const clauses = (item.text.match(/[^；;，,——：:]+[；;，,——：:]?/gu) || [item.text])
+      .map(c => c.trim())
+      .filter(Boolean)
+    if (clauses.length <= 1) {
+      if (item.units <= cap) return [{ pIdx: item.pIdx, sIdx: item.sIdx, cIdx: 0, text: item.text, units: item.units }]
+      const slice = hardTruncateUnits(item.text, budget.unit, cap)
+      return slice ? [{ pIdx: item.pIdx, sIdx: item.sIdx, cIdx: 0, text: slice, units: countUnits(slice) }] : []
+    }
+    const picked = []
+    let subUsed = 0
+    if (preferredTokens.length > 0) {
+      const matchIdx = clauses.findIndex(c => preferredTokens.some(tok => c.toLowerCase().includes(tok)))
+      if (matchIdx > 0 && countUnits(clauses[matchIdx]) <= cap) {
+        const prefixUnits = countUnits(clauses[0])
+        if (prefixUnits + countUnits(clauses[matchIdx]) <= cap) {
+          picked.push({ cIdx: 0, text: clauses[0], units: prefixUnits })
+          subUsed += prefixUnits
+        }
+        picked.push({ cIdx: matchIdx, text: clauses[matchIdx], units: countUnits(clauses[matchIdx]) })
+        subUsed += countUnits(clauses[matchIdx])
+      }
+    }
+    for (const [cIdx, clause] of clauses.entries()) {
+      if (picked.some(p => p.cIdx === cIdx)) continue
+      const cUnits = countUnits(clause)
+      if (subUsed + cUnits <= cap) {
+        picked.push({ cIdx, text: clause, units: cUnits })
+        subUsed += cUnits
+      } else if (picked.length > 0 && cIdx > Math.max(...picked.map(p => p.cIdx))) {
+        break
+      }
+    }
+    if (picked.length === 0) {
+      const slice = hardTruncateUnits(clauses[0], budget.unit, cap)
+      if (slice) picked.push({ cIdx: 0, text: slice, units: countUnits(slice) })
+    }
+    return picked
+      .sort((a, b) => a.cIdx - b.cIdx)
+      .map(p => ({ pIdx: item.pIdx, sIdx: item.sIdx, cIdx: p.cIdx, text: p.text, units: p.units }))
+  }
+
+  const selected = []
+  const consumedItems = new Set()
+  let used = 0
+  const leadItem = items.find(it => it.isLead)
+  const bestUser = items.find(it => it.isUser && !it.isLead)
+  const bestPeer = items.find(it => it.isPeer && !it.isLead && it !== bestUser)
+
+  // Reserve room for user response and peer clash when an oversized lead sentence would eat the budget.
+  if (leadItem && (bestUser || bestPeer)) {
+    const combinedNeed = leadItem.units + (bestUser?.units || 0) + (bestPeer?.units || 0)
+    if (combinedNeed > budget.max && leadItem.units > Math.floor(budget.max * 0.52)) {
+      const leadCap = Math.max(Math.min(leadItem.units, Math.floor(budget.max * 0.45)), 35)
+      for (const seg of packClauses(leadItem, leadCap)) {
+        selected.push(seg)
+        used += seg.units
+      }
+      consumedItems.add(leadItem)
+    }
+  }
+
+  const userHintTokens = []
+  if (userInput !== '') {
+    userHintTokens.push('【你】', '【you】', '你的', '反例', '约束')
+    for (const seg of userInput.toLowerCase().split(/[\s,.;:!?，。；：！？/()（）【】「」]+/u)) {
+      if (seg.length >= 2 && seg.length <= 16) userHintTokens.push(seg)
+    }
+  }
+
+  const ordered = [...items].sort((a, b) => b.priority - a.priority)
+  for (const item of ordered) {
+    if (consumedItems.has(item)) continue
+    if (used + item.units <= budget.max) {
+      selected.push(item)
+      consumedItems.add(item)
+      used += item.units
+    } else if (item === bestUser || item === bestPeer) {
+      const rem = budget.max - used
+      if (rem >= 20) {
+        const segs = packClauses(item, rem, item === bestPeer ? [...peerTokens] : userHintTokens)
+        if (segs.length > 0) {
+          for (const seg of segs) {
+            selected.push(seg)
+            used += seg.units
+          }
+          consumedItems.add(item)
+        }
+      }
+    }
+  }
+
+  const remaining = items.filter(it => !consumedItems.has(it)).sort((a, b) => b.priority - a.priority)
+  const floorTarget = budget.min > 0 ? budget.min : Math.floor(budget.max * 0.7)
+  if (selected.length === 0 || used < floorTarget) {
+    const candidates = selected.length === 0 ? [items[0], ...remaining.filter(r => r !== items[0])] : remaining
+    for (const cand of candidates) {
+      const clauses = (cand.text.match(/[^；;，,——：:]+[；;，,——：:]?/gu) || [cand.text])
+        .map(c => c.trim())
+        .filter(Boolean)
+      let appended = false
+      for (const [cIdx, clause] of clauses.entries()) {
+        const cUnits = countUnits(clause)
+        if (used + cUnits <= budget.max) {
+          selected.push({ pIdx: cand.pIdx, sIdx: cand.sIdx, cIdx, text: clause, units: cUnits })
+          used += cUnits
+          appended = true
+        } else {
+          break
+        }
+      }
+      if (!appended && selected.length === 0) {
+        const slice = hardTruncateUnits(cand.text, budget.unit, budget.max)
+        if (slice !== '') selected.push({ pIdx: cand.pIdx, sIdx: cand.sIdx, cIdx: 0, text: slice, units: countUnits(slice) })
+        break
+      }
+      if (used >= floorTarget) break
+    }
+  }
+
+  selected.sort((a, b) => (a.pIdx - b.pIdx) || (a.sIdx - b.sIdx) || (a.cIdx - b.cIdx))
+  const grouped = []
+  for (const seg of selected) {
+    const bucketIdx = seg.pIdx === 0 ? 0 : 1
+    if (!grouped[bucketIdx]) grouped[bucketIdx] = []
+    grouped[bucketIdx].push(seg.text)
+  }
+  const joinParagraph = (parts) => {
+    if (budget.unit === 'word') return parts.join(' ')
+    return parts.reduce((acc, part, idx) => {
+      if (idx === 0) return part
+      return `${acc}${/^(?:[-*+•]|\d+[.)、])\s/u.test(part) ? '\n' : ''}${part}`
+    }, '')
+  }
+  const joined = grouped.filter(Boolean).map(joinParagraph).join('\n\n')
+  return finalizeBudgetText(joined, budget.unit)
+}
+
+export function guestPrompt({ args, speaker, round, history = [], spoken = [] }) {
   const others = args.speakers.filter(s => s.id !== speaker.id)
   const isVeryFirst = history.length === 0 && spoken.length === 0
   const engagementRules = isVeryFirst
     ? [
         '- You open the entire discussion: skip background overview and polite throat-clearing. Put forward your sharpest, most falsifiable core thesis and underlying mechanism so later participants have a clear claim to clash with.',
-        '- If the moderator notes carry a contribution from the host (the user) or source facts, engage them directly as concrete stakes rather than staying abstract.',
+        '- If ## User contribution (verbatim) or moderator notes carry a contribution from the user (【你】/【You】) or source facts, engage them directly as concrete stakes rather than staying abstract.',
         '- Never invent quotations, studies, or statistics for a real person. Do not speak for other participants or the moderator.',
       ]
     : [
@@ -170,8 +532,49 @@ export function guestPrompt({ args, speaker, round, history, spoken }) {
         '  4) Build and extend: take another participant\'s insight through the door they left closed and expose its unexamined implications.',
         '  5) Challenge with consequence: push an opponent\'s principle to its logical endpoint and ask whether they accept that extreme implication.',
         '- Make the exact point of collision explicit: where you part ways and why you cannot both be right.',
-        '- If the moderator notes carry a contribution from the host (the user), respond to it with the same intellectual respect and scrutiny as any participant.',
+        '- If ## User contribution (verbatim) or moderator notes carry a contribution from the user (【你】/【You】), address it explicitly (referencing 【你】/【You】) and respond directly to its concrete claims or constraints.',
         '- Strictly avoid anti-patterns: no empty politeness ("X makes an interesting/insightful point, but..."), no sidestepping ("While others made good points, I want to focus on..."), no continuing an earlier monologue while ignoring what just happened, and never invent quotations, studies, or statistics for a real person. No summary of the discussion and no speaking for others.',
+      ]
+
+  const dossierBlock = typeof speaker.dossier === 'string' && speaker.dossier.trim() !== ''
+    ? [
+        '',
+        '## Grounding dossier',
+        'Stick strictly to these documented works, claims, and boundaries. Do not invent quotations, papers, or statistics outside this dossier or the moderator notes:',
+        speaker.dossier.trim(),
+      ]
+    : []
+
+  const sessionRules = [
+    args.lengthGuidance ? `- Length guidance: ${args.lengthGuidance}` : '',
+    args.context?.rosterDecision ? `- Confirmed roster & session rules: ${args.context.rosterDecision}` : '',
+    args.context?.direction ? `- Round direction: ${args.context.direction}` : '',
+  ].filter(Boolean)
+  const budget = resolveLengthBudget(args, history)
+  const unitLabel = budget?.unit === 'word' ? 'words' : 'Chinese characters (汉字)'
+  const rangeDesc = budget
+    ? (budget.min > 0 ? `${budget.min}–${budget.max} ${unitLabel}` : `at most ${budget.max} ${unitLabel}`)
+    : ''
+  const targetMid = budget
+    ? (budget.min > 0 ? Math.round((budget.min + budget.max) / 2) : Math.round(budget.max * 0.85))
+    : 0
+  const formatLines = budget
+    ? [
+        '## Format (exactly)',
+        `STRICT LENGTH LIMIT: Write body strictly within ${rangeDesc} (aim for ~${targetMid} ${unitLabel}; count excludes the action tag on line 1 and the final TL;DR line). Do NOT expand into long essays or multi-point bulleted lists.`,
+        'Line 1: one action tag in the output language, in full-width brackets — 【Argue】/【论证】, 【Challenge】/【质疑】, 【Supplement】/【补充】, 【Probe】/【追问】, 【Concede】/【让步】, or 【Restate】/【换位】.',
+        'Next, write 1–2 tight paragraphs in first person, in Markdown: start with one standalone sentence in **bold** stating your core claim, immediately followed by 2–4 concise sentences covering your decisive mechanism/evidence AND direct replies to named peers and 【你】/【You】.',
+        'Last line: `TL;DR: ` followed by one sentence.',
+        'Output nothing else — no name header, no preamble.',
+      ]
+    : [
+        '## Format (exactly)',
+        'Line 1: one action tag in the output language, in full-width brackets — 【Argue】/【论证】, 【Challenge】/【质疑】, 【Supplement】/【补充】, 【Probe】/【追问】, 【Concede】/【让步】, or 【Restate】/【换位】.',
+        'Then write the full contribution in first person, in Markdown. Start with a standalone sentence in **bold** that states your main claim.',
+        'Put each part of the argument in its own short paragraph, separated by a blank line. Separate the reasoning, evidence or examples, direct replies, and limitations when they cover different points. Aim for 2–4 focused short paragraphs (~250–450 Chinese characters or ~160–300 English words) so the sidebar transcript stays sharp and readable.',
+        'Use **bold** selectively for a decisive distinction, piece of evidence, or caveat. If you have several parallel points, use a short list. Keep emphasis sparse and keep the discussion in your own voice.',
+        'Last line: `TL;DR: ` followed by one sentence.',
+        'Output nothing else — no name header, no preamble.',
       ]
 
   return [
@@ -181,10 +584,12 @@ export function guestPrompt({ args, speaker, round, history, spoken }) {
     `## Topic\n${args.topic}`,
     '',
     `## Your position\n${speaker.name} — ${speaker.stance}\nArgue from what ${speaker.name} actually held and wrote. You may concede or shift when another participant makes a point ${speaker.name} would genuinely accept; say so explicitly when you do.`,
+    ...dossierBlock,
     '',
     `## Other participants\n${others.length === 0 ? '(none this round)' : others.map(s => `- ${s.name} — ${s.stance}`).join('\n')}`,
     '',
     `## Discussion so far\n${renderHistory(history)}`,
+    ...sessionRules.length === 0 ? [] : ['', '## Round direction & session rules', ...sessionRules],
     ...args.context?.userInput ? ['', '## User contribution (verbatim)', args.context.userInput] : [],
     ...args.notes === undefined || args.notes.trim() === '' ? [] : ['', `## Moderator notes\n${args.notes.trim()}`],
     '',
@@ -196,13 +601,7 @@ export function guestPrompt({ args, speaker, round, history, spoken }) {
     '## How to respond',
     ...engagementRules,
     '',
-    '## Format (exactly)',
-    'Line 1: one action tag in the output language, in full-width brackets — 【Argue】/【论证】, 【Challenge】/【质疑】, 【Build】/【共建】, 【Reframe】/【重构】, 【Concede】/【让步】, or 【Steelman】/【钢人】.',
-    'Then write the full contribution in first person, in Markdown. Start with a standalone sentence in **bold** that states your main claim.',
-    'Put each part of the argument in its own short paragraph, separated by a blank line. Separate the reasoning, evidence or examples, direct replies, and limitations when they cover different points. Aim for one idea and roughly 1–3 sentences per paragraph. Add paragraphs as needed to preserve the substance and nuance.',
-    'Use **bold** selectively for a decisive distinction, piece of evidence, or caveat. If you have several parallel points, use a short list. Keep emphasis sparse and keep the discussion in your own voice.',
-    'Last line: `TL;DR: ` followed by one sentence.',
-    'Output nothing else — no name header, no preamble.',
+    ...formatLines,
   ].join('\n')
 }
 
@@ -237,40 +636,132 @@ function requireString(value, path, max) {
   return value
 }
 
+function boundedString(value, path, max, warnings) {
+  if (typeof value !== 'string' || value.trim() === '') throw new Error(`invalid arguments: "${path}" must be a non-empty string`)
+  if (Array.from(value).length > max || value.length > max) {
+    warnings?.push(`"${path}" exceeded ${max} chars; trimmed to preserve zero-retry archival.`)
+    return Array.from(value).slice(0, max).join('').trim() || value.trim().slice(0, max)
+  }
+  return value
+}
+
 function optionalString(value, path, max) {
-  if (value === undefined) return ''
+  if (value === undefined || value === null) return ''
   if (typeof value !== 'string') throw new Error(`invalid arguments: "${path}" must be a string`)
   return value.trim().slice(0, max)
 }
 
 function verbatim(value, path, max) {
-  return value === undefined || value === '' ? '' : requireString(value, path, max)
+  return value === undefined || value === null || value === '' ? '' : requireString(value, path, max)
 }
 
-function validateRoundArgs(raw) {
+function unwrapJsonArray(raw) {
+  if (Array.isArray(raw) || typeof raw !== 'string') return raw
+  const trimmed = raw.trim()
+  if (!trimmed.startsWith('[') || !trimmed.endsWith(']')) return raw
+  try {
+    const parsed = JSON.parse(trimmed)
+    return Array.isArray(parsed) ? parsed : raw
+  } catch {
+    return raw
+  }
+}
+
+function unwrapJsonObject(raw) {
+  if (isRecord(raw) || typeof raw !== 'string') return raw
+  const trimmed = raw.trim()
+  if (!trimmed.startsWith('{') || !trimmed.endsWith('}')) return raw
+  try {
+    const parsed = JSON.parse(trimmed)
+    return isRecord(parsed) ? parsed : raw
+  } catch {
+    return raw
+  }
+}
+
+function canonicalSlug(value) {
+  return typeof value === 'string' ? value.trim().toLowerCase().replace(/[-_.\s:/]+/gu, '') : ''
+}
+
+function splitIdTokens(value) {
+  return typeof value === 'string'
+    ? value.trim().toLowerCase().split(/[-_.\s:/]+/u).filter(Boolean)
+    : []
+}
+
+function isTokenSubsequenceAlias(queryId, candidateId) {
+  const qTokens = splitIdTokens(queryId)
+  const cTokens = splitIdTokens(candidateId)
+  if (qTokens.length < 2 || cTokens.length < qTokens.length) return false
+  const firstQ = qTokens[0]
+  const firstC = cTokens[0]
+  const firstMatches = firstQ.length <= 3 ? firstC === firstQ : firstC.startsWith(firstQ)
+  if (!firstMatches) return false
+  let prevIdx = 0
+  for (let i = 1; i < qTokens.length; i += 1) {
+    const qt = qTokens[i]
+    if (qt.length < 2) return false
+    let found = -1
+    for (let j = prevIdx + 1; j < cTokens.length; j += 1) {
+      const ct = cTokens[j]
+      if (ct.startsWith(qt) || (ct.length >= 4 && qt.startsWith(ct))) {
+        found = j
+        break
+      }
+    }
+    if (found === -1) return false
+    prevIdx = found
+  }
+  return true
+}
+
+function validateRoundArgs(rawInput) {
+  const raw = unwrapJsonObject(rawInput)
   if (!isRecord(raw)) throw new Error('invalid arguments: expected an object')
-  const mode = raw.mode === undefined ? 'free' : raw.mode
+  const rawMode = typeof raw.mode === 'string' ? raw.mode.trim().toLowerCase() : raw.mode
+  const mode = rawMode === undefined || rawMode === ''
+    ? 'free'
+    : (rawMode === 'sowhat' || rawMode === 'so_what'
+      ? 'so-what'
+      : (rawMode === 'assumption' ? 'assumptions' : rawMode))
   if (typeof mode !== 'string' || !Object.hasOwn(MODES, mode)) {
     throw new Error(`invalid arguments: "mode" must be one of ${Object.keys(MODES).join(', ')}`)
   }
-  if (!Array.isArray(raw.speakers) || raw.speakers.length === 0 || raw.speakers.length > MAX_SPEAKERS) {
+  let questionType
+  if (raw.questionType !== undefined && raw.questionType !== '') {
+    const qt = typeof raw.questionType === 'string' ? raw.questionType.trim().toLowerCase() : raw.questionType
+    if (typeof qt !== 'string' || !QUESTION_TYPES.includes(qt)) {
+      throw new Error(`invalid arguments: "questionType" must be one of ${QUESTION_TYPES.join(', ')}`)
+    }
+    questionType = qt
+  }
+  const rawSpeakers = unwrapJsonArray(raw.speakers)
+  if (!Array.isArray(rawSpeakers) || rawSpeakers.length === 0 || rawSpeakers.length > MAX_SPEAKERS) {
     throw new Error(`invalid arguments: "speakers" must list 1-${MAX_SPEAKERS} participants`)
   }
   const seen = new Set()
-  const speakers = raw.speakers.map((speaker, index) => {
+  const speakers = rawSpeakers.map((rawSpeaker, index) => {
+    const speaker = unwrapJsonObject(rawSpeaker)
     if (!isRecord(speaker)) throw new Error(`invalid arguments: "speakers.${index}" must be an object`)
-    const id = requireString(speaker.id, `speakers.${index}.id`, 24)
+    const rawId = requireString(speaker.id, `speakers.${index}.id`, 64)
+    const id = rawId.trim().toLowerCase().replace(/[\s_]+/gu, '-').replace(/^-+|-+$/gu, '').slice(0, 48)
     if (!/^[a-z][a-z0-9-]*$/u.test(id)) throw new Error(`invalid arguments: "speakers.${index}.id" must be lower-case letters, digits, and hyphens, starting with a letter`)
     if (seen.has(id)) throw new Error(`invalid arguments: duplicate speaker id "${id}"`)
     seen.add(id)
     const hasProvider = speaker.provider !== undefined && speaker.provider !== ''
     const hasModel = speaker.model !== undefined && speaker.model !== ''
     if (hasProvider !== hasModel) throw new Error(`invalid arguments: "speakers.${index}" needs both provider and model, or neither`)
+    const name = boundedString(speaker.name, `speakers.${index}.name`, 80)
+    const intro = verbatim(speaker.introduction, `speakers.${index}.introduction`, 2000)
+    const stanceSource = typeof speaker.stance === 'string' && speaker.stance.trim() !== ''
+      ? speaker.stance
+      : (intro || name)
     return {
       id,
-      name: requireString(speaker.name, `speakers.${index}.name`, 80),
-      stance: requireString(speaker.stance, `speakers.${index}.stance`, 600),
-      introduction: verbatim(speaker.introduction, `speakers.${index}.introduction`, 1000),
+      name,
+      stance: boundedString(stanceSource, `speakers.${index}.stance`, 600),
+      introduction: intro.slice(0, 1000),
+      dossier: optionalString(speaker.dossier, `speakers.${index}.dossier`, 2400),
       ...hasProvider ? { route: {
         provider: requireString(speaker.provider, `speakers.${index}.provider`, 200),
         model: requireString(speaker.model, `speakers.${index}.model`, 200),
@@ -278,165 +769,510 @@ function validateRoundArgs(raw) {
     }
   })
   if (raw.notes !== undefined && typeof raw.notes !== 'string') throw new Error('invalid arguments: "notes" must be a string')
+  const lengthGuidance = optionalString(raw.lengthGuidance, 'lengthGuidance', 200)
   return {
-    topic: requireString(raw.topic, 'topic', 2000),
-    question: requireString(raw.question, 'question', 2000),
-    language: requireString(raw.language, 'language', 40),
+    topic: boundedString(raw.topic, 'topic', 2000),
+    question: boundedString(raw.question, 'question', 2000),
+    language: boundedString(raw.language, 'language', 40),
     mode,
+    ...questionType === undefined ? {} : { questionType },
+    ...lengthGuidance === '' ? {} : { lengthGuidance },
     speakers,
     context: {
       userInput: verbatim(raw.userInput, 'userInput', 24000),
-      direction: verbatim(raw.direction, 'direction', 4000),
-      rosterDecision: verbatim(raw.rosterDecision, 'rosterDecision', 4000),
+      direction: boundedStringOrEmpty(raw.direction, 'direction', 4000),
+      rosterDecision: boundedStringOrEmpty(raw.rosterDecision, 'rosterDecision', 4000),
     },
     notes: raw.notes === undefined ? undefined : raw.notes.slice(0, 8000),
   }
 }
 
-export function validateBoardArgs(raw) {
+function boundedStringOrEmpty(value, path, max) {
+  if (value === undefined || value === null || value === '') return ''
+  return boundedString(value, path, max)
+}
+
+function normalizeBlindSpotsInput(raw) {
+  if (raw === undefined) return []
+  if (Array.isArray(raw)) return raw
+  if (typeof raw !== 'string') throw new Error('invalid arguments: "blindSpots" must be an array')
+  const trimmed = raw.trim()
+  if (trimmed === '') return []
+  if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+    try {
+      const parsed = JSON.parse(trimmed)
+      if (Array.isArray(parsed) && parsed.every(item => typeof item === 'string')) return parsed.slice(0, 6)
+    } catch {
+      const inner = trimmed.slice(1, -1).trim()
+      if (inner === '') return []
+      return inner
+        .split(/"\s*,\s*"/u)
+        .map(part => part.replace(/^"+|"+$/gu, '').replace(/\\"/gu, '"').trim())
+        .filter(Boolean)
+        .slice(0, 6)
+    }
+  }
+  return trimmed
+    .split(/\r?\n|[；;]/u)
+    .map(part => part.replace(/^\s*(?:[-*+•]|\d+[.)、])\s*/u, '').trim())
+    .filter(Boolean)
+    .slice(0, 6)
+}
+
+function inferDefaultBoardRound(rawArgs, rounds = [], boards = []) {
+  if (!Array.isArray(rounds) || rounds.length === 0) return undefined
+  const roundSet = new Set(rounds.map(r => r?.round).filter(n => Number.isInteger(n) && n >= 1))
+  if (roundSet.size === 0) return undefined
+  const raw = unwrapJsonObject(rawArgs)
+  if (isRecord(raw) && raw.effects !== undefined) {
+    try {
+      const rawEffects = unwrapJsonArray(raw.effects)
+      if (Array.isArray(rawEffects)) {
+        const refRounds = new Set()
+        for (const item of rawEffects) {
+          const eff = unwrapJsonObject(item)
+          const ref = typeof eff?.ref === 'string' ? eff.ref.trim() : ''
+          const match = /^r(\d+)-/iu.exec(ref)
+          if (match) {
+            const n = Number(match[1])
+            if (roundSet.has(n)) refRounds.add(n)
+          }
+        }
+        if (refRounds.size === 1) return [...refRounds][0]
+      }
+    } catch {
+      // Fall through to unsynced/latest completed round inference.
+    }
+  }
+  const syncedRounds = new Set(
+    (Array.isArray(boards) ? boards : []).map(b => b?.round).filter(n => Number.isInteger(n)),
+  )
+  const unsynced = rounds.filter(r => Number.isInteger(r?.round) && !syncedRounds.has(r.round))
+  if (unsynced.length > 0) return unsynced.at(-1).round
+  return rounds.at(-1).round
+}
+
+export function validateBoardArgs(rawInput, priorBoards = [], options = {}) {
+  const raw = unwrapJsonObject(rawInput)
   if (!isRecord(raw)) throw new Error('invalid arguments: expected an object')
-  const round = Number(raw.round)
+  const healLive = Boolean(options?.healLiveInput)
+  const strField = healLive
+    ? (val, path, max) => boundedString(val, path, max, warnings)
+    : (val, path, max) => requireString(val, path, max)
+  const warnings = []
+  const rawRoundMissing = raw.round === undefined
+    || raw.round === null
+    || (typeof raw.round === 'string' && raw.round.trim() === '')
+  let round
+  if (rawRoundMissing && Number.isInteger(options?.defaultRound) && options.defaultRound >= 1 && options.defaultRound <= 99) {
+    round = options.defaultRound
+    warnings.push(`round omitted; auto-inferred round ${round} from completed session rounds.`)
+  } else {
+    round = Math.round(Number(raw.round))
+  }
   if (!Number.isInteger(round) || round < 1 || round > 99) {
     throw new Error('invalid arguments: "round" must be an integer between 1 and 99')
   }
   const blindSpots = []
-  if (raw.blindSpots !== undefined) {
-    if (!Array.isArray(raw.blindSpots)) throw new Error('invalid arguments: "blindSpots" must be an array')
-    if (raw.blindSpots.length > 6) throw new Error('invalid arguments: "blindSpots" supports at most 6 entries')
-    for (const item of raw.blindSpots) {
-      if (typeof item !== 'string') throw new Error('invalid arguments: every "blindSpots" entry must be a string')
-      if (item.trim() !== '') blindSpots.push(item.trim().slice(0, 500))
-    }
+  const rawBlindSpots = normalizeBlindSpotsInput(raw.blindSpots)
+  for (const item of rawBlindSpots.slice(0, 6)) {
+    if (typeof item !== 'string') throw new Error('invalid arguments: every "blindSpots" entry must be a string')
+    if (item.trim() !== '') blindSpots.push(item.trim().slice(0, 500))
   }
   let tensionAxis
   if (raw.tensionAxis !== undefined) {
-    if (!isRecord(raw.tensionAxis)) throw new Error('invalid arguments: "tensionAxis" must be an object')
-    const axisId = optionalString(raw.tensionAxis.id, 'tensionAxis.id', 40)
+    const rawAxis = unwrapJsonObject(raw.tensionAxis)
+    if (!isRecord(rawAxis)) throw new Error('invalid arguments: "tensionAxis" must be an object')
+    const axisId = optionalString(rawAxis.id, 'tensionAxis.id', 64)
     tensionAxis = {
       ...axisId === '' ? {} : { id: axisId },
-      left: requireString(raw.tensionAxis.left, 'tensionAxis.left', 80).trim(),
-      right: requireString(raw.tensionAxis.right, 'tensionAxis.right', 80).trim(),
+      left: strField(rawAxis.left, 'tensionAxis.left', 80).trim(),
+      right: strField(rawAxis.right, 'tensionAxis.right', 80).trim(),
     }
   }
   const stances = []
   if (raw.stances !== undefined) {
-    if (!Array.isArray(raw.stances)) throw new Error('invalid arguments: "stances" must be an array')
-    if (raw.stances.length > MAX_SPEAKERS + 2) {
+    const rawStances = unwrapJsonArray(raw.stances)
+    if (!Array.isArray(rawStances)) throw new Error('invalid arguments: "stances" must be an array')
+    if (!healLive && rawStances.length > MAX_SPEAKERS + 2) {
       throw new Error(`invalid arguments: "stances" supports at most ${MAX_SPEAKERS + 2} entries`)
     }
-    for (const [index, entry] of raw.stances.entries()) {
+    const iterStances = healLive && rawStances.length > MAX_SPEAKERS + 2
+      ? (() => {
+          warnings.push(`stances trimmed from ${rawStances.length} to ${MAX_SPEAKERS + 2} entries.`)
+          return rawStances.slice(0, MAX_SPEAKERS + 2)
+        })()
+      : rawStances
+    for (const [index, rawEntry] of iterStances.entries()) {
+      const entry = unwrapJsonObject(rawEntry)
       if (!isRecord(entry)) throw new Error(`invalid arguments: "stances.${index}" must be an object`)
-      const shift = entry.shift === undefined ? 'unchanged' : entry.shift
-      if (typeof shift !== 'string' || !SHIFT_KINDS.includes(shift)) {
-        throw new Error(`invalid arguments: "stances.${index}.shift" must be one of ${SHIFT_KINDS.join(', ')}`)
+      const rawShift = entry.shift === undefined || entry.shift === '' ? 'unchanged' : String(entry.shift).trim().toLowerCase()
+      let shift = rawShift === 'steady' || rawShift === 'new' || rawShift === 'held'
+        ? 'unchanged'
+        : (rawShift === 'shifted' || rawShift === 'conceded' ? (rawShift === 'shifted' ? 'refined' : 'conceded') : rawShift)
+      if (!SHIFT_KINDS.includes(shift)) {
+        if (healLive) {
+          warnings.push(`stances.${index}.shift ("${rawShift}") mapped to "unchanged".`)
+          shift = 'unchanged'
+        } else {
+          throw new Error(`invalid arguments: "stances.${index}.shift" must be one of ${SHIFT_KINDS.join(', ')}`)
+        }
       }
       let position
-      if (entry.position !== undefined) {
-        if (typeof entry.position !== 'number' || !Number.isFinite(entry.position)) {
-          throw new Error(`invalid arguments: "stances.${index}.position" must be a finite number (0-100)`)
+      if (entry.position !== undefined && entry.position !== null && entry.position !== '') {
+        const cleanedPos = typeof entry.position === 'string' ? entry.position.trim().replace(/%$/u, '') : entry.position
+        const numericPosition = typeof cleanedPos === 'string' && cleanedPos !== '' ? Number(cleanedPos) : cleanedPos
+        if (typeof numericPosition !== 'number' || !Number.isFinite(numericPosition)) {
+          if (healLive) {
+            warnings.push(`stances.${index}.position ("${String(entry.position)}") ignored because non-numeric.`)
+          } else {
+            throw new Error(`invalid arguments: "stances.${index}.position" must be a finite number (0-100)`)
+          }
+        } else {
+          position = Math.max(0, Math.min(100, Math.round(numericPosition)))
         }
-        position = Math.max(0, Math.min(100, Math.round(entry.position)))
       }
+      const deltaStr = optionalString(entry.delta, `stances.${index}.delta`, 400)
+      const rawStanceText = healLive && (typeof entry.stance !== 'string' || entry.stance.trim() === '')
+        ? (deltaStr || String(entry.name || '-'))
+        : entry.stance
       stances.push({
-        id: optionalString(entry.id, `stances.${index}.id`, 24),
-        name: requireString(entry.name, `stances.${index}.name`, 80),
-        stance: requireString(entry.stance, `stances.${index}.stance`, 500),
+        id: optionalString(entry.id, `stances.${index}.id`, 64),
+        name: strField(entry.name, `stances.${index}.name`, 80),
+        stance: strField(rawStanceText, `stances.${index}.stance`, 500),
         shift,
-        delta: optionalString(entry.delta, `stances.${index}.delta`, 400),
+        delta: deltaStr,
         ...position === undefined ? {} : { position },
       })
     }
   }
+  const priorNodesById = new Map()
+  const priorNodesByCanonical = new Map()
+  if (Array.isArray(priorBoards)) {
+    for (const prevBoard of priorBoards) {
+      for (const prevNode of prevBoard?.graphNodes || []) {
+        if (isRecord(prevNode) && typeof prevNode.id === 'string' && prevNode.id.trim() !== '') {
+          const trimmedId = prevNode.id.trim()
+          priorNodesById.set(trimmedId, prevNode)
+          const key = canonicalSlug(trimmedId)
+          if (key !== '') priorNodesByCanonical.set(key, prevNode)
+        }
+      }
+    }
+  }
   const graphNodes = []
   const nodeIds = new Set()
+  const currentNodesByCanonical = new Map()
   if (raw.graphNodes !== undefined) {
-    if (!Array.isArray(raw.graphNodes)) throw new Error('invalid arguments: "graphNodes" must be an array')
-    if (raw.graphNodes.length > 12) throw new Error('invalid arguments: "graphNodes" supports at most 12 nodes')
-    if (raw.graphNodes.length === 1) throw new Error('invalid arguments: "graphNodes" must contain 0 or 2-12 nodes')
-    for (const [index, entry] of raw.graphNodes.entries()) {
+    const rawNodes = unwrapJsonArray(raw.graphNodes)
+    if (!Array.isArray(rawNodes)) throw new Error('invalid arguments: "graphNodes" must be an array')
+    for (const [index, rawEntry] of rawNodes.slice(0, 32).entries()) {
+      const entry = unwrapJsonObject(rawEntry)
       if (!isRecord(entry)) throw new Error(`invalid arguments: "graphNodes.${index}" must be an object`)
-      const id = requireString(entry.id, `graphNodes.${index}.id`, 32).trim()
-      if (nodeIds.has(id)) throw new Error(`invalid arguments: duplicate graphNodes id "${id}"`)
-      nodeIds.add(id)
-      const kind = entry.kind === undefined ? 'position' : entry.kind
-      if (typeof kind !== 'string' || !NODE_KINDS.includes(kind)) {
-        throw new Error(`invalid arguments: "graphNodes.${index}.kind" must be one of ${NODE_KINDS.join(', ')}`)
+      const id = strField(entry.id, `graphNodes.${index}.id`, 64).trim()
+      const rawKind = entry.kind === undefined || entry.kind === '' ? 'position' : String(entry.kind).trim().toLowerCase()
+      let kind = rawKind
+      if (!NODE_KINDS.includes(kind)) {
+        if (healLive) {
+          warnings.push(`graphNodes.${index}.kind ("${rawKind}") defaulted to "position".`)
+          kind = 'position'
+        } else {
+          throw new Error(`invalid arguments: "graphNodes.${index}.kind" must be one of ${NODE_KINDS.join(', ')}`)
+        }
       }
-      const status = entry.status === undefined ? 'steady' : entry.status
-      if (typeof status !== 'string' || !NODE_STATUSES.includes(status)) {
-        throw new Error(`invalid arguments: "graphNodes.${index}.status" must be one of ${NODE_STATUSES.join(', ')}`)
+      const rawStatus = entry.status === undefined || entry.status === '' ? 'steady' : String(entry.status).trim().toLowerCase()
+      let status = rawStatus === 'unchanged'
+        ? 'steady'
+        : (rawStatus === 'refined' || rawStatus === 'conceded' ? 'shifted' : rawStatus)
+      if (!NODE_STATUSES.includes(status)) {
+        if (healLive) {
+          warnings.push(`graphNodes.${index}.status ("${rawStatus}") defaulted to "steady".`)
+          status = 'steady'
+        } else {
+          throw new Error(`invalid arguments: "graphNodes.${index}.status" must be one of ${NODE_STATUSES.join(', ')}`)
+        }
       }
-      const speakers = Array.isArray(entry.speakers)
-        ? entry.speakers.filter(s => typeof s === 'string' && s.trim() !== '').map(s => s.trim().slice(0, 40))
+      const rawNodeSpeakers = unwrapJsonArray(entry.speakers)
+      let speakers = Array.isArray(rawNodeSpeakers)
+        ? rawNodeSpeakers.filter(s => typeof s === 'string' && s.trim() !== '').map(s => s.trim().slice(0, 40))
         : []
-      if (speakers.length > MAX_SPEAKERS) {
+      if (healLive) {
+        const cleaned = []
+        for (const sp of speakers) {
+          if (isNonPanelActor(sp)) {
+            warnings.push(`graphNodes.${index}.speakers omitted non-panel actor "${sp}".`)
+            continue
+          }
+          if (!cleaned.includes(sp)) cleaned.push(sp)
+        }
+        if (cleaned.length > MAX_SPEAKERS) {
+          warnings.push(`graphNodes.${index}.speakers trimmed from ${cleaned.length} to ${MAX_SPEAKERS}.`)
+          speakers = cleaned.slice(0, MAX_SPEAKERS)
+        } else {
+          speakers = cleaned
+        }
+      } else if (speakers.length > MAX_SPEAKERS) {
         throw new Error(`invalid arguments: "graphNodes.${index}.speakers" supports at most ${MAX_SPEAKERS} speaker ids`)
       }
-      graphNodes.push({
+      const resolvedLabel = typeof entry.label === 'string' && entry.label.trim() !== ''
+        ? entry.label
+        : (typeof entry.title === 'string' && entry.title.trim() !== ''
+          ? entry.title
+          : (typeof entry.name === 'string' && entry.name.trim() !== ''
+            ? entry.name
+            : (typeof entry.detail === 'string' && entry.detail.trim() !== ''
+              ? (entry.detail.trim().split(/[:：;；。.\n]/u)[0].trim().slice(0, 32) || entry.detail.trim().slice(0, 24))
+              : (healLive ? id : entry.label))))
+      const normalizedNode = {
         id,
-        label: requireString(entry.label, `graphNodes.${index}.label`, 80).trim(),
+        label: strField(resolvedLabel, `graphNodes.${index}.label`, 80).trim(),
         detail: optionalString(entry.detail, `graphNodes.${index}.detail`, 500),
         kind,
         status,
         speakers,
-      })
-    }
-  }
-  const graphEdges = []
-  if (raw.graphEdges !== undefined) {
-    if (!Array.isArray(raw.graphEdges)) throw new Error('invalid arguments: "graphEdges" must be an array')
-    if (raw.graphEdges.length > 16) throw new Error('invalid arguments: "graphEdges" supports at most 16 edges')
-    if (graphNodes.length === 0 && raw.graphEdges.length > 0) {
-      throw new Error('invalid arguments: "graphEdges" requires "graphNodes"')
-    }
-    for (const [index, entry] of raw.graphEdges.entries()) {
-      if (!isRecord(entry)) throw new Error(`invalid arguments: "graphEdges.${index}" must be an object`)
-      const kind = entry.kind === undefined ? 'derives' : entry.kind
-      if (typeof kind !== 'string' || !EDGE_KINDS.includes(kind)) {
-        throw new Error(`invalid arguments: "graphEdges.${index}.kind" must be one of ${EDGE_KINDS.join(', ')}`)
       }
-      const from = requireString(entry.from, `graphEdges.${index}.from`, 32).trim()
-      const to = requireString(entry.to, `graphEdges.${index}.to`, 32).trim()
-      if (!nodeIds.has(from)) throw new Error(`invalid arguments: "graphEdges.${index}.from" references unknown node "${from}"`)
-      if (!nodeIds.has(to)) throw new Error(`invalid arguments: "graphEdges.${index}.to" references unknown node "${to}"`)
-      if (from === to) throw new Error(`invalid arguments: "graphEdges.${index}" cannot self-loop on "${from}"`)
-      graphEdges.push({
-        from,
-        to,
-        label: optionalString(entry.label, `graphEdges.${index}.label`, 40),
-        kind,
-      })
+      if (nodeIds.has(id)) {
+        if (!healLive) throw new Error(`invalid arguments: duplicate graphNodes id "${id}"`)
+        const existingNode = graphNodes.find(n => n.id === id)
+        if (existingNode) {
+          existingNode.label = normalizedNode.label || existingNode.label
+          existingNode.detail = normalizedNode.detail || existingNode.detail
+          existingNode.status = normalizedNode.status
+          existingNode.speakers = [...new Set([...existingNode.speakers, ...normalizedNode.speakers])].slice(0, MAX_SPEAKERS)
+        }
+        warnings.push(`duplicate graphNodes id "${id}" merged cleanly.`)
+        continue
+      }
+      nodeIds.add(id)
+      graphNodes.push(normalizedNode)
+      const slug = canonicalSlug(id)
+      if (slug !== '' && !currentNodesByCanonical.has(slug)) currentNodesByCanonical.set(slug, normalizedNode)
     }
   }
   const factChecks = []
+  const currentFactChecksById = new Map()
+  const currentFactsByCanonical = new Map()
   if (raw.factChecks !== undefined) {
-    if (!Array.isArray(raw.factChecks)) throw new Error('invalid arguments: "factChecks" must be an array')
-    if (raw.factChecks.length > 12) throw new Error('invalid arguments: "factChecks" supports at most 12 entries')
-    for (const [index, entry] of raw.factChecks.entries()) {
+    const rawFactChecks = typeof raw.factChecks === 'string' && raw.factChecks.trim() === ''
+      ? []
+      : unwrapJsonArray(raw.factChecks)
+    if (!Array.isArray(rawFactChecks)) throw new Error('invalid arguments: "factChecks" must be an array')
+    for (const [index, rawEntry] of rawFactChecks.slice(0, 32).entries()) {
+      const entry = unwrapJsonObject(rawEntry)
       if (!isRecord(entry)) throw new Error(`invalid arguments: "factChecks.${index}" must be an object`)
-      const status = typeof entry.status === 'string' && FACT_STATUSES.includes(entry.status) ? entry.status : 'unverified'
+      let status = typeof entry.status === 'string' && FACT_STATUSES.includes(entry.status) ? entry.status : 'unverified'
       const source = optionalString(entry.source, `factChecks.${index}.source`, 300)
-      if (status === 'verified' && source === '') {
-        throw new Error(`invalid arguments: "factChecks.${index}.source" is required when status is "verified" (use "unverified" when unverified)`)
+      let note = optionalString(entry.note, `factChecks.${index}.note`, 600)
+      if (status === 'verified') {
+        if (source === '' || !isLocatableFactSource(source)) {
+          if (healLive) {
+            status = 'unverified'
+            if (source !== '' && !note.includes(source)) {
+              note = note ? `${note} (${source})`.slice(0, 600) : source.slice(0, 600)
+            }
+            warnings.push(`factChecks.${index} downgraded from "verified" to "unverified" because source was not locatable.`)
+          } else if (source === '') {
+            throw new Error(`invalid arguments: "factChecks.${index}.source" is required when status is "verified" (use "unverified" when unverified)`)
+          } else {
+            throw new Error(`invalid arguments: "factChecks.${index}.source" for a "verified" claim must contain a verifiable URL, DOI/PMID/arXiv ID, local file path, or dated citation (use "unverified" otherwise)`)
+          }
+        }
       }
-      const id = optionalString(entry.id, `factChecks.${index}.id`, 40)
-      factChecks.push({
+      const rawFactId = optionalString(entry.id, `factChecks.${index}.id`, 64)
+      const id = rawFactId === '' ? '' : (normalizeCheckId(rawFactId) || rawFactId)
+      const normalizedFact = {
         ...id === '' ? {} : { id },
-        claim: requireString(entry.claim, `factChecks.${index}.claim`, 500),
+        claim: strField(entry.claim, `factChecks.${index}.claim`, 500),
         status,
-        note: optionalString(entry.note, `factChecks.${index}.note`, 600),
+        note,
         source,
+      }
+      factChecks.push(normalizedFact)
+      if (id !== '') {
+        currentFactChecksById.set(id, normalizedFact)
+        if (rawFactId !== '' && rawFactId !== id) currentFactChecksById.set(rawFactId, normalizedFact)
+        const slug = canonicalSlug(id)
+        if (slug !== '' && !currentFactsByCanonical.has(slug)) currentFactsByCanonical.set(slug, normalizedFact)
+      }
+    }
+  }
+  const priorFactChecksById = new Map()
+  const priorFactsByCanonical = new Map()
+  if (Array.isArray(priorBoards)) {
+    for (const prevBoard of priorBoards) {
+      for (const prevFact of prevBoard?.factChecks || []) {
+        if (isRecord(prevFact) && typeof prevFact.id === 'string' && prevFact.id.trim() !== '') {
+          const rawTrimmed = prevFact.id.trim()
+          const trimmedId = normalizeCheckId(rawTrimmed) || rawTrimmed
+          priorFactChecksById.set(trimmedId, prevFact)
+          if (rawTrimmed !== trimmedId) priorFactChecksById.set(rawTrimmed, prevFact)
+          const slug = canonicalSlug(trimmedId)
+          if (slug !== '') priorFactsByCanonical.set(slug, prevFact)
+        }
+      }
+    }
+  }
+  const materializeEndpointId = (resolvedId) => {
+    if (nodeIds.has(resolvedId)) return resolvedId
+    const carried = priorNodesById.get(resolvedId)
+    if (carried && graphNodes.length < 36) {
+      const carriedId = String(carried.id || resolvedId).trim().slice(0, 64)
+      if (!nodeIds.has(carriedId)) {
+        const carriedNode = {
+          id: carriedId,
+          label: String(carried.label || carriedId).trim().slice(0, 80),
+          detail: typeof carried.detail === 'string' ? carried.detail.slice(0, 500) : '',
+          kind: NODE_KINDS.includes(carried.kind) ? carried.kind : 'position',
+          status: 'steady',
+          speakers: Array.isArray(carried.speakers) ? carried.speakers.slice(0, MAX_SPEAKERS) : [],
+        }
+        nodeIds.add(carriedId)
+        graphNodes.push(carriedNode)
+        const carriedSlug = canonicalSlug(carriedId)
+        if (carriedSlug !== '' && !currentNodesByCanonical.has(carriedSlug)) currentNodesByCanonical.set(carriedSlug, carriedNode)
+      }
+      return carriedId
+    }
+    const matchedFact = currentFactChecksById.get(resolvedId) ?? priorFactChecksById.get(resolvedId)
+    if (matchedFact && graphNodes.length < 36) {
+      const factNodeId = String(matchedFact.id || resolvedId).trim().slice(0, 64)
+      if (!nodeIds.has(factNodeId)) {
+        const rawClaim = typeof matchedFact.claim === 'string' ? matchedFact.claim.trim() : ''
+        const derivedLabel = rawClaim.split(/[:：;；，,。.\n]/u)[0].trim().slice(0, 28) || rawClaim.slice(0, 24) || factNodeId
+        const promotedNode = {
+          id: factNodeId,
+          label: derivedLabel,
+          detail: rawClaim.slice(0, 500),
+          kind: 'assumption',
+          status: currentFactChecksById.has(factNodeId) && !priorFactChecksById.has(factNodeId) ? 'new' : 'steady',
+          speakers: [],
+        }
+        nodeIds.add(factNodeId)
+        graphNodes.push(promotedNode)
+        const factSlug = canonicalSlug(factNodeId)
+        if (factSlug !== '' && !currentNodesByCanonical.has(factSlug)) currentNodesByCanonical.set(factSlug, promotedNode)
+      }
+      return factNodeId
+    }
+    return resolvedId
+  }
+
+  const currentDeclaredIds = [...new Set([...nodeIds, ...currentFactChecksById.keys()])]
+  const priorDeclaredIds = [...new Set([...priorNodesById.keys(), ...priorFactChecksById.keys()])]
+  const allDeclaredIds = [...new Set([...currentDeclaredIds, ...priorDeclaredIds])]
+
+  const resolveEdgeEndpoint = (endpointId) => {
+    if (nodeIds.has(endpointId)) return { ok: true, id: endpointId }
+    if (priorNodesById.has(endpointId) || currentFactChecksById.has(endpointId) || priorFactChecksById.has(endpointId)) {
+      return { ok: true, id: materializeEndpointId(endpointId) }
+    }
+    const slug = canonicalSlug(endpointId)
+    if (slug !== '') {
+      const canonicalMatches = allDeclaredIds.filter(id => canonicalSlug(id) === slug)
+      if (canonicalMatches.length === 1) return { ok: true, id: materializeEndpointId(canonicalMatches[0]) }
+      if (canonicalMatches.length > 1) return { ok: false, reason: 'ambiguous', candidates: canonicalMatches }
+    }
+    if (splitIdTokens(endpointId).length >= 2) {
+      const currentAliasMatches = currentDeclaredIds.filter(id => isTokenSubsequenceAlias(endpointId, id))
+      if (currentAliasMatches.length === 1) return { ok: true, id: materializeEndpointId(currentAliasMatches[0]) }
+      if (currentAliasMatches.length > 1) return { ok: false, reason: 'ambiguous', candidates: currentAliasMatches }
+      const priorAliasMatches = priorDeclaredIds.filter(id => !nodeIds.has(id) && isTokenSubsequenceAlias(endpointId, id))
+      if (priorAliasMatches.length === 1) return { ok: true, id: materializeEndpointId(priorAliasMatches[0]) }
+      if (priorAliasMatches.length > 1) return { ok: false, reason: 'ambiguous', candidates: priorAliasMatches }
+    }
+    return { ok: false, reason: 'unknown', candidates: [] }
+  }
+
+  const graphEdges = []
+  const unresolvedEdges = []
+  if (raw.graphEdges !== undefined) {
+    const rawEdges = unwrapJsonArray(raw.graphEdges)
+    if (!Array.isArray(rawEdges)) throw new Error('invalid arguments: "graphEdges" must be an array')
+    const hasSeedPool = priorNodesById.size > 0 || currentFactChecksById.size > 0 || priorFactChecksById.size > 0
+    if (graphNodes.length === 0 && rawEdges.length > 0 && (!healLive || !hasSeedPool)) {
+      throw new Error('invalid arguments: "graphEdges" requires "graphNodes"')
+    }
+    for (const [index, rawEntry] of rawEdges.slice(0, 48).entries()) {
+      const entry = unwrapJsonObject(rawEntry)
+      if (!isRecord(entry)) throw new Error(`invalid arguments: "graphEdges.${index}" must be an object`)
+      const rawKind = entry.kind === undefined || entry.kind === '' ? 'derives' : String(entry.kind).trim().toLowerCase()
+      let kind = rawKind
+      if (!EDGE_KINDS.includes(kind)) {
+        if (healLive) {
+          warnings.push(`graphEdges.${index}.kind ("${rawKind}") defaulted to "derives".`)
+          kind = 'derives'
+        } else {
+          throw new Error(`invalid arguments: "graphEdges.${index}.kind" must be one of ${EDGE_KINDS.join(', ')}`)
+        }
+      }
+      const rawFrom = strField(entry.from, `graphEdges.${index}.from`, 64).trim()
+      const rawTo = strField(entry.to, `graphEdges.${index}.to`, 64).trim()
+      const edgeLabel = optionalString(entry.label, `graphEdges.${index}.label`, 40)
+      const fromRes = resolveEdgeEndpoint(rawFrom)
+      const toRes = resolveEdgeEndpoint(rawTo)
+      if (fromRes.ok && toRes.ok) {
+        if (fromRes.id === toRes.id) continue
+        graphEdges.push({ from: fromRes.id, to: toRes.id, label: edgeLabel, kind })
+        continue
+      }
+      const failedRole = !fromRes.ok ? 'from' : 'to'
+      const failedRawId = !fromRes.ok ? rawFrom : rawTo
+      if (!options?.preserveUnresolvedEdges) {
+        throw new Error(`invalid arguments: "graphEdges.${index}.${failedRole}" references unknown node "${failedRawId}"`)
+      }
+      const resolvedFrom = fromRes.ok ? fromRes.id : rawFrom
+      const resolvedTo = toRes.ok ? toRes.id : rawTo
+      graphEdges.push({ from: resolvedFrom, to: resolvedTo, label: edgeLabel, kind })
+      const unresolvedEndpoints = []
+      if (!fromRes.ok) {
+        unresolvedEndpoints.push({ role: 'from', rawId: rawFrom, reason: fromRes.reason, candidates: fromRes.candidates })
+        warnings.push(fromRes.reason === 'ambiguous'
+          ? `graphEdges.${index}.from ("${rawFrom}") ambiguously matches multiple declared IDs (${fromRes.candidates.join(', ')}); raw edge preserved without auto-rewrite.`
+          : `graphEdges.${index}.from ("${rawFrom}") is not declared in graphNodes or factChecks; raw edge preserved.`)
+      }
+      if (!toRes.ok) {
+        unresolvedEndpoints.push({ role: 'to', rawId: rawTo, reason: toRes.reason, candidates: toRes.candidates })
+        warnings.push(toRes.reason === 'ambiguous'
+          ? `graphEdges.${index}.to ("${rawTo}") ambiguously matches multiple declared IDs (${toRes.candidates.join(', ')}); raw edge preserved without auto-rewrite.`
+          : `graphEdges.${index}.to ("${rawTo}") is not declared in graphNodes or factChecks; raw edge preserved.`)
+      }
+      unresolvedEdges.push({
+        index,
+        from: resolvedFrom,
+        to: resolvedTo,
+        kind,
+        label: edgeLabel,
+        unresolvedEndpoints,
       })
     }
   }
-  const coreContradiction = requireString(raw.coreContradiction, 'coreContradiction', 800)
+  if (graphNodes.length === 1) {
+    if (!healLive) throw new Error('invalid arguments: "graphNodes" must contain 0 or 2-32 nodes')
+    const backfilled = [...priorNodesById.keys()].find(pid => !nodeIds.has(pid))
+    if (backfilled) {
+      materializeEndpointId(backfilled)
+    } else {
+      const synthId = nodeIds.has('round-context') ? 'round-synthesis' : 'round-context'
+      nodeIds.add(synthId)
+      graphNodes.push({
+        id: synthId,
+        label: trimChars(optionalString(raw.topic, 'topic', 40) || '本轮焦点', 24),
+        detail: '',
+        kind: 'synthesis',
+        status: 'steady',
+        speakers: [],
+      })
+    }
+    warnings.push('graphNodes contained a single node; backfilled a companion node to satisfy graph cardinality.')
+  }
+  const coreContradiction = strField(raw.coreContradiction, 'coreContradiction', 800)
   const graph = graphNodes.length > 0
     ? renderAsciiGraph(graphNodes, graphEdges)
-    : requireString(raw.graph, 'graph', 6000).trim()
+    : strField(raw.graph, 'graph', 6000).trim()
   return {
     round,
     topic: optionalString(raw.topic, 'topic', 2000),
-    synthesis: requireString(raw.synthesis, 'synthesis', 1600),
+    synthesis: strField(raw.synthesis, 'synthesis', 1600),
     coreContradiction,
     ...tensionAxis === undefined ? {} : { tensionAxis },
     blindSpots,
@@ -446,24 +1282,428 @@ export function validateBoardArgs(raw) {
     graphEdges,
     stances,
     factChecks,
+    ...unresolvedEdges.length > 0 ? { unresolvedEdges } : {},
+    ...warnings.length > 0 ? { warnings } : {},
   }
+}
+
+function damerauLevenshtein(a, b) {
+  const s = Array.from(a)
+  const t = Array.from(b)
+  const n = s.length
+  const m = t.length
+  if (n === 0) return m
+  if (m === 0) return n
+  const d = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0))
+  for (let i = 0; i <= n; i += 1) d[i][0] = i
+  for (let j = 0; j <= m; j += 1) d[0][j] = j
+  for (let i = 1; i <= n; i += 1) {
+    for (let j = 1; j <= m; j += 1) {
+      const cost = s[i - 1] === t[j - 1] ? 0 : 1
+      let val = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)
+      if (i > 1 && j > 1 && s[i - 1] === t[j - 2] && s[i - 2] === t[j - 1]) {
+        val = Math.min(val, d[i - 2][j - 2] + 1)
+      }
+      d[i][j] = val
+    }
+  }
+  return d[n][m]
+}
+
+export function createPanelSpeakerResolver(rounds) {
+  const validIds = new Set()
+  const idByCanonical = new Map()
+  const nameSlugToId = new Map()
+  const candidateList = []
+  const seenCandidates = new Set()
+  for (const r of Array.isArray(rounds) ? rounds : []) {
+    const entries = [...(r?.panel || []), ...(r?.statements || [])]
+    for (const s of entries) {
+      if (!s || typeof s.id !== 'string' || s.id === '') continue
+      validIds.add(s.id)
+      const cSlug = canonicalSlug(s.id)
+      if (cSlug !== '' && !idByCanonical.has(cSlug)) idByCanonical.set(cSlug, s.id)
+      if (typeof s.name === 'string' && s.name !== '') {
+        const nSlug = canonicalSlug(s.name)
+        if (nSlug !== '' && !nameSlugToId.has(nSlug)) nameSlugToId.set(nSlug, s.id)
+      }
+      if (!seenCandidates.has(s.id)) {
+        seenCandidates.add(s.id)
+        candidateList.push({ id: s.id, slug: cSlug, tokens: splitIdTokens(s.id) })
+      }
+    }
+  }
+
+  function resolve(raw) {
+    if (typeof raw !== 'string') return null
+    const trimmed = raw.trim()
+    if (trimmed === '') return null
+    if (validIds.has(trimmed)) return { id: trimmed, kind: 'exact' }
+    const qSlug = canonicalSlug(trimmed)
+    if (qSlug !== '') {
+      const byId = idByCanonical.get(qSlug)
+      if (byId) return { id: byId, kind: 'canonical' }
+      const byName = nameSlugToId.get(qSlug)
+      if (byName) return { id: byName, kind: 'canonical' }
+    }
+    const qTokens = splitIdTokens(trimmed).filter(tok => tok.length >= 2)
+    if (qTokens.length >= 2 || (qTokens.length === 1 && qTokens[0].length >= 3)) {
+      const aliasMatches = candidateList.filter((cand) => {
+        if (cand.tokens.length < qTokens.length) return false
+        return qTokens.every(qt => cand.tokens.some(ct => ct.startsWith(qt) || (ct.length >= 4 && qt.startsWith(ct))))
+      })
+      if (aliasMatches.length === 1) return { id: aliasMatches[0].id, kind: 'alias' }
+    }
+    if (qSlug.length >= 4 && candidateList.length > 0) {
+      const maxDist = qSlug.length <= 5 ? 1 : 2
+      const ranked = candidateList
+        .map(cand => ({ id: cand.id, dist: damerauLevenshtein(qSlug, cand.slug) }))
+        .sort((a, b) => a.dist - b.dist)
+      const best = ranked[0]
+      const second = ranked[1]
+      if (best && best.dist <= maxDist && (!second || second.dist > maxDist || second.dist - best.dist >= 2)) {
+        return { id: best.id, kind: 'typo' }
+      }
+    }
+    return null
+  }
+
+  return { validIds, resolve }
+}
+
+function coerceKebabId(rawId, fallbackPrefix = 'crux', index = 1) {
+  const cleaned = String(rawId || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/gu, '-')
+    .replace(/^-+|-+$/gu, '')
+  const candidate = /^[a-z]/u.test(cleaned) ? cleaned.slice(0, 48) : `${fallbackPrefix}-${cleaned || index}`.slice(0, 48)
+  return /^[a-z][a-z0-9-]{1,47}$/u.test(candidate) ? candidate : `${fallbackPrefix}-item-${index}`
+}
+
+function trimChars(text, max) {
+  const chars = Array.from(String(text || '').trim())
+  if (chars.length <= max) return chars.join('')
+  return chars.slice(0, max).join('').trim()
+}
+
+function healAndValidateCruxPatch(rawArgs, board, state, matchedRound) {
+  const warnings = []
+  if (rawArgs.cruxes === undefined && rawArgs.effects === undefined) return { cruxes: undefined, effects: undefined, warnings }
+
+  const priorBoards = (Array.isArray(state?.boards) ? state.boards : []).filter(b => b.round < board.round)
+  const priorLedger = ledgerMap(foldLedger(priorBoards.map(b => ({
+    round: b.round,
+    cruxes: Array.isArray(b.cruxes) ? b.cruxes : [],
+    effects: Array.isArray(b.effects) ? b.effects : [],
+  }))))
+
+  const rounds = Array.isArray(state?.rounds) ? state.rounds : []
+  const speakerResolver = createPanelSpeakerResolver(rounds)
+  const panelIds = speakerResolver.validIds
+  const resolveSpeaker = (val) => {
+    if (typeof val !== 'string') return ''
+    const trimmed = val.trim()
+    if (isNonPanelActor(trimmed)) return trimmed.toLowerCase() === 'moderator' || trimmed === '主持人' ? 'moderator' : USER_ID
+    return speakerResolver.resolve(trimmed)?.id || ''
+  }
+
+  const checkIds = new Set()
+  const anchorToCheckId = new Map()
+  for (const b of [...priorBoards, board]) {
+    ;(b.factChecks || []).forEach((fc, idx) => {
+      const anchor = `check-r${b.round}-${idx + 1}`
+      const nid = normalizeCheckId(fc?.id || '')
+      if (nid) {
+        checkIds.add(nid)
+        anchorToCheckId.set(anchor, nid)
+      } else {
+        checkIds.add(anchor)
+      }
+    })
+  }
+
+  const savedSpeeches = Array.isArray(matchedRound?.statements) ? matchedRound.statements : []
+  const roundRefs = new Set(savedSpeeches.map(s => `r${board.round}-${s.id}`))
+  const resolveSpeechRef = (rawRef) => {
+    if (typeof rawRef !== 'string') return ''
+    const trimmed = rawRef.trim()
+    if (roundRefs.has(trimmed)) return trimmed
+    const prefixed = new RegExp(`^r${board.round}-(.+)$`, 'u').exec(trimmed)
+    const candidateSpeaker = prefixed ? prefixed[1] : trimmed
+    const resolved = speakerResolver.resolve(candidateSpeaker)
+    if (resolved && roundRefs.has(`r${board.round}-${resolved.id}`)) return `r${board.round}-${resolved.id}`
+    return ''
+  }
+
+  const rawCruxesInput = rawArgs.cruxes === undefined ? [] : unwrapJsonArray(rawArgs.cruxes)
+  const rawEffectsInput = rawArgs.effects === undefined ? [] : unwrapJsonArray(rawArgs.effects)
+  const workingLedger = new Map(priorLedger)
+  const healedCruxes = []
+  const seenIds = new Set()
+
+  if (Array.isArray(rawCruxesInput)) {
+    for (const [idx, item] of rawCruxesInput.slice(0, MAX_PATCH_CRUXES).entries()) {
+      const obj = unwrapJsonObject(item)
+      if (!isRecord(obj)) continue
+      let id = coerceKebabId(obj.id || obj.question || `crux-${idx + 1}`, 'crux', idx + 1)
+      let prev = workingLedger.get(id)
+
+      let question = typeof obj.question === 'string' ? trimChars(obj.question, 60) : undefined
+      if (prev && question !== undefined && Array.from(question.trim()).length < 4) {
+        warnings.push(`crux "${id}" ignored short update question (<4 chars) to preserve existing framing.`)
+        question = undefined
+      } else if (!prev && (!question || Array.from(question).length < 4)) {
+        question = trimChars(board.coreContradiction || board.nextQuestion || `争点 ${idx + 1}`, 60)
+        if (Array.from(question).length < 4) question = `圆桌争点 ${idx + 1}`
+      }
+
+      const distinctFrom = Array.isArray(obj.distinctFrom) ? [...obj.distinctFrom] : []
+      if (!prev && question) {
+        for (const other of workingLedger.values()) {
+          if (other.status === 'dropped') continue
+          const sim = textSimilarity(question, other.question)
+          if (sim >= DUPLICATE_SIMILARITY) {
+            warnings.push(`crux "${id}" merged into existing "${other.id}" (similarity ${sim.toFixed(2)}).`)
+            id = other.id
+            prev = workingLedger.get(id)
+            break
+          } else if (sim >= SIMILAR_SIMILARITY && !distinctFrom.includes(other.id)) {
+            distinctFrom.push(other.id)
+          }
+        }
+      }
+
+      if (seenIds.has(id)) continue
+      seenIds.add(id)
+
+      let status = typeof obj.status === 'string' && CRUX_STATUSES.includes(obj.status.trim())
+        ? obj.status.trim()
+        : (prev ? prev.status : 'open')
+      let reopenReason = typeof obj.reopenReason === 'string' && obj.reopenReason.trim() !== ''
+        ? trimChars(obj.reopenReason, 160)
+        : undefined
+      if (prev?.status === 'settled' && status !== 'settled' && status !== 'dropped') {
+        if (status === 'converging') {
+          status = 'open'
+          warnings.push(`crux "${id}" coerced "settled -> converging" to "open" with reopenReason.`)
+        }
+        if (!reopenReason) reopenReason = trimChars(board.nextQuestion || board.coreContradiction || '新一轮讨论出现新反例或条件变化。', 160)
+      } else if (prev?.status === 'dropped' && status !== 'dropped') {
+        if (status === 'settled') {
+          status = 'dropped'
+          warnings.push(`crux "${id}" kept "dropped" instead of jumping directly to "settled".`)
+        } else if (status === 'converging') {
+          status = 'open'
+          warnings.push(`crux "${id}" coerced "dropped -> converging" to "open".`)
+        }
+      }
+
+      let axis
+      if (isRecord(obj.axis) && typeof obj.axis.left === 'string' && typeof obj.axis.right === 'string'
+        && obj.axis.left.trim() && obj.axis.right.trim()) {
+        axis = { left: trimChars(obj.axis.left, 24), right: trimChars(obj.axis.right, 24) }
+      }
+
+      const positions = []
+      if (Array.isArray(obj.positions)) {
+        for (const rawPos of obj.positions) {
+          const p = unwrapJsonObject(rawPos)
+          if (!isRecord(p)) continue
+          const spId = resolveSpeaker(p.speakerId ?? p.id ?? p.name)
+          if (!spId || spId === 'moderator') {
+            warnings.push(`dropped crux "${id}" position with unknown speakerId "${String(p.speakerId || '')}".`)
+            continue
+          }
+          const text = trimChars(p.text || p.stance || '', 80)
+          if (!text) continue
+          const rawMove = typeof p.move === 'string' ? p.move.trim() : 'new'
+          const move = rawMove === 'unchanged' || rawMove === 'steady'
+            ? 'held'
+            : (rawMove === 'refined' ? 'shifted' : (POSITION_MOVES.includes(rawMove) ? rawMove : 'new'))
+          const posEntry = { speakerId: spId, text, move }
+          if (p.position !== undefined && p.position !== '') {
+            const num = Number(p.position)
+            if (Number.isFinite(num)) posEntry.position = Math.max(0, Math.min(100, Math.round(num)))
+          }
+          positions.push(posEntry)
+        }
+      }
+
+      const hasAxisAfter = Boolean(axis || prev?.axis)
+      if (!hasAxisAfter && positions.some(p => p.position !== undefined)) {
+        if (board.tensionAxis?.left && board.tensionAxis?.right) {
+          axis = { left: trimChars(board.tensionAxis.left, 24), right: trimChars(board.tensionAxis.right, 24) }
+        } else {
+          for (const p of positions) delete p.position
+        }
+      }
+
+      let evidence
+      if (Array.isArray(obj.evidence)) {
+        evidence = []
+        for (const rawEv of obj.evidence) {
+          const nid = normalizeCheckId(String(rawEv || '').trim())
+          const mapped = checkIds.has(nid) ? nid : (anchorToCheckId.get(nid) || '')
+          if (mapped && checkIds.has(mapped)) evidence.push(mapped)
+          else if (rawEv) warnings.push(`crux "${id}" omitted undeclared evidence "${String(rawEv)}".`)
+        }
+      }
+
+      let settleBy = typeof obj.settleBy === 'string' && obj.settleBy.trim() !== ''
+        ? trimChars(obj.settleBy, 160)
+        : undefined
+      let resolution = typeof obj.resolution === 'string' && obj.resolution.trim() !== ''
+        ? trimChars(obj.resolution, 120)
+        : undefined
+
+      if ((status === 'open' || status === 'converging') && !settleBy && !prev?.settleBy) {
+        settleBy = trimChars(board.nextQuestion || board.coreContradiction || '通过下一轮交叉质证与文献核查分出胜负。', 160)
+      }
+      if (status === 'settled' && !resolution && !prev?.resolution) {
+        resolution = trimChars(board.synthesis || board.coreContradiction || '各方在本轮达成共识。', 120)
+      }
+
+      const raisedByRaw = obj.raisedBy !== undefined ? resolveSpeaker(obj.raisedBy) : undefined
+      const patch = {
+        id,
+        ...question !== undefined && (!prev || question !== prev.question) ? { question } : {},
+        status,
+        ...raisedByRaw ? { raisedBy: raisedByRaw } : (!prev ? { raisedBy: 'moderator' } : {}),
+        ...distinctFrom.length > 0 && !prev ? { distinctFrom } : {},
+        ...axis ? { axis } : {},
+        ...positions.length > 0 ? { positions } : {},
+        ...settleBy ? { settleBy } : {},
+        ...resolution ? { resolution } : {},
+        ...reopenReason ? { reopenReason } : {},
+        ...evidence !== undefined ? { evidence } : {},
+      }
+      healedCruxes.push(patch)
+      workingLedger.set(id, { ...(prev || {}), ...patch, positions: [...(prev?.positions || []), ...positions] })
+    }
+  }
+
+  // Enforce MAX_ACTIVE_CRUXES without rejecting the board
+  const activeEntries = [...workingLedger.values()].filter(c => c.status === 'open' || c.status === 'converging')
+  if (activeEntries.length > MAX_ACTIVE_CRUXES) {
+    const excess = activeEntries.length - MAX_ACTIVE_CRUXES
+    const patchIds = new Set(healedCruxes.map(c => c.id))
+    const candidates = [
+      ...activeEntries.filter(c => !patchIds.has(c.id)),
+      ...activeEntries.filter(c => patchIds.has(c.id)),
+    ]
+    for (let k = 0; k < excess && k < candidates.length; k += 1) {
+      const target = candidates[k]
+      const resText = target.resolution || trimChars(board.synthesis || target.settleBy || '已合并或收束至核心议题。', 120)
+      const existingPatch = healedCruxes.find(p => p.id === target.id)
+      if (existingPatch) {
+        existingPatch.status = 'settled'
+        existingPatch.resolution = resText
+      } else {
+        healedCruxes.push({ id: target.id, status: 'settled', resolution: resText })
+      }
+      workingLedger.set(target.id, { ...target, status: 'settled', resolution: resText })
+      warnings.push(`active cruxes exceeded ${MAX_ACTIVE_CRUXES}; auto-settled "${target.id}" to preserve zero-retry archival.`)
+    }
+  }
+
+  const healedEffects = []
+  if (Array.isArray(rawEffectsInput)) {
+    for (const rawEf of rawEffectsInput.slice(0, 24)) {
+      const ef = unwrapJsonObject(rawEf)
+      if (!isRecord(ef)) continue
+      const ref = resolveSpeechRef(ef.ref)
+      if (!ref) {
+        warnings.push(`omitted effect with unresolved ref "${String(ef.ref || '')}".`)
+        continue
+      }
+      let target = typeof ef.crux === 'string' ? ef.crux.trim() : ''
+      if (target.startsWith('check:')) {
+        const cid = normalizeCheckId(target.slice(6))
+        const mapped = checkIds.has(cid) ? cid : anchorToCheckId.get(cid)
+        target = mapped && checkIds.has(mapped) ? `check:${mapped}` : ''
+      } else if (/^blind:\d+$/u.test(target)) {
+        // valid blind spot reference
+      } else if (!workingLedger.has(target)) {
+        const matched = [...workingLedger.keys()].find(k => canonicalSlug(k) === canonicalSlug(target))
+        target = matched || ''
+      }
+      if (!target) {
+        warnings.push(`omitted effect on "${ref}" with unknown target "${String(ef.crux || '')}".`)
+        continue
+      }
+      const kind = typeof ef.kind === 'string' && EFFECT_KINDS.includes(ef.kind.trim()) ? ef.kind.trim() : 'push'
+      healedEffects.push({ ref, crux: target, kind })
+    }
+  }
+
+  const checkCtx = {
+    round: board.round,
+    ledger: priorLedger,
+    panelIds,
+    refs: roundRefs,
+    checkIds,
+    maxPatchCruxes: MAX_PATCH_CRUXES + MAX_ACTIVE_CRUXES,
+  }
+  const validated = validateCruxPatch({ cruxes: healedCruxes, effects: healedEffects }, checkCtx)
+  if (!validated.ok) {
+    warnings.push(`cruxes/effects omitted due to validation notice: ${validated.errors.join(' | ')}`)
+    return { cruxes: undefined, effects: undefined, warnings }
+  }
+  return { cruxes: validated.cruxes, effects: validated.effects, warnings }
 }
 
 const STRING = { type: 'string' }
 
+const modelsToolSchema = {
+  name: MODELS_TOOL_NAME,
+  description: 'Read-only discovery of the guest subagent model pool and moderator model route before proposing the opening roster.',
+  parameters: {
+    type: 'object',
+    properties: {},
+    additionalProperties: false,
+  },
+}
+
+const modelsOutputSchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['source', 'moderatorModel', 'pool'],
+  properties: {
+    source: { type: 'string', enum: ['preset_config', 'subagent_settings', 'moderator_inherited'] },
+    moderatorModel: STRING,
+    pool: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['provider', 'model', 'route'],
+        properties: {
+          provider: STRING,
+          model: STRING,
+          route: STRING,
+        },
+      },
+    },
+  },
+}
+
 const roundToolSchema = {
   name: ROUND_TOOL_NAME,
-  description: 'Run one roundtable round for the Right Sidebar workbench after the user confirms the roster (round 1) or chooses how to proceed (later rounds). Each guest speaks through their own subagent while a compact TL;DR appears in chat. Carry the user’s contributions into notes verbatim. Next call `roundtable_sidebar_board`.',
+  description: 'Run one roundtable round for the Right Sidebar workbench after confirming the roster or next direction. Each guest speaks in their own subagent; put verbatim user contributions in userInput (never in notes). Next: run at least one concise web_search/web_fetch (<= 90 chars) on empirical claims raised in this round BEFORE calling `roundtable_sidebar_board`.',
   parameters: {
     type: 'object',
     properties: {
       topic: { type: 'string', description: 'The discussion topic, stated consistently across rounds.' },
       question: { type: 'string', description: 'The guiding question or stress-test scenario for this round.' },
       language: { type: 'string', description: 'Output language matching the user, such as "中文" or "English".' },
+      questionType: {
+        type: 'string',
+        description: 'Always pass on Round 1: "explore" (mechanism/theory inquiry) or "execute" (implementation/decision).',
+      },
       mode: {
         type: 'string',
-        enum: Object.keys(MODES),
-        description: 'Round format; defaults to free. steelman / assumptions / stress / so-what.',
+        description: 'Round format; defaults to free. Allowed: free / steelman / assumptions / stress / so-what.',
       },
       speakers: {
         type: 'array',
@@ -473,21 +1713,22 @@ const roundToolSchema = {
           properties: {
             id: { type: 'string', description: 'Stable short id (lower-case letters, digits, hyphens).' },
             name: { type: 'string', description: 'Display name in discussion language.' },
-            stance: { type: 'string', description: 'One or two sentences summarizing current stance.' },
-            introduction: { type: 'string', description: 'Opening expertise and reason for inviting this simulated perspective. Repeat for new seats.' },
+            stance: { type: 'string', description: 'One or two sentences summarizing current stance (use 「…」 or single quotes instead of raw double quotes inside strings).' },
+            introduction: { type: 'string', description: 'Opening expertise and reason for inviting this simulated perspective. Repeat for new seats (avoid raw inner double quotes).' },
+            dossier: { type: 'string', description: 'Grounding dossier: representative works, core claims or criteria, and 2-3 verifiable sources or boundaries. Supply on round 1 and new seats; carried forward when omitted. Use 「…」 or single quotes instead of inner ASCII double quotes.' },
             provider: { type: 'string', description: 'Explicit LLM provider id when requested by user; requires model.' },
             model: { type: 'string', description: 'Explicit model id when requested by user; requires provider.' },
           },
-          required: ['id', 'name', 'stance'],
-          additionalProperties: false,
+          required: ['id', 'name'],
         },
       },
-      userInput: { type: 'string', description: "User's substantive contribution verbatim. Copy from the chat; omit when absent." },
+      userInput: { type: 'string', description: 'User substantive objection, counterexample, or constraint verbatim. Omit on Round 1 unless the user gave a separate opinion beyond the initial prompt and format settings.' },
       direction: { type: 'string', description: "The agreed change in direction for this round, distinct from the user's substantive contribution." },
       rosterDecision: { type: 'string', description: "How the user confirmed or changed the roster, including adds and replacements." },
+      lengthGuidance: { type: 'string', description: 'Per-speech length limit or target from user rules (e.g. "180-250 字"), preserved across rounds.' },
       notes: {
         type: 'string',
-        description: 'Other relevant context: core contradiction, blind spots, source excerpts, and verified facts. Use userInput for the verbatim user contribution.',
+        description: 'Other relevant context: core contradiction, blind spots, source excerpts, and verified facts. Never put verbatim user contributions here; use userInput.',
       },
     },
     required: ['topic', 'question', 'language', 'speakers'],
@@ -501,6 +1742,9 @@ const roundOutputSchema = {
   properties: {
     kind: { type: 'string', const: ROUND_META_KIND },
     round: { type: 'integer' },
+    questionType: { type: 'string', enum: QUESTION_TYPES },
+    lengthGuidance: STRING,
+    durationMs: { type: 'integer' },
     mode: STRING,
     topic: STRING,
     question: STRING,
@@ -509,8 +1753,8 @@ const roundOutputSchema = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['id', 'name', 'stance', 'introduction'],
-        properties: { id: STRING, name: STRING, stance: STRING, introduction: STRING },
+        required: ['id', 'name', 'stance', 'introduction', 'dossier'],
+        properties: { id: STRING, name: STRING, stance: STRING, introduction: STRING, dossier: STRING },
       },
     },
     context: {
@@ -536,6 +1780,7 @@ const roundOutputSchema = {
           model: STRING,
           assignedProvider: STRING,
           assignedModel: STRING,
+          durationMs: { type: 'integer' },
         },
       },
     },
@@ -544,14 +1789,14 @@ const roundOutputSchema = {
 
 const boardToolSchema = {
   name: BOARD_TOOL_NAME,
-  description: 'Sync the synthesis, tensions, graph, stances, and fact-checks to the persistent Right Sidebar after `roundtable_sidebar_round`. Then summarize concisely and ask for the user’s own view and next direction before proceeding.',
+  description: 'After running at least one concise web_search/web_fetch for the completed round, sync the synthesis, tensions, relationship graph, stances, and search-verified fact-checks to the Right Sidebar.',
   parameters: {
     type: 'object',
     properties: {
-      round: { type: 'integer', description: 'Round number just completed (>= 1).' },
+      round: { type: 'number', description: 'Round number just completed (>= 1; defaults to the latest completed round when omitted).' },
       topic: { type: 'string', description: 'Discussion topic title.' },
-      synthesis: { type: 'string', description: 'Concise 2-4 sentence moderator takeaway for the round.' },
-      coreContradiction: { type: 'string', description: 'The fundamental assumption/mechanism contradiction surfaced this round.' },
+      synthesis: { type: 'string', description: 'Concise 2-4 sentence moderator takeaway for the round (use 「…」 or single quotes instead of inner ASCII double quotes).' },
+      coreContradiction: { type: 'string', description: 'The fundamental assumption/mechanism contradiction surfaced this round (use 「…」 or single quotes instead of inner ASCII double quotes).' },
       blindSpots: { type: 'array', items: STRING, description: '1-3 meaningful blind spots shared across speakers.' },
       nextQuestion: { type: 'string', description: 'Deeper next guiding question stemming from the contradiction.' },
       tensionAxis: {
@@ -563,39 +1808,36 @@ const boardToolSchema = {
           right: { type: 'string', description: 'Right pole label (short, max 80 chars).' },
         },
         required: ['left', 'right'],
-        additionalProperties: false,
       },
-      graph: { type: 'string', description: 'Legacy input for unstructured boards. Omit this field when submitting graphNodes and graphEdges; the plugin renders ASCII from those fields.' },
+      graph: { type: 'string', description: 'Legacy input for unstructured boards. Omit this field when submitting graphNodes and graphEdges; the plugin renders ASCII and SVG from those fields.' },
       graphNodes: {
         type: 'array',
-        description: 'Structured nodes (2-12 items, unique ids) for both graph views. Supply data only; do not add diagram characters or line breaks in labels.',
+        description: 'Structured nodes (prefer 6-12 concise items, 0 or 2-32 unique ids) for both graph views. kind: question|position|tension|synthesis|assumption; status: steady|new|shifted. Supply data only; do not add diagram characters or line breaks in labels.',
         items: {
           type: 'object',
           properties: {
             id: STRING,
             label: { type: 'string', description: 'Short headline (6-16 chars, max 80 chars).' },
             detail: { type: 'string', description: 'One-sentence argument summary shown on selection (max 500 chars).' },
-            kind: { type: 'string', enum: NODE_KINDS },
-            status: { type: 'string', enum: NODE_STATUSES },
+            kind: { type: 'string', description: `One of: ${NODE_KINDS.join(', ')}.` },
+            status: { type: 'string', description: `One of: ${NODE_STATUSES.join(', ')}.` },
             speakers: { type: 'array', items: STRING, description: `Associated speaker ids from completed rounds (up to ${MAX_SPEAKERS}).` },
           },
-          required: ['id', 'label'],
-          additionalProperties: false,
+          required: ['id'],
         },
       },
       graphEdges: {
         type: 'array',
-        description: 'Directed/symmetric semantic relations between graphNodes (0-16 edges; every from/to must match a node id).',
+        description: 'Directed/symmetric semantic relations between graphNodes (0-48 edges; every from/to must match a graphNodes[].id, not a factChecks[].id).',
         items: {
           type: 'object',
           properties: {
             from: STRING,
             to: STRING,
             label: STRING,
-            kind: { type: 'string', enum: EDGE_KINDS },
+            kind: { type: 'string', description: `One of: ${EDGE_KINDS.join(', ')}. Defaults to "derives".` },
           },
-          required: ['from', 'to', 'kind'],
-          additionalProperties: false,
+          required: ['from', 'to'],
         },
       },
       stances: {
@@ -607,32 +1849,81 @@ const boardToolSchema = {
             id: STRING,
             name: STRING,
             stance: STRING,
-            shift: { type: 'string', enum: SHIFT_KINDS },
+            shift: { type: 'string', description: `One of: ${SHIFT_KINDS.join(', ')}.` },
             delta: STRING,
-            position: { type: 'integer', description: 'Integer 0-100 along tensionAxis.' },
+            position: { type: 'number', description: 'Integer 0-100 along tensionAxis.' },
           },
-          required: ['name', 'stance'],
-          additionalProperties: false,
+          required: ['name'],
         },
       },
       factChecks: {
         type: 'array',
-        description: 'Checkable empirical claims raised during discussion (0-12 items). Status "verified" REQUIRES a non-empty `source` (URL or citation). Use "unverified" otherwise.',
+        description: 'Checkable empirical claims raised during discussion (0-32 items). Use a stable id across rounds WITHOUT adding fc-r<N>- round prefixes (e.g. "endmotif-mds"). Status "verified" REQUIRES an exact URL/DOI/PMID/arXiv ID/citation observed via search/fetch/read in `source`. Use "unverified" otherwise.',
         items: {
           type: 'object',
           properties: {
-            id: { type: 'string', description: 'Stable claim id across rounds so status updates (e.g. unverified -> verified) link together.' },
+            id: { type: 'string', description: 'Stable claim id across rounds WITHOUT round prefixes like fc-r1- or fc-r3- so updates merge automatically.' },
             claim: STRING,
-            status: { type: 'string', enum: FACT_STATUSES },
+            status: { type: 'string', description: `One of: ${FACT_STATUSES.join(', ')}.` },
             note: STRING,
             source: STRING,
           },
-          required: ['claim', 'status'],
-          additionalProperties: false,
+          required: ['claim'],
+        },
+      },
+      cruxes: {
+        type: 'array',
+        description: `Optional crux ledger patch (0-${MAX_PATCH_CRUXES} changed or newly raised cruxes only; keep <= ${MAX_ACTIVE_CRUXES} open/converging cruxes active total; reuse exact kebab-case id across rounds).`,
+        items: {
+          type: 'object',
+          properties: {
+            id: { type: 'string', description: 'Stable kebab-case crux id (e.g. "scale-vs-position"). Reuse existing id when updating.' },
+            question: { type: 'string', description: 'Sharply framed crux question (4-60 chars; required for new crux).' },
+            status: { type: 'string', description: `One of: ${CRUX_STATUSES.join(', ')}.` },
+            raisedBy: { type: 'string', description: 'Speaker id, "user", or "moderator".' },
+            distinctFrom: { type: 'array', items: STRING, description: 'Existing crux ids this new crux is genuinely distinct from.' },
+            axis: {
+              type: 'object',
+              description: 'Optional two-pole spectrum labels (<= 24 chars each) when stances lie on a bipolar opposition.',
+              properties: { left: STRING, right: STRING },
+              required: ['left', 'right'],
+            },
+            positions: {
+              type: 'array',
+              description: 'Only speakers whose position is new or changed this round.',
+              items: {
+                type: 'object',
+                properties: {
+                  speakerId: STRING,
+                  text: { type: 'string', description: 'One-line position summary (<= 80 chars).' },
+                  move: { type: 'string', description: `One of: ${POSITION_MOVES.join(', ')}.` },
+                  position: { type: 'number', description: 'Optional 0-100 coordinate when axis is set.' },
+                },
+              },
+            },
+            settleBy: { type: 'string', description: 'What evidence/experiment would settle this crux (required when open or converging, <= 160 chars).' },
+            resolution: { type: 'string', description: 'Concise settlement conclusion (required when settled, <= 120 chars).' },
+            reopenReason: { type: 'string', description: 'Why a previously settled crux reopened (<= 160 chars).' },
+            evidence: { type: 'array', items: STRING, description: 'Normalized factChecks[].id strings supporting this crux.' },
+          },
+          required: ['id'],
+        },
+      },
+      effects: {
+        type: 'array',
+        description: 'Optional tags linking speeches this round (r<round>-<speakerId>) to cruxes, blind:<n>, or check:<id>.',
+        items: {
+          type: 'object',
+          properties: {
+            ref: { type: 'string', description: 'Saved speech ref from this round (e.g. "r3-lin-heji").' },
+            crux: { type: 'string', description: 'Target crux id, "blind:<n>", or "check:<id>".' },
+            kind: { type: 'string', description: `One of: ${EFFECT_KINDS.join(', ')}. Defaults to "push".` },
+          },
+          required: ['ref', 'crux'],
         },
       },
     },
-    required: ['round', 'synthesis', 'coreContradiction', 'graphNodes', 'graphEdges'],
+    required: ['synthesis', 'coreContradiction', 'graphNodes', 'graphEdges'],
   },
 }
 
@@ -644,6 +1935,7 @@ const boardOutputSchema = {
     kind: { type: 'string', const: BOARD_META_KIND },
     round: { type: 'integer' },
     topic: STRING,
+    goalHint: STRING,
     synthesis: STRING,
     coreContradiction: STRING,
     tensionAxis: {
@@ -720,6 +2012,89 @@ const boardOutputSchema = {
         },
       },
     },
+    cruxes: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['id'],
+        properties: {
+          id: STRING,
+          question: STRING,
+          status: STRING,
+          raisedBy: STRING,
+          distinctFrom: { type: 'array', items: STRING },
+          axis: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['left', 'right'],
+            properties: { left: STRING, right: STRING },
+          },
+          positions: {
+            type: 'array',
+            items: {
+              type: 'object',
+              additionalProperties: false,
+              required: ['speakerId', 'text', 'move', 'round'],
+              properties: {
+                speakerId: STRING,
+                text: STRING,
+                move: STRING,
+                round: { type: 'integer' },
+                position: { type: 'integer' },
+              },
+            },
+          },
+          settleBy: STRING,
+          resolution: STRING,
+          reopenReason: STRING,
+          evidence: { type: 'array', items: STRING },
+        },
+      },
+    },
+    effects: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['ref', 'crux', 'kind'],
+        properties: {
+          ref: STRING,
+          crux: STRING,
+          kind: STRING,
+        },
+      },
+    },
+    unresolvedEdges: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['index', 'from', 'to', 'kind', 'label', 'unresolvedEndpoints'],
+        properties: {
+          index: { type: 'integer' },
+          from: STRING,
+          to: STRING,
+          kind: STRING,
+          label: STRING,
+          unresolvedEndpoints: {
+            type: 'array',
+            items: {
+              type: 'object',
+              additionalProperties: false,
+              required: ['role', 'rawId', 'reason', 'candidates'],
+              properties: {
+                role: STRING,
+                rawId: STRING,
+                reason: STRING,
+                candidates: { type: 'array', items: STRING },
+              },
+            },
+          },
+        },
+      },
+    },
+    warnings: { type: 'array', items: STRING },
   },
 }
 
@@ -729,39 +2104,500 @@ const REPORT_ITEM = {
   properties: { text: STRING, refs: { type: 'array', items: STRING } },
   required: ['text', 'refs'],
 }
+const REPORT_ITEM_INPUT = {
+  type: 'object',
+  properties: { text: STRING, refs: { type: 'array', items: STRING } },
+  required: ['text'],
+}
 const reportSectionsSchema = {
   type: 'object',
   additionalProperties: false,
-  properties: Object.fromEntries(REPORT_SECTIONS.map(key => [key, { type: 'array', items: REPORT_ITEM }])),
-  required: REPORT_SECTIONS,
+  properties: Object.fromEntries(ALL_REPORT_SECTIONS.map(key => [key, { type: 'array', items: REPORT_ITEM }])),
+}
+const reportSectionsInputSchema = {
+  type: 'object',
+  properties: Object.fromEntries(ALL_REPORT_SECTIONS.map(key => [key, { type: 'array', items: REPORT_ITEM_INPUT }])),
+}
+const AUTHOR_ITEM = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['id', 'name', 'role', 'model', 'dossier', 'kind'],
+  properties: {
+    id: STRING,
+    name: STRING,
+    role: STRING,
+    model: STRING,
+    dossier: STRING,
+    kind: { type: 'string', enum: ['panelist', 'user', 'moderator'] },
+  },
 }
 const reportFields = {
   status: { type: 'string', enum: ['draft', 'confirmed'] },
+  questionType: { type: 'string', enum: QUESTION_TYPES },
   sections: reportSectionsSchema,
-  graphNodeIds: { type: 'array', items: STRING },
+  graphNodeIds: { type: 'array', items: STRING, description: '0-5 node IDs from the final board graphNodes (at most 5).' },
   userInput: STRING,
+  authors: { type: 'array', items: AUTHOR_ITEM },
+  deepMarkdown: STRING,
 }
 const reportToolSchema = {
   name: REPORT_TOOL_NAME,
-  description: 'Save an actionable report draft after the user chooses to wrap up. Revise after feedback. Confirm the saved draft only after the user explicitly approves it.',
+  description: 'Save a compact, type-matched closing report draft (`explore` insight report or `execute` action report) after wrapping up. Keep populated sections concise (2-3 items per section, <= 140 chars per item, total JSON < 2000 chars; use 「…」 or single quotes instead of inner ASCII double quotes). Confirm only after explicit user approval.',
   parameters: {
     type: 'object',
     properties: {
-      ...reportFields,
+      status: { type: 'string', description: 'Report status: "draft" or "confirmed".' },
+      questionType: {
+        type: 'string',
+        description: 'Report structure: "explore" (agreements, mechanisms, discriminators, openQuestions — auto-populated from the crux ledger when omitted) or "execute" (recommendation, actions, risks, conditions, agreements, disagreements, validation). Defaults to the session questionType.',
+      },
+      graphNodeIds: { type: 'array', items: STRING, description: '0-5 node IDs from the final board graphNodes (at most 5).' },
       userInput: { type: 'string', description: 'Final substantive input from the user, quoted verbatim if present.' },
       sections: {
-        ...reportSectionsSchema,
-        description: 'Draft sections: moderator recommendation, practical actions, agreements, disagreements, and validation. Cite r<round>-<speaker-id> or check-r<round>-<1-based-index>. Proposals without supporting claims may have empty refs.',
+        ...reportSectionsInputSchema,
+        description: 'Prefer 2-3 concise one-sentence items per populated section (<= 140 chars each, avoid raw inner double quotes). For "explore", sections may be omitted or partially passed to auto-fill from the crux ledger. Cite r<round>-<speaker-id>, check-r<round>-<1-based-index>, or crux:<id>.',
       },
     },
     required: ['status'],
   },
 }
 
-function saveReport(raw, state) {
+function joinClauses(head, tail) {
+  const h = String(head || '').trim()
+  const t = String(tail || '').trim()
+  if (!h) return t
+  if (!t) return h
+  if (/[？。！；：:,.;!?]$/u.test(h)) {
+    return /[\u4e00-\u9fff]/u.test(h + t) ? `${h}${t}` : `${h} ${t}`
+  }
+  return /[\u4e00-\u9fff]/u.test(h + t) ? `${h}：${t}` : `${h} ${t}`
+}
+
+function buildExploreSectionsFromLedger(state) {
+  const ledger = state?.ledger?.cruxes?.length > 0 ? state.ledger : deriveSessionLedger(state?.boards || [])
+  const cruxes = Array.isArray(ledger?.cruxes) ? ledger.cruxes : []
+  const speakerNameById = new Map((state?.roster || []).map(r => [r.id, r.name]))
+  const evidenceById = new Map((ledger?.evidence || []).map(e => [e.id || e.key, e]))
+  const cruxSpeechRefs = (crux) => {
+    const refs = (crux.positions || [])
+      .filter(p => p.speakerId !== USER_ID && Number.isInteger(p.round))
+      .map(p => `r${p.round}-${p.speakerId}`)
+    for (const evId of crux.evidence || []) {
+      const ev = evidenceById.get(normalizeCheckId(evId))
+      if (ev?.anchor) refs.push(ev.anchor)
+    }
+    return [...new Set([`crux:${crux.id}`, ...refs])].slice(0, 6)
+  }
+
+  const agreements = cruxes
+    .filter(c => c.status === 'settled' && c.resolution)
+    .slice(0, 8)
+    .map(c => ({
+      text: trimChars(joinClauses(c.question, c.resolution), 180),
+      refs: cruxSpeechRefs(c),
+    }))
+
+  const active = cruxes.filter(c => c.status === 'open' || c.status === 'converging')
+  const mechanismsSource = active.length > 0 ? active : cruxes.filter(c => c.status !== 'dropped')
+  const mechanisms = mechanismsSource.slice(0, 8).map((c) => {
+    const posSummary = (c.positions || [])
+      .slice(0, 3)
+      .map(p => `${speakerNameById.get(p.speakerId) || (p.speakerId === USER_ID ? '你' : p.speakerId)}：${p.text}`)
+      .join('；')
+    const txt = posSummary ? joinClauses(c.question, posSummary) : c.question
+    return { text: trimChars(txt, 220), refs: cruxSpeechRefs(c) }
+  })
+
+  const discriminators = active
+    .filter(c => c.settleBy)
+    .slice(0, 8)
+    .map(c => ({
+      text: trimChars(`${c.settleBy}`, 180),
+      refs: cruxSpeechRefs(c),
+    }))
+  if (discriminators.length === 0) {
+    for (const c of cruxes.filter(c => c.settleBy || c.resolution).slice(0, 4)) {
+      discriminators.push({
+        text: trimChars(c.settleBy || c.resolution, 180),
+        refs: cruxSpeechRefs(c),
+      })
+    }
+  }
+
+  const blindSpots = Array.isArray(ledger?.blindSpots) ? ledger.blindSpots : []
+  const openQuestions = [
+    ...blindSpots.map(bs => ({ text: trimChars(bs.text, 180), refs: [] })),
+    ...active.map(c => ({ text: trimChars(c.question, 160), refs: [`crux:${c.id}`] })),
+  ].slice(0, 8)
+
+  return { agreements, mechanisms, discriminators, openQuestions }
+}
+
+function isEnglishReportContext(state) {
+  const lang = String(state?.rounds?.at(-1)?.language || '').trim()
+  if (/english|\ben\b/iu.test(lang)) return true
+  if (/[\u4e00-\u9fff]/u.test(lang)) return false
+  return !/[\u4e00-\u9fff]/u.test(`${state?.topic || ''} ${state?.rounds?.[0]?.question || ''}`)
+}
+
+function resolveModeratorModelLabel(exec) {
+  const reqConfig = exec?.agent?.session?.requestHeader?.()?.config
+  const opts = exec?.agent?.options
+  const modProv = typeof reqConfig?.provider === 'string' && reqConfig.provider !== ''
+    ? reqConfig.provider
+    : (typeof opts?.provider === 'string' ? opts.provider : '')
+  const modModel = typeof reqConfig?.model === 'string' && reqConfig.model !== ''
+    ? reqConfig.model
+    : (typeof opts?.model === 'string' ? opts.model : '')
+  return modProv !== '' && modModel !== '' ? `${modProv}/${modModel}` : ''
+}
+
+function buildReportAuthors(state, userInput = '', moderatorModel = '', isEnglish = false) {
+  const rounds = Array.isArray(state?.rounds) ? state.rounds : []
+  const roster = Array.isArray(state?.roster) && state.roster.length > 0 ? state.roster : deriveRoster(rounds)
+  const authors = roster.map(seat => ({
+    id: seat.id,
+    name: seat.name,
+    role: seat.introduction || seat.stance || (isEnglish ? 'Panelist' : '特邀讨论嘉宾'),
+    model: seat.actualModel || seat.assignedRoute || moderatorModel || '',
+    dossier: seat.dossier || '',
+    kind: 'panelist',
+  }))
+  const userNotes = []
+  for (const r of rounds) {
+    const ui = typeof r?.context?.userInput === 'string' ? r.context.userInput.trim() : ''
+    if (ui !== '' && !userNotes.includes(ui)) userNotes.push(`R${r.round}: ${ui}`)
+  }
+  const closingUi = typeof userInput === 'string' ? userInput.trim() : ''
+  if (closingUi !== '' && !userNotes.some(u => u.includes(closingUi))) {
+    userNotes.push(closingUi)
+  }
+  if (userNotes.length > 0) {
+    authors.push({
+      id: USER_ID,
+      name: isEnglish ? 'You (Topic Lead)' : '你（议题发起人）',
+      role: isEnglish ? 'Question framing, counterexamples & direction' : '提出问题、补充反例与把控讨论方向',
+      model: '',
+      dossier: userNotes.join('\n'),
+      kind: 'user',
+    })
+  }
+  return authors
+}
+
+function compactCellText(text, maxChars = 140) {
+  return String(text || '')
+    .replace(/\|/gu, '｜')
+    .replace(/\s+/gu, ' ')
+    .trim()
+    .slice(0, maxChars)
+}
+
+function buildDeterministicDeepMarkdown(state, savedReport, authors, isEnglish) {
+  const rounds = Array.isArray(state?.rounds) ? state.rounds : []
+  const boards = Array.isArray(state?.boards) ? state.boards : []
+  const ledger = state?.ledger?.cruxes?.length > 0 ? state.ledger : deriveSessionLedger(boards)
+  const cruxes = Array.isArray(ledger?.cruxes) ? ledger.cruxes : []
+  const evidence = Array.isArray(ledger?.evidence) ? ledger.evidence : []
+  const blindSpots = Array.isArray(ledger?.blindSpots) ? ledger.blindSpots : []
+  const latestBoard = boards.at(-1)
+  const speakerNameById = new Map((state?.roster?.length ? state.roster : deriveRoster(rounds)).map(r => [r.id, r.name]))
+  const isExplore = (savedReport?.questionType || state?.questionType) !== 'execute'
+
+  const sourceTagByKey = new Map()
+  evidence.forEach((ev, idx) => {
+    const tag = `[S${idx + 1}]`
+    if (ev.id) sourceTagByKey.set(normalizeCheckId(ev.id), tag)
+    if (ev.key) sourceTagByKey.set(normalizeCheckId(ev.key), tag)
+    if (ev.anchor) sourceTagByKey.set(ev.anchor, tag)
+  })
+  const refBadge = (rawRef) => {
+    const r = String(rawRef || '').trim()
+    if (!r) return ''
+    const spMatch = /^r(\d+)-([a-z0-9_-]+)$/iu.exec(r)
+    if (spMatch) {
+      const spName = speakerNameById.get(spMatch[2]) || spMatch[2]
+      return isEnglish ? `${spName} (R${spMatch[1]})` : `${spName}·第${spMatch[1]}轮`
+    }
+    const normCheck = normalizeCheckId(r.replace(/^check:/u, ''))
+    if (sourceTagByKey.has(r)) return sourceTagByKey.get(r)
+    if (normCheck && sourceTagByKey.has(normCheck)) return sourceTagByKey.get(normCheck)
+    return ''
+  }
+
+  const lines = []
+  const execHeading = isEnglish ? '## 1. Executive Synthesis' : '## 一、研究结论与总体判断'
+  lines.push(execHeading, '')
+  const leadSection = isExplore ? savedReport.sections?.agreements : savedReport.sections?.recommendation
+  if (Array.isArray(leadSection) && leadSection.length > 0) {
+    for (const item of leadSection) {
+      const cites = (item.refs || []).map(refBadge).filter(Boolean)
+      lines.push(`- ${item.text}${cites.length ? `（${cites.join('，')}）` : ''}`)
+    }
+    lines.push('')
+  }
+  if (latestBoard?.synthesis) {
+    lines.push(latestBoard.synthesis, '')
+  }
+  if (latestBoard?.coreContradiction) {
+    lines.push(
+      isEnglish
+        ? `**Core unresolved tension**: ${latestBoard.coreContradiction}`
+        : `**核心分歧所在**：${latestBoard.coreContradiction}`,
+      '',
+    )
+  }
+
+  const userInterjections = rounds
+    .filter(r => typeof r?.context?.userInput === 'string' && r.context.userInput.trim() !== '')
+    .map(r => (isEnglish ? `- **Before R${r.round}**: ${r.context.userInput.trim()}` : `- **第 ${r.round} 轮前**：${r.context.userInput.trim()}`))
+  if (savedReport.userInput?.trim()) {
+    userInterjections.push(isEnglish ? `- **Closing note**: ${savedReport.userInput.trim()}` : `- **收官补充**：${savedReport.userInput.trim()}`)
+  }
+  if (userInterjections.length > 0) {
+    lines.push(
+      isEnglish ? '### Steering & Constraints Incorporated' : '### 讨论中纳入的边界条件与用户补充',
+      '',
+      ...userInterjections,
+      '',
+    )
+  }
+
+  lines.push(isEnglish ? '## 2. Deep Analysis Across Core Focuses' : '## 二、核心焦点深度研判', '')
+  if (cruxes.length > 0) {
+    cruxes.filter(c => c.status !== 'dropped').forEach((crux, idx) => {
+      const statusText = crux.status === 'settled'
+        ? (isEnglish ? 'Agreed' : '已达成共识')
+        : (crux.status === 'converging' ? (isEnglish ? 'Converging' : '渐趋一致') : (isEnglish ? 'Open' : '尚存分歧'))
+      lines.push(`### ${idx + 1}. ${crux.question}（${statusText}）`, '')
+      if (crux.axis) {
+        lines.push(isEnglish
+          ? `**Position spectrum**: ${crux.axis.left} ↔ ${crux.axis.right}`
+          : `**观点跨度**：${crux.axis.left} ↔ ${crux.axis.right}`, '')
+      }
+      for (const pos of crux.positions || []) {
+        const who = pos.speakerId === USER_ID ? (isEnglish ? 'You' : '你') : (speakerNameById.get(pos.speakerId) || pos.speakerId)
+        const roundLabel = Number.isInteger(pos.round) ? (isEnglish ? `R${pos.round}` : `第 ${pos.round} 轮`) : ''
+        const moveLabel = {
+          new: isEnglish ? 'initial' : '初立观点',
+          held: isEnglish ? 'held' : '坚持',
+          shifted: isEnglish ? 'shifted' : '调整',
+          conceded: isEnglish ? 'conceded' : '采纳修正',
+        }[pos.move] || ''
+        lines.push(`- **${who}**${roundLabel || moveLabel ? `（${[roundLabel, moveLabel].filter(Boolean).join(' · ')}）` : ''}：${pos.text}`)
+      }
+      if (crux.resolution) {
+        lines.push('', isEnglish ? `**Conclusion**: ${crux.resolution}` : `**阶段共识**：${crux.resolution}`)
+      }
+      if (crux.settleBy) {
+        lines.push('', isEnglish ? `**Deciding verification**: ${crux.settleBy}` : `**检验方法与边界**：${crux.settleBy}`)
+      }
+      const evNotes = (crux.evidence || []).map((eid) => {
+        const tag = refBadge(eid)
+        const ev = evidence.find(item => item.id === normalizeCheckId(eid) || item.key === eid)
+        if (!ev) return ''
+        const st = ev.status === 'verified' ? (isEnglish ? 'Verified' : '已核实') : (ev.status === 'disputed' ? (isEnglish ? 'Disputed' : '存在争议') : (isEnglish ? 'Unverified' : '待核实'))
+        return `${tag ? `${tag} ` : ''}[${st}] ${ev.claim}${ev.source ? `（${ev.source}）` : ''}`
+      }).filter(Boolean)
+      if (evNotes.length > 0) {
+        lines.push('', isEnglish ? '**Grounding checks**:' : '**相关查证依据**：', ...evNotes.map(n => `- ${n}`))
+      }
+      lines.push('')
+    })
+  } else {
+    for (const r of rounds) {
+      lines.push(`### ${isEnglish ? `Round ${r.round}` : `第 ${r.round} 轮`}：${r.question}`, '')
+      for (const st of (r.statements || []).filter(s => s.status === 'ok')) {
+        const bodyLead = st.tldr || st.body.split(/\n{2,}/u)[0]?.replace(/\*\*/gu, '') || ''
+        lines.push(`- **${st.name}**${st.action ? `【${st.action}】` : ''}：${bodyLead}`)
+      }
+      lines.push('')
+    }
+  }
+
+  lines.push(isEnglish ? '## 3. Comparative Evidence & Position Matrix' : '## 三、观点、依据与验证条件对比', '')
+  if (cruxes.length > 0) {
+    lines.push(
+      isEnglish
+        ? '| Focus | Key positions | Evidence status | How to test / decide |'
+        : '| 核心焦点 | 主要主张与立场 | 核实情况 | 检验条件与结论 |',
+      '| --- | --- | --- | --- |',
+    )
+    for (const c of cruxes.filter(x => x.status !== 'dropped').slice(0, 8)) {
+      const posCell = (c.positions || []).slice(0, 3)
+        .map(p => `${speakerNameById.get(p.speakerId) || p.speakerId}: ${p.text}`)
+        .join('；') || '—'
+      const evCell = (c.evidence || [])
+        .map(eid => refBadge(eid) || eid)
+        .filter(Boolean)
+        .join('、') || (isEnglish ? 'Needs check' : '待补充')
+      const settleCell = c.resolution || c.settleBy || '—'
+      lines.push(`| ${compactCellText(c.question, 72)} | ${compactCellText(posCell, 120)} | ${compactCellText(evCell, 60)} | ${compactCellText(settleCell, 100)} |`)
+    }
+    lines.push('')
+  } else {
+    const fallbackRows = savedReport.sections?.actions || savedReport.sections?.mechanisms || []
+    if (fallbackRows.length > 0) {
+      lines.push(
+        isEnglish ? '| Item | Summary | Citations |' : '| 维度 | 核心内容 | 对应出处 |',
+        '| --- | --- | --- |',
+      )
+      for (const row of fallbackRows) {
+        const cites = (row.refs || []).map(refBadge).filter(Boolean).join('、') || '—'
+        lines.push(`| ${isExplore ? (isEnglish ? 'Mechanism' : '核心分歧') : (isEnglish ? 'Action' : '执行步骤')} | ${compactCellText(row.text, 140)} | ${cites} |`)
+      }
+      lines.push('')
+    }
+  }
+
+  const remainingSections = isExplore
+    ? [['discriminators', isEnglish ? 'Discriminating Tests & Empirical Criteria' : '可验证的判据与实验设计'],
+       ['openQuestions', isEnglish ? 'Unexplored Questions & Caveats' : '局限性与尚未展开的问题']]
+    : [['actions', isEnglish ? 'Execution Plan' : '具体执行步骤'],
+       ['risks', isEnglish ? 'Risks & Limitations' : '潜在风险与局限'],
+       ['conditions', isEnglish ? 'Prerequisites & Stop Conditions' : '适用前提与中止条件'],
+       ['validation', isEnglish ? 'Validation Plan' : '后续验证方案']]
+  const hasSecondary = remainingSections.some(([k]) => (savedReport.sections?.[k] || []).length > 0) || blindSpots.length > 0
+  if (hasSecondary) {
+    lines.push(isEnglish ? '## 4. Validation, Risks & Remaining Boundaries' : '## 四、检验方案、风险边界与遗留问题', '')
+    for (const [key, title] of remainingSections) {
+      const items = savedReport.sections?.[key] || []
+      if (items.length === 0) continue
+      lines.push(`### ${title}`, '')
+      for (const item of items) {
+        const cites = (item.refs || []).map(refBadge).filter(Boolean)
+        lines.push(`- ${item.text}${cites.length ? `（${cites.join('，')}）` : ''}`)
+      }
+      lines.push('')
+    }
+    if (blindSpots.length > 0) {
+      lines.push(isEnglish ? '### Unexplored Blind Spots' : '### 尚未展开的空白问题', '')
+      for (const bs of blindSpots) lines.push(`- ${bs.text}`)
+      lines.push('')
+    }
+  }
+
+  if (authors.length > 0) {
+    const panelNames = authors.filter(a => a.kind === 'panelist').map(a => a.name).join(isEnglish ? ', ' : '、')
+    lines.push(
+      isEnglish ? '## 5. Discussion Scope & Evidence Note' : '## 五、研究背景说明与证据边界',
+      '',
+      isEnglish
+        ? `This DeepResearch synthesis integrates ${rounds.length} discussion rounds across panelists (${panelNames}), cross-checked against ${evidence.filter(e => e.status === 'verified').length} retrieved external sources. Unverified claims are marked explicitly and should not be treated as established empirical facts without primary validation.`
+        : `本报告综合整理自 **${panelNames}** 等参会嘉宾共 **${rounds.length}** 轮讨论发言，并结合会话内 **${evidence.filter(e => e.status === 'verified').length}** 条已核实出处编制而成。文中未附检索来源或标为「待核实 / 存在争议」的论点仍需进一步查证，不应直接当作既定结论。`,
+    )
+  }
+
+  return lines.join('\n').trim()
+}
+
+function buildWriterPrompt(state, savedReport, authors, fallbackMd, isEnglish) {
+  const rounds = Array.isArray(state?.rounds) ? state.rounds : []
+  const boards = Array.isArray(state?.boards) ? state.boards : []
+  const ledger = state?.ledger?.cruxes?.length > 0 ? state.ledger : deriveSessionLedger(boards)
+  const evidence = Array.isArray(ledger?.evidence) ? ledger.evidence : []
+  const isExplore = (savedReport?.questionType || state?.questionType) !== 'execute'
+
+  const sourceList = evidence.map((ev, idx) =>
+    `[S${idx + 1}] (${ev.status}) ${ev.claim}${ev.note ? ` | note: ${ev.note}` : ''}${ev.source ? ` | source: ${ev.source}` : ''}`
+  ).join('\n') || '(No external checks logged)'
+
+  const roundDigest = rounds.map((r) => {
+    const ui = r?.context?.userInput ? `\n  User interjection before R${r.round}: ${r.context.userInput}` : ''
+    const speeches = (r.statements || []).filter(s => s.status === 'ok').map((s) => {
+      const cleanBody = String(s.body || '').replace(/\n{2,}/gu, '\n').trim().slice(0, 750)
+      return `- **${s.name}** [${s.action || '观点'}] (ref r${r.round}-${s.id}): ${cleanBody}`
+    }).join('\n')
+    return `### Round ${r.round}: ${r.question}${ui}\n${speeches}`
+  }).join('\n\n')
+
+  const authorLines = authors.map(a => `- ${a.name} (${a.kind}): ${a.role}${a.dossier ? ` | Background: ${a.dossier.replace(/\n+/gu, '; ')}` : ''}`).join('\n')
+  const langName = isEnglish ? 'English' : '简体中文（规范书面语，避免“钢人”“台账”“争点”等晦涩词）'
+
+  return [
+    `Write a thorough, publication-grade DeepResearch report in **${langName}** synthesizing this ${isExplore ? 'exploratory scientific/conceptual' : 'execution & decision'} roundtable.`,
+    '',
+    `## Topic\n${state.topic}`,
+    '',
+    `## Participating Contributors\n${authorLines}`,
+    '',
+    `## Moderator Structured Outline (must stay consistent)\n${JSON.stringify(savedReport.sections)}`,
+    '',
+    `## Fact-Checks & Verified Sources (cite as [S1], [S2]...)\n${sourceList}`,
+    '',
+    `## Detailed Roundtable Record\n${roundDigest}`,
+    '',
+    '## Structured Reference Dossier (for factual completeness)\n' + fallbackMd.slice(0, 3600),
+    '',
+    '## Output Requirements (strict)',
+    '- Output pure Markdown body ONLY. Do NOT include a top `# H1` title, contributor list, or final bibliography appendix (the UI and HTML/Markdown exporter render title, co-authors, and clickable bibliography automatically).',
+    '- Organize into 4–5 analytical `##` chapters by research logic (never a chronological round-by-round transcript dump):',
+    '  1) Executive Verdict & Decision Boundary (what holds, under what conditions, and how user constraints shaped it)',
+    '  2) Deep Dive by Core Disagreements & Mechanisms (trace competing mechanisms/arguments with concrete citations like `[S1]` and `(Guest, R2)`)',
+    '  3) Markdown Comparison Matrix Table (`| col | ... |`) comparing hypotheses, mechanisms/options, verified evidence, and falsifying tests / stop conditions',
+    '  4) Concrete Next Steps / Experimental Design, Risks, and Explicit Unverified Claims',
+    '- Target 1,400–2,800 words/characters of dense, well-structured analysis. Never invent citations, URLs, or quantitative numbers not present in the record above.',
+  ].join('\n')
+}
+
+async function synthesizeDeepResearchMarkdown(ctx, config, parent, state, savedReport, authors, signal) {
+  const isEnglish = isEnglishReportContext(state)
+  if (savedReport.status === 'confirmed'
+      && state?.report?.round === savedReport.round
+      && typeof state.report?.deepMarkdown === 'string'
+      && state.report.deepMarkdown.trim().length >= 200
+      && savedReport.userInput === state.report.userInput) {
+    return state.report.deepMarkdown
+  }
+  const fallbackMd = buildDeterministicDeepMarkdown(state, savedReport, authors, isEnglish)
+  if (!parent || typeof ctx?.subagents?.getProvider !== 'function' || ctx.subagents.getProvider(WRITER_PROVIDER_NAME) === undefined) {
+    return fallbackMd
+  }
+  const writerTimeoutMs = Math.min(config?.guestTimeoutMs ?? DEFAULT_GUEST_TIMEOUT_MS, DEFAULT_WRITER_TIMEOUT_MS)
+  const ac = new AbortController()
+  const timer = setTimeout(() => ac.abort(new Error(`writer timed out after ${writerTimeoutMs}ms`)), writerTimeoutMs)
+  timer.unref?.()
+  const attemptSignal = signal && typeof AbortSignal.any === 'function' ? AbortSignal.any([signal, ac.signal]) : ac.signal
+  const onParentAbort = signal && typeof AbortSignal.any !== 'function' ? () => ac.abort(signal.reason) : undefined
+  if (onParentAbort) {
+    if (signal.aborted) ac.abort(signal.reason)
+    else signal.addEventListener('abort', onParentAbort, { once: true })
+  }
+  let activation
+  try {
+    activation = await ctx.subagents.startActivation({
+      provider: WRITER_PROVIDER_NAME,
+      label: isEnglish ? 'DeepResearch Report' : '深度研究报告执笔',
+      prompt: [{ type: 'text', text: buildWriterPrompt(state, savedReport, authors, fallbackMd, isEnglish) }],
+      parent,
+      signal: attemptSignal,
+      delivery: 'caller',
+      maxDepth: ctx.subagents.resolveMaxDepth?.(undefined),
+    })
+    const result = await awaitActivationResult(activation, attemptSignal)
+    const text = outputText(result?.output || [])
+    const cleaned = text.replace(/^```(?:markdown|md)?\s*\n([\s\S]*?)\n```\s*$/iu, '$1').trim()
+    if (result?.stopReason === 'completed' && cleaned.length >= 300 && /##\s+/u.test(cleaned)) {
+      return cleaned
+    }
+    return fallbackMd
+  } catch (error) {
+    if (signal?.aborted) throw error
+    ctx?.logger?.warn?.(`roundtable-sidebar: deep writer fallback: ${failureMessage(error)}`)
+    return fallbackMd
+  } finally {
+    clearTimeout(timer)
+    if (onParentAbort && signal) signal.removeEventListener('abort', onParentAbort)
+    await activation?.dispose?.().catch(() => {})
+  }
+}
+
+function saveReport(rawInput, state, options = {}) {
+  const raw = unwrapJsonObject(rawInput)
   const round = state?.rounds?.at(-1)?.round
   const board = state?.boards?.at(-1)
   if (!round || board?.round !== round) throw new Error('Sync the latest round board before drafting the report.')
+  if (!isRecord(raw)) throw new Error('Provide valid report arguments.')
   if (raw.status === 'confirmed') {
     if (!state.report || state.report.round !== round) throw new Error('Save a draft before confirming the report.')
     if (state.report.status === 'confirmed') return state.report
@@ -771,41 +2607,220 @@ function saveReport(raw, state) {
   if (state.report?.round === round && state.report.status === 'confirmed') {
     throw new Error('The report for this round is already confirmed.')
   }
-  if (raw.status !== 'draft' || !isRecord(raw.sections)) throw new Error('Provide the draft report sections.')
+  const rawSectionsInput = raw.sections === undefined ? undefined : unwrapJsonObject(raw.sections)
+
+  let reportType
+  if (raw.questionType !== undefined) {
+    if (typeof raw.questionType !== 'string' || !QUESTION_TYPES.includes(raw.questionType)) {
+      throw new Error(`invalid arguments: "questionType" must be one of ${QUESTION_TYPES.join(', ')}`)
+    }
+    reportType = raw.questionType
+  } else if (QUESTION_TYPES.includes(state.questionType)) {
+    reportType = state.questionType
+  } else if (isRecord(rawSectionsInput)
+    && ('mechanisms' in rawSectionsInput || 'discriminators' in rawSectionsInput || 'openQuestions' in rawSectionsInput)
+    && !('recommendation' in rawSectionsInput) && !('actions' in rawSectionsInput)) {
+    reportType = 'explore'
+  } else {
+    reportType = 'execute'
+  }
+
+  const ledgerForExplore = state?.ledger?.cruxes?.length > 0 ? state.ledger : deriveSessionLedger(state?.boards || [])
+  const canPrefillExplore = reportType === 'explore' && Array.isArray(ledgerForExplore?.cruxes) && ledgerForExplore.cruxes.length > 0
+  const prefilledExplore = canPrefillExplore ? buildExploreSectionsFromLedger(state) : {}
+  const rawSections = rawSectionsInput === undefined && canPrefillExplore
+    ? prefilledExplore
+    : (isRecord(rawSectionsInput) ? rawSectionsInput : null)
+  if (raw.status !== 'draft' || !isRecord(rawSections)) throw new Error('Provide the draft report sections.')
+
+  const expectedKeys = reportType === 'explore' ? EXPLORE_REPORT_SECTIONS : EXECUTE_REPORT_SECTIONS
+  const requiredKeys = reportType === 'explore' ? ['mechanisms', 'discriminators'] : ['recommendation', 'actions']
+  const hasRequiredSections = requiredKeys.every((reqKey) => {
+    const val = unwrapJsonArray(rawSections[reqKey])
+    return (Array.isArray(val) && val.length > 0) || (canPrefillExplore && Array.isArray(prefilledExplore[reqKey]) && prefilledExplore[reqKey].length > 0)
+  })
+  for (const key of Object.keys(rawSections)) {
+    if (!expectedKeys.includes(key)) {
+      const list = unwrapJsonArray(rawSections[key])
+      if (Array.isArray(list) && list.length > 0 && !hasRequiredSections) {
+        throw new Error(`Report section "${key}" is not used for "${reportType}" discussions. Use: ${expectedKeys.join(', ')}.`)
+      }
+    }
+  }
+
   const availableRefs = new Set([
     ...state.rounds.flatMap(r => r.statements.filter(s => s.status === 'ok').map(s => `r${r.round}-${s.id}`)),
     ...state.boards.flatMap(b => (b.factChecks || []).map((_, index) => `check-r${b.round}-${index + 1}`)),
+    ...(ledgerForExplore?.cruxes || []).map(c => `crux:${c.id}`),
   ])
-  const sections = {}
-  for (const key of REPORT_SECTIONS) {
-    const list = raw.sections[key]
-    if (!Array.isArray(list) || list.length > 8 || ((key === 'recommendation' || key === 'actions') && list.length === 0)) {
-      throw new Error(`Report section "${key}" must contain ${key === 'recommendation' || key === 'actions' ? '1' : '0'} to 8 entries.`)
+  const latestOkRoundBySpeaker = new Map()
+  for (const r of state.rounds || []) {
+    for (const st of r.statements || []) {
+      if (st.status === 'ok') latestOkRoundBySpeaker.set(st.id, r.round)
     }
-    sections[key] = list.map((item, index) => {
-      const text = requireString(item?.text, `sections.${key}.${index}.text`, 1800)
-      if (!Array.isArray(item.refs) || item.refs.length > 8 || item.refs.some(ref => !availableRefs.has(ref))) {
-        throw new Error(`Invalid reference in report section "${key}". Use a saved speech or fact-check reference.`)
-      }
-      return { text, refs: [...new Set(item.refs)] }
+  }
+  const checkAnchorByNormId = new Map()
+  for (const b of state.boards || []) {
+    ;(b.factChecks || []).forEach((fc, index) => {
+      const nid = normalizeCheckId(fc?.id || '')
+      if (nid) checkAnchorByNormId.set(nid, `check-r${b.round}-${index + 1}`)
     })
   }
-  const graphNodeIds = raw.graphNodeIds ?? []
-  const availableNodes = new Set((board.graphNodes || []).map(n => n.id))
-  if (!Array.isArray(graphNodeIds) || graphNodeIds.length > 5 || graphNodeIds.some(id => !availableNodes.has(id))) {
+  const refByCanonical = new Map([...availableRefs].map(ref => [canonicalSlug(ref), ref]))
+  const reportSpeakerResolver = createPanelSpeakerResolver(state.rounds)
+  const resolveRef = (rawRef) => {
+    if (typeof rawRef !== 'string') return undefined
+    const trimmed = rawRef.trim()
+    if (availableRefs.has(trimmed)) return trimmed
+    if (trimmed.startsWith('crux:')) {
+      const cid = canonicalSlug(trimmed.slice(5))
+      const match = (ledgerForExplore?.cruxes || []).find(c => canonicalSlug(c.id) === cid)
+      if (match) return `crux:${match.id}`
+    }
+    const speechMatch = /^r(\d+)-(.+)$/iu.exec(trimmed)
+    if (speechMatch) {
+      const resolvedSp = reportSpeakerResolver.resolve(speechMatch[2])
+      if (resolvedSp) {
+        const candidateRef = `r${speechMatch[1]}-${resolvedSp.id}`
+        if (availableRefs.has(candidateRef)) return candidateRef
+      }
+    }
+    const bareSpeaker = !/^r\d+-/iu.test(trimmed) ? reportSpeakerResolver.resolve(trimmed) : null
+    if (bareSpeaker && latestOkRoundBySpeaker.has(bareSpeaker.id)) {
+      const candidateRef = `r${latestOkRoundBySpeaker.get(bareSpeaker.id)}-${bareSpeaker.id}`
+      if (availableRefs.has(candidateRef)) return candidateRef
+    }
+    const normCheck = normalizeCheckId(trimmed.startsWith('check:') ? trimmed.slice(6) : trimmed)
+    if (normCheck && checkAnchorByNormId.has(normCheck)) return checkAnchorByNormId.get(normCheck)
+    return refByCanonical.get(canonicalSlug(trimmed))
+  }
+  const sections = {}
+  for (const key of expectedKeys) {
+    const rawList = unwrapJsonArray(rawSections[key])
+    const fallbackList = canPrefillExplore && Array.isArray(prefilledExplore[key]) ? prefilledExplore[key] : []
+    const isEmptyExplicitExplore = canPrefillExplore && Array.isArray(rawList) && rawList.length === 0 && fallbackList.length > 0
+    const rawResolvedList = (rawList === undefined || isEmptyExplicitExplore)
+      ? (requiredKeys.includes(key) && fallbackList.length > 0 ? fallbackList : (canPrefillExplore ? fallbackList : (requiredKeys.includes(key) ? undefined : [])))
+      : rawList
+    const list = Array.isArray(rawResolvedList) ? rawResolvedList.slice(0, 8) : rawResolvedList
+    const min = requiredKeys.includes(key) ? 1 : 0
+    if (!Array.isArray(list) || list.length < min) {
+      throw new Error(`Report section "${key}" must contain ${min} to 8 entries.`)
+    }
+    sections[key] = list.map((rawItem, index) => {
+      if (typeof rawItem === 'string') {
+        const refTokenSource = '(?:(?<![a-z0-9_-])r\\d+-(?!\\d+(?:[\\s,;，；、。）\\]]|$))[^\\s,;[\\])）】、；，。（]+|(?<![a-z0-9_-])check-r\\d+-\\d+|(?<![a-z0-9_-])check:[^\\s,;[\\])）】、；，。（]+|(?<![a-z0-9_-])fc-r\\d+-[a-z0-9_-]+|(?<![a-z0-9_-])crux:[a-z][a-z0-9-]*)'
+        const refMatches = [...rawItem.matchAll(new RegExp(refTokenSource, 'giu'))].map(m => m[0])
+        const stripped = rawItem.replace(new RegExp(`\\s*[\\[(（](?:${refTokenSource}[\\s,;，；、]*)+[\\])）]\\s*\\.?$`, 'iu'), '').trim()
+        const text = boundedString(stripped || rawItem, `sections.${key}.${index}.text`, 1800)
+        const resolvedRefs = []
+        for (const ref of refMatches) {
+          const match = resolveRef(ref)
+          if (!match) {
+            throw new Error(`Invalid reference in report section "${key}". Use a saved speech, fact-check, or crux reference.`)
+          }
+          resolvedRefs.push(match)
+        }
+        return { text, refs: [...new Set(resolvedRefs)].slice(0, 8) }
+      }
+      const item = unwrapJsonObject(rawItem)
+      const text = boundedString(item?.text, `sections.${key}.${index}.text`, 1800)
+      const rawRefsInput = item?.refs === undefined ? [] : unwrapJsonArray(item.refs)
+      if (!Array.isArray(rawRefsInput)) {
+        throw new Error(`Invalid reference in report section "${key}". Use a saved speech, fact-check, or crux reference.`)
+      }
+      const resolvedRefs = []
+      for (const ref of rawRefsInput.slice(0, 8)) {
+        const match = resolveRef(ref)
+        if (!match) {
+          throw new Error(`Invalid reference in report section "${key}". Use a saved speech, fact-check, or crux reference.`)
+        }
+        resolvedRefs.push(match)
+      }
+      return { text, refs: [...new Set(resolvedRefs)] }
+    })
+  }
+  const rawGraphNodeIds = unwrapJsonArray(raw.graphNodeIds ?? [])
+  if (!Array.isArray(rawGraphNodeIds) || rawGraphNodeIds.some(id => typeof id !== 'string')) {
     throw new Error('Choose up to five node IDs from the final board for the report graph.')
   }
-  return {
-    kind: REPORT_META_KIND, round, status: 'draft', sections,
-    graphNodeIds: [...new Set(graphNodeIds)],
-    userInput: verbatim(raw.userInput ?? state.report?.userInput, 'userInput', 24000),
+  const finalNodeById = new Map((board.graphNodes || []).map(n => [n.id, n.id]))
+  const finalNodeByCanonical = new Map((board.graphNodes || []).map(n => [canonicalSlug(n.id), n.id]))
+  const allSessionKeys = new Set([
+    ...(state.boards || []).flatMap(b => (b.graphNodes || []).flatMap(n => [n.id, canonicalSlug(n.id)])),
+    ...(state.boards || []).flatMap(b => (b.factChecks || []).map(fc => fc.id).filter(Boolean).flatMap(id => [id, canonicalSlug(id)])),
+  ])
+  const resolvedFinalIds = []
+  let recognizedCount = 0
+  for (const rawId of rawGraphNodeIds) {
+    const trimmed = rawId.trim()
+    const key = canonicalSlug(trimmed)
+    const finalMatch = finalNodeById.get(trimmed) ?? finalNodeByCanonical.get(key)
+    if (finalMatch) {
+      resolvedFinalIds.push(finalMatch)
+      recognizedCount += 1
+    } else if (trimmed !== '' && (allSessionKeys.has(trimmed) || (key !== '' && allSessionKeys.has(key)))) {
+      recognizedCount += 1
+    }
   }
+  if (rawGraphNodeIds.length > 0 && recognizedCount === 0) {
+    throw new Error('Choose up to five node IDs from the final board for the report graph.')
+  }
+  if (rawGraphNodeIds.length > 0 && resolvedFinalIds.length === 0 && Array.isArray(board.graphNodes) && board.graphNodes.length > 0) {
+    for (const node of board.graphNodes.slice(0, 4)) {
+      if (node?.id) resolvedFinalIds.push(node.id)
+    }
+  }
+  const graphNodeIds = [...new Set(resolvedFinalIds)].slice(0, 5)
+  const finalUserInput = verbatim(raw.userInput ?? state.report?.userInput, 'userInput', 24000)
+  const draftMeta = {
+    kind: REPORT_META_KIND,
+    round,
+    status: 'draft',
+    questionType: reportType,
+    sections,
+    graphNodeIds,
+    userInput: finalUserInput,
+  }
+  const isEnglish = isEnglishReportContext(state)
+  const authors = buildReportAuthors(state, finalUserInput, options.moderatorModel || '', isEnglish)
+  const deepMarkdown = buildDeterministicDeepMarkdown(state, draftMeta, authors, isEnglish)
+  return {
+    ...draftMeta,
+    authors,
+    deepMarkdown,
+  }
+}
+
+async function awaitActivationResult(activation, attemptSignal) {
+  return await new Promise((resolve, reject) => {
+    if (attemptSignal.aborted) {
+      reject(attemptSignal.reason ?? new Error('aborted'))
+      return
+    }
+    const onAbort = () => {
+      reject(attemptSignal.reason ?? new Error('aborted'))
+    }
+    attemptSignal.addEventListener('abort', onAbort, { once: true })
+    Promise.resolve(activation.result).then(
+      (value) => {
+        attemptSignal.removeEventListener('abort', onAbort)
+        resolve(value)
+      },
+      (error) => {
+        attemptSignal.removeEventListener('abort', onAbort)
+        reject(error)
+      },
+    )
+  })
 }
 
 export async function apply(ctx, rawConfig) {
   const config = normalizeConfig(rawConfig)
   const skill = loadSkill()
   const record = await ctx.sessionProjections.register(projectionDefinition)
+  const zeroSearchBoards = new WeakSet()
+  const goalTurnReports = new WeakSet()
 
   ctx.effect(() => ctx.systemPrompt.section({
     name: 'insightpaper-roundtable-sidebar',
@@ -817,10 +2832,31 @@ export async function apply(ctx, rawConfig) {
   async function speak(parent, args, speaker, route, round, history, spoken, signal) {
     const prompt = [{ type: 'text', text: guestPrompt({ args, speaker, round, history, spoken }) }]
     const maxDepth = ctx.subagents.resolveMaxDepth(undefined)
-    const attempts = route === undefined ? [undefined] : [route, undefined]
+    const queue = route === undefined ? [undefined] : [route, undefined]
+    let retriedDefaultTimeout = false
     let failure = 'no reply'
-    for (const attempt of attempts) {
+    while (queue.length > 0) {
+      const attempt = queue.shift()
       signal.throwIfAborted()
+      const timeoutAc = new AbortController()
+      let timedOut = false
+      const timeoutError = new Error(`timed out after ${config.guestTimeoutMs}ms`)
+      const timer = setTimeout(() => {
+        timedOut = true
+        timeoutAc.abort(timeoutError)
+      }, config.guestTimeoutMs)
+      timer.unref?.()
+      const attemptSignal = typeof AbortSignal.any === 'function'
+        ? AbortSignal.any([signal, timeoutAc.signal])
+        : timeoutAc.signal
+      const onParentAbort = typeof AbortSignal.any === 'function'
+        ? undefined
+        : () => timeoutAc.abort(signal.reason)
+      if (onParentAbort !== undefined) {
+        if (signal.aborted) timeoutAc.abort(signal.reason)
+        else signal.addEventListener('abort', onParentAbort, { once: true })
+      }
+
       let activation
       try {
         activation = await ctx.subagents.startActivation({
@@ -828,30 +2864,43 @@ export async function apply(ctx, rawConfig) {
           label: speakerLabel(speaker.name, round, args.language),
           prompt,
           parent,
-          signal,
+          signal: attemptSignal,
           delivery: 'caller',
           ...config.guestPreset === undefined ? {} : { agentPreset: config.guestPreset },
           ...attempt === undefined ? {} : { agentOptions: { provider: attempt.provider, model: attempt.model } },
           ...maxDepth === undefined ? {} : { maxDepth },
         })
-        const onAbort = () => { void activation.dispose().catch(() => undefined) }
-        signal.addEventListener('abort', onAbort, { once: true })
+        const disposeOnAbort = () => { void activation.dispose().catch(() => undefined) }
+        attemptSignal.addEventListener('abort', disposeOnAbort, { once: true })
         let result
         try {
-          result = await activation.result
+          result = await awaitActivationResult(activation, attemptSignal)
         } finally {
-          signal.removeEventListener('abort', onAbort)
+          attemptSignal.removeEventListener('abort', disposeOnAbort)
         }
         signal.throwIfAborted()
         const text = outputText(result.output)
         if (result.stopReason === 'completed' && text !== '') {
-          return { status: 'ok', ...parseReply(text), model: attempt === undefined ? '' : `${attempt.provider}/${attempt.model}` }
+          const parsed = parseReply(text)
+          const budget = resolveLengthBudget(args, history)
+          return {
+            status: 'ok',
+            ...parsed,
+            body: enforceBodyLengthBudget(parsed.body, budget, args),
+            model: attempt === undefined ? '' : `${attempt.provider}/${attempt.model}`,
+          }
         }
         failure = result.diagnostic ?? `subagent ended with ${result.stopReason}`
       } catch (error) {
         signal.throwIfAborted()
-        failure = failureMessage(error)
+        failure = timedOut ? timeoutError.message : failureMessage(error)
+        if (timedOut && route === undefined && attempt === undefined && !retriedDefaultTimeout) {
+          retriedDefaultTimeout = true
+          queue.push(undefined)
+        }
       } finally {
+        clearTimeout(timer)
+        if (onParentAbort !== undefined) signal.removeEventListener('abort', onParentAbort)
         await activation?.dispose().catch((error) => {
           ctx.logger.warn(`roundtable-sidebar: guest disposal failed: ${failureMessage(error)}`)
         })
@@ -859,6 +2908,53 @@ export async function apply(ctx, rawConfig) {
       ctx.logger.warn(`roundtable-sidebar: ${speaker.id} did not speak${attempt === undefined ? '' : ` on ${attempt.provider}/${attempt.model}`}: ${failure}`)
     }
     return { status: 'failed', action: '', body: failure.slice(0, 500), tldr: '', model: '' }
+  }
+
+  const modelsDefinition = {
+    ...modelsToolSchema,
+    output: {
+      schema: modelsOutputSchema,
+      render(_args, value) {
+        const modLine = value.moderatorModel === '' ? 'unknown (current session model)' : value.moderatorModel
+        const gateNote = 'Opening gate: run at least one concise `web_search` (<= 90 chars) on the topic to identify representative panelists and verify their key works/criteria for dossiers, propose 3–5 seats with dossiers, planned model routes, and tentative questionType, then call ask_user_question and wait for user confirmation before calling roundtable_sidebar_round (even when the prompt specifies round count, seat count, or length). Inside tool JSON string values, use 「…」 or single quotes instead of inner ASCII double quotes.'
+        if (value.pool.length === 0) {
+          return [{
+            type: 'text',
+            text: `Guest model pool is empty (source: ${value.source}). Moderator model: ${modLine}. All guest seats will inherit the moderator model unless routes are configured in DSH → 插件 → 子智能体 → 模型选择 (Plugins → Subagent → Model Selection). ${gateNote}`,
+          }]
+        }
+        return [{
+          type: 'text',
+          text: [
+            `Available guest model routes (source: ${value.source}; moderator: ${modLine}):`,
+            ...value.pool.map((entry, idx) => `- [${idx + 1}] ${entry.route} (provider: "${entry.provider}", model: "${entry.model}")`),
+            'Seats without explicit provider/model are assigned round-robin by seat index and stay sticky across rounds; to pin a seat, pass its exact provider and model pair.',
+            gateNote,
+          ].join('\n'),
+        }]
+      },
+      presentationMeta: (_args, value) => value,
+    },
+    async execute(_args, exec) {
+      const pool = resolveModelPool(ctx, config)
+      const source = config.guestModels.length > 0
+        ? 'preset_config'
+        : (pool.length > 0 ? 'subagent_settings' : 'moderator_inherited')
+      const reqConfig = exec?.agent?.session?.requestHeader?.()?.config
+      const opts = exec?.agent?.options
+      const modProv = typeof reqConfig?.provider === 'string' && reqConfig.provider !== ''
+        ? reqConfig.provider
+        : (typeof opts?.provider === 'string' ? opts.provider : '')
+      const modModel = typeof reqConfig?.model === 'string' && reqConfig.model !== ''
+        ? reqConfig.model
+        : (typeof opts?.model === 'string' ? opts.model : '')
+      const moderatorModel = modProv !== '' && modModel !== '' ? `${modProv}/${modModel}` : ''
+      return {
+        source,
+        moderatorModel,
+        pool: pool.map(route => ({ provider: route.provider, model: route.model, route: routeLabel(route) })),
+      }
+    },
   }
 
   const roundDefinition = {
@@ -870,7 +2966,9 @@ export async function apply(ctx, rawConfig) {
         return [{
           type: 'text',
           text: [
-            `Round ${value.round} (${value.mode}) — full statements are rendered in the Right Sidebar workbench and summarized in the compact left anchor card; do not repeat full statements in chat.`,
+            `【本轮必做检索 / MANDATORY ROUND ${value.round} SEARCH】Before calling ${BOARD_TOOL_NAME} for Round ${value.round}, run at least ONE concise \`web_search\` (<= 90 chars) on a newly raised empirical claim, discriminator, or counterexample from Round ${value.round} — NEVER skip search in Round ${value.round} by only recycling earlier rounds' sources.`,
+            '',
+            `Round ${value.round} (${value.mode}${value.questionType ? `, ${value.questionType}` : ''}) — full statements are rendered in the Right Sidebar workbench and summarized in the compact left anchor card; do not repeat full statements in chat.`,
             '',
             value.statements.map(statementText).join('\n\n'),
             ...failed.length === 0 ? [] : ['', `Did not speak: ${failed.map(statement => statement.name).join(', ')}.`],
@@ -879,7 +2977,7 @@ export async function apply(ctx, rawConfig) {
                 : statement.model === '' && statement.status === 'ok' ? `moderator model (${statement.assignedProvider}/${statement.assignedModel} unavailable)`
                   : `${statement.assignedProvider}/${statement.assignedModel}`}`).join('; ')}.`] : [],
             '',
-            `Next: call ${BOARD_TOOL_NAME} for round ${value.round} with \`graphNodes\` (2-12), \`graphEdges\` (0-16), \`tensionAxis\` (keep \`id\` stable across rounds on the same axis), \`stances\` (using valid speaker ids and 0-100 \`position\`), and \`factChecks\` (include non-empty \`source\` when \`status === "verified"\`). If ${BOARD_TOOL_NAME} rejects arguments, fix and retry ONLY ${BOARD_TOOL_NAME} — do not re-run ${ROUND_TOOL_NAME}.`,
+            `Next (MANDATORY ROUND ${value.round} CHECK): run at least one concise \`web_search\` (<= 90 chars) for Round ${value.round}, then call ${BOARD_TOOL_NAME} for round ${value.round} with \`cruxes\` (changed/new cruxes only, reusing exact ids; keep <= ${MAX_ACTIVE_CRUXES} active), \`effects\`, \`graphNodes\` (2-12), \`graphEdges\` (0-16), \`tensionAxis\`, \`stances\`, and \`factChecks\` (use stable id without fc-r<N>- prefix). If ${BOARD_TOOL_NAME} rejects arguments, fix and retry ONLY ${BOARD_TOOL_NAME} — do not re-run ${ROUND_TOOL_NAME}.`,
           ].join('\n'),
         }]
       },
@@ -896,14 +2994,46 @@ export async function apply(ctx, rawConfig) {
       const session = parent.session
       if (!session) throw new Error(`${ROUND_TOOL_NAME} requires a session`)
       const sessionId = typeof session.id === 'string' ? session.id : ''
-      const history = record.stateOf(session).rounds
+      const state = record.stateOf(session)
+      const history = state.rounds
+      const questionType = args.questionType ?? (QUESTION_TYPES.includes(state.questionType) ? state.questionType : undefined)
+      const priorPanel = new Map()
+      for (const prev of history) {
+        for (const seat of prev.panel || []) {
+          const prevSeat = priorPanel.get(seat.id) || { dossier: '' }
+          if (typeof seat.dossier === 'string' && seat.dossier !== '') {
+            priorPanel.set(seat.id, { dossier: seat.dossier })
+          } else if (!priorPanel.has(seat.id)) {
+            priorPanel.set(seat.id, prevSeat)
+          }
+        }
+      }
+      const effectiveSpeakers = args.speakers.map((speaker) => {
+        const dossier = speaker.dossier !== '' ? speaker.dossier : (priorPanel.get(speaker.id)?.dossier ?? '')
+        return { ...speaker, dossier }
+      })
       const reservation = reserveRound(session, callId, history)
+      const pendingInputs = peekPendingUserInputs(session, callId, state)
+      let resolvedUserInput = args.context.userInput
+      if (pendingInputs.length > 0) {
+        const missing = pendingInputs.filter(text => !resolvedUserInput.includes(text))
+        if (missing.length > 0) {
+          resolvedUserInput = resolvedUserInput === ''
+            ? missing.join('\n\n')
+            : `${resolvedUserInput}\n\n${missing.join('\n\n')}`
+        }
+      }
+      const effectiveContext = { ...args.context, userInput: resolvedUserInput }
+      const roundStartMs = Date.now()
       const statements = []
+      const sessionOpeningTexts = peekOpeningHumanTexts(session)
+      const resolvedBudget = resolveLengthBudget(args, history, sessionOpeningTexts)
+      const effectiveLengthGuidance = args.lengthGuidance || resolvedBudget?.raw || ''
       try {
         const round = history.reduce((max, item) => Math.max(max, Number.isInteger(item.round) ? item.round : 0), 0) + 1
         const pool = resolveModelPool(ctx, config)
-        const routes = assignRoutes(args.speakers, history, pool)
-        for (const [index, speaker] of args.speakers.entries()) {
+        const routes = assignRoutes(effectiveSpeakers, history, pool)
+        for (const [index, speaker] of effectiveSpeakers.entries()) {
           publishRoundProgress(sessionId, callId, {
             round,
             mode: args.mode,
@@ -914,18 +3044,20 @@ export async function apply(ctx, rawConfig) {
             statements: [...statements],
           })
           const route = routes[index]
-          const spoken = await speak(parent, args, speaker, route, round, history, statements, exec.signal)
+          const speakStartMs = Date.now()
+          const spoken = await speak(parent, { ...args, context: effectiveContext, ...effectiveLengthGuidance ? { lengthGuidance: effectiveLengthGuidance } : {}, speakers: effectiveSpeakers }, speaker, route, round, history, statements, exec.signal)
           statements.push({
             id: speaker.id, name: speaker.name, stance: speaker.stance, ...spoken,
             assignedProvider: route?.provider ?? '', assignedModel: route?.model ?? '',
+            durationMs: Math.max(0, Date.now() - speakStartMs),
           })
           publishRoundProgress(sessionId, callId, {
             round,
             mode: args.mode,
             topic: args.topic,
             question: args.question,
-            activeSpeakerId: args.speakers[index + 1]?.id ?? '',
-            activeSpeakerName: args.speakers[index + 1]?.name ?? '',
+            activeSpeakerId: effectiveSpeakers[index + 1]?.id ?? '',
+            activeSpeakerName: effectiveSpeakers[index + 1]?.name ?? '',
             statements: [...statements],
           })
         }
@@ -936,9 +3068,17 @@ export async function apply(ctx, rawConfig) {
           throw new Error(`${ROUND_TOOL_NAME}: the discussion advanced before this round could be saved`)
         }
         return {
-          kind: ROUND_META_KIND, round, mode: args.mode, topic: args.topic, question: args.question,
-          panel: args.speakers.map(({ id, name, stance, introduction }) => ({ id, name, stance, introduction })),
-          context: args.context, statements,
+          kind: ROUND_META_KIND,
+          round,
+          ...questionType === undefined ? {} : { questionType },
+          ...effectiveLengthGuidance === '' ? {} : { lengthGuidance: effectiveLengthGuidance },
+          durationMs: Math.max(0, Date.now() - roundStartMs),
+          mode: args.mode,
+          topic: args.topic,
+          question: args.question,
+          panel: effectiveSpeakers.map(({ id, name, stance, introduction, dossier }) => ({ id, name, stance, introduction, dossier })),
+          context: effectiveContext,
+          statements,
         }
       } finally {
         clearRoundProgress(sessionId, callId)
@@ -955,19 +3095,41 @@ export async function apply(ctx, rawConfig) {
         return [{
           type: 'text',
           text: [
+            ...(value.goalHint ? [value.goalHint] : []),
             `Right Sidebar workbench synced for Round ${value.round} (projection "${PROJECTION_KEY}").`,
-            'The user can read the cumulative ASCII knowledge graph, stance trajectories, blind spots, and fact-checks directly in the Right Sidebar.',
-            'Summarize in 2–4 sentences in the main chat. Use ask_user_question to invite the user’s own observation, objection, or question and ask how they want to proceed. A proposed next question or pre-set round count is not approval. Wait before starting another round. Carry the user’s words into the next round userInput field so the guests can respond directly. If the user chooses to conclude, prepare the draft with roundtable_sidebar_report.',
+            'The user can inspect the relationship graph (SVG & text), stance trajectories, unexplored questions, and fact-checks directly in the Right Sidebar.',
+            ...(zeroSearchBoards.has(value)
+              ? [`Per-round search note: no new \`web_search\` was logged between Round ${value.round} and this board sync; remember to run at least 1 fresh \`web_search\` on subsequent rounds.`]
+              : []),
+            ...(Array.isArray(value.warnings) && value.warnings.length > 0
+              ? [`Board archived on first try with normalization note(s) (do NOT re-call ${BOARD_TOOL_NAME} for this round): ${value.warnings.join(' | ')}`]
+              : []),
+            ...(value.goalHint
+              ? []
+              : [
+                  'Interactive turn: summarize in 2–4 sentences in the main chat and call `ask_user_question` with a single combined card (default option naming the proposed next question + optional free-text view, or wrap up). Wait before starting another round.',
+                  'Autonomous `<goal_round>` turn: do NOT call `ask_user_question`. End the turn to continue to the next planned round, or on the final round save the draft with `roundtable_sidebar_report` and call `update_goal(complete)`, or call `update_goal(blocked)` if human-only information is missing.',
+                ]),
           ].join(' '),
         }]
       },
       presentationMeta: (_args, value) => value,
     },
     async execute(rawArgs, exec) {
-      const board = validateBoardArgs(rawArgs)
       const session = exec?.agent?.session
+      const state = session !== undefined ? record.stateOf(session) : undefined
+      const sessionRounds = Array.isArray(state?.rounds) ? state.rounds : []
+      const defaultRound = session !== undefined
+        ? inferDefaultBoardRound(rawArgs, sessionRounds, state?.boards ?? [])
+        : undefined
+      const board = validateBoardArgs(rawArgs, state?.boards ?? [], {
+        preserveUnresolvedEdges: true,
+        defaultRound,
+        healLiveInput: session !== undefined,
+      })
+      let goalHint
+      let loggedZeroSearch = false
       if (session !== undefined) {
-        const state = record.stateOf(session)
         const rounds = Array.isArray(state?.rounds) ? state.rounds : []
         if (rounds.length === 0) {
           throw new Error(`invalid arguments: cannot sync board for round ${board.round} before running ${ROUND_TOOL_NAME}`)
@@ -976,21 +3138,72 @@ export async function apply(ctx, rawConfig) {
         if (matchedRound === undefined) {
           throw new Error(`invalid arguments: round ${board.round} has not run in this session (completed: ${rounds.map(r => r.round).join(', ')})`)
         }
-        const validSpeakerIds = new Set(rounds.flatMap(r => (r.statements || []).map(s => s.id)))
-        for (const [idx, s] of board.stances.entries()) {
-          if (s.id !== '' && !validSpeakerIds.has(s.id)) {
-            throw new Error(`invalid arguments: "stances.${idx}.id" ("${s.id}") is not a participant in this session (${[...validSpeakerIds].join(', ')})`)
-          }
+        if (getSearchesInCurrentRound(session) === 0) {
+          loggedZeroSearch = true
         }
+        const cruxPatch = healAndValidateCruxPatch(rawArgs, board, state, matchedRound)
+        if (cruxPatch.cruxes !== undefined) board.cruxes = cruxPatch.cruxes
+        if (cruxPatch.effects !== undefined) board.effects = cruxPatch.effects
+        if (cruxPatch.warnings.length > 0) {
+          board.warnings = [...(board.warnings || []), ...cruxPatch.warnings]
+        }
+        const panelResolver = createPanelSpeakerResolver(rounds)
+        const validSpeakerIds = panelResolver.validIds
+        const filteredStances = []
+        for (const [idx, s] of board.stances.entries()) {
+          if (isNonPanelActor(s.id) || isNonPanelActor(s.name)) {
+            board.warnings = [...(board.warnings || []), `stances.${idx}.id ("${s.id || s.name}") omitted non-panel participant from stance list.`]
+            continue
+          }
+          if (s.id !== '') {
+            const match = panelResolver.resolve(s.id) ?? (s.name ? panelResolver.resolve(s.name) : null)
+            if (match) {
+              if (match.id !== s.id && (match.kind === 'typo' || match.kind === 'alias')) {
+                board.warnings = [...(board.warnings || []), `stances.${idx}.id ("${s.id}") auto-resolved to panel speaker "${match.id}" (${match.kind}).`]
+              }
+              s.id = match.id
+            } else {
+              throw new Error(`invalid arguments: "stances.${idx}.id" ("${s.id}") is not a participant in this session (${[...validSpeakerIds].join(', ')})`)
+            }
+          }
+          filteredStances.push(s)
+        }
+        board.stances = filteredStances
         for (const [idx, node] of board.graphNodes.entries()) {
+          const nextSpeakers = []
           for (const spId of node.speakers) {
-            if (!validSpeakerIds.has(spId)) {
+            if (isNonPanelActor(spId)) {
+              board.warnings = [...(board.warnings || []), `graphNodes.${idx}.speakers omitted non-panel actor "${spId}".`]
+              continue
+            }
+            const match = panelResolver.resolve(spId)
+            if (match) {
+              if (match.id !== spId && (match.kind === 'typo' || match.kind === 'alias')) {
+                board.warnings = [...(board.warnings || []), `graphNodes.${idx}.speakers ("${spId}") auto-resolved to panel speaker "${match.id}" (${match.kind}).`]
+              }
+              nextSpeakers.push(match.id)
+            } else {
               throw new Error(`invalid arguments: "graphNodes.${idx}.speakers" contains unknown speaker "${spId}" (${[...validSpeakerIds].join(', ')})`)
             }
           }
+          node.speakers = [...new Set(nextSpeakers)]
+        }
+        const goalTurnRound = getOpenGoalTurnRound(session)
+        const inferredExecuteTopic = !state?.questionType && !matchedRound?.questionType
+          && /技术方案|实施方案|上线验收|验收标准|行动方案|工程方案|\bSOP\b|implementation\s+plan|rollout\s+plan/iu.test(`${board.topic} ${matchedRound?.topic || ''} ${matchedRound?.question || ''}`)
+        if (goalTurnRound > 0) {
+          const maxGoalRounds = state?.goalProgress?.maxGoalRounds ?? 0
+          const alreadyHadBoardThisRound = Array.isArray(state?.boards) && state.boards.some(b => b.round === board.round)
+          goalHint = maxGoalRounds > 0 && goalTurnRound < maxGoalRounds
+            ? `${alreadyHadBoardThisRound ? 'DUPLICATE BOARD CALL — ALREADY SAVED. ' : ''}GOAL ROUND ${goalTurnRound}/${maxGoalRounds} COMPLETE — Round ${board.round} board is SAVED. Call ZERO more tools in this turn (do NOT call roundtable_sidebar_board, roundtable_sidebar_round, roundtable_sidebar_report, web_search, update_goal, or ask_user_question). Output ONLY 2–3 plain-text progress sentences and finish your response now so DSH launches Goal Round ${goalTurnRound + 1}/${maxGoalRounds}.`
+            : `FINAL GOAL ROUND ${goalTurnRound}/${maxGoalRounds || goalTurnRound} BOARD SAVED — Next call roundtable_sidebar_report({ status: "draft", questionType: "execute", ... }) with 2–3 concise one-sentence items per section (<= 140 chars each; use 「…」 instead of inner ASCII double quotes so JSON never breaks), then call get_goal() + update_goal(action: "complete"), write a brief plain-text closing note (NEVER call ask_user_question in <goal_round>), and end the turn.`
+        } else if (board.round === 1 && (state?.questionType === 'execute' || matchedRound?.questionType === 'execute' || inferredExecuteTopic)) {
+          goalHint = '【硬性门禁 / MANDATORY FOR EXECUTE ROUND 1】Round 1 board is saved for an "execute" discussion. Next: write 2–4 sentences summarizing Round 1 tensions in the main chat, then call `ask_user_question` with ONE card whose `options` array MUST contain an option labeled `"批准多轮计划并自动推进"` (to arm `create_goal` for the remaining rounds and Action Report draft). NEVER omit `"批准多轮计划并自动推进"` or replace it with an alternate-angle option — if you also want to offer a mode shift, pass 4 options: [1] "按主持人建议继续（推荐）", [2] "批准多轮计划并自动推进", [3] optional mode shift (e.g. "换个追问角度（查默认前提 / 极端情形检验）"), [4] "结束讨论并生成报告". Wait for the user reply.'
         }
       }
-      return { kind: BOARD_META_KIND, ...board }
+      const result = { kind: BOARD_META_KIND, ...board, ...(goalHint ? { goalHint } : {}) }
+      if (loggedZeroSearch) zeroSearchBoards.add(result)
+      return result
     },
   }
 
@@ -1001,20 +3214,38 @@ export async function apply(ctx, rawConfig) {
         type: 'object',
         additionalProperties: false,
         properties: { kind: { type: 'string', const: REPORT_META_KIND }, round: { type: 'integer' }, ...reportFields },
-        required: ['kind', 'round', ...Object.keys(reportFields)],
+        required: ['kind', 'round', 'status', 'sections', 'graphNodeIds', 'userInput'],
       },
       render(_args, value) {
-        return [{ type: 'text', text: `Action report ${value.status} saved. It is available from Export in the Roundtable sidebar.` }]
+        const label = value.questionType === 'explore' ? 'Insight report' : 'Action report'
+        const suffix = value.status === 'draft'
+          ? (goalTurnReports.has(value)
+              ? 'Draft saved inside autonomous <goal_round>. Next, call get_goal() and update_goal(action: "complete"), then write a plain-text closing summary and END THE TURN (NEVER call ask_user_question).'
+              : 'A Report Card is now shown in the left chat and openable in the Right Sidebar "报告" view; ask the user with ask_user_question whether to revise any item or confirm.')
+          : 'The confirmed report is available for HTML export in the Right Sidebar.'
+        return [{ type: 'text', text: `${label} ${value.status} saved. ${suffix}` }]
       },
       presentationMeta: (_args, value) => value,
     },
     async execute(raw, exec) {
       const session = exec?.agent?.session
       if (session === undefined) throw new Error(`${REPORT_TOOL_NAME} requires a session.`)
-      return saveReport(raw, record.stateOf(session))
+      const state = record.stateOf(session)
+      const moderatorModel = resolveModeratorModelLabel(exec)
+      const saved = saveReport(raw, state, { moderatorModel })
+      if (saved.status === 'draft' && exec?.agent) {
+        saved.deepMarkdown = await synthesizeDeepResearchMarkdown(
+          ctx, config, exec.agent, state, saved, saved.authors || [], exec.signal,
+        )
+      }
+      if (getOpenGoalTurnRound(session) > 0 && saved.status === 'draft') {
+        goalTurnReports.add(saved)
+      }
+      return saved
     },
   }
 
+  ctx.effect(() => ctx.tools.register(modelsDefinition), 'roundtableSidebar.modelsTool()')
   ctx.effect(() => ctx.tools.register(reportDefinition), 'roundtableSidebar.reportTool()')
   ctx.effect(() => ctx.tools.register(roundDefinition), 'roundtableSidebar.roundTool()')
   ctx.effect(() => ctx.tools.register(boardDefinition), 'roundtableSidebar.boardTool()')

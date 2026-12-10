@@ -1,57 +1,89 @@
-# InsightPaper圆桌讨论
+# 圆桌讨论 @熊言熊语
 
-A roundtable plugin for DeepSeek Harness. The moderator confirms the agenda and panel with you, runs a round through separate guest agents, and pauses after each round for your input. The sidebar holds the full transcripts, stance changes, knowledge graphs, and fact checks.
+**简体中文** · [English](README.en.md)
 
-## Install
+在 DeepSeek Harness（DSH）中，先根据你的问题上网检索、挑出最合适的几位嘉宾，再邀请他们展开多轮讨论。对话窗口用来定方向、随时插话，侧边栏同步整理讨论重点、完整发言、出处核实和带有联合署名的深度研究报告。
 
-Requires DeepSeek Harness `>=0.2.2-rc.3`. For a Web profile:
+## 这个插件有什么不一样
+
+普通的“多角色讨论”往往是同一个模型换几个头衔轮流发言：人物背景是编的、互相客套附和、引用的资料真假难辨，讨论一旦开始你也插不上话，最后只剩一串长文刷屏。这个插件主要解决三件事：
+
+### 1. 请谁来聊：先查资料找对人，不同嘉宾还能用不同模型
+- **先检索再定嘉宾，不凭空编角色**：拿到问题后，主持人会先上网检索这个话题下有代表性的研究者、流派或实务角色，把他们的代表作和核心观点整理成「嘉宾档案」，讨论时不允许编造没写过的论文或数据。
+- **不同席位可分配不同模型**：你可以让不同嘉宾分别使用 DeepSeek、Claude、GPT 等不同模型。不同模型的知识面和思考习惯本身就有差异，更容易聊出真分歧，而不是同一个模型换几个名字自说自话。
+
+### 2. 怎么聊深：不讲客套话、你随时插得上话、事实当场查证
+- **你随时能插话定方向，不只是在旁边看**：开场前先由你确认请哪些人；每轮聊完你可以表态偏向哪一方、补一个反例，或者指定下一轮重点追问什么。就算开启了多轮自动推进，你在对话窗口里随时发一句话，下一轮各位嘉宾也会照着你的原话正面回应。
+- **要求点名回应分歧，谁改了看法一眼看清**：嘉宾之间不搞“我同意上一位”的客套话，必须直接回应彼此的分歧点；侧边栏「概览」会把每轮之后谁坚持原看法、谁调整了观点直观画出来。
+- **提到的资料当场联网查证**：讨论里涉及的关键事实和文献，主持人每轮都会联网检索核对。只有查到真实网页链接、DOI 或文献编号的才标为「已核实」；没查到的明确标「待核实」，不拿模型记忆充数。
+
+### 3. 怎么看结果：对话窗口不被长文刷屏，侧边栏沉淀深度研究报告
+- **对话窗口只看结论与追问，长内容放进侧边栏**：对话窗口保持干净清爽，只展示进度卡片、本轮小结和追问选择；完整发言、焦点变化、出处核查与结论报告全部沉淀在侧边栏。
+- **收官生成资料丰富的深度研究报告，并列出参会嘉宾**：最后产出的不再只是几条零散对话摘要，而是一篇按研究逻辑组织的完整研究报告——列出参与讨论的嘉宾（及所代表背景与模型）作为联合署名，包含总体判断、核心分歧深入分析、多维对比表格与编号参考文献；报告里的每条结论也都可以一键点回对应轮次的嘉宾原话。
+
+## 安装与上手
+
+本插件适用于 DSH 0.2.3-alpha.2 及以上版本。
+
+- 桌面端安装（运行后请重启 DSH 桌面端）：
+
+```sh
+dsh plugin --profile desktop add @insightpaper/dsh-roundtable-sidebar
+```
+
+- 网页端配置安装：
 
 ```sh
 dsh plugin --profile web add @insightpaper/dsh-roundtable-sidebar
 ```
 
-For the Desktop profile, run `dsh plugin --profile desktop add @insightpaper/dsh-roundtable-sidebar` and restart DSH. Choose **InsightPaper圆桌讨论** as the Agent preset in a new session. Enable the DSH Subagent plugin to assign guest models.
+重启后新建会话，在模式下拉框中选择 **圆桌讨论 @熊言熊语**，在对话窗口输入你的问题即可开始。
 
-## Components in DSH
+## 两种讨论节奏
 
-| Entry ID | Role |
-| --- | --- |
-| `roundtable-sidebar` | Supplies the sidebar, live transcript, saved graphs and checks, and exports. |
-| `preset-roundtable-sidebar` | Moderator preset. Choose **InsightPaper圆桌讨论** when starting a session. The moderator confirms the roster and agenda with the user, calls the guests, and prepares the closing report. |
-| `preset-roundtable-sidebar-guest` | Internal guest preset. The moderator automatically starts a subagent for each speaker turn. All guest seats share this preset, and model assignment comes from the roundtable tool. |
+主持人会根据你的问题自动匹配合适的推进方式，你也可以在开场确认卡片中手动切换：
 
-DSH lists both presets under its generic **Agent 预设定义** title in plugin settings. Use their entry IDs to tell them apart there.
+- **探索型讨论**：适合机理辨析、学术争议或路线比较。每轮结束后会先暂停，整理当前共识与分歧，再由你决定下一轮追问什么、补充反例还是直接收官。最后生成「洞察报告」，涵盖已有共识、分歧所在的原因与假设、用来检验分歧的证据或实验，以及尚未展开的问题。
+- **执行型讨论**：适合实验方案、工程设计、验收标准与具体决策。第一轮结束后，你可以在确认卡片中点击「批准多轮计划并自动推进」，让主持人按计划自动完成剩余轮次并起草「行动报告」（包含建议、执行步骤、潜在风险与局限、适用前提与中止条件、已有共识、仍需权衡的分歧与后续验证方法）。自动推进期间，你在对话窗口发送的任何补充或约束，都会在下一轮开始前原话转交给各位嘉宾正面回应。
 
-## 给嘉宾分配不同模型
+## 侧边栏与文件导出
 
-**设置路径：DSH → 插件 → 子智能体 → 模型选择。** 打开「允许 Agent 为子智能体选择模型」（英文界面为 **Allow agents to choose models for Subagents**），勾选允许使用的模型，再点「保存」。这个模型池是 DSH 的全局子智能体设置，圆桌在每轮开始时读取。请先在 DSH 配好相应模型提供商；选项里的完整路由一般显示为 `provider/model`。
+侧边栏顶部有三个切换标签：
 
-**自动分配。** 允许列表里勾选两个或更多模型，再开圆桌。主持人没有指定路由时，插件按嘉宾席位顺序轮流分配；同一嘉宾后续轮次优先沿用上次的模型，只要该模型仍在允许列表中。席位比模型多时，后面的嘉宾会复用模型。只勾选一个模型时，所有未指定席位都分配给它。会话输入框旁的模型下拉框控制主持人。
+- **概览**：汇总仍在讨论的焦点、每位嘉宾在各轮之间的立场变化、已经达成的共识、尚未展开的问题与已核实出处，并提供直达按钮打开「观点关系图」。
+- **实录**：按轮次展示本轮议题、你的插话、嘉宾档案与完整发言；支持按轮次、按嘉宾或「仅看结论」筛选。
+- **报告**：默认展示包含联合署名、研究长文、对比表格与参考文献的**深度报告**，也可一键切到**仅看要点**核对每条结论的出处，并针对单条内容点击「✎ 改」发起修改。
 
-**指定到嘉宾。** 在确认阵容前，直接把「角色 → 完整模型路由」写给主持人。例如：
+点击侧边栏右上角「⋯」菜单可导出五种本地文件：**完整记录（HTML）**、**洞察报告 / 行动报告（HTML）**、**深度报告（Markdown）**、白色背景的 **观点关系图（SVG）** 以及 **关系图数据（JSON）**。把报告和完整记录放在同一个文件夹里，报告里的每一处引用都可以直接点击跳转到对应发言或核查条目。
 
-> 统计方法专家用〔模型 A 的完整路由〕，工程红队专家用〔模型 B 的完整路由〕。请先列出每位嘉宾的模型，等我确认后再开始。后续轮次继续按这个分配。
+## 让不同嘉宾使用不同模型
 
-主持人在每轮调用中为对应嘉宾填写一对 `provider`、`model`。两者必须对应允许列表里的同一条路由；模型 ID 自身可以包含斜杠。圆桌插件没有单独的席位模型下拉框。讨论开始后，在右侧「交锋实录」或「核查与阵容」可以核对模型标牌。如果指定路由调用失败，工具会尝试让 DSH 使用默认或继承的模型，侧栏会显示回退。明确要求固定模型时，若看到回退，应以实际标牌为准。
+默认情况下，各位嘉宾都会使用当前会话所选的模型。开启多模型后，不同席位可以分配不同模型互相交锋：
 
-### 为什么圆桌插件详情里没有参数表单
+1. 在 DSH 中依次打开 **插件 → 子智能体 → 模型选择**。
+2. 打开「允许 Agent 为子智能体选择模型」，勾选希望使用的模型后点击「保存」。
+3. 新建圆桌会话时，开场确认卡片会列出各席位分配的模型；开始第一轮前，你也可以直接指定某位嘉宾改用特定模型。
 
-圆桌插件详情页显示安装信息、组件和开关。模型池由 DSH 自带的「子智能体」页面管理。同一页面还设置子智能体递归深度和并行上限；圆桌每轮仍按发言顺序逐席调用。议题、嘉宾和视角、每轮方向、预期轮数以及每席模型安排，均在圆桌对话中指定；主持人仍会在开场和每轮结束时向你确认。
+单次嘉宾发言默认超时上限为 180 秒；如果某个指定模型超时或暂时不可用，会自动改用当前会话模型重试一次，不会打断整轮讨论。
 
-通过自定义 DSH profile 管理预设的开发者，可以在主持人预设的 `roundtable-sidebar-tools` 配置里设置 `guestModels`、`provider` 和 `guestPreset`。空的 `guestModels` 沿用 DSH 模型池，非空列表优先于 DSH 模型池，每项都需要模型提供商 ID 与模型 ID。预设中值为 `spawn` 的 `provider` 指子智能体执行后端，与每席的模型提供商不同；`guestPreset` 是给子智能体加载的内部嘉宾预设。这些预设字段没有在圆桌详情页提供编辑表单。
+### 为什么插件详情页里没有配置表单
 
-## Export a discussion
+可用模型列表由 DSH 自带的「子智能体」设置统一管理；具体要讨论的问题类型、嘉宾阵容、每轮追问方向以及多轮自动推进计划，则在每次对话里按需确认，因此不在全局插件页额外放置固定配置项。
 
-Open **Export** in the sidebar after a round is saved. **Complete archive (HTML)** includes the saved introductions, user contributions, stance changes, full original speeches, graph snapshots, and check revisions. Earlier sessions include the records that were saved at the time.
+## 本地开发
 
-When you choose to conclude, the moderator saves an **Action report (HTML)** draft for your review. You can request revisions or confirm it in chat. The action report includes brief evidence entries. Keep both downloaded HTML files together under their original names to follow those entries to the full speech or check in the archive.
+插件源码位于仓库的 `dsh-roundtable-sidebar` 目录，界面多语言文本位于 `locale` 目录，前端组件位于 `src/client` 目录。
 
-The latest graph downloads as a white-background **SVG** for slides. **Graph history (JSON)** contains all saved graph snapshots and archive references to related guest speeches.
+```sh
+npm run build
+npm run check:client
+npm test
+```
 
-## Development
+如需本地打包安装测试，可在 `dsh-roundtable-sidebar` 目录下执行 `npm pack`，再通过 `dsh plugin --profile <名称> add <包路径>` 安装。
 
-Run `npm test` from the source checkout with Node.js 22 or later. The plugin has no standalone UI server. To test it in DSH, run `npm pack` and install the resulting archive into a test profile using `dsh plugin --profile <profile> add <archive>`.
+## 作者与版权
 
-## License
-
-[MIT](LICENSE), including the bundled moderator Skill.
+- 开发者：**@熊言熊语**
+- 微信联系：`kaopu_bear`（欢迎添加交流使用反馈或合作建议）
+- 版权与许可：© 2026 熊言熊语，本插件及配套文档采用 [MIT 协议](LICENSE) 开源。

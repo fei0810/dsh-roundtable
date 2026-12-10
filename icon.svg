@@ -1,8 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none">
-  <circle cx="18" cy="18" r="5.25" stroke="#4d6bfe" stroke-width="1.75"/>
-  <circle cx="18" cy="8.5" r="2.25" fill="#4d6bfe"/>
-  <circle cx="27.04" cy="15.06" r="2.25" fill="#7c93ff"/>
-  <circle cx="23.58" cy="25.69" r="2.25" fill="#4d6bfe"/>
-  <circle cx="12.42" cy="25.69" r="2.25" fill="#7c93ff"/>
-  <circle cx="8.96" cy="15.06" r="2.25" fill="#4d6bfe"/>
+  <defs>
+    <linearGradient id="rt-bear-table" x1="10" y1="10" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5C7CFA" />
+      <stop offset="1" stop-color="#3B5BDB" />
+    </linearGradient>
+    <mask id="rt-bear-cutout">
+      <rect width="36" height="36" fill="white" />
+      <circle cx="18" cy="17.6" r="4.0" fill="black" />
+    </mask>
+  </defs>
+  <circle cx="9.4" cy="9.0" r="2.8" fill="#5C7CFA" />
+  <circle cx="26.6" cy="9.0" r="2.8" fill="#5C7CFA" />
+  <circle cx="18" cy="17.6" r="7.6" fill="url(#rt-bear-table)" mask="url(#rt-bear-cutout)" />
+  <circle cx="18" cy="17.6" r="1.65" fill="#5C7CFA" />
+  <circle cx="18" cy="29.1" r="2.7" fill="#F08C00" />
 </svg>

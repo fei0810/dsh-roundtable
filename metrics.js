@@ -1,0 +1,403 @@
+/**
+ * Quality & runtime telemetry metrics for `@insightpaper/dsh-roundtable-sidebar`.
+ * Pure and portable across host, SessionProjection, browser client, and eval scripts.
+ */
+
+export const EMPTY_TELEMETRY = Object.freeze({
+  boardCalls: 0,
+  boardFailures: 0,
+  pendingBoardCallIds: Object.freeze([]),
+  goalsById: Object.freeze({}),
+  interruptedGoalIds: Object.freeze([]),
+  observedSources: Object.freeze([]),
+  hasStartedRound: false,
+  pendingUserInputs: Object.freeze([]),
+})
+
+const URL_RE = /https?:\/\/(?:(?![,;]\s*https?:\/\/)[^\s<>"'`，；、。（）【】「」『』《》：])+/giu
+const DOI_RE = /\b(?:doi:\s*)?(10\.\d{4,9}\/[^\s<>"'`，；、。）\]]+)/giu
+const ARXIV_RE = /\barxiv:\s*(\d{4}\.\d{4,5}(?:v\d+)?)\b/giu
+const PMID_RE = /\bpmid:\s*(\d{4,9})\b/giu
+const PMCID_RE = /\bpmcid:\s*(pmc\d+)\b/giu
+const NCT_RE = /\b(nct\d{8})\b/giu
+const FILE_RE = /(?:file:\/\/([^\s<>"'`]+)|(?:^|[\s(])((?:\.{1,2}\/|\/)[\w.-]+\/[\w./-]*|[\w.-]+\/[\w./-]*\.(?:md|txt|json|jsonl|ya?ml|csv|tsv|pdf|html?|xml|js|mjs|cjs|ts|tsx|jsx|py|r|sh|sql|toml|ini|cfg|log|tex|bib)|[\w.-]+\/[\w./-]+(?=#L\d+))(?:#L\d+(?:-L?\d+)?)?(?=[\s),;]|$))/giu
+
+const QUOTE_SYNTAX_RE = /(?:"[^"\n]{3,}"|“[^”\n]{3,}”|「[^」\n]{3,}」|『[^』\n]{3,}』|(?:^|\n)>\s+\S)/u
+const USER_ADDRESS_RE = /(?:【你】|【You】|你(?:提到|指出|提出|问|关心|担心|反驳)|你的(?:观点|问题|反例|判断|补充|约束)|用户(?:提到|提出|指出)|you\s+(?:raised|noted|asked|pointed|argued|mentioned)|your\s+(?:point|question|counterexample|argument|constraint))/iu
+
+const LOCATABLE_UNVERIFIABLE_RE = /^(?:n\/?a|none|null|unknown|memory|model(?:\s+memory)?|common\s+(?:sense|knowledge)|general\s+knowledge|常识|模型记忆|未知|无|暂无|待补充|略)$/iu
+const DATED_CITATION_RE = /\b(?:19|20)\d{2}[a-z]?\b/u
+
+function stripTrailingPunct(raw) {
+  let out = raw.replace(/[.,;:!?。，；！？）\]]+$/u, '')
+  while (out.endsWith(')') && out.split(')').length > out.split('(').length) {
+    out = out.slice(0, -1)
+  }
+  return out
+}
+
+const PII_RE = /(?:^|[\s/(\[，；、])(s\d{4}-?\d{3}[\dx](?:\(\d{2}\))?\d{4,6}-?[\dx])(?=$|[\s/),.;:!?，；、\]])/giu
+const BIORXIV_RE = /\b(\d{4}\.\d{2}\.\d{2}\.\d{6,})(?:v\d+)?\b/gu
+
+function safeDecode(text) {
+  try {
+    return decodeURIComponent(text)
+  } catch {
+    return text
+  }
+}
+
+function addEmbeddedUrlTokens(tokens, normHost, decodedPath, decodedSearch) {
+  const pathLower = decodedPath.toLowerCase()
+  const full = `${normHost}${decodedPath}${decodedSearch}`
+  const doiMatch = /(?:^|[/:\s])(10\.\d{4,9}\/[^/\s<>"'`，；、。）\]]+)(?:\/([^/\s<>"'`，；、。）\]]+))?/iu.exec(decodedPath)
+  if (doiMatch) {
+    const seg1 = stripTrailingPunct(doiMatch[1]).replace(/\.(?:pdf|xml|html?)$/iu, '').toLowerCase()
+    tokens.add(`doi:${seg1}`)
+    if (doiMatch[2] && !/^(?:full|pdf|abstract|abs|epdf|mediaobjects)$/iu.test(doiMatch[2])) {
+      const seg2 = stripTrailingPunct(doiMatch[2]).replace(/\.(?:pdf|xml|html?)$/iu, '').toLowerCase()
+      if (seg2) tokens.add(`doi:${seg1}/${seg2}`)
+    }
+  }
+  for (const m of full.matchAll(PII_RE)) {
+    const pii = m[1].replace(/[-()]/gu, '').toLowerCase()
+    if (pii) tokens.add(`pii:${pii}`)
+  }
+  const natureMatch = /^nature\.com\/articles\/([a-z0-9][\w-]{5,}?)(?:_reference)?(?:\.pdf)?$/iu.exec(`${normHost}${pathLower}`)
+  if (natureMatch) {
+    tokens.add(`nature:${natureMatch[1].toLowerCase()}`)
+  }
+  const pmcMatch = /(?:\/articles\/|[?&]accid=)(pmc\d{4,10})\b/iu.exec(full)
+  if (pmcMatch) tokens.add(`pmcid:${pmcMatch[1].toLowerCase()}`)
+  const pmidMatch = /(?:(?:pubmed\.ncbi\.nlm\.nih\.gov|ipubmed\.cn)\/|\bmdl-|[?&]cauthor_id=)(\d{5,9})\b/iu.exec(full)
+  if (pmidMatch) tokens.add(`pmid:${pmidMatch[1]}`)
+  for (const m of full.matchAll(BIORXIV_RE)) {
+    tokens.add(`biorxiv:${m[1]}`)
+  }
+}
+
+/** Extract normalized locatable source tokens (URLs, DOIs, PIIs, PMIDs, PMCIDs, arXiv, bioRxiv, NCT, file paths). */
+export function extractSourceTokens(text) {
+  if (typeof text !== 'string' || text.trim() === '') return []
+  const tokens = new Set()
+  for (const match of text.matchAll(URL_RE)) {
+    const cleaned = stripTrailingPunct(match[0])
+    if (cleaned.length < 11) continue
+    try {
+      const url = new URL(cleaned)
+      const path = url.pathname.replace(/\/+$/u, '')
+      tokens.add(`${url.origin.toLowerCase()}${path}${url.search}`)
+      const decodedPath = safeDecode(url.pathname)
+        .replace(/\/XSLT_Related_Article_Replace_Href$/iu, '')
+        .replace(/_reference(?:\.pdf)?$/iu, '')
+        .replace(/\/+$/u, '')
+      const decodedSearch = safeDecode(url.search)
+      const normHost = url.hostname.toLowerCase().replace(/^(?:embargoed\.)?(?:www\.|m\.)/u, '')
+      if (decodedPath !== '') {
+        tokens.add(`${url.origin.toLowerCase()}${decodedPath.toLowerCase()}`)
+        tokens.add(`https://${normHost}${decodedPath.toLowerCase()}`)
+      }
+      if (normHost.endsWith('doi.org') && decodedPath.length > 2) {
+        tokens.add(`doi:${decodedPath.slice(1).toLowerCase()}`)
+      }
+      addEmbeddedUrlTokens(tokens, normHost, decodedPath, decodedSearch)
+    } catch {
+      tokens.add(cleaned.toLowerCase())
+    }
+  }
+  for (const match of text.matchAll(DOI_RE)) {
+    const id = stripTrailingPunct(match[1]).toLowerCase()
+    if (id) tokens.add(`doi:${id}`)
+  }
+  for (const match of text.matchAll(PII_RE)) {
+    const pii = match[1].replace(/[-()]/gu, '').toLowerCase()
+    if (pii) tokens.add(`pii:${pii}`)
+  }
+  for (const match of text.matchAll(BIORXIV_RE)) {
+    tokens.add(`biorxiv:${match[1]}`)
+  }
+  for (const match of text.matchAll(ARXIV_RE)) {
+    tokens.add(`arxiv:${match[1].toLowerCase()}`)
+  }
+  for (const match of text.matchAll(PMID_RE)) {
+    tokens.add(`pmid:${match[1].toLowerCase()}`)
+  }
+  for (const match of text.matchAll(PMCID_RE)) {
+    tokens.add(`pmcid:${match[1].toLowerCase()}`)
+  }
+  for (const match of text.matchAll(NCT_RE)) {
+    tokens.add(match[1].toLowerCase())
+  }
+  const withoutUrls = text.replace(URL_RE, ' ')
+  for (const match of withoutUrls.matchAll(FILE_RE)) {
+    const candidate = (match[1] || match[2] || '').replace(/#L\d+(?:-L?\d+)?$/iu, '').replace(/^\.\//u, '').trim()
+    if (candidate && !candidate.includes('://') && !/^10\.\d{4,9}\//u.test(candidate)) {
+      tokens.add(`file:${candidate.toLowerCase()}`)
+    }
+  }
+  return [...tokens]
+}
+
+function isLocatableSourceLocal(source) {
+  if (typeof source !== 'string') return false
+  const trimmed = source.trim()
+  if (trimmed === '' || LOCATABLE_UNVERIFIABLE_RE.test(trimmed)) return false
+  if (extractSourceTokens(trimmed).length > 0) return true
+  return trimmed.length >= 16 && DATED_CITATION_RE.test(trimmed)
+}
+
+export function speakerNameTokens(name) {
+  if (typeof name !== 'string') return []
+  const trimmed = name.trim()
+  if (!trimmed) return []
+  const tokens = new Set([trimmed])
+  const stripped = trimmed.replace(/\s*[（(][^）)]*[）)]\s*/gu, ' ').trim()
+  if (stripped.length >= 2) tokens.add(stripped)
+  for (const part of stripped.split(/[\s·•・,/]+/u)) {
+    if (/[\u4e00-\u9fff]/u.test(part) && part.length >= 2) tokens.add(part)
+    else if (part.length >= 3 && !/^(?:dr|prof|mr|ms|mrs|sir)$/iu.test(part)) tokens.add(part)
+  }
+  return [...tokens]
+}
+
+function mentionsAnyPriorSpeaker(bodyLower, priorStatements, currentSpeakerId) {
+  for (const prior of priorStatements) {
+    if (prior.id === currentSpeakerId) continue
+    for (const token of speakerNameTokens(prior.name)) {
+      if (bodyLower.includes(token.toLowerCase())) return true
+    }
+  }
+  return false
+}
+
+function sharesSubstring(haystack, needle, cjkLen, latinLen) {
+  if (!haystack || !needle) return false
+  const normHay = haystack.replace(/\s+/gu, ' ')
+  const normNeed = needle.replace(/\s+/gu, ' ').trim()
+  if (!normNeed) return false
+  const cjkOnly = normNeed.replace(/[^\u4e00-\u9fff]/gu, '')
+  if (cjkOnly.length >= cjkLen) {
+    const hayCjk = normHay.replace(/[^\u4e00-\u9fff]/gu, '')
+    for (let i = 0; i <= cjkOnly.length - cjkLen; i += 1) {
+      if (hayCjk.includes(cjkOnly.slice(i, i + cjkLen))) return true
+    }
+  }
+  if (normNeed.length >= latinLen) {
+    const hayLower = normHay.toLowerCase()
+    const needLower = normNeed.toLowerCase()
+    for (let i = 0; i <= needLower.length - latinLen; i += 4) {
+      const slice = needLower.slice(i, i + latinLen).trim()
+      if (slice.length >= Math.min(latinLen, 10) && hayLower.includes(slice)) return true
+    }
+  }
+  return false
+}
+
+const EN_STOPWORDS = new Set([
+  'that', 'this', 'with', 'from', 'have', 'will', 'what', 'when', 'where', 'which',
+  'about', 'there', 'their', 'they', 'would', 'could', 'should', 'into', 'than', 'then',
+  'more', 'only', 'also', 'some', 'very', 'just', 'like', 'been', 'were', 'your', 'please',
+  'round', 'model', 'user', 'point', 'think', 'agree',
+])
+
+export function addressesUserInput(combined, userInput) {
+  if (!combined || !userInput) return false
+  if (USER_ADDRESS_RE.test(combined) || sharesSubstring(combined, userInput, 4, 12)) return true
+  const normCombined = combined.replace(/(\d)×/gu, '$1x').toLowerCase()
+  const normUser = userInput.replace(/(\d)×/gu, '$1x').toLowerCase()
+  const rawTech = [...new Set((normUser.match(/[a-z0-9][a-z0-9.%+-]{1,24}/gu) || []))]
+  const techTokens = rawTech.filter(tok => /[a-z]/u.test(tok) && !EN_STOPWORDS.has(tok) && (tok.length >= 4 || /\d/u.test(tok)))
+  let matchedTech = 0
+  for (const tok of techTokens) {
+    const escaped = tok.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
+    if (new RegExp(`(?:^|[^a-z0-9_])${escaped}(?:$|[^a-z0-9_])`, 'iu').test(normCombined)) {
+      matchedTech += 1
+    }
+  }
+  if (matchedTech >= 2 || (techTokens.length === 1 && matchedTech === 1 && techTokens[0].length >= 4)) {
+    return true
+  }
+  const cjkSegments = [...new Set(userInput.split(/[^\u4e00-\u9fff]+/gu).map(s => s.trim()).filter(s => s.length >= 3))]
+  const matchedCjk = cjkSegments.filter(seg => combined.includes(seg)).length
+  return matchedCjk >= 2 || (matchedCjk >= 1 && matchedTech >= 1)
+}
+
+function quotesPriorStatement(statement, priorStatements) {
+  const combined = `${statement.body || ''}\n${statement.tldr || ''}`
+  if (QUOTE_SYNTAX_RE.test(combined)) return true
+  for (const prior of priorStatements) {
+    if (prior.id === statement.id) continue
+    if (sharesSubstring(combined, prior.body, 6, 16) || sharesSubstring(combined, prior.tldr, 6, 16)) {
+      return true
+    }
+  }
+  return false
+}
+
+function roundRate(num, den) {
+  return den > 0 ? Number((num / den).toFixed(4)) : null
+}
+
+function foldLatestFactChecks(boards) {
+  const map = new Map()
+  for (const board of boards) {
+    for (const fc of board.factChecks || []) {
+      if (!fc?.claim) continue
+      const key = typeof fc.id === 'string' && fc.id !== '' ? fc.id : fc.claim.trim()
+      const prev = map.get(key)
+      map.set(key, {
+        ...fc,
+        source: fc.source || (fc.status === 'disputed' ? '' : prev?.source || ''),
+      })
+    }
+  }
+  return [...map.values()]
+}
+
+/** Compute the 8 product/runtime quality metrics from session rounds, boards, report, and telemetry. */
+export function computeRoundtableMetrics({ rounds = [], boards = [], report = undefined, telemetry = EMPTY_TELEMETRY } = {}) {
+  const tel = telemetry || EMPTY_TELEMETRY
+  const priorOk = []
+  let eligibleStatements = 0
+  let clashedStatements = 0
+  let roundsWithUserInput = 0
+  let respondedRounds = 0
+  let totalStatements = 0
+  let routedStatements = 0
+  let fallbackStatements = 0
+  let failedStatements = 0
+  const roundTimings = []
+  const roundDurations = []
+  const speakerDurations = []
+
+  for (const round of rounds) {
+    const userInput = typeof round.context?.userInput === 'string' ? round.context.userInput.trim() : ''
+    const hasUserInput = userInput !== ''
+    if (hasUserInput) roundsWithUserInput += 1
+    let roundAddressedUser = false
+
+    const speakerTimings = []
+    for (const st of round.statements || []) {
+      totalStatements += 1
+      if (typeof st.assignedProvider === 'string' && st.assignedProvider !== '') {
+        routedStatements += 1
+      }
+      if (st.status === 'failed') {
+        failedStatements += 1
+      } else if (st.status === 'ok') {
+        if (typeof st.assignedProvider === 'string' && st.assignedProvider !== '' && st.model === '') {
+          fallbackStatements += 1
+        }
+        if (priorOk.length > 0) {
+          eligibleStatements += 1
+          const textLower = `${st.body || ''}\n${st.tldr || ''}`.toLowerCase()
+          if (mentionsAnyPriorSpeaker(textLower, priorOk, st.id) && quotesPriorStatement(st, priorOk)) {
+            clashedStatements += 1
+          }
+        }
+        if (hasUserInput && !roundAddressedUser) {
+          const combined = `${st.body || ''}\n${st.tldr || ''}`
+          if (addressesUserInput(combined, userInput)) {
+            roundAddressedUser = true
+          }
+        }
+        priorOk.push(st)
+      }
+      const spDur = typeof st.durationMs === 'number' && Number.isFinite(st.durationMs) && st.durationMs >= 0
+        ? Math.round(st.durationMs)
+        : null
+      if (spDur !== null) speakerDurations.push(spDur)
+      speakerTimings.push({ id: st.id, name: st.name, status: st.status, durationMs: spDur })
+    }
+    if (hasUserInput && roundAddressedUser) respondedRounds += 1
+
+    const roundDur = typeof round.durationMs === 'number' && Number.isFinite(round.durationMs) && round.durationMs >= 0
+      ? Math.round(round.durationMs)
+      : null
+    if (roundDur !== null) roundDurations.push(roundDur)
+    roundTimings.push({ round: round.round, durationMs: roundDur, speakers: speakerTimings })
+  }
+
+  const failures = Number.isInteger(tel.boardFailures) && tel.boardFailures >= 0 ? tel.boardFailures : 0
+  const calls = Math.max(
+    Number.isInteger(tel.boardCalls) && tel.boardCalls >= 0 ? tel.boardCalls : 0,
+    boards.length + failures,
+  )
+
+  const foldedChecks = foldLatestFactChecks(boards)
+  const verifiedList = foldedChecks.filter(fc => fc.status === 'verified')
+  const observedSet = new Set(Array.isArray(tel.observedSources) ? tel.observedSources : [])
+  const hasSearchEvidenceLog = observedSet.size > 0
+  let locatableVerified = 0
+  let searchGroundedVerified = 0
+  for (const fc of verifiedList) {
+    if (isLocatableSourceLocal(fc.source)) locatableVerified += 1
+    const tokens = extractSourceTokens(fc.source)
+    if (hasSearchEvidenceLog && tokens.some(tok => observedSet.has(tok))) {
+      searchGroundedVerified += 1
+    }
+  }
+
+  const goalsById = tel.goalsById && typeof tel.goalsById === 'object' ? tel.goalsById : {}
+  const goalsCreated = Object.keys(goalsById).length
+  const goalsInterrupted = Array.isArray(tel.interruptedGoalIds) ? tel.interruptedGoalIds.length : 0
+  const goalsCompleted = Object.values(goalsById).filter(phase => phase === 'complete').length
+
+  return {
+    clashRate: {
+      clashedStatements,
+      eligibleStatements,
+      rate: roundRate(clashedStatements, eligibleStatements),
+    },
+    userParticipationRate: {
+      roundsWithUserInput,
+      totalRounds: rounds.length,
+      hasClosingUserInput: Boolean(typeof report?.userInput === 'string' && report.userInput.trim() !== ''),
+      rate: roundRate(roundsWithUserInput, rounds.length),
+    },
+    userResponseRate: {
+      respondedRounds,
+      roundsWithUserInput,
+      rate: roundRate(respondedRounds, roundsWithUserInput),
+    },
+    boardRetryRate: {
+      failures,
+      calls,
+      rate: roundRate(failures, calls),
+    },
+    guestFallbackRate: {
+      fallbackStatements,
+      failedStatements,
+      routedStatements,
+      totalStatements,
+      rate: roundRate(fallbackStatements, totalStatements),
+    },
+    roundTiming: {
+      totalDurationMs: roundDurations.length > 0 ? roundDurations.reduce((a, b) => a + b, 0) : null,
+      avgRoundDurationMs: roundDurations.length > 0
+        ? Math.round(roundDurations.reduce((a, b) => a + b, 0) / roundDurations.length)
+        : null,
+      avgSpeakerDurationMs: speakerDurations.length > 0
+        ? Math.round(speakerDurations.reduce((a, b) => a + b, 0) / speakerDurations.length)
+        : null,
+      rounds: roundTimings,
+    },
+    factCheckCoverage: {
+      verifiedClaims: verifiedList.length,
+      totalClaims: foldedChecks.length,
+      locatableVerified,
+      searchGroundedVerified,
+      hasSearchEvidenceLog,
+      locatableRate: roundRate(locatableVerified, verifiedList.length),
+      searchGroundedRate: verifiedList.length > 0 && hasSearchEvidenceLog
+        ? roundRate(searchGroundedVerified, verifiedList.length)
+        : null,
+    },
+    goalInterruptionRate: {
+      goalsInterrupted,
+      goalsCompleted,
+      goalsCreated,
+      rate: roundRate(goalsInterrupted, goalsCreated),
+    },
+  }
+}

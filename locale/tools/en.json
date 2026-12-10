@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Roundtable Sidebar Tools",
-    "description": "Provides roundtable_sidebar_round (per-guest subagent debate streaming to both left TL;DR anchor card and Right Sidebar) and roundtable_sidebar_board (syncs core contradictions, blind spots, ASCII knowledge graph, stance trajectories, and fact-checks to the Right Sidebar). Supports hot-reloaded multi-model assignment via Plugins → Subagent."
+    "title": "Roundtable tools @熊言熊语",
+    "description": "Lets the roundtable moderator check available models, run panelist turns, update the sidebar overview and relationship graph, and draft closing reports."
   }
 }

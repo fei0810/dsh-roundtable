@@ -1,8 +1,8 @@
 {
   "name": "@insightpaper/dsh-roundtable-sidebar",
-  "version": "0.2.1",
-  "description": "Dual-pane roundtable workbench for DeepSeek Harness: lightweight main chat summaries paired with a live Right Sidebar board for full statements, evolving knowledge graphs, stance trajectories, and fact-checks.",
-  "author": "熊言熊语 @ InsightPaper",
+  "version": "0.8.0",
+  "description": "Moderated multi-model roundtable discussions for DeepSeek Harness, with side-by-side focus overview, full transcripts, source checks, and exportable reports.",
+  "author": "熊言熊语",
   "license": "MIT",
   "type": "module",
   "keywords": [
@@ -13,10 +13,10 @@
     "debate",
     "multi-agent",
     "research",
-    "insightpaper"
+    "bear"
   ],
   "engines": {
-    "dsh": ">=0.2.2-rc.3"
+    "dsh": ">=0.2.3-alpha.2"
   },
   "publishConfig": {
     "access": "public",
@@ -24,6 +24,7 @@
   },
   "exports": {
     ".": "./index.js",
+    "./metrics": "./metrics.js",
     "./tools": "./tools.js",
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
@@ -34,6 +35,7 @@
   },
   "files": [
     "index.js",
+    "metrics.js",
     "projection.js",
     "live.js",
     "round-lifecycle.js",
@@ -44,7 +46,8 @@
     "locale",
     "icon.svg",
     "LICENSE",
-    "README.md"
+    "README.md",
+    "README.en.md"
   ],
   "dsh": {
     "bundle": {
@@ -73,6 +76,9 @@
   },
   "homepage": "https://github.com/fei0810/dsh-roundtable#readme",
   "scripts": {
-    "test": "node --test"
+    "build": "node ./scripts/build-client.mjs",
+    "check:client": "node ./scripts/build-client.mjs --check",
+    "prepack": "node ./scripts/build-client.mjs",
+    "test": "node ./scripts/build-client.mjs && node --test"
   }
 }

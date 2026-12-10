@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "圆桌侧栏工作台工具集",
-    "description": "提供 roundtable_sidebar_round（逐位子 Agent 实时发言并同步左侧 TL;DR 锚点卡与右侧边栏）及 roundtable_sidebar_board（将核心矛盾、盲点、ASCII 演化图谱、立场漂移与事实核查写入右侧工作台）。支持在「插件 → 子智能体」热更新多模型池。"
+    "title": "圆桌讨论工具 @熊言熊语",
+    "description": "供圆桌主持人读取可用模型、按轮邀请嘉宾发言、同步侧边栏概览与观点关系图，并生成深度研究报告。"
   }
 }

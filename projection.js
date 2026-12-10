@@ -1,16 +1,394 @@
 /**
  * Shared SessionProjection definition for `@insightpaper/dsh-roundtable-sidebar`.
- * Strictly validates `tool/result` round and board records (preventing corrupt
+ * Strictly validates `tool/result` round, board, and report records (preventing corrupt
  * persisted cache hydration from crashing UI), derives the panelist roster cleanly
- * from surviving rounds (with fallback/failure attribution), and preserves
- * structured graph, axis, and fact-check history.
+ * from surviving rounds (with fallback/failure attribution and grounding dossiers),
+ * folds runtime telemetry (`board` retries, Goal interruptions, search evidence),
+ * and exposes computed quality metrics.
  */
+import { EMPTY_TELEMETRY, computeRoundtableMetrics, extractSourceTokens } from './metrics.js'
 
 export const PROJECTION_KEY = 'insightpaperRoundtableSidebar'
 export const ROUND_META_KIND = 'insightpaper-roundtable-sidebar/round'
 export const REPORT_META_KIND = 'insightpaper-roundtable-sidebar/report'
-export const REPORT_SECTIONS = ['recommendation', 'actions', 'agreements', 'disagreements', 'validation']
+export const QUESTION_TYPES = ['explore', 'execute']
+export const EXECUTE_REPORT_SECTIONS = ['recommendation', 'actions', 'risks', 'conditions', 'agreements', 'disagreements', 'validation']
+export const EXPLORE_REPORT_SECTIONS = ['agreements', 'mechanisms', 'discriminators', 'openQuestions']
+export const REPORT_SECTIONS = EXECUTE_REPORT_SECTIONS
 export const BOARD_META_KIND = 'insightpaper-roundtable-sidebar/board'
+
+export const CRUX_STATUSES = Object.freeze(['open', 'converging', 'settled', 'dropped'])
+export const POSITION_MOVES = Object.freeze(['new', 'held', 'shifted', 'conceded'])
+export const EFFECT_KINDS = Object.freeze(['raise', 'push', 'oppose', 'concede', 'settle', 'premise'])
+export const MAX_PATCH_CRUXES = 6
+export const MAX_ACTIVE_CRUXES = 4
+export const DUPLICATE_SIMILARITY = 0.6
+export const SIMILAR_SIMILARITY = 0.3
+export const USER_ID = 'user'
+
+const MAX_OBSERVED_SOURCES = 1000
+const CRUX_ID_RE = /^[a-z][a-z0-9-]{1,47}$/u
+const ROUND_PREFIX_RE = /^fc-r\d+-/u
+
+const textLen = s => Array.from(s).length
+const isCruxActive = status => status === 'open' || status === 'converging'
+
+/** `fc-r3-endmotif-mds` → `endmotif-mds`; other ids are kept as they are. */
+export function normalizeCheckId(id) {
+  return typeof id === 'string' ? id.trim().replace(ROUND_PREFIX_RE, '') : ''
+}
+
+/** Character-bigram Jaccard similarity; works for Chinese and English without a tokenizer. */
+export function textSimilarity(a, b) {
+  const grams = (text) => {
+    const chars = Array.from(String(text || '').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, ''))
+    const set = new Set()
+    for (let i = 0; i < chars.length - 1; i += 1) set.add(chars[i] + chars[i + 1])
+    if (chars.length === 1) set.add(chars[0])
+    return set
+  }
+  const ga = grams(a)
+  const gb = grams(b)
+  if (ga.size === 0 || gb.size === 0) return 0
+  let inter = 0
+  for (const g of ga) if (gb.has(g)) inter += 1
+  return inter / (ga.size + gb.size - inter)
+}
+
+function transitionAllowed(prev, next, reopenReason) {
+  if (!prev || prev === next || next === 'dropped') return true
+  if (prev === 'open') return next === 'converging' || next === 'settled'
+  if (prev === 'converging') return next === 'open' || next === 'settled'
+  if (prev === 'settled') return next === 'open' && typeof reopenReason === 'string' && reopenReason.trim() !== ''
+  if (prev === 'dropped') return next === 'open'
+  return false
+}
+
+function mergeCrux(prev, patch) {
+  if (!prev) return { ...patch, positions: [...(patch.positions || [])] }
+  const positions = new Map((prev.positions || []).map(p => [p.speakerId, p]))
+  for (const p of patch.positions || []) positions.set(p.speakerId, p)
+  const evidence = patch.evidence !== undefined
+    ? [...new Set([...(prev.evidence || []), ...patch.evidence])]
+    : (prev.evidence ? [...prev.evidence] : undefined)
+  return {
+    ...prev,
+    ...Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined)),
+    ...evidence !== undefined ? { evidence } : {},
+    positions: [...positions.values()],
+  }
+}
+
+/**
+ * Validate one board call's `{ cruxes, effects }` against the ledger built so far.
+ * ctx: { round, ledger: Map<id, crux>, panelIds: Set, refs: Set (refs saved this round), checkIds: Set (normalized) }
+ * Returns { ok, errors: string[], cruxes, effects } where cruxes/effects are normalized patches.
+ */
+export function validateCruxPatch(raw, ctx) {
+  const errors = []
+  const fail = msg => { errors.push(msg) }
+  if (!isRecord(raw)) return { ok: false, errors: ['Provide an object with "cruxes" and "effects".'], cruxes: [], effects: [] }
+  const rawCruxes = raw.cruxes === undefined ? [] : raw.cruxes
+  const rawEffects = raw.effects === undefined ? [] : raw.effects
+  const maxPatch = Number.isInteger(ctx?.maxPatchCruxes) && ctx.maxPatchCruxes >= MAX_PATCH_CRUXES ? ctx.maxPatchCruxes : MAX_PATCH_CRUXES
+  if (!Array.isArray(rawCruxes) || rawCruxes.length > maxPatch) fail(`"cruxes" must be an array of 0-${maxPatch} changed cruxes.`)
+  if (!Array.isArray(rawEffects)) fail('"effects" must be an array.')
+  if (errors.length) return { ok: false, errors, cruxes: [], effects: [] }
+
+  const ledger = ctx.ledger || new Map()
+  const merged = new Map(ledger)
+  const cruxes = []
+  const seenIds = new Set()
+
+  rawCruxes.forEach((c, i) => {
+    const at = `cruxes[${i}]`
+    if (!isRecord(c)) { fail(`${at} must be an object.`); return }
+    const id = typeof c.id === 'string' ? c.id.trim() : ''
+    if (!CRUX_ID_RE.test(id)) { fail(`${at}.id must be kebab-case (a-z, 0-9, -), 2-48 chars.`); return }
+    if (seenIds.has(id)) { fail(`${at}.id "${id}" appears twice in this patch.`); return }
+    seenIds.add(id)
+    const prev = ledger.get(id)
+
+    const patch = { id }
+    if (c.question !== undefined) {
+      if (typeof c.question !== 'string' || textLen(c.question.trim()) < 4 || textLen(c.question.trim()) > 60) fail(`${at}.question must be 4-60 characters.`)
+      else patch.question = c.question.trim()
+    } else if (!prev) fail(`${at}.question is required for a new crux.`)
+
+    if (!prev && patch.question) {
+      const distinctFrom = new Set(Array.isArray(c.distinctFrom) ? c.distinctFrom : [])
+      for (const other of merged.values()) {
+        if (other.status === 'dropped') continue
+        const sim = textSimilarity(patch.question, other.question)
+        if (sim >= DUPLICATE_SIMILARITY) {
+          fail(`${at} looks like existing crux "${other.id}" (similarity ${sim.toFixed(2)}); reuse that id instead of creating "${id}".`)
+        } else if (sim >= SIMILAR_SIMILARITY && !distinctFrom.has(other.id)) {
+          fail(`${at} is close to existing crux "${other.id}" (similarity ${sim.toFixed(2)}). Reuse that id, or add "distinctFrom": ["${other.id}"] if it is a genuinely different question.`)
+        }
+      }
+    }
+
+    if (c.status !== undefined && !CRUX_STATUSES.includes(c.status)) fail(`${at}.status must be one of ${CRUX_STATUSES.join(', ')}.`)
+    else if (c.status !== undefined) patch.status = c.status
+    else if (!prev) fail(`${at}.status is required for a new crux.`)
+    if (prev && patch.status && !transitionAllowed(prev.status, patch.status, c.reopenReason)) {
+      fail(`${at}: status cannot go from "${prev.status}" to "${patch.status}"${prev.status === 'settled' ? ' without reopenReason' : ''}.`)
+    }
+
+    if (c.raisedBy !== undefined) {
+      if (c.raisedBy !== USER_ID && c.raisedBy !== 'moderator' && !ctx.panelIds?.has(c.raisedBy)) fail(`${at}.raisedBy must be a panel speaker id, "user" or "moderator".`)
+      else patch.raisedBy = c.raisedBy
+    }
+
+    if (c.axis !== undefined) {
+      if (!isRecord(c.axis) || typeof c.axis.left !== 'string' || typeof c.axis.right !== 'string'
+        || !c.axis.left.trim() || !c.axis.right.trim() || textLen(c.axis.left.trim()) > 24 || textLen(c.axis.right.trim()) > 24) {
+        fail(`${at}.axis needs short "left" and "right" labels (<= 24 chars each).`)
+      } else patch.axis = { left: c.axis.left.trim(), right: c.axis.right.trim() }
+    }
+
+    for (const [key, max] of [['settleBy', 160], ['resolution', 120], ['reopenReason', 160]]) {
+      if (c[key] === undefined) continue
+      if (typeof c[key] !== 'string' || !c[key].trim() || textLen(c[key].trim()) > max) fail(`${at}.${key} must be 1-${max} characters.`)
+      else patch[key] = c[key].trim()
+    }
+
+    if (c.positions !== undefined) {
+      if (!Array.isArray(c.positions)) fail(`${at}.positions must be an array.`)
+      else {
+        patch.positions = []
+        c.positions.forEach((p, j) => {
+          const pat = `${at}.positions[${j}]`
+          if (!isRecord(p)) { fail(`${pat} must be an object.`); return }
+          if (p.speakerId !== USER_ID && !ctx.panelIds?.has(p.speakerId)) { fail(`${pat}.speakerId "${p.speakerId}" is not on the panel.`); return }
+          if (typeof p.text !== 'string' || !p.text.trim() || textLen(p.text.trim()) > 80) { fail(`${pat}.text must be 1-80 characters.`); return }
+          if (!POSITION_MOVES.includes(p.move)) { fail(`${pat}.move must be one of ${POSITION_MOVES.join(', ')}.`); return }
+          const out = { speakerId: p.speakerId, text: p.text.trim(), move: p.move, round: ctx.round }
+          if (p.position !== undefined) {
+            if (!Number.isInteger(p.position) || p.position < 0 || p.position > 100) { fail(`${pat}.position must be an integer 0-100.`); return }
+            out.position = p.position
+          }
+          patch.positions.push(out)
+        })
+      }
+    }
+
+    if (c.evidence !== undefined) {
+      if (!Array.isArray(c.evidence)) fail(`${at}.evidence must be an array of fact-check ids.`)
+      else {
+        patch.evidence = []
+        for (const e of c.evidence) {
+          const nid = normalizeCheckId(e)
+          if (!ctx.checkIds?.has(nid)) fail(`${at}.evidence "${e}" is not a saved fact-check id.`)
+          else patch.evidence.push(nid)
+        }
+      }
+    }
+
+    const after = mergeCrux(prev, patch)
+    if (after.status === 'settled' && !after.resolution) fail(`${at}: a settled crux needs "resolution".`)
+    if (isCruxActive(after.status) && !after.settleBy) fail(`${at}: an open or converging crux needs "settleBy".`)
+    if (after.positions?.some(p => p.position !== undefined) && !after.axis) fail(`${at}: positions carry coordinates but the crux has no axis.`)
+    merged.set(id, after)
+    cruxes.push(patch)
+  })
+
+  const active = [...merged.values()].filter(c => isCruxActive(c.status)).length
+  if (active > MAX_ACTIVE_CRUXES) fail(`${active} cruxes are open or converging; merge or settle some (max ${MAX_ACTIVE_CRUXES}).`)
+
+  const effects = []
+  if (Array.isArray(rawEffects)) {
+    rawEffects.forEach((e, i) => {
+      const at = `effects[${i}]`
+      if (!isRecord(e)) { fail(`${at} must be an object.`); return }
+      if (!ctx.refs?.has(e.ref)) { fail(`${at}.ref "${e.ref}" is not a speech saved this round.`); return }
+      const target = typeof e.crux === 'string' ? e.crux.trim() : ''
+      const okTarget = merged.has(target) || /^blind:\d+$/u.test(target)
+        || (target.startsWith('check:') && ctx.checkIds?.has(normalizeCheckId(target.slice(6))))
+      if (!okTarget) { fail(`${at}.crux "${e.crux}" is not a known crux id, blind:<n> or check:<id>.`); return }
+      if (!EFFECT_KINDS.includes(e.kind)) { fail(`${at}.kind must be one of ${EFFECT_KINDS.join(', ')}.`); return }
+      effects.push({ ref: e.ref, crux: target.startsWith('check:') ? `check:${normalizeCheckId(target.slice(6))}` : target, kind: e.kind })
+    })
+  }
+
+  return { ok: errors.length === 0, errors, cruxes, effects }
+}
+
+/**
+ * Fold validated patches, round by round, into the crux ledger.
+ * patches: [{ round, cruxes, effects }] in round order.
+ */
+export function foldLedger(patches) {
+  const cruxes = new Map()
+  const roundDiffs = []
+  const effectsByRound = new Map()
+  for (const { round, cruxes: patch = [], effects = [] } of patches || []) {
+    const diff = { round, raised: [], moved: [], converged: [], settled: [], reopened: [], dropped: [] }
+    for (const p of patch) {
+      const prev = cruxes.get(p.id)
+      const next = mergeCrux(prev, p)
+      const moved = (p.positions || []).some(x => x.move === 'shifted' || x.move === 'conceded')
+      next.history = [...(prev?.history || []), { round, status: next.status, positions: (p.positions || []).map(x => ({ ...x })) }]
+      next.firstRound = prev?.firstRound ?? round
+      next.lastMovedRound = moved || !prev || prev.status !== next.status ? round : prev.lastMovedRound
+      if (!prev) diff.raised.push(p.id)
+      else if (prev.status !== next.status) {
+        const bucket = { converging: 'converged', settled: 'settled', open: 'reopened', dropped: 'dropped' }[next.status]
+        if (bucket) diff[bucket].push(p.id)
+      } else if (moved) diff.moved.push(p.id)
+      cruxes.set(p.id, next)
+    }
+    effectsByRound.set(round, effects)
+    roundDiffs.push(diff)
+  }
+  return { cruxes: [...cruxes.values()], roundDiffs, effectsByRound: Object.fromEntries(effectsByRound) }
+}
+
+export function ledgerMap(folded) {
+  return new Map((folded?.cruxes || []).map(c => [c.id, c]))
+}
+
+function cruxCodeAt(index) {
+  if (index < 26) return String.fromCharCode(65 + index)
+  return `C${index + 1}`
+}
+
+function normalizeClaimKey(text) {
+  return String(text || '').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '').trim()
+}
+
+export function deriveSessionLedger(boards) {
+  const boardList = Array.isArray(boards) ? boards : []
+  const patches = boardList.map(b => ({
+    round: b.round,
+    cruxes: Array.isArray(b.cruxes) ? b.cruxes : [],
+    effects: Array.isArray(b.effects) ? b.effects : [],
+  }))
+  const base = foldLedger(patches)
+  const codedCruxes = base.cruxes.map((crux, idx) => ({
+    ...crux,
+    code: cruxCodeAt(idx),
+  }))
+  const cruxById = new Map(codedCruxes.map(c => [c.id, c]))
+
+  const evidenceEntries = []
+  const byNormId = new Map()
+  const newEvidenceByRound = new Map()
+
+  for (const b of boardList) {
+    const newKeys = []
+    ;(b.factChecks || []).forEach((fc, idx) => {
+      if (!fc || typeof fc.claim !== 'string' || fc.claim.trim() === '') return
+      const normId = normalizeCheckId(fc.id || '')
+      const claimKey = normalizeClaimKey(fc.claim)
+      const anchor = `check-r${b.round}-${idx + 1}`
+      let existing = normId !== '' ? byNormId.get(normId) : undefined
+      if (!existing) {
+        existing = evidenceEntries.find((item) => {
+          if (normId !== '' && item.id !== '' && item.id !== normId) return false
+          return normalizeClaimKey(item.claim) === claimKey || textSimilarity(item.claim, fc.claim) >= 0.72
+        })
+      }
+      if (!existing) {
+        const key = normId !== '' ? normId : anchor
+        const entry = {
+          id: normId,
+          key,
+          claim: fc.claim.trim(),
+          status: fc.status || 'unverified',
+          note: fc.note || '',
+          source: fc.source || '',
+          firstRound: b.round,
+          latestRound: b.round,
+          rounds: [b.round],
+          anchor,
+          history: [{ round: b.round, status: fc.status || 'unverified', note: fc.note || '', source: fc.source || '', anchor }],
+          cruxIds: [],
+          citedBy: [],
+        }
+        evidenceEntries.push(entry)
+        if (normId !== '') byNormId.set(normId, entry)
+        newKeys.push(key)
+      } else {
+        if (!existing.id && normId !== '') {
+          existing.id = normId
+          existing.key = normId
+          byNormId.set(normId, existing)
+        }
+        if (!existing.rounds.includes(b.round)) existing.rounds.push(b.round)
+        const lastHist = existing.history.at(-1)
+        if (!lastHist || lastHist.round !== b.round || lastHist.status !== fc.status) {
+          existing.history.push({ round: b.round, status: fc.status || 'unverified', note: fc.note || '', source: fc.source || '', anchor })
+        }
+        existing.claim = fc.claim.trim() || existing.claim
+        existing.status = fc.status || existing.status
+        if (fc.note) existing.note = fc.note
+        if (fc.source) existing.source = fc.source
+        else if (fc.status === 'disputed') existing.source = ''
+        existing.latestRound = b.round
+        existing.anchor = anchor
+      }
+    })
+    newEvidenceByRound.set(b.round, newKeys)
+  }
+
+  for (const crux of codedCruxes) {
+    for (const evId of crux.evidence || []) {
+      const nid = normalizeCheckId(evId)
+      const target = byNormId.get(nid) || evidenceEntries.find(e => e.key === nid || e.anchor === evId)
+      if (target && !target.cruxIds.includes(crux.id)) {
+        target.cruxIds.push(crux.id)
+      }
+    }
+  }
+
+  for (const b of boardList) {
+    for (const ef of b.effects || []) {
+      if (!ef || typeof ef.crux !== 'string' || !ef.crux.startsWith('check:')) continue
+      const nid = normalizeCheckId(ef.crux.slice(6))
+      const target = byNormId.get(nid) || evidenceEntries.find(e => e.key === nid || e.anchor === ef.crux.slice(6))
+      if (target && ef.ref && !target.citedBy.includes(ef.ref)) {
+        target.citedBy.push(ef.ref)
+      }
+    }
+  }
+
+  for (const ev of evidenceEntries) {
+    ev.cruxCodes = ev.cruxIds.map(id => cruxById.get(id)?.code).filter(Boolean)
+  }
+
+  const evidenceRank = (ev) => {
+    const verified = ev.status === 'verified'
+    if (!verified && ev.cruxIds.length === 0) return 0
+    if (!verified) return 1
+    return 2
+  }
+  const sortedEvidence = [...evidenceEntries].sort((a, b) => {
+    const rDiff = evidenceRank(a) - evidenceRank(b)
+    if (rDiff !== 0) return rDiff
+    return (b.latestRound - a.latestRound) || (a.firstRound - b.firstRound)
+  })
+
+  const latestBoard = boardList.at(-1)
+  const blindSpots = latestBoard && Array.isArray(latestBoard.blindSpots)
+    ? latestBoard.blindSpots
+      .filter(bs => typeof bs === 'string' && bs.trim() !== '')
+      .map((text, idx) => ({ index: idx + 1, id: `blind:${idx + 1}`, text: text.trim(), round: latestBoard.round }))
+    : []
+
+  const roundDiffs = base.roundDiffs.map(d => ({
+    ...d,
+    newEvidence: newEvidenceByRound.get(d.round) || [],
+  }))
+
+  return {
+    cruxes: codedCruxes,
+    evidence: sortedEvidence,
+    blindSpots,
+    roundDiffs,
+    effectsByRound: base.effectsByRound,
+  }
+}
 
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -32,6 +410,7 @@ function isStatementRecord(s) {
     && typeof s.model === 'string'
     && typeof s.assignedProvider === 'string'
     && typeof s.assignedModel === 'string'
+    && (s.durationMs === undefined || (typeof s.durationMs === 'number' && Number.isFinite(s.durationMs) && s.durationMs >= 0))
 }
 
 function isStanceRecord(s) {
@@ -79,8 +458,8 @@ export function renderAsciiGraph(nodes, edges) {
   const identify = ({ node, index }) => `[${String(index).padStart(2, '0')}] ${graphLabel(node.label)}`
 
   function visit(entry, prefix) {
-    const { node, edges } = entry
-    expanded.add(node.id)
+    const { edges } = entry
+    expanded.add(entry.node.id)
     edges.forEach((edge, index) => {
       const last = index === edges.length - 1
       const target = outgoing.get(edge.to)
@@ -113,17 +492,80 @@ export function renderAsciiGraph(nodes, edges) {
   return lines.join('\n')
 }
 
+const CONTROL_ACK_RE = /^(?:(?:继续|好的?|可以|行|同意|确认|开始|下一轮|按建议继续|没问题|收到|继续下一轮|直接生成报告|按主持人提议继续(?:（推荐）|\s*\(Recommended\))?|批准多轮计划并自动推进|确认阵容(?:并开始)?|结束讨论并生成报告|确认(?:报告|定稿)?|(?:好的?|可以|行|同意|收到|没问题)[，,、\s]*(?:继续(?:下一轮)?|按(?:建议|提议|方案)\s*\d*\s*继续|开始吧?|就这样)|ok|okay|yes|yep|sure|continue|proceed|go\s+ahead|approved?|looks?\s+good(?:\s*,?\s*continue)?|sounds?\s+good))[。！!.\s]*$/iu
+
+function extractBlockTexts(content) {
+  if (typeof content === 'string') {
+    const trimmed = content.trim()
+    return trimmed === '' ? [] : [trimmed]
+  }
+  if (!Array.isArray(content)) return []
+  const parts = []
+  let hasTypedBlock = false
+  for (const item of content) {
+    if (typeof item === 'string') {
+      const trimmed = item.trim()
+      if (trimmed !== '') parts.push(trimmed)
+    } else if (isRecord(item) && item.type === 'text' && typeof item.text === 'string') {
+      hasTypedBlock = true
+      const trimmed = item.text.trim()
+      if (trimmed !== '') parts.push(trimmed)
+    } else if (isRecord(item) && item.content !== undefined) {
+      parts.push(...extractBlockTexts(item.content))
+    }
+  }
+  if (parts.length === 0) return []
+  return hasTypedBlock ? [parts.join('\n\n').trim()] : parts
+}
+
+function isSubstantiveHumanText(text) {
+  if (typeof text !== 'string') return false
+  const trimmed = text.trim()
+  if (trimmed === '') return false
+  if (/^(?:<goal_round>|<system-reminder>|Agent lead sent a message:)/iu.test(trimmed)) return false
+  if (CONTROL_ACK_RE.test(trimmed)) return false
+  return true
+}
+
+/** Extract substantive human-authored text blocks from DSH user/message or inbox/spliced events. */
+export function extractHumanMessageTexts(event) {
+  if (!isRecord(event)) return []
+  const data = isRecord(event.data) ? event.data : event
+  const texts = []
+  if (event.type === 'user/message') {
+    const src = data.source ?? event.source
+    if (!isRecord(src) || src.kind !== 'user') return []
+    const payload = data.content ?? (isRecord(data.message) ? data.message.content : undefined) ?? event.content
+    texts.push(...extractBlockTexts(payload))
+  } else if (event.type === 'agent/inbox/spliced') {
+    if (Array.isArray(data.inserted)) {
+      for (const item of data.inserted) {
+        if (typeof item === 'string') texts.push(item.trim())
+        else if (isRecord(item)) texts.push(...extractBlockTexts(item.content ?? item.text ?? item.message?.content))
+      }
+    }
+    const direct = data.content ?? event.content
+    if (direct !== undefined) texts.push(...extractBlockTexts(direct))
+  }
+  return [...new Set(texts.map(t => t.trim()).filter(isSubstantiveHumanText))]
+}
+
 export function isRoundMeta(meta) {
   return isRecord(meta)
     && meta.kind === ROUND_META_KIND
     && Number.isInteger(meta.round) && meta.round >= 1
+    && (meta.questionType === undefined || QUESTION_TYPES.includes(meta.questionType))
+    && (meta.lengthGuidance === undefined || typeof meta.lengthGuidance === 'string')
+    && (meta.durationMs === undefined || (typeof meta.durationMs === 'number' && Number.isFinite(meta.durationMs) && meta.durationMs >= 0))
     && typeof meta.mode === 'string'
     && typeof meta.topic === 'string'
     && typeof meta.question === 'string'
     && (meta.context === undefined || (isRecord(meta.context)
       && ['userInput', 'direction', 'rosterDecision'].every(key => typeof meta.context[key] === 'string')))
     && (meta.panel === undefined || (Array.isArray(meta.panel) && meta.panel.every(seat =>
-      isRecord(seat) && ['id', 'name', 'stance', 'introduction'].every(key => typeof seat[key] === 'string'))))
+      isRecord(seat)
+      && ['id', 'name', 'stance', 'introduction'].every(key => typeof seat[key] === 'string')
+      && (seat.dossier === undefined || typeof seat.dossier === 'string'))))
     && Array.isArray(meta.statements)
     && meta.statements.every(isStatementRecord)
 }
@@ -141,24 +583,131 @@ export function isBoardMeta(meta) {
     && (meta.factChecks === undefined || (Array.isArray(meta.factChecks) && meta.factChecks.every(isFactCheckRecord)))
     && (meta.graphNodes === undefined || (Array.isArray(meta.graphNodes) && meta.graphNodes.every(isGraphNodeRecord)))
     && (meta.graphEdges === undefined || (Array.isArray(meta.graphEdges) && meta.graphEdges.every(isGraphEdgeRecord)))
+    && (meta.unresolvedEdges === undefined || (Array.isArray(meta.unresolvedEdges) && meta.unresolvedEdges.every(isGraphEdgeRecord)))
+    && (meta.warnings === undefined || (Array.isArray(meta.warnings) && meta.warnings.every(x => typeof x === 'string')))
+    && (meta.cruxes === undefined || (Array.isArray(meta.cruxes) && meta.cruxes.every(c => isRecord(c) && typeof c.id === 'string')))
+    && (meta.effects === undefined || (Array.isArray(meta.effects) && meta.effects.every(e => isRecord(e) && typeof e.ref === 'string' && typeof e.crux === 'string' && typeof e.kind === 'string')))
 }
 
 export function isReportMeta(meta) {
-  return isRecord(meta) && meta.kind === REPORT_META_KIND
-    && Number.isInteger(meta.round) && meta.round >= 1
-    && ['draft', 'confirmed'].includes(meta.status)
-    && typeof meta.userInput === 'string'
-    && Array.isArray(meta.graphNodeIds) && meta.graphNodeIds.every(id => typeof id === 'string')
-    && isRecord(meta.sections) && REPORT_SECTIONS.every(key => Array.isArray(meta.sections[key])
-      && meta.sections[key].every(item => isRecord(item) && typeof item.text === 'string'
-        && Array.isArray(item.refs) && item.refs.every(ref => typeof ref === 'string')))
+  if (!isRecord(meta) || meta.kind !== REPORT_META_KIND) return false
+  if (!Number.isInteger(meta.round) || meta.round < 1) return false
+  if (!['draft', 'confirmed'].includes(meta.status)) return false
+  if (meta.questionType !== undefined && !QUESTION_TYPES.includes(meta.questionType)) return false
+  if (typeof meta.userInput !== 'string') return false
+  if (meta.deepMarkdown !== undefined && typeof meta.deepMarkdown !== 'string') return false
+  if (meta.authors !== undefined && (!Array.isArray(meta.authors) || !meta.authors.every(a =>
+    isRecord(a)
+    && ['id', 'name', 'role', 'model', 'dossier'].every(k => typeof a[k] === 'string')
+    && ['panelist', 'user', 'moderator'].includes(a.kind)))) return false
+  if (!Array.isArray(meta.graphNodeIds) || !meta.graphNodeIds.every(id => typeof id === 'string')) return false
+  if (!isRecord(meta.sections)) return false
+  const allowedKeys = meta.questionType === 'explore' ? EXPLORE_REPORT_SECTIONS : EXECUTE_REPORT_SECTIONS
+  const requiredKeys = meta.questionType === 'explore' ? ['mechanisms', 'discriminators'] : ['recommendation', 'actions']
+  const isSectionItems = items => Array.isArray(items)
+    && items.every(item => isRecord(item) && typeof item.text === 'string'
+      && Array.isArray(item.refs) && item.refs.every(ref => typeof ref === 'string'))
+  if (!requiredKeys.every(key => isSectionItems(meta.sections[key]))) return false
+  return Object.entries(meta.sections).every(([key, items]) => {
+    if (allowedKeys.includes(key)) return isSectionItems(items)
+    return Array.isArray(items) && items.length === 0
+  })
 }
+
+function normalizeTelemetry(raw) {
+  if (!isRecord(raw)) {
+    return {
+      boardCalls: 0,
+      boardFailures: 0,
+      pendingBoardCallIds: [],
+      goalsById: {},
+      interruptedGoalIds: [],
+      observedSources: [],
+      hasStartedRound: false,
+      pendingUserInputs: [],
+    }
+  }
+  const boardCalls = Number.isInteger(raw.boardCalls) && raw.boardCalls >= 0 ? raw.boardCalls : 0
+  const boardFailures = Number.isInteger(raw.boardFailures) && raw.boardFailures >= 0 ? raw.boardFailures : 0
+  const pendingBoardCallIds = Array.isArray(raw.pendingBoardCallIds)
+    ? [...new Set(raw.pendingBoardCallIds.filter(id => typeof id === 'string' && id !== ''))]
+    : []
+  const goalsById = {}
+  if (isRecord(raw.goalsById)) {
+    for (const [key, val] of Object.entries(raw.goalsById)) {
+      if (key && typeof val === 'string') goalsById[key] = val
+    }
+  }
+  const interruptedGoalIds = Array.isArray(raw.interruptedGoalIds)
+    ? [...new Set(raw.interruptedGoalIds.filter(id => typeof id === 'string' && id !== ''))]
+    : []
+  const observedSources = Array.isArray(raw.observedSources)
+    ? [...new Set(raw.observedSources.filter(s => typeof s === 'string' && s !== ''))].slice(-MAX_OBSERVED_SOURCES)
+    : []
+  const hasStartedRound = Boolean(raw.hasStartedRound)
+  const pendingUserInputs = Array.isArray(raw.pendingUserInputs)
+    ? [...new Set(raw.pendingUserInputs.filter(t => typeof t === 'string' && t.trim() !== '').map(t => t.trim()))].slice(-20)
+    : []
+  return {
+    boardCalls,
+    boardFailures,
+    pendingBoardCallIds,
+    goalsById,
+    interruptedGoalIds,
+    observedSources,
+    hasStartedRound,
+    pendingUserInputs,
+  }
+}
+
+function appendObservedSources(existing, payload) {
+  if (payload === undefined || payload === null) return null
+  let serialized = ''
+  try {
+    serialized = typeof payload === 'string' ? payload : JSON.stringify(payload)
+  } catch {
+    return null
+  }
+  const found = extractSourceTokens(serialized)
+  if (found.length === 0) return null
+  const currentSet = new Set(existing)
+  let added = false
+  for (const tok of found) {
+    if (!currentSet.has(tok)) {
+      currentSet.add(tok)
+      added = true
+    }
+  }
+  return added ? [...currentSet].slice(-MAX_OBSERVED_SOURCES) : null
+}
+
+function normalizeGoalProgress(raw) {
+  if (!isRecord(raw) || typeof raw.id !== 'string' || raw.id === '') return null
+  const phase = ['active', 'paused', 'blocked', 'complete'].includes(raw.phase) ? raw.phase : 'active'
+  const currentRound = Number.isInteger(raw.currentRound) && raw.currentRound >= 0 ? raw.currentRound : 0
+  const maxGoalRounds = Number.isInteger(raw.maxGoalRounds) && raw.maxGoalRounds >= 1 ? raw.maxGoalRounds : 1
+  const objective = typeof raw.objective === 'string' ? raw.objective : ''
+  return { id: raw.id, phase, currentRound, maxGoalRounds, objective }
+}
+
+export const EMPTY_LEDGER = Object.freeze({
+  cruxes: Object.freeze([]),
+  evidence: Object.freeze([]),
+  blindSpots: Object.freeze([]),
+  roundDiffs: Object.freeze([]),
+  effectsByRound: Object.freeze({}),
+})
 
 export const INITIAL_STATE = Object.freeze({
   topic: '',
+  questionType: '',
   roster: Object.freeze([]),
   rounds: Object.freeze([]),
   boards: Object.freeze([]),
+  ledger: EMPTY_LEDGER,
+  goalProgress: null,
+  telemetry: EMPTY_TELEMETRY,
+  metrics: Object.freeze(computeRoundtableMetrics({})),
 })
 
 function upsertByRound(list, item) {
@@ -169,8 +718,26 @@ function upsertByRound(list, item) {
   return next
 }
 
+function deriveQuestionType(rounds, report, fallback) {
+  for (let i = rounds.length - 1; i >= 0; i -= 1) {
+    if (QUESTION_TYPES.includes(rounds[i].questionType)) return rounds[i].questionType
+  }
+  if (report && QUESTION_TYPES.includes(report.questionType)) return report.questionType
+  return typeof fallback === 'string' && QUESTION_TYPES.includes(fallback) ? fallback : ''
+}
+
 /** Purely derive speaker roster from current rounds so round replacements never leak stale speakers or models. */
 export function deriveRoster(rounds) {
+  const panelById = new Map()
+  for (const r of rounds) {
+    for (const seat of r.panel || []) {
+      const prev = panelById.get(seat.id) || { introduction: '', dossier: '' }
+      panelById.set(seat.id, {
+        introduction: seat.introduction !== '' ? seat.introduction : prev.introduction,
+        dossier: typeof seat.dossier === 'string' && seat.dossier !== '' ? seat.dossier : prev.dossier,
+      })
+    }
+  }
   const byId = new Map()
   for (const r of rounds) {
     for (const s of r.statements || []) {
@@ -180,11 +747,14 @@ export function deriveRoster(rounds) {
         ? `${s.assignedProvider}/${s.assignedModel}`
         : (existing?.assignedRoute ?? '')
       const usedFallback = Boolean(s.status === 'ok' && s.assignedProvider !== '' && s.model === '')
+      const panelInfo = panelById.get(s.id)
       byId.set(s.id, {
         id: s.id,
         seatIndex,
         name: s.name,
         stance: s.stance,
+        introduction: panelInfo?.introduction ?? '',
+        dossier: panelInfo?.dossier ?? '',
         assignedProvider: s.assignedProvider,
         assignedModel: s.assignedModel,
         assignedRoute: planned,
@@ -207,7 +777,18 @@ function withAsciiGraph(board) {
 
 function normalizeState(raw) {
   if (!isRecord(raw)) {
-    return { topic: '', roster: [], rounds: [], boards: [] }
+    const telemetry = normalizeTelemetry(undefined)
+    return {
+      topic: '',
+      questionType: '',
+      roster: [],
+      rounds: [],
+      boards: [],
+      ledger: deriveSessionLedger([]),
+      goalProgress: null,
+      telemetry,
+      metrics: computeRoundtableMetrics({ telemetry }),
+    }
   }
   const rounds = Array.isArray(raw.rounds)
     ? raw.rounds.filter(isRoundMeta).map(r => ({
@@ -243,17 +824,49 @@ function normalizeState(raw) {
       })),
       stances: cloneList(b.stances),
       factChecks: cloneList(b.factChecks),
+      ...Array.isArray(b.cruxes) && b.cruxes.length > 0 ? {
+        cruxes: b.cruxes.map(c => ({
+          ...c,
+          ...Array.isArray(c.positions) ? { positions: cloneList(c.positions) } : {},
+          ...Array.isArray(c.evidence) ? { evidence: [...c.evidence] } : {},
+          ...Array.isArray(c.distinctFrom) ? { distinctFrom: [...c.distinctFrom] } : {},
+        })),
+      } : {},
+      ...Array.isArray(b.effects) && b.effects.length > 0 ? { effects: cloneList(b.effects) } : {},
+      ...Array.isArray(b.unresolvedEdges) && b.unresolvedEdges.length > 0 ? {
+        unresolvedEdges: b.unresolvedEdges.map(item => ({
+          ...item,
+          ...Array.isArray(item.unresolvedEndpoints) ? { unresolvedEndpoints: cloneList(item.unresolvedEndpoints) } : {},
+        })),
+      } : {},
+      ...Array.isArray(b.warnings) && b.warnings.length > 0 ? { warnings: [...b.warnings] } : {},
     })).map(withAsciiGraph)
     : []
   boards.sort((a, b) => Number(a.round) - Number(b.round))
 
+  const validReport = isReportMeta(raw.report)
+    && raw.report.round === rounds.at(-1)?.round
+    && raw.report.round === boards.at(-1)?.round
+    ? raw.report
+    : undefined
+
+  const telemetry = normalizeTelemetry(raw.telemetry)
+  const goalProgress = normalizeGoalProgress(raw.goalProgress)
+  const questionType = deriveQuestionType(rounds, validReport, raw.questionType)
+  const metrics = computeRoundtableMetrics({ rounds, boards, report: validReport, telemetry })
+  const ledger = deriveSessionLedger(boards)
+
   return {
     topic: typeof raw.topic === 'string' ? raw.topic : '',
+    questionType,
     roster: deriveRoster(rounds),
     rounds,
     boards,
-    ...isReportMeta(raw.report) && raw.report.round === rounds.at(-1)?.round
-      && raw.report.round === boards.at(-1)?.round ? { report: raw.report } : {},
+    ledger,
+    goalProgress,
+    telemetry,
+    metrics,
+    ...validReport ? { report: validReport } : {},
   }
 }
 
@@ -262,11 +875,23 @@ const stateSchema = {
     if (!isRecord(value) || typeof value.topic !== 'string' || !Array.isArray(value.rounds) || !value.rounds.every(isRoundMeta)) {
       throw new Error('roundtable-sidebar: invalid projection state')
     }
+    if (value.questionType !== undefined && value.questionType !== '' && !QUESTION_TYPES.includes(value.questionType)) {
+      throw new Error('roundtable-sidebar: invalid projection questionType')
+    }
     if (value.boards !== undefined && (!Array.isArray(value.boards) || !value.boards.every(isBoardMeta))) {
       throw new Error('roundtable-sidebar: invalid projection boards')
     }
+    if (value.ledger !== undefined && !isRecord(value.ledger)) {
+      throw new Error('roundtable-sidebar: invalid projection ledger')
+    }
     if (value.report !== undefined && !isReportMeta(value.report)) {
       throw new Error('roundtable-sidebar: invalid projection report')
+    }
+    if (value.goalProgress !== undefined && value.goalProgress !== null && !isRecord(value.goalProgress)) {
+      throw new Error('roundtable-sidebar: invalid projection goalProgress')
+    }
+    if (value.telemetry !== undefined && !isRecord(value.telemetry)) {
+      throw new Error('roundtable-sidebar: invalid projection telemetry')
     }
     return normalizeState(value)
   },
@@ -274,37 +899,229 @@ const stateSchema = {
 
 export const projectionDefinition = {
   key: PROJECTION_KEY,
-  stateVersion: 1,
+  stateVersion: 2,
   stateSchema,
   init: () => INITIAL_STATE,
   apply(state, event) {
-    if (event?.type !== 'tool/result') return state
-    const meta = event.data?.meta
-    if (isRoundMeta(meta)) {
+    if (!event) return state
+
+    if (event.type === 'tool/call') {
+      const toolName = event.data?.name ?? event.name
+      const callId = typeof (event.data?.callId ?? event.callId) === 'string' ? (event.data?.callId ?? event.callId) : ''
       const base = normalizeState(state)
+      if (toolName === 'roundtable_sidebar_board') {
+        const nextPending = callId && !base.telemetry.pendingBoardCallIds.includes(callId)
+          ? [...base.telemetry.pendingBoardCallIds, callId]
+          : base.telemetry.pendingBoardCallIds
+        const telemetry = {
+          ...base.telemetry,
+          boardCalls: base.telemetry.boardCalls + 1,
+          pendingBoardCallIds: nextPending,
+        }
+        return {
+          ...base,
+          telemetry,
+          metrics: computeRoundtableMetrics({ ...base, telemetry }),
+        }
+      }
+      if (typeof toolName === 'string' && !toolName.startsWith('roundtable_sidebar_')) {
+        const nextSources = appendObservedSources(base.telemetry.observedSources, event.data?.args ?? event.data?.input)
+        if (nextSources !== null) {
+          const telemetry = { ...base.telemetry, observedSources: nextSources }
+          return {
+            ...base,
+            telemetry,
+            metrics: computeRoundtableMetrics({ ...base, telemetry }),
+          }
+        }
+      }
+      return state
+    }
+
+    if (event.type === 'user/message' || event.type === 'agent/inbox/spliced') {
+      const base = normalizeState(state)
+      const src = event.data?.source ?? event.source
+      let nextGoalProgress = base.goalProgress
+      if (event.type === 'user/message' && isRecord(src) && src.kind === 'goal' && Number.isInteger(src.round) && src.round >= 1) {
+        if (base.goalProgress && (!src.goalId || base.goalProgress.id === src.goalId) && base.goalProgress.currentRound !== src.round) {
+          nextGoalProgress = { ...base.goalProgress, currentRound: src.round }
+        }
+      }
+      let nextPendingInputs = base.telemetry.pendingUserInputs
+      if (base.rounds.length > 0 || base.telemetry.hasStartedRound) {
+        const extracted = extractHumanMessageTexts(event)
+        const latestUsed = base.rounds.at(-1)?.context?.userInput ?? ''
+        const additions = extracted.filter(text => !nextPendingInputs.includes(text) && !latestUsed.includes(text))
+        if (additions.length > 0) {
+          nextPendingInputs = [...nextPendingInputs, ...additions].slice(-20)
+        }
+      }
+      if (nextGoalProgress === base.goalProgress && nextPendingInputs === base.telemetry.pendingUserInputs) return state
+      const telemetry = nextPendingInputs === base.telemetry.pendingUserInputs
+        ? base.telemetry
+        : { ...base.telemetry, pendingUserInputs: nextPendingInputs }
+      return {
+        ...base,
+        goalProgress: nextGoalProgress,
+        telemetry,
+        metrics: nextPendingInputs === base.telemetry.pendingUserInputs ? base.metrics : computeRoundtableMetrics({ ...base, telemetry }),
+      }
+    }
+
+    if (event.type === 'goal/change') {
+      const change = event.data
+      if (!isRecord(change) || change.kind !== 'goal/change') return state
+      const base = normalizeState(state)
+      const goalsById = { ...base.telemetry.goalsById }
+      const interrupted = new Set(base.telemetry.interruptedGoalIds)
+      let changed = false
+      let nextGoalProgress = base.goalProgress
+      if (change.operation === 'clear' && isRecord(change.cleared) && typeof change.cleared.id === 'string') {
+        const gid = change.cleared.id
+        if (goalsById[gid] && goalsById[gid] !== 'complete') {
+          goalsById[gid] = 'cleared'
+          interrupted.add(gid)
+          changed = true
+        }
+        nextGoalProgress = null
+      } else if (isRecord(change.goal) && typeof change.goal.id === 'string') {
+        const gid = change.goal.id
+        const phase = typeof change.goal.phase === 'string' ? change.goal.phase : 'active'
+        if (goalsById[gid] !== phase) {
+          goalsById[gid] = phase
+          changed = true
+        }
+        if ((change.operation === 'pause' || change.operation === 'block') && !interrupted.has(gid)) {
+          interrupted.add(gid)
+          changed = true
+        }
+        nextGoalProgress = normalizeGoalProgress({
+          id: gid,
+          phase,
+          currentRound: Number.isInteger(change.roundsStarted) && change.roundsStarted >= 0
+            ? change.roundsStarted
+            : (base.goalProgress?.id === gid ? base.goalProgress.currentRound : 0),
+          maxGoalRounds: Number.isInteger(change.goal.maxGoalRounds) && change.goal.maxGoalRounds >= 1
+            ? change.goal.maxGoalRounds
+            : (base.goalProgress?.maxGoalRounds ?? 1),
+          objective: typeof change.goal.objective === 'string' ? change.goal.objective : '',
+        })
+      }
+      const goalProgressChanged = JSON.stringify(nextGoalProgress) !== JSON.stringify(base.goalProgress)
+      if (!changed && !goalProgressChanged) return state
+      const telemetry = {
+        ...base.telemetry,
+        goalsById,
+        interruptedGoalIds: [...interrupted],
+      }
+      return {
+        ...base,
+        goalProgress: nextGoalProgress,
+        telemetry,
+        metrics: computeRoundtableMetrics({ ...base, telemetry }),
+      }
+    }
+
+    if (event.type !== 'tool/result') return state
+
+    const base = normalizeState(state)
+    const callId = typeof event.data?.message?.source?.callId === 'string' ? event.data.message.source.callId : ''
+    const isError = Boolean(event.data?.message?.isError)
+    const meta = event.data?.meta
+    let telemetry = base.telemetry
+    let telemetryChanged = false
+    const wasPendingBoard = callId !== '' && telemetry.pendingBoardCallIds.includes(callId)
+
+    if (wasPendingBoard) {
+      telemetryChanged = true
+      telemetry = {
+        ...telemetry,
+        pendingBoardCallIds: telemetry.pendingBoardCallIds.filter(id => id !== callId),
+        boardFailures: telemetry.boardFailures + (isError || !isBoardMeta(meta) ? 1 : 0),
+      }
+    }
+
+    if (isRoundMeta(meta)) {
       const nextRounds = upsertByRound(base.rounds, meta)
       const nextTopic = meta.topic !== '' ? meta.topic : base.topic
+      const questionType = deriveQuestionType(nextRounds, undefined, base.questionType)
+      const usedInput = typeof meta.context?.userInput === 'string' ? meta.context.userInput : ''
+      const nextPendingInputs = !isError && usedInput !== ''
+        ? telemetry.pendingUserInputs.filter(txt => !usedInput.includes(txt))
+        : telemetry.pendingUserInputs
+      const nextTelemetry = {
+        ...telemetry,
+        hasStartedRound: true,
+        pendingUserInputs: nextPendingInputs,
+      }
       return {
         topic: nextTopic,
+        questionType,
         roster: deriveRoster(nextRounds),
         rounds: nextRounds,
         boards: base.boards,
+        ledger: base.ledger,
+        goalProgress: base.goalProgress,
+        telemetry: nextTelemetry,
+        metrics: computeRoundtableMetrics({ rounds: nextRounds, boards: base.boards, telemetry: nextTelemetry }),
       }
     }
+
     if (isBoardMeta(meta)) {
-      const base = normalizeState(state)
       const nextTopic = typeof meta.topic === 'string' && meta.topic !== '' ? meta.topic : base.topic
+      const nextBoards = upsertByRound(base.boards, withAsciiGraph(meta))
+      const minCalls = nextBoards.length + telemetry.boardFailures
+      if (telemetry.boardCalls < minCalls) {
+        telemetry = { ...telemetry, boardCalls: minCalls }
+      }
       return {
         topic: nextTopic,
+        questionType: base.questionType,
         roster: base.roster,
         rounds: base.rounds,
-        boards: upsertByRound(base.boards, withAsciiGraph(meta)),
+        boards: nextBoards,
+        ledger: deriveSessionLedger(nextBoards),
+        goalProgress: base.goalProgress,
+        telemetry,
+        metrics: computeRoundtableMetrics({ rounds: base.rounds, boards: nextBoards, telemetry }),
       }
     }
+
     if (isReportMeta(meta)) {
-      const base = normalizeState(state)
       if (base.rounds.at(-1)?.round === meta.round && base.boards.at(-1)?.round === meta.round) {
-        return { ...base, report: meta }
+        const questionType = QUESTION_TYPES.includes(meta.questionType) ? meta.questionType : base.questionType
+        return {
+          ...base,
+          questionType,
+          goalProgress: base.goalProgress,
+          telemetry,
+          report: meta,
+          metrics: computeRoundtableMetrics({
+            rounds: base.rounds,
+            boards: base.boards,
+            report: meta,
+            telemetry,
+          }),
+        }
+      }
+    }
+
+    if (!wasPendingBoard && !isError) {
+      const nextSources = appendObservedSources(
+        telemetry.observedSources,
+        { content: event.data?.message?.content, meta: event.data?.meta },
+      )
+      if (nextSources !== null) {
+        telemetry = { ...telemetry, observedSources: nextSources }
+        telemetryChanged = true
+      }
+    }
+
+    if (telemetryChanged) {
+      return {
+        ...base,
+        telemetry,
+        metrics: computeRoundtableMetrics({ ...base, telemetry }),
       }
     }
     return state
