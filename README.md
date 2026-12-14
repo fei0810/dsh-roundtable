@@ -1,6 +1,6 @@
 # 圆桌讨论 @熊言熊语
 
-**简体中文** · [English](README.en.md)
+**简体中文** · [English](README.en.md) · [官方网站](https://kaopubear.top/dsh-roundtable/)
 
 在 DeepSeek Harness（DSH）中，先根据你的问题上网检索、挑出最合适的几位嘉宾，再邀请他们展开多轮讨论。对话窗口用来定方向、随时插话，侧边栏同步整理讨论重点、完整发言、出处核实和带有联合署名的深度研究报告。
 

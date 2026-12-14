@@ -1,6 +1,6 @@
 # Roundtable @熊言熊语
 
-[简体中文](README.md) · **English**
+[简体中文](README.md) · **English** · [Official website](https://kaopubear.top/dsh-roundtable/)
 
 Search the web first to recruit the right panelists for your question, then run a moderated multi-round discussion in DeepSeek Harness (DSH). Keep the chat window concise for steering and counterexamples while the sidebar organizes active focuses, full transcripts, verified sources, and a publication-grade DeepResearch report crediting all contributors.
 
