@@ -60,6 +60,7 @@ export function apply(ctx) {
               depthLimit: true,
             },
             inheritsParentContext: false,
+            continuable: true,
             prepareContinuable: () => Promise.resolve({}),
           })
           if (typeof dispose === 'function' && typeof child.effect === 'function') {

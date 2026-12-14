@@ -12,7 +12,7 @@ import { apply as applyTools, countHanChars, enforceBodyLengthBudget, guestPromp
 test('public package includes its license, preset, goal mode, and consistency invariants', () => {
   const read = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8')
   const pkg = JSON.parse(read('package.json'))
-  assert.equal(pkg.version, '0.8.0')
+  assert.equal(pkg.version, '0.8.1')
   assert.equal(pkg.engines?.dsh, '>=0.2.3-alpha.2')
   assert.equal(pkg.license, 'MIT')
   assert.deepEqual(hostInject, [])
@@ -2273,6 +2273,9 @@ test('v0.7.4 regression: internal guest provider registers silently and applies 
           subagents: {
             getProvider: () => undefined,
             registerProvider(provider) {
+              if (provider.start === undefined && provider.continuable !== true) {
+                throw new Error(`subagent provider "${provider.name}" must declare continuable or implement start (UNSUPPORTED_CAPABILITY)`)
+              }
               registered.push(provider)
               return () => { disposed = true }
             },
@@ -2291,8 +2294,12 @@ test('v0.7.4 regression: internal guest provider registers silently and applies 
   assert.deepEqual(registered.map(r => r.name), [GUEST_PROVIDER_NAME, WRITER_PROVIDER_NAME])
   assert.equal(registered[0].capabilities.agentPreset, false)
   assert.equal(registered[0].inheritsParentContext, false)
+  assert.equal(registered[0].continuable, true)
+  assert.equal(typeof registered[0].prepareContinuable, 'function')
   assert.equal(registered[1].capabilities.agentPreset, false)
   assert.equal(registered[1].inheritsParentContext, false)
+  assert.equal(registered[1].continuable, true)
+  assert.equal(typeof registered[1].prepareContinuable, 'function')
   assert.equal(typeof createdHandler, 'function')
 
   const calls = []

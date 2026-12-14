@@ -21,23 +21,34 @@
 - **对话窗口只看结论与追问，长内容放进侧边栏**：对话窗口保持干净清爽，只展示进度卡片、本轮小结和追问选择；完整发言、焦点变化、出处核查与结论报告全部沉淀在侧边栏。
 - **收官生成资料丰富的深度研究报告，并列出参会嘉宾**：最后产出的不再只是几条零散对话摘要，而是一篇按研究逻辑组织的完整研究报告——列出参与讨论的嘉宾（及所代表背景与模型）作为联合署名，包含总体判断、核心分歧深入分析、多维对比表格与编号参考文献；报告里的每条结论也都可以一键点回对应轮次的嘉宾原话。
 
-## 安装与上手
+## 安装与上手（普通用户直接使用）
 
-本插件适用于 DSH 0.2.3-alpha.2 及以上版本。
+> 本插件已发布到 npm 公开源（`@insightpaper/dsh-roundtable-sidebar`），**日常使用不需要下载本仓库代码，也不需要配置本地开发环境**。支持 DSH `0.2.3-alpha.2` 及 `0.3.0-rc.1` 及以上版本。
 
-- 桌面端安装（运行后请重启 DSH 桌面端）：
+### 方式 A：通过终端一行命令从 npm 安装（推荐）
+
+安装到 **DSH 桌面端**：
 
 ```sh
 dsh plugin --profile desktop add @insightpaper/dsh-roundtable-sidebar
 ```
 
-- 网页端配置安装：
+如果使用 **DSH 网页端**：
 
 ```sh
 dsh plugin --profile web add @insightpaper/dsh-roundtable-sidebar
 ```
 
-重启后新建会话，在模式下拉框中选择 **圆桌讨论 @熊言熊语**，在对话窗口输入你的问题即可开始。
+### 方式 B：在 DSH 桌面端插件管理界面安装
+
+1. 打开 DeepSeek Harness 桌面端，进入 **插件（插件管理）**。
+2. 在添加/安装插件入口中输入 npm 包名 `@insightpaper/dsh-roundtable-sidebar`，确认安装。
+
+### 启用与开始讨论
+
+1. 安装完成后，在插件管理中确认 **圆桌讨论 @熊言熊语** 已处于启用状态，并**重启 DSH 桌面端**。
+2. 新建会话，在输入框上方的模式下拉框中选择 **圆桌讨论 @熊言熊语**。
+3. 在对话窗口输入你想讨论的问题即可开始；后续如需升级到最新版，执行一次 `dsh plugin --profile desktop add @insightpaper/dsh-roundtable-sidebar@latest` 并重启即可。
 
 ## 两种讨论节奏
 
@@ -70,9 +81,9 @@ dsh plugin --profile web add @insightpaper/dsh-roundtable-sidebar
 
 可用模型列表由 DSH 自带的「子智能体」设置统一管理；具体要讨论的问题类型、嘉宾阵容、每轮追问方向以及多轮自动推进计划，则在每次对话里按需确认，因此不在全局插件页额外放置固定配置项。
 
-## 本地开发
+## 本地开发（仅二次修改插件源码时需要）
 
-插件源码位于仓库的 `dsh-roundtable-sidebar` 目录，界面多语言文本位于 `locale` 目录，前端组件位于 `src/client` 目录。
+如果你只是使用插件，直接按上面的 npm 方式安装即可。需要修改代码或参与开发时，可克隆本仓库在根目录构建与测试（界面多语言文本位于 `locale/`，前端组件位于 `src/client/`）：
 
 ```sh
 npm run build
@@ -80,7 +91,16 @@ npm run check:client
 npm test
 ```
 
-如需本地打包安装测试，可在 `dsh-roundtable-sidebar` 目录下执行 `npm pack`，再通过 `dsh plugin --profile <名称> add <包路径>` 安装。
+修改后如需在本地 DSH 桌面端实时调试，可用 `link:` 直连当前工作目录；如需模拟发布包安装，可执行 `npm pack` 生成 `.tgz` 后再通过 `dsh plugin --profile desktop add <包路径>` 安装：
+
+```sh
+# 方式 1：本地源码直连（改完代码重启/重载即生效）
+dsh plugin --profile desktop add link:$(pwd)
+
+# 方式 2：打包测试安装（将 <包文件名> 替换为 npm pack 输出的 .tgz 文件名）
+npm pack
+dsh plugin --profile desktop add ./<包文件名>.tgz
+```
 
 ## 作者与版权
 

@@ -1,6 +1,6 @@
 {
   "name": "@insightpaper/dsh-roundtable-sidebar",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Moderated multi-model roundtable discussions for DeepSeek Harness, with side-by-side focus overview, full transcripts, source checks, and exportable reports.",
   "author": "熊言熊语",
   "license": "MIT",

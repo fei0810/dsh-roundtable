@@ -21,23 +21,34 @@ Typical "multi-agent roundtable" prompts run one model under a few generic title
 - **Chat window for steering, sidebar for full depth**: The chat window stays uncluttered with compact progress and summary cards, while full speeches, relationship graphs, source checks, and closing reports live in the sidebar.
 - **DeepResearch reports crediting every participant**: Instead of a brief chat recap, wrap-up compiles a multi-section DeepResearch report with executive synthesis, theme-by-theme analysis, comparative evidence tables, numbered verified bibliography, and an explicit contributor list naming every participating panelist (plus your steering role). Every key takeaway links back to exact speeches and sources, and exports cleanly to standalone HTML or Markdown.
 
-## Installation & Quick Start
+## Installation & Quick Start (For Users)
 
-Requires DSH 0.2.3-alpha.2 or later.
+> Published on the public npm registry (`@insightpaper/dsh-roundtable-sidebar`). **You do not need to clone this repository or set up a local development environment just to use the plugin.** Compatible with DSH `0.2.3-alpha.2`, `0.3.0-rc.1`, and later.
 
-- Desktop profile (restart DSH Desktop after running):
+### Option A: Install from npm in one command (Recommended)
+
+For **DSH Desktop**:
 
 ```sh
 dsh plugin --profile desktop add @insightpaper/dsh-roundtable-sidebar
 ```
 
-- Web profile:
+For **DSH Web**:
 
 ```sh
 dsh plugin --profile web add @insightpaper/dsh-roundtable-sidebar
 ```
 
-After restarting, start a new session, choose **圆桌讨论 @熊言熊语** from the mode selector, and enter your question in the chat window.
+### Option B: Install inside DSH Desktop UI
+
+1. Open DeepSeek Harness Desktop and go to **Plugins**.
+2. Enter the npm package name `@insightpaper/dsh-roundtable-sidebar` in the install/add plugin field and confirm.
+
+### Enable & Start a Discussion
+
+1. Make sure **圆桌讨论 @熊言熊语** is enabled in Plugins, then **restart DSH Desktop**.
+2. Start a new session and choose **圆桌讨论 @熊言熊语** from the mode selector above the input box.
+3. Enter your question in the chat window to begin. To upgrade later, run `dsh plugin --profile desktop add @insightpaper/dsh-roundtable-sidebar@latest` and restart.
 
 ## Exploratory vs. Execution Discussions
 
@@ -70,9 +81,9 @@ Each guest turn has a 180-second timeout by default; if an assigned model times 
 
 Guest model permissions are managed centrally in DSH's Subagent settings, while question type, panelist roster, round direction, and auto-advance plans are confirmed directly inside each conversation.
 
-## Local Development
+## Local Development (Contributors Only)
 
-Browser components live in `src/client/`, and localized copy lives in `locale/`.
+Regular users can install directly from npm as shown above. If you are modifying the plugin itself, clone this repository and run build/tests from the repository root (`locale/` holds localized UI copy, and `src/client/` holds browser components):
 
 ```sh
 npm run build
@@ -80,7 +91,16 @@ npm run check:client
 npm test
 ```
 
-To test a local tarball in DSH, run `npm pack` inside `dsh-roundtable-sidebar` and install it with `dsh plugin --profile <name> add <tarball>`.
+To test local changes in DSH Desktop, either link your checkout directly or pack a tarball:
+
+```sh
+# Option 1: Link workspace checkout for rapid iteration
+dsh plugin --profile desktop add link:$(pwd)
+
+# Option 2: Test the packed release tarball (replace <tarball> with the filename printed by npm pack)
+npm pack
+dsh plugin --profile desktop add ./<tarball>.tgz
+```
 
 ## Author & Copyright
 
