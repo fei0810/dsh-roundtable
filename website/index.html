@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="圆桌讨论是 DeepSeek Harness 的开源插件。邀请多位 AI 嘉宾展开讨论，随时插话、追踪观点变化，从研究报告点回嘉宾原话。">
+  <title>圆桌讨论 · 和 AI 一起，把分歧聊透</title>
+  <link rel="icon" href="assets/roundtable.svg">
+  <link rel="preload" href="assets/glass-table.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="assets/glyphs.js"></script>
+  <script defer src="assets/session.js"></script>
+  <script defer src="app.js" data-media="media/"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="mast">
+    <div class="wrap navline">
+      <a class="brand" href="#top" aria-label="圆桌讨论首页"><img src="assets/roundtable.svg" alt="" width="42" height="42">圆桌讨论</a>
+      <nav id="navigation" aria-label="主导航">
+        <a href="#replay">讨论实录</a><a href="#films">功能演示</a><a href="#faq">常见问题</a>
+        <a class="mobile-git" href="https://github.com/fei0810/dsh-roundtable" target="_blank" rel="noopener">GitHub <i data-i="ArrowUpRight"></i></a>
+      </nav>
+      <div class="navright">
+        <a class="git" href="https://github.com/fei0810/dsh-roundtable" target="_blank" rel="noopener"><i data-i="GithubLogo"></i>GitHub</a>
+        <button class="btn nav-install" data-install>安装插件<i data-i="ArrowUpRight"></i></button>
+        <button class="menu circle" aria-label="打开导航" aria-controls="navigation" aria-expanded="false"><i data-i="List"></i></button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="intro">
+        <div class="host"><img src="assets/deepseek.svg" alt="" width="25" height="25">DeepSeek Harness 插件</div>
+        <h1 id="hero-title">和 <span>AI</span> 一起，<br>把分歧<em>聊透。</em></h1>
+        <p><span>让多位 AI 嘉宾同桌讨论，</span><span>你可以随时插话。</span><br class="desktop-break"><span>看看谁改变了立场，</span><span>从研究报告点回嘉宾原话。</span></p>
+        <div class="actions">
+          <button class="btn primary" data-install>安装插件<i data-i="ArrowUpRight"></i></button>
+          <button class="btn watch" id="watch" aria-label="观看演示，18 秒"><i data-i="Play"></i>观看演示<small>0:18</small></button>
+        </div>
+      </div>
+      <div class="sculpture" role="group" aria-label="选择桌边任一玻璃球，阅读对应的 AI 嘉宾发言">
+        <img class="glass" src="assets/glass-table.webp" alt="透明蓝色圆桌，三颗玻璃球代表不同的嘉宾席位" fetchpriority="high" width="1254" height="1254">
+        <button class="orb o0" data-orb="0" aria-label="阅读评测研究员的发言"><span>评测研究员<i data-i="ArrowDown"></i></span></button>
+        <button class="orb o1" data-orb="1" aria-label="阅读统计学家的发言"><span>统计学家<i data-i="ArrowDown"></i></span></button>
+        <button class="orb o2" data-orb="2" aria-label="阅读产品经理的发言"><span>产品经理<i data-i="ArrowDown"></i></span></button>
+      </div>
+    </section>
+
+    <section class="wrap replay" id="replay" aria-labelledby="case-title">
+      <div class="case-head">
+        <div class="topic">
+          <div class="case-info"><i data-i="ChatsCircle"></i>讨论实录<span></span>3 位 AI 嘉宾 · 2 轮讨论</div>
+          <h2 id="case-title">AI 当评委，<wbr><span>顺序会影响结果吗？</span></h2>
+        </div>
+        <div class="segment phases" role="group" aria-label="选择讨论阶段">
+          <button data-phase="3" aria-pressed="false">嘉宾</button>
+          <button data-phase="0" aria-pressed="true">第一轮</button>
+          <button data-phase="1" aria-pressed="false">第二轮</button>
+          <button data-phase="2" aria-pressed="false">报告</button>
+        </div>
+      </div>
+      <div id="lineup" hidden>
+        <p class="prompt"><i data-i="UsersThree"></i>主持人先联网检索，再按议题推荐嘉宾。你可以换人，也能为不同席位指定不同模型。</p>
+        <div id="profiles"></div>
+        <p class="model-note">本场三席均使用 Kimi K3.1 Pro，发言由 AI 生成。</p>
+        <button class="link" id="begin">进入第一轮<i data-i="ArrowRight"></i></button>
+      </div>
+      <div id="talk">
+        <div class="prompt"><i data-i="ArrowElbowDownRight"></i><span id="prompt"></span></div>
+        <div class="debate">
+          <div class="seats" role="group" aria-label="选择嘉宾"></div>
+          <div class="words">
+            <div id="excerpt" aria-live="polite" aria-atomic="true"></div>
+            <button class="link" id="original">查看完整发言<i data-i="ArrowUpRight"></i></button>
+          </div>
+        </div>
+        <button id="interject" class="advance"><i data-i="ChatCircleDots"></i><span>现场插话</span><strong>如果只能多评一次，该怎么做？</strong><i data-i="ArrowRight"></i></button>
+      </div>
+      <div id="outcome" hidden>
+        <div class="prompt"><i data-i="BookOpenText"></i>报告节选，点击嘉宾姓名回看原话。</div>
+        <div id="findings"></div>
+        <button class="link" id="back-to-start"><i data-i="ArrowCounterClockwise"></i>回到第一轮</button>
+      </div>
+    </section>
+
+    <section class="wrap films" id="films" aria-labelledby="film-title">
+      <h2 id="film-title">这场讨论，你来主持。</h2>
+      <p class="lede">从一句追问到一份报告，看看圆桌讨论在 DSH 里怎么用。</p>
+      <div class="cinema">
+        <div class="chapters" role="group" aria-label="选择功能短片"></div>
+        <p class="mobile-caption" aria-live="polite"></p>
+        <figure class="screen" id="feature-screen">
+          <video id="feature-film" muted playsinline preload="none" aria-label="现场插话演示"></video>
+          <div class="controls">
+            <button id="toggle" class="circle" aria-label="播放"><i data-i="Play"></i></button>
+            <span id="elapsed">0:00</span>
+            <input id="scrub" type="range" min="0" max="14" value="0" step="0.01" aria-label="视频播放进度">
+            <span id="length">0:14</span>
+            <button id="expand" class="circle" aria-label="放大观看"><i data-i="ArrowsOutSimple"></i></button>
+          </div>
+          <p class="failure" hidden>视频暂时无法播放。<a download>下载 MP4</a></p>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap questions" id="faq" aria-labelledby="faq-title">
+      <div class="faq-title">
+        <h2 id="faq-title">常见问题</h2>
+        <a class="link" href="https://github.com/fei0810/dsh-roundtable#readme" target="_blank" rel="noopener">阅读使用文档<i data-i="ArrowUpRight"></i></a>
+      </div>
+      <div class="answers">
+        <details><summary>圆桌上的 AI 嘉宾是怎么选的？<i data-i="Plus"></i></summary>
+          <p>主持人先检索与你的问题相关的研究者、学派和实务角色，再根据代表作和观点整理嘉宾档案。你可以在开场前调整阵容。发言由 AI 生成，不代表相关人士本人的意见。</p></details>
+        <details><summary>可以让不同模型同桌讨论吗？<i data-i="Plus"></i></summary>
+          <p>可以。在 DSH 的「插件」中打开「子智能体」，进入「模型选择」，允许 Agent 为子智能体选择模型，勾选模型并保存。新建讨论时，在开场确认卡里查看或调整每席的模型。</p>
+          <p>默认所有席位沿用当前会话模型。本站实录中的三个角色均使用 Kimi K3.1 Pro。</p></details>
+        <details><summary>每轮都需要我确认吗？<i data-i="Plus"></i></summary>
+          <p>探索型讨论每轮暂停，方便你补充反例或追问。执行型讨论在第一轮后可以批准多轮计划，让主持人自动推进。中途补充的约束会在下一轮转交嘉宾。</p></details>
+        <details><summary>怎样核对报告里的结论和出处？<i data-i="Plus"></i></summary>
+          <p>在「报告」里切换到「仅看要点」，点击引用就能回到对应发言。在「概览」里可以查看联网核对过的资料。未查到出处的条目会标为「待核实」。找到出处只说明能查到原文，结论仍值得对照原文判断。</p></details>
+        <details><summary>讨论结束后，可以导出什么？<i data-i="Plus"></i></summary>
+          <p>可以导出完整记录与洞察或行动报告的 HTML 文件、深度报告的 Markdown 文件，以及观点关系图的 SVG 和 JSON 数据。将报告和完整记录放在同一文件夹，便可从本地报告跳回原始发言。</p></details>
+        <details><summary>需要单独为插件付费吗？<i data-i="Plus"></i></summary>
+          <p>圆桌讨论采用 MIT 许可，插件本身免费开源。使用时需要 DeepSeek Harness，模型调用费用取决于你在 DSH 中配置的服务。</p></details>
+      </div>
+    </section>
+    <section class="closing" aria-label="开始使用">
+      <div class="wrap start">
+        <h2>你想把什么问题带上圆桌？</h2>
+        <button class="btn primary" data-install>安装插件<i data-i="ArrowUpRight"></i></button>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="#top"><img src="assets/roundtable.svg" width="34" height="34" alt="">圆桌讨论</a>
+    <span>© 2026 熊言熊语</span>
+    <a href="https://github.com/fei0810/dsh-roundtable" target="_blank" rel="noopener">GitHub<i data-i="ArrowUpRight"></i></a>
+    <a href="https://github.com/fei0810/dsh-roundtable/issues" target="_blank" rel="noopener">问题反馈<i data-i="ArrowUpRight"></i></a>
+    <a class="circle" href="#top" aria-label="回到顶部"><i data-i="ArrowUp"></i></a>
+  </footer>
+
+  <dialog class="modal install" id="install" aria-labelledby="install-title">
+    <button class="close circle" aria-label="关闭安装说明" data-close><i data-i="X"></i></button>
+    <img class="install-logo" src="assets/roundtable.svg" width="52" height="52" alt="">
+    <h2 id="install-title">安装圆桌讨论</h2>
+    <p>已有 DeepSeek Harness（DSH）？选择使用方式，复制下面的命令，在终端运行。</p>
+    <div class="segment platforms" role="group" aria-label="安装方式">
+      <button data-env="desktop" aria-pressed="true">桌面端</button>
+      <button data-env="web" aria-pressed="false">网页端</button>
+      <button data-env="gui" aria-pressed="false">插件管理</button>
+    </div>
+    <div class="command">
+      <code id="command" tabindex="0"></code>
+      <button id="copy" class="circle" aria-label="复制命令"><i data-i="Copy"></i></button>
+    </div>
+    <div class="copy-result" role="status"></div>
+    <p id="steps"></p>
+    <a class="link" href="https://github.com/fei0810/dsh-roundtable#readme" rel="noopener" target="_blank">阅读使用文档<i data-i="ArrowUpRight"></i></a>
+  </dialog>
+  <dialog class="modal speech" id="speech" aria-labelledby="speaker">
+    <div class="speech-top"><span id="speech-info"></span><button class="circle" aria-label="关闭完整发言" data-close><i data-i="X"></i></button></div>
+    <div class="speech-text" tabindex="0">
+      <h2 id="speaker"></h2><p class="bio"></p>
+      <div id="verbatim"></div>
+    </div>
+    <div class="speech-foot">
+      <button id="prev" class="circle" aria-label="上一位嘉宾"><i data-i="CaretLeft"></i></button>
+      <span id="seat-number"></span>
+      <button id="next" class="circle" aria-label="下一位嘉宾"><i data-i="CaretRight"></i></button>
+      <button class="link" id="other-round">看另一轮<i data-i="ArrowRight"></i></button>
+    </div>
+  </dialog>
+  <dialog id="viewer" class="viewer" aria-labelledby="viewer-title">
+    <div class="viewer-top"><span id="viewer-title">圆桌讨论</span><button data-close class="circle" aria-label="关闭视频"><i data-i="X"></i></button></div>
+    <video id="large-film" muted playsinline controls preload="none"></video>
+    <p class="failure" hidden>视频暂时无法播放。<a download>下载 MP4</a></p>
+  </dialog>
+</body>
+</html>
