@@ -76,6 +76,83 @@ function addEmbeddedUrlTokens(tokens, normHost, decodedPath, decodedSearch) {
   }
 }
 
+export function isFailedToolResult(event) {
+  const data = event?.data ?? event
+  if (!data || typeof data !== 'object') return false
+  if (Boolean(data.message?.isError)) return true
+  const meta = data.meta
+  if (!meta || typeof meta !== 'object') return false
+  if (meta.ok === false) return true
+  if (meta.statusCode !== undefined && meta.statusCode !== null && meta.statusCode !== '') {
+    const sc = Number(meta.statusCode)
+    if (Number.isFinite(sc) && sc >= 400) return true
+  }
+  if (meta.status !== undefined && meta.status !== null && meta.status !== '') {
+    const st = Number(meta.status)
+    if (Number.isFinite(st) && st >= 400) return true
+  }
+  return false
+}
+
+const REQUEST_ECHO_META_KEYS = new Set([
+  'query', 'q', 'searchquery', 'search_query', 'rawquery',
+  'request', 'input', 'args', 'arguments', 'params',
+])
+
+export function hasNonEmptyToolContent(content) {
+  if (typeof content === 'string') return content.trim() !== ''
+  if (Array.isArray(content)) {
+    return content.some(item => (
+      (typeof item === 'string' && item.trim() !== '')
+      || (item && typeof item === 'object' && (
+        (typeof item.text === 'string' && item.text.trim() !== '')
+        || (typeof item.content === 'string' && item.content.trim() !== '')
+        || (typeof item.url === 'string' && item.url.trim() !== '')
+      ))
+    ))
+  }
+  return Boolean(content && typeof content === 'object' && Object.keys(content).length > 0)
+}
+
+export function sanitizeResultMetaForSources(meta) {
+  if (!meta || typeof meta !== 'object') return undefined
+  if (typeof meta.kind === 'string' && meta.kind.startsWith('insightpaper-roundtable')) return undefined
+  if (
+    (Array.isArray(meta.results) && meta.results.length === 0)
+    || (Array.isArray(meta.items) && meta.items.length === 0)
+    || (Array.isArray(meta.hits) && meta.hits.length === 0)
+  ) {
+    return undefined
+  }
+  const clean = {}
+  for (const [k, v] of Object.entries(meta)) {
+    if (REQUEST_ECHO_META_KEYS.has(k.toLowerCase())) continue
+    clean[k] = v
+  }
+  return Object.keys(clean).length > 0 ? clean : undefined
+}
+
+const TRACKING_QUERY_PARAMS = new Set([
+  'fbclid', 'gclid', 'mc_cid', 'mc_eid', 'spm', 'ref', 'ref_src', 'ref_url',
+])
+
+function stripTrackingQueryParams(search) {
+  if (typeof search !== 'string' || search === '' || search === '?') return ''
+  try {
+    const params = new URLSearchParams(search)
+    const kept = new URLSearchParams()
+    for (const [k, v] of params.entries()) {
+      const lower = k.toLowerCase()
+      if (lower.startsWith('utm_') || TRACKING_QUERY_PARAMS.has(lower)) continue
+      kept.append(k, v)
+    }
+    const qs = kept.toString()
+    return qs ? `?${qs}` : ''
+  } catch {
+    return search
+  }
+}
+
 /** Extract normalized locatable source tokens (URLs, DOIs, PIIs, PMIDs, PMCIDs, arXiv, bioRxiv, NCT, file paths). */
 export function extractSourceTokens(text) {
   if (typeof text !== 'string' || text.trim() === '') return []
@@ -92,10 +169,11 @@ export function extractSourceTokens(text) {
         .replace(/_reference(?:\.pdf)?$/iu, '')
         .replace(/\/+$/u, '')
       const decodedSearch = safeDecode(url.search)
+      const cleanQuery = stripTrackingQueryParams(url.search)
       const normHost = url.hostname.toLowerCase().replace(/^(?:embargoed\.)?(?:www\.|m\.)/u, '')
-      if (decodedPath !== '') {
-        tokens.add(`${url.origin.toLowerCase()}${decodedPath.toLowerCase()}`)
-        tokens.add(`https://${normHost}${decodedPath.toLowerCase()}`)
+      if (decodedPath !== '' || cleanQuery !== '') {
+        tokens.add(`${url.origin.toLowerCase()}${decodedPath.toLowerCase()}${cleanQuery}`)
+        tokens.add(`https://${normHost}${decodedPath.toLowerCase()}${cleanQuery}`)
       }
       if (normHost.endsWith('doi.org') && decodedPath.length > 2) {
         tokens.add(`doi:${decodedPath.slice(1).toLowerCase()}`)

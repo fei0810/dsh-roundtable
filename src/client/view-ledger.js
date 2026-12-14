@@ -97,6 +97,7 @@
     }
 
     function LedgerView({
+      sessionId,
       projection,
       ledger,
       phaseInfo,
@@ -139,8 +140,9 @@
       };
 
       const latestRound = rounds.at(-1)?.round || boards.at(-1)?.round || 0;
-      const focusedCruxId = focusSnap?.cruxId || '';
-      const focusedCheckId = focusSnap?.checkId || '';
+      const sameFocusSession = !focusSnap?.sessionId || !sessionId || focusSnap.sessionId === sessionId;
+      const focusedCruxId = sameFocusSession ? (focusSnap?.cruxId || '') : '';
+      const focusedCheckId = sameFocusSession ? (focusSnap?.checkId || '') : '';
       const focusedCheckNorm = normalizeClientCheckId(focusedCheckId.replace(/^check:/u, ''));
       const isCheckFocused = (ev) => Boolean(focusedCheckId && (
         focusedCheckId === ev.key

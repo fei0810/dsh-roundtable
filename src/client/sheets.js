@@ -158,14 +158,17 @@
           ? h('div', { className: 'iprs-replying-box' },
               h('div', { className: 'iprs-sec-label' }, t('speechRespondingTitle')),
               h('div', { className: 'iprs-replying-chips' },
-                exchanges.map((ex, i) => ex.targetId
-                  ? h('button', {
-                      key: i,
-                      type: 'button',
-                      className: 'iprs-ref-chip',
-                      onClick: () => onSelectTarget?.({ round: roundObj.round, speakerId: ex.targetId }),
-                    }, `${ex.kind} · ${ex.target}`)
-                  : h('span', { key: i, className: 'iprs-ref-chip' }, `${ex.kind} · ${ex.target}`))))
+                exchanges.map((ex, i) => {
+                  const hasSpeakerReply = Boolean(ex.targetId && ex.targetId !== 'user' && statements.some(s => s.id === ex.targetId));
+                  return hasSpeakerReply
+                    ? h('button', {
+                        key: i,
+                        type: 'button',
+                        className: 'iprs-ref-chip',
+                        onClick: () => onSelectTarget?.({ round: roundObj.round, speakerId: ex.targetId }),
+                      }, `${ex.kind} · ${ex.target}`)
+                    : h('span', { key: i, className: 'iprs-ref-chip' }, `${ex.kind} · ${ex.target}`);
+                })))
           : null));
     }
 

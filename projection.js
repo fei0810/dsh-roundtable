@@ -6,7 +6,7 @@
  * folds runtime telemetry (`board` retries, Goal interruptions, search evidence),
  * and exposes computed quality metrics.
  */
-import { EMPTY_TELEMETRY, computeRoundtableMetrics, extractSourceTokens } from './metrics.js'
+import { EMPTY_TELEMETRY, computeRoundtableMetrics, extractSourceTokens, isFailedToolResult, sanitizeResultMetaForSources } from './metrics.js'
 
 export const PROJECTION_KEY = 'insightpaperRoundtableSidebar'
 export const ROUND_META_KIND = 'insightpaper-roundtable-sidebar/round'
@@ -71,12 +71,16 @@ function mergeCrux(prev, patch) {
   const evidence = patch.evidence !== undefined
     ? [...new Set([...(prev.evidence || []), ...patch.evidence])]
     : (prev.evidence ? [...prev.evidence] : undefined)
-  return {
+  const merged = {
     ...prev,
     ...Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined)),
     ...evidence !== undefined ? { evidence } : {},
     positions: [...positions.values()],
   }
+  if (merged.status !== 'settled') {
+    delete merged.resolution
+  }
+  return merged
 }
 
 /**
@@ -194,7 +198,10 @@ export function validateCruxPatch(raw, ctx) {
   })
 
   const active = [...merged.values()].filter(c => isCruxActive(c.status)).length
-  if (active > MAX_ACTIVE_CRUXES) fail(`${active} cruxes are open or converging; merge or settle some (max ${MAX_ACTIVE_CRUXES}).`)
+  const maxActive = Number.isInteger(ctx?.maxActiveCruxes) && ctx.maxActiveCruxes >= MAX_ACTIVE_CRUXES
+    ? ctx.maxActiveCruxes
+    : MAX_ACTIVE_CRUXES
+  if (active > maxActive) fail(`${active} cruxes are open or converging; merge or settle some (max ${maxActive}).`)
 
   const effects = []
   if (Array.isArray(rawEffects)) {
@@ -227,6 +234,10 @@ export function foldLedger(patches) {
     for (const p of patch) {
       const prev = cruxes.get(p.id)
       const next = mergeCrux(prev, p)
+      if (next.status === 'settled' && (typeof next.resolution !== 'string' || next.resolution.trim() === '')) {
+        next.status = prev && prev.status !== 'settled' ? prev.status : 'open'
+        delete next.resolution
+      }
       const moved = (p.positions || []).some(x => x.move === 'shifted' || x.move === 'conceded')
       next.history = [...(prev?.history || []), { round, status: next.status, positions: (p.positions || []).map(x => ({ ...x })) }]
       next.firstRound = prev?.firstRound ?? round
@@ -395,7 +406,12 @@ function isRecord(value) {
 }
 
 function cloneList(list) {
-  return Array.isArray(list) ? list.map(item => (isRecord(item) ? { ...item } : item)) : []
+  return Array.isArray(list) ? list.map(item => (isRecord(item)
+    ? {
+      ...item,
+      ...Array.isArray(item.replyTo) ? { replyTo: [...item.replyTo] } : {},
+    }
+    : item)) : []
 }
 
 function isStatementRecord(s) {
@@ -410,6 +426,8 @@ function isStatementRecord(s) {
     && typeof s.model === 'string'
     && typeof s.assignedProvider === 'string'
     && typeof s.assignedModel === 'string'
+    && (s.replyTo === undefined || (Array.isArray(s.replyTo) && s.replyTo.every(id => typeof id === 'string')))
+    && (s.interactionKind === undefined || typeof s.interactionKind === 'string')
     && (s.durationMs === undefined || (typeof s.durationMs === 'number' && Number.isFinite(s.durationMs) && s.durationMs >= 0))
 }
 
@@ -550,6 +568,28 @@ export function extractHumanMessageTexts(event) {
   return [...new Set(texts.map(t => t.trim()).filter(isSubstantiveHumanText))]
 }
 
+export function isTextConsumedIn(text, usedText) {
+  const needle = typeof text === 'string' ? text.trim() : ''
+  const haystack = typeof usedText === 'string' ? usedText.trim() : ''
+  if (!needle || !haystack) return false
+  if (haystack === needle) return true
+  const needleLines = needle.split(/\r?\n/u).map(l => l.trim()).filter(Boolean)
+  const hayLines = haystack.split(/\r?\n/u).map(l => l.trim()).filter(Boolean)
+  if (needleLines.length === 0) return false
+  if (needleLines.length === 1) return hayLines.some(line => line === needleLines[0])
+  for (let i = 0; i <= hayLines.length - needleLines.length; i += 1) {
+    let matched = true
+    for (let j = 0; j < needleLines.length; j += 1) {
+      if (hayLines[i + j] !== needleLines[j]) {
+        matched = false
+        break
+      }
+    }
+    if (matched) return true
+  }
+  return false
+}
+
 export function isRoundMeta(meta) {
   return isRecord(meta)
     && meta.kind === ROUND_META_KIND
@@ -585,6 +625,7 @@ export function isBoardMeta(meta) {
     && (meta.graphEdges === undefined || (Array.isArray(meta.graphEdges) && meta.graphEdges.every(isGraphEdgeRecord)))
     && (meta.unresolvedEdges === undefined || (Array.isArray(meta.unresolvedEdges) && meta.unresolvedEdges.every(isGraphEdgeRecord)))
     && (meta.warnings === undefined || (Array.isArray(meta.warnings) && meta.warnings.every(x => typeof x === 'string')))
+    && (meta.zeroSearchWarning === undefined || typeof meta.zeroSearchWarning === 'boolean')
     && (meta.cruxes === undefined || (Array.isArray(meta.cruxes) && meta.cruxes.every(c => isRecord(c) && typeof c.id === 'string')))
     && (meta.effects === undefined || (Array.isArray(meta.effects) && meta.effects.every(e => isRecord(e) && typeof e.ref === 'string' && typeof e.crux === 'string' && typeof e.kind === 'string')))
 }
@@ -594,6 +635,7 @@ export function isReportMeta(meta) {
   if (!Number.isInteger(meta.round) || meta.round < 1) return false
   if (!['draft', 'confirmed'].includes(meta.status)) return false
   if (meta.questionType !== undefined && !QUESTION_TYPES.includes(meta.questionType)) return false
+  if (meta.autonomousGoalDraft !== undefined && typeof meta.autonomousGoalDraft !== 'boolean') return false
   if (typeof meta.userInput !== 'string') return false
   if (meta.deepMarkdown !== undefined && typeof meta.deepMarkdown !== 'string') return false
   if (meta.authors !== undefined && (!Array.isArray(meta.authors) || !meta.authors.every(a =>
@@ -924,17 +966,6 @@ export const projectionDefinition = {
           metrics: computeRoundtableMetrics({ ...base, telemetry }),
         }
       }
-      if (typeof toolName === 'string' && !toolName.startsWith('roundtable_sidebar_')) {
-        const nextSources = appendObservedSources(base.telemetry.observedSources, event.data?.args ?? event.data?.input)
-        if (nextSources !== null) {
-          const telemetry = { ...base.telemetry, observedSources: nextSources }
-          return {
-            ...base,
-            telemetry,
-            metrics: computeRoundtableMetrics({ ...base, telemetry }),
-          }
-        }
-      }
       return state
     }
 
@@ -950,8 +981,7 @@ export const projectionDefinition = {
       let nextPendingInputs = base.telemetry.pendingUserInputs
       if (base.rounds.length > 0 || base.telemetry.hasStartedRound) {
         const extracted = extractHumanMessageTexts(event)
-        const latestUsed = base.rounds.at(-1)?.context?.userInput ?? ''
-        const additions = extracted.filter(text => !nextPendingInputs.includes(text) && !latestUsed.includes(text))
+        const additions = extracted.filter(text => !nextPendingInputs.includes(text))
         if (additions.length > 0) {
           nextPendingInputs = [...nextPendingInputs, ...additions].slice(-20)
         }
@@ -1041,13 +1071,23 @@ export const projectionDefinition = {
       }
     }
 
+    if (isError) {
+      return telemetryChanged
+        ? {
+            ...base,
+            telemetry,
+            metrics: computeRoundtableMetrics({ ...base, telemetry }),
+          }
+        : state
+    }
+
     if (isRoundMeta(meta)) {
       const nextRounds = upsertByRound(base.rounds, meta)
       const nextTopic = meta.topic !== '' ? meta.topic : base.topic
       const questionType = deriveQuestionType(nextRounds, undefined, base.questionType)
       const usedInput = typeof meta.context?.userInput === 'string' ? meta.context.userInput : ''
-      const nextPendingInputs = !isError && usedInput !== ''
-        ? telemetry.pendingUserInputs.filter(txt => !usedInput.includes(txt))
+      const nextPendingInputs = usedInput !== ''
+        ? telemetry.pendingUserInputs.filter(txt => !isTextConsumedIn(txt, usedInput))
         : telemetry.pendingUserInputs
       const nextTelemetry = {
         ...telemetry,
@@ -1106,10 +1146,11 @@ export const projectionDefinition = {
       }
     }
 
-    if (!wasPendingBoard && !isError) {
+    if (!wasPendingBoard && !isFailedToolResult(event)) {
+      const cleanMeta = sanitizeResultMetaForSources(event.data?.meta)
       const nextSources = appendObservedSources(
         telemetry.observedSources,
-        { content: event.data?.message?.content, meta: event.data?.meta },
+        cleanMeta ? { content: event.data?.message?.content, meta: cleanMeta } : { content: event.data?.message?.content },
       )
       if (nextSources !== null) {
         telemetry = { ...telemetry, observedSources: nextSources }

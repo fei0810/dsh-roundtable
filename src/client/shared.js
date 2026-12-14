@@ -237,30 +237,34 @@
         if (!seenLabels.has(key)) {
           seenLabels.add(key);
           const snippet = findQuoteSnippet(['【你】', '【You】', '反例', '预算']) || statement.tldr || '';
-          rows.push({ kind: t('exchangeReply'), target: t('youLabel'), snippet });
+          rows.push({ kind: t('exchangeReply'), target: t('youLabel'), targetId: 'user', kindCode: 'respond', snippet });
         }
       }
 
       for (const peer of peers) {
-        const prefixRe = new RegExp(`(?:^|\\n)\\s*(?:[-*>]\\s*)?(?:先)?(?:(反驳|质疑|挑战|驳|同意|赞同|让步于?|回应|回复)\\s*${peer.name.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}|${peer.name.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}[^\\n]{0,8}[：:])`, 'u');
+        const escapedName = peer.name.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+        const prefixRe = new RegExp(`(?:^|\\n)\\s*(?:[-*>•]\\s*)?(?:先)?(?:(反驳|质疑|挑战|驳|反对|异议|rebut|challenge|object|disagree|同意|赞同|认同|让步于?|采纳|concede|agree|endorse|accept|回应|回复|respond|reply|针对)\\s*(?:to\\s+)?${escapedName}|${escapedName}[^\\n]{0,8}[：:])`, 'iu');
         const m = prefixRe.exec(body);
         if (m) {
           const verb = m[1] || '';
-          const kind = /反驳|质疑|挑战|驳/u.test(verb)
+          const isOppose = /反驳|质疑|挑战|驳|反对|异议|rebut|challenge|object|disagree/iu.test(verb);
+          const isConcede = /让步|同意|赞同|认同|采纳|concede|agree|endorse|accept/iu.test(verb);
+          const kind = isOppose
             ? t('exchangeOppose')
-            : (/让步|同意|赞同/u.test(verb) ? t('exchangeConcede') : t('exchangeReply'));
+            : (isConcede ? t('exchangeConcede') : t('exchangeReply'));
+          const kindCode = isOppose ? 'oppose' : (isConcede ? 'concede' : 'respond');
           const key = `${kind}:${peer.name}`;
           if (!seenLabels.has(key)) {
             seenLabels.add(key);
             const snippet = findQuoteSnippet([peer.name]);
-            rows.push({ kind, target: peer.name, targetId: peer.id, snippet });
+            rows.push({ kind, kindCode, target: peer.name, targetId: peer.id, snippet });
           }
         } else if (body.includes(peer.name) && rows.length < 3) {
           const key = `mention:${peer.name}`;
           if (!seenLabels.has(key)) {
             seenLabels.add(key);
             const snippet = findQuoteSnippet([peer.name]);
-            if (snippet) rows.push({ kind: t('exchangeReply'), target: peer.name, targetId: peer.id, snippet });
+            if (snippet) rows.push({ kind: t('exchangeReply'), kindCode: 'respond', target: peer.name, targetId: peer.id, snippet });
           }
         }
       }
@@ -475,28 +479,135 @@
     }
 
     function dispatchSteerText(text, onFeedback) {
-      let prefilled = false;
+      const cleanText = String(text || '').trim();
+      const normWs = value => String(value || '').replace(/\s+/gu, ' ').trim();
+      const targetNormLines = cleanText.split(/\r?\n/u).map(normWs).filter(Boolean);
+      const hasTargetText = (value) => {
+        if (targetNormLines.length === 0) return true;
+        const valLines = String(value || '').split(/\r?\n/u).map(normWs);
+        if (targetNormLines.length === 1) return valLines.some(l => l === targetNormLines[0]);
+        for (let i = 0; i <= valLines.length - targetNormLines.length; i += 1) {
+          let ok = true;
+          for (let j = 0; j < targetNormLines.length; j += 1) {
+            if (valLines[i + j] !== targetNormLines[j]) {
+              ok = false;
+              break;
+            }
+          }
+          if (ok) return true;
+        }
+        return false;
+      };
+      const finish = (prefilled) => {
+        copyText(cleanText, (copied) => {
+          onFeedback?.({ prefilled: Boolean(prefilled), copied });
+        });
+      };
+      const isVisibleTarget = (el) => {
+        if (!el || el.closest?.('.iprs-wb')) return false;
+        const rect = el.getBoundingClientRect?.();
+        return Boolean(rect && rect.width > 120 && rect.height > 20);
+      };
       try {
-        if (typeof document !== 'undefined') {
-          const inputs = [...document.querySelectorAll('textarea')].filter((el) => {
-            if (el.disabled || el.readOnly) return false;
-            const rect = el.getBoundingClientRect?.();
-            return rect && rect.width > 120 && rect.height > 20;
-          });
-          if (inputs.length === 1) {
-            const ta = inputs[0];
+        if (typeof document !== 'undefined' && cleanText) {
+          const dshComposer = [...document.querySelectorAll('[data-composer-input]')].filter(isVisibleTarget);
+          const textareas = [...document.querySelectorAll('textarea')].filter(el => !el.disabled && !el.readOnly && isVisibleTarget(el));
+          const genericEditables = [...document.querySelectorAll('[contenteditable="true"], [contenteditable=""], [role="textbox"][contenteditable]')].filter(isVisibleTarget);
+          const ta = dshComposer.find(el => el.tagName === 'TEXTAREA') || (dshComposer.length === 0 ? textareas[0] : null);
+          if (ta && !ta.disabled && !ta.readOnly) {
+            const existing = String(ta.value || '').trim();
+            if (hasTargetText(existing)) {
+              ta.focus?.();
+              finish(true);
+              return;
+            }
+            const nextVal = existing ? `${existing}\n${cleanText}` : cleanText;
             const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value')?.set;
-            if (setter) setter.call(ta, text);
-            else ta.value = text;
+            if (setter) setter.call(ta, nextVal);
+            else ta.value = nextVal;
             ta.dispatchEvent(new Event('input', { bubbles: true }));
-            ta.focus();
-            prefilled = true;
+            ta.focus?.();
+            finish(hasTargetText(ta.value));
+            return;
+          }
+          const ce = dshComposer.find(el => el.isContentEditable || el.getAttribute?.('contenteditable') !== null) || genericEditables[0];
+          if (ce) {
+            const existing = String(ce.textContent || '').trim();
+            if (hasTargetText(existing)) {
+              ce.focus?.();
+              finish(true);
+              return;
+            }
+            const payload = existing ? `\n${cleanText}` : cleanText;
+            ce.focus?.();
+            try {
+              const range = document.createRange();
+              let lastText = null;
+              if (existing && typeof document.createTreeWalker === 'function') {
+                const walker = document.createTreeWalker(ce, typeof NodeFilter !== 'undefined' ? NodeFilter.SHOW_TEXT : 4);
+                let node = null;
+                while ((node = walker.nextNode())) {
+                  if (node.nodeValue !== null) lastText = node;
+                }
+              }
+              if (lastText) {
+                range.setStart(lastText, lastText.length);
+                range.collapse(true);
+              } else {
+                range.selectNodeContents(ce);
+                range.collapse(false);
+              }
+              const sel = window.getSelection?.();
+              sel?.removeAllRanges?.();
+              sel?.addRange?.(range);
+              try { document.dispatchEvent?.(new Event('selectionchange')); } catch {}
+            } catch {}
+            const tryInsertText = (textToInsert) => {
+              let execOk = false;
+              try { execOk = Boolean(document.execCommand?.('insertText', false, textToInsert)); } catch {}
+              if (!execOk) {
+                try {
+                  ce.dispatchEvent(new InputEvent('beforeinput', {
+                    inputType: 'insertText',
+                    data: textToInsert,
+                    bubbles: true,
+                    cancelable: true,
+                  }));
+                } catch {}
+              }
+              return execOk;
+            };
+            const tryPasteText = (textToPaste) => {
+              try {
+                if (typeof DataTransfer === 'function' && typeof ClipboardEvent === 'function') {
+                  const dt = new DataTransfer();
+                  dt.setData('text/plain', textToPaste);
+                  return ce.dispatchEvent(new ClipboardEvent('paste', {
+                    clipboardData: dt,
+                    bubbles: true,
+                    cancelable: true,
+                  }));
+                }
+              } catch {}
+              return false;
+            };
+            setTimeout(() => {
+              tryInsertText(payload);
+              // Rich-text editors (e.g. Lexical in DSH 0.3) commit DOM asynchronously after insertText.
+              setTimeout(() => {
+                let ok = hasTargetText(ce.textContent);
+                if (!ok) tryPasteText(payload);
+                setTimeout(() => {
+                  ok = hasTargetText(ce.textContent);
+                  finish(ok);
+                }, 50);
+              }, 60);
+            }, 25);
+            return;
           }
         }
       } catch {}
-      copyText(text, (copied) => {
-        onFeedback?.({ prefilled, copied });
-      });
+      finish(false);
     }
 
     function markdownLabels(t) {

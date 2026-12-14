@@ -277,7 +277,75 @@ window.__ModuleLoader__.load({
       "goalProgress.paused": "Plan paused {current}/{max}",
       "goalProgress.blocked": "Plan blocked {current}/{max}",
       "goalProgress.complete": "Plan done {current}/{max}",
-      "metricNa": "—"
+      "metricNa": "—",
+      "stageLabel": "Roundtable stage",
+      "stageMiniLive": "Round {round} live · {who} speaking",
+      "stageMiniIdle": "{seats} panelists seated · Round {round}",
+      "stageExpand": "Show table",
+      "stageCollapse": "Minimize",
+      "stageReplayLabel": "Round replay",
+      "stageNextClash": "Cycle to another exchange this round",
+      "stageClashShort": "Clash",
+      "stageBubbleOppose": "Objection!",
+      "stageBubbleAgree": "Agreed",
+      "stageBubbleReplyUser": "Replied to you",
+      "stageBubbleReply": "Replied",
+      "stageShiftHint": "Position shifted this round",
+      "stageYouTitle": "Your seat (6 o'clock): weigh in below or click any panelist",
+      "stageViewSpeech": "Full speech & bio",
+      "stagePassMic": "Pass the mic",
+      "stagePullPair": "Debate another",
+      "stagePairBtn": "2-way debate",
+      "stagePairHeader": "Two-seat debate (pick 2 guests)",
+      "stagePairHint": "Select 2 seats around the table ({count}/2 picked)",
+      "stageModesLabel": "Next-round style",
+      "stageModeSuffix": " (angle: {mode})",
+      "stagePromptPassMic": "Next round, hand the mic first to {who} to explain their core thesis and boundary conditions{modeSuffix}.",
+      "stagePromptPassMicNote": "Next round, ask {who} to respond directly to this: {note}{modeSuffix}",
+      "stagePromptPair": "Next round, have {a} and {b} question each other directly on '{focus}' without skipping each other's premises{modeSuffix}.",
+      "stagePromptPairNote": "Next round, have {a} and {b} question each other directly on '{focus}' and my note '{note}'{modeSuffix}.",
+      "stagePromptModeOnly": "Next round, run the discussion using the '{mode}' angle.",
+      "stagePairInputReady": "Add a prompt for the two seats (optional)…",
+      "stagePairInputPick": "Click 2 panelists at the table first…",
+      "stageInputSpot": "Write a follow-up for {who} to fill into chat…",
+      "stageInputDefault": "Add a counterexample or follow-up for the next round…",
+      "stageInsertBtn": "Fill into chat",
+      "stageHostLabel": "Host",
+      "stageViewerRole": "Viewer",
+      "stageYouPrompt": "Tap to weigh in",
+      "stageYouReplied": "{n} replied",
+      "stageStatusSpeaking": "Speaking",
+      "stageStatusWaiting": "Waiting",
+      "stageStatusOppose": "Objects",
+      "stageStatusConcede": "Concedes",
+      "stageStatusReplyUser": "Replies to you",
+      "stageStatusDone": "Spoken",
+      "stageStatusFallback": "Backup",
+      "stageStatusUsedFallback": "Used backup",
+      "stageCapEmpty": "No direct cross-replies this round.",
+      "stageCapSpeaking": "{who} is speaking; cross-replies appear when done.",
+      "stageCapFallback": "{who}'s assigned model did not respond; using session default.",
+      "stageBackLive": "Live view",
+      "stageCancel": "Cancel",
+      "stagePreviewLead": "Will fill into chat: ",
+      "stageFilledNotice": "Filled into chat. Press Send to apply next round.",
+      "stageCopiedNotice": "Copied to clipboard. Paste into the chat box and send.",
+      "stageCopyFailedNotice": "Could not auto-fill or copy. Please copy the preview sentence above.",
+      "stageModeShortFree": "Open",
+      "stageModeShortSteelman": "Restate",
+      "stageModeShortAssumptions": "Premise",
+      "stageModeShortStress": "Stress",
+      "stageModeShortSoWhat": "Action",
+      "stageModeDescFree": "Open floor around the active focus",
+      "stageModeDescSteelman": "Restate the other side's strongest case before replying",
+      "stageModeDescAssumptions": "Surface and check each side's hidden assumptions",
+      "stageModeDescStress": "Test conclusions under extreme edge conditions",
+      "stageModeDescSoWhat": "Propose concrete next experiments or actions",
+      "stageTargetAll": "Everyone",
+      "graphZoom": "Zoom graph",
+      "zoomOut": "Zoom out",
+      "zoomReset": "Reset zoom",
+      "zoomIn": "Zoom in"
     };
     const zh = {
       "tabTitle": "圆桌讨论",
@@ -531,10 +599,10 @@ window.__ModuleLoader__.load({
       "fact.disputed": "存在争议",
       "fact.unverified": "待核实",
       "mode.free": "自由讨论",
-      "mode.steelman": "换位复述",
-      "mode.assumptions": "排查默认前提",
-      "mode.stress": "极端情形检验",
-      "mode.so-what": "给出落地建议",
+      "mode.steelman": "复述再驳",
+      "mode.assumptions": "追问前提",
+      "mode.stress": "极端考验",
+      "mode.so-what": "落地建议",
       "modelFallback": "已改用主持人模型",
       "metricsTitle": "讨论质量统计",
       "rawSourceLabel": "原始出处",
@@ -551,9 +619,77 @@ window.__ModuleLoader__.load({
       "goalProgress.paused": "计划已暂停 {current}/{max}",
       "goalProgress.blocked": "计划受阻 {current}/{max}",
       "goalProgress.complete": "计划已完成 {current}/{max}",
-      "metricNa": "—"
+      "metricNa": "—",
+      "stageLabel": "圆桌席位舞台",
+      "stageMiniLive": "第 {round} 轮直播 · {who} 正在发言",
+      "stageMiniIdle": "{seats} 位嘉宾在席 · 当前第 {round} 轮",
+      "stageExpand": "展开圆桌",
+      "stageCollapse": "收起圆桌",
+      "stageReplayLabel": "轮次回放",
+      "stageNextClash": "切换查看本轮另一处交锋",
+      "stageClashShort": "交锋",
+      "stageBubbleOppose": "异议！",
+      "stageBubbleAgree": "赞同",
+      "stageBubbleReplyUser": "回应你",
+      "stageBubbleReply": "回应",
+      "stageShiftHint": "本轮观点有调整",
+      "stageYouTitle": "你的席位（6 点钟方向）：可在下方输入看法或点击嘉宾点名追问",
+      "stageViewSpeech": "看全文与档案",
+      "stagePassMic": "递话筒追问",
+      "stagePullPair": "找人对辩",
+      "stagePairBtn": "双人对辩",
+      "stagePairHeader": "双人对辩（选 2 位嘉宾直接交锋）",
+      "stagePairHint": "请在桌上依次点选 2 位嘉宾（已选 {count}/2）",
+      "stageModesLabel": "下一轮讨论方式",
+      "stageModeSuffix": "（讨论方式：{mode}）",
+      "stagePromptPassMic": "下一轮请把话筒优先递给 {who}，请其直接说明核心判断与边界条件{modeSuffix}。",
+      "stagePromptPassMicNote": "下一轮请 {who} 先正面回应这一点：{note}{modeSuffix}",
+      "stagePromptPair": "下一轮请 {a} 与 {b} 围绕「{focus}」直接互相质询，不得绕开彼此的前提{modeSuffix}。",
+      "stagePromptPairNote": "下一轮请 {a} 与 {b} 围绕「{focus}」与我的补充「{note}」直接互相质询{modeSuffix}。",
+      "stagePromptModeOnly": "下一轮请按「{mode}」的方式继续追问各方。",
+      "stagePairInputReady": "补充想让两人直面的问题（可选）…",
+      "stagePairInputPick": "请先在圆桌上点选 2 位嘉宾…",
+      "stageInputSpot": "给 {who} 留一句追问，填入对话窗口…",
+      "stageInputDefault": "写一句插话或反例，下轮直接代入…",
+      "stageInsertBtn": "填入对话框",
+      "stageHostLabel": "主持",
+      "stageViewerRole": "围观席",
+      "stageYouPrompt": "点这里插话",
+      "stageYouReplied": "{n} 人回应你",
+      "stageStatusSpeaking": "发言中",
+      "stageStatusWaiting": "候场",
+      "stageStatusOppose": "异议",
+      "stageStatusConcede": "让一步",
+      "stageStatusReplyUser": "回应你",
+      "stageStatusDone": "已发言",
+      "stageStatusFallback": "换备用",
+      "stageStatusUsedFallback": "用了备用",
+      "stageCapEmpty": "本轮暂无点名交锋，各方独立陈述。",
+      "stageCapSpeaking": "{who} 正在发言，完成后显示点名回应关系。",
+      "stageCapFallback": "{who} 指定模型未响应，已改用会话默认模型接力。",
+      "stageBackLive": "返回实况",
+      "stageCancel": "取消",
+      "stagePreviewLead": "将填入左侧对话框：",
+      "stageFilledNotice": "已填入左侧对话框，按发送后下轮生效。",
+      "stageCopiedNotice": "已复制到剪贴板，粘贴到左侧对话框发送即可。",
+      "stageCopyFailedNotice": "无法自动填入或复制，请手动选择上方预览句子发送。",
+      "stageModeShortFree": "自由讨论",
+      "stageModeShortSteelman": "复述再驳",
+      "stageModeShortAssumptions": "追问前提",
+      "stageModeShortStress": "极端考验",
+      "stageModeShortSoWhat": "落地建议",
+      "stageModeDescFree": "不限方式，围绕当前焦点自由往下聊",
+      "stageModeDescSteelman": "先准确复述对方最强论点再反驳，避免各说各话",
+      "stageModeDescAssumptions": "把各方默认成立的前提摆出来，逐条检查靠不靠谱",
+      "stageModeDescStress": "把条件推到极端情况，检验现有结论还站不站得住",
+      "stageModeDescSoWhat": "不再只讲道理，直接给出下一步能做的实验或方案",
+      "stageTargetAll": "全桌",
+      "graphZoom": "缩放图谱",
+      "zoomOut": "缩小",
+      "zoomReset": "重置缩放",
+      "zoomIn": "放大"
     };
-    const CSS = "@keyframes iprs-enter{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}\n@keyframes iprs-ring{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--iprs-accent) 30%,transparent)}60%{box-shadow:0 0 0 5px color-mix(in srgb,var(--iprs-accent) 0%,transparent)}}\n@keyframes iprs-pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.85)}}\n@keyframes iprs-skel{0%,100%{opacity:.4}50%{opacity:.86}}\n@keyframes iprs-shimmer{0%{background-position:120% 0}100%{background-position:-120% 0}}\n@media(prefers-reduced-motion:reduce){\n  .iprs-tl-speech,.iprs-mini-badge,.iprs-tl-avatar,.iprs-live-dot,.iprs-skel-line,.iprs-shimmer-text{animation:none!important;transition:none!important}\n}\n\n.iprs-flex-spacer{flex:1;min-width:0}\n.iprs-serif-h1{margin:0;font-family:'Songti SC','STSong','Noto Serif CJK SC','Source Han Serif SC',Georgia,serif;font-size:20px;font-weight:700;line-height:1.48;letter-spacing:.01em;color:var(--dsw-alias-label-primary)}\n.iprs-serif-h2{margin:0;font-family:'Songti SC','STSong','Noto Serif CJK SC','Source Han Serif SC',Georgia,serif;font-size:17px;font-weight:700;line-height:1.5;color:var(--dsw-alias-label-primary)}\n\n/* Right Workbench Chrome */\n.iprs-wb{position:relative;display:flex;flex-direction:column;height:100%;min-height:0;box-sizing:border-box;color:var(--dsw-alias-label-primary);font-family:var(--dsw-font-family,-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Noto Sans SC',sans-serif);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base))}\n.iprs-wb *{box-sizing:border-box}\n.iprs-topbar{position:relative;flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 6px 6px 14px;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));flex-wrap:wrap}\n.iprs-topbar.is-report{justify-content:space-between;padding:6px 12px}\n.iprs-topbar-status{flex:1;min-width:0;display:flex;align-items:center;gap:7px;flex-wrap:wrap}\n.iprs-round-ticks{display:flex;gap:3px;flex:none}\n.iprs-round-tick{width:12px;height:4px;border-radius:2px;background:var(--dsw-alias-label-primary)}\n.iprs-phase-txt{font-size:12px;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.iprs-phase-txt.is-live{color:var(--dsw-alias-state-success-primary);font-weight:600}\n.iprs-phase-att{font-size:12px;font-weight:600;color:var(--dsw-alias-state-warn-primary);white-space:nowrap}\n.iprs-view-seg{display:inline-flex;padding:2px;border-radius:8px;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));flex:none}\n.iprs-view-btn{position:relative;appearance:none;border:0;background:transparent;height:26px;padding:0 10px;border-radius:6px;font-family:inherit;font-size:12px;font-weight:500;color:var(--dsw-alias-label-secondary);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}\n.iprs-view-btn[aria-selected=\"true\"]{background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);font-weight:600;box-shadow:0 1px 2px color-mix(in srgb,var(--dsw-alias-label-primary) 9%,transparent)}\n.iprs-tab-dot{width:6px;height:6px;border-radius:3px;background:var(--dsw-alias-state-warn-primary);flex:none}\n.iprs-topbar-more{position:relative;flex:none}\n.iprs-more-details{position:relative}\n.iprs-more-details>summary{list-style:none}\n.iprs-more-details>summary::-webkit-details-marker{display:none}\n.iprs-more-btn{appearance:none;border:0;background:transparent;width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--dsw-alias-label-secondary);cursor:pointer}\n@media(hover:hover){.iprs-more-btn:hover{background:var(--dsw-alias-bg-layer-2)}}\n.iprs-inline-md,.iprs-source-details,.iprs-ledger-meta-details{margin-top:4px;font-size:11.5px;color:var(--dsw-alias-label-secondary)}\n.iprs-inline-md>summary,.iprs-source-details>summary,.iprs-ledger-meta-details>summary{cursor:pointer;font-weight:550;width:fit-content}\n.iprs-fact-sources{font-size:11.5px;color:var(--dsw-alias-label-secondary);white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}\n.iprs-fact-src{color:var(--dsw-alias-label-primary);text-underline-offset:2px}\n.iprs-back-btn,.iprs-top-export-btn{appearance:none;border:0;background:transparent;display:inline-flex;align-items:center;gap:4px;font-family:inherit;font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary);padding:4px 8px;border-radius:7px;cursor:pointer;white-space:nowrap}\n@media(hover:hover){.iprs-back-btn:hover,.iprs-top-export-btn:hover{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-2)}}\n.iprs-topbar-center{font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary)}\n.iprs-topbar-right{position:relative}\n.iprs-popover-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:40;min-width:190px;max-width:min(260px,88vw);padding:5px;border-radius:11px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));border:1px solid var(--dsw-alias-border-l2);box-shadow:0 8px 24px color-mix(in srgb,var(--dsw-alias-label-primary) 12%,transparent);display:flex;flex-direction:column;gap:2px}\n.iprs-menu-item{appearance:none;border:0;background:transparent;text-align:left;padding:7px 10px;border-radius:7px;font-family:inherit;font-size:12.5px;color:var(--dsw-alias-label-primary);cursor:pointer;white-space:normal}\n@media(hover:hover){.iprs-menu-item:hover{background:var(--dsw-alias-bg-layer-2)}}\n.iprs-menu-sep{height:1px;background:var(--dsw-alias-border-l1);margin:3px 6px}\n\n.iprs-wb-body{flex:1;min-height:0;overflow-y:auto;padding:20px 14px 36px;display:flex;flex-direction:column;gap:24px}\n\n/* Overview View (概览) */\n.iprs-ledger-head{display:flex;flex-direction:column;gap:10px}\n.iprs-ledger-summary{margin:0;font-size:13px;line-height:1.68;color:var(--dsw-alias-label-secondary)}\n.iprs-overview-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}\n.iprs-status-pills{display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n.iprs-stat-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:550;font-variant-numeric:tabular-nums;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary)}\n.iprs-stat-pill.is-settled{background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 11%,transparent);color:var(--dsw-alias-state-success-primary)}\n.iprs-stat-pill.is-converging{background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 10%,transparent);color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-graph-btn{appearance:none;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);height:26px;padding:0 10px;border-radius:999px;font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap}\n@media(hover:hover){.iprs-graph-btn:hover{background:var(--dsw-alias-bg-layer-2)}}\n.iprs-ledger-sec{display:flex;flex-direction:column;gap:12px}\n.iprs-sec-label{font-size:12px;font-weight:500;color:var(--dsw-alias-label-secondary)}\n\n.iprs-crux-card{display:flex;flex-direction:column;gap:14px;padding:14px;border-radius:14px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));box-shadow:0 0 0 1px var(--dsw-alias-border-l1);min-width:0}\n.iprs-crux-card.is-lead{box-shadow:0 0 0 1px var(--dsw-alias-border-l1),0 4px 14px color-mix(in srgb,var(--dsw-alias-label-primary) 5%,transparent)}\n.iprs-crux-card[data-focused=\"true\"],.iprs-settled-row[data-focused=\"true\"],.iprs-warn-card[data-focused=\"true\"],.iprs-ev-row[data-focused=\"true\"]{box-shadow:0 0 0 1.5px var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 4%,var(--dsw-alias-bg-layer-1,transparent))}\n.iprs-crux-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:11px;color:var(--dsw-alias-label-secondary)}\n.iprs-crux-code{font-weight:650;color:var(--dsw-alias-label-primary)}\n.iprs-crux-origin{font-size:11px;color:var(--dsw-alias-label-secondary)}\n.iprs-crux-summary{margin:0;font-size:13px;line-height:1.62;color:var(--dsw-alias-label-secondary)}\n.iprs-user-pill,.iprs-focus-pill{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:600;background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 10%,transparent);color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));white-space:nowrap}\n\n.iprs-crux-spectrum{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2,color-mix(in srgb,var(--dsw-alias-label-primary) 3%,transparent))}\n.iprs-spectrum-poles{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:11px;font-weight:600;color:var(--dsw-alias-label-secondary);padding-bottom:6px;border-bottom:1px solid var(--dsw-alias-border-l1)}\n.iprs-spectrum-pole{min-width:0;overflow-wrap:anywhere}\n.iprs-spectrum-pole.is-right{text-align:right}\n.iprs-spectrum-midlabel{flex:none;font-size:10.5px;font-weight:500;color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary))}\n.iprs-spectrum-lanes{display:flex;flex-direction:column;gap:8px}\n.iprs-spectrum-lane{display:flex;flex-direction:column;gap:3px}\n.iprs-spectrum-lane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.5px}\n.iprs-spectrum-speaker{display:inline-flex;align-items:center;gap:5px;min-width:0;font-weight:600;color:var(--dsw-alias-label-primary)}\n.iprs-spectrum-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.iprs-spectrum-dot-mini{width:7px;height:7px;border-radius:999px;background:var(--iprs-accent);flex:none}\n.iprs-spectrum-delta{font-size:11px;color:var(--dsw-alias-label-secondary);white-space:nowrap}\n.iprs-spectrum-delta.is-shifted{font-weight:600;color:var(--iprs-accent)}\n.iprs-spectrum-bar{position:relative;height:18px;margin:0 8px}\n.iprs-spectrum-rail{position:absolute;left:0;right:0;top:7px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 13%,transparent)}\n.iprs-spectrum-tick{position:absolute;left:50%;top:3px;width:1px;height:12px;background:var(--dsw-alias-border-l2)}\n.iprs-spectrum-connector{position:absolute;top:7px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--iprs-accent) 55%,transparent)}\n.iprs-spectrum-arrow{position:absolute;top:0;transform:translateX(-50%);font-size:11px;line-height:18px;font-weight:700;color:var(--iprs-accent);pointer-events:none}\n.iprs-spectrum-node{position:absolute;top:50%;transform:translate(-50%,-50%)}\n.iprs-spectrum-node.is-prev{width:8px;height:8px;border-radius:4px;border:1.5px dashed var(--iprs-accent);background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));z-index:1}\n.iprs-spectrum-node.is-cur{width:12px;height:12px;border-radius:6px;background:var(--iprs-accent);box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));z-index:2}\n.iprs-spectrum-node.is-cur.is-shifted{width:13px;height:13px;border-radius:7px;box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base)),0 0 0 3.5px color-mix(in srgb,var(--iprs-accent) 26%,transparent)}\n\n.iprs-pos-list{display:flex;flex-direction:column}\n.iprs-pos-row{appearance:none;border:0;border-top:1px solid var(--dsw-alias-border-l1);background:transparent;width:100%;display:flex;align-items:flex-start;gap:10px;padding:10px 4px;text-align:left;cursor:pointer;font-family:inherit;border-radius:6px;transition:background-color 140ms ease}\n@media(hover:hover){.iprs-pos-row:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 3.5%,transparent)}}\n.iprs-pos-mono{flex:none;width:16px;font-size:13px;font-weight:700;color:var(--iprs-accent);line-height:1.55;text-align:center}\n.iprs-pos-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}\n.iprs-pos-text{font-size:13px;line-height:1.58;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}\n.iprs-pos-meta{font-size:11px;color:var(--dsw-alias-label-secondary)}\n\n.iprs-settle-box{border-radius:10px;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));padding:11px 12px;display:flex;flex-direction:column;gap:6px}\n.iprs-settle-title{font-size:11px;font-weight:600;color:var(--dsw-alias-label-secondary)}\n.iprs-settle-text{font-size:13px;line-height:1.62;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}\n.iprs-premise-list{display:flex;flex-direction:column;gap:4px;padding-top:2px}\n.iprs-premise-chip{display:flex;align-items:flex-start;gap:5px;font-size:11.5px;line-height:1.45;color:var(--dsw-alias-state-success-primary)}\n.iprs-premise-chip svg{flex:none;margin-top:3px}\n\n.iprs-user-action-box{display:flex;flex-direction:column;gap:8px}\n.iprs-user-action-q{font-size:12px;color:var(--dsw-alias-label-secondary)}\n.iprs-user-action-btns{display:flex;gap:6px;flex-wrap:wrap}\n.iprs-pill-btn{appearance:none;border:0;height:29px;padding:0 11px;border-radius:15px;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);font-family:inherit;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background-color 140ms ease}\n.iprs-pill-btn.is-primary{background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 12%,transparent);color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));font-weight:600}\n.iprs-pill-btn:disabled{opacity:.45;cursor:default}\n@media(hover:hover){.iprs-pill-btn:not(:disabled):hover{filter:brightness(0.96)}}\n.iprs-inline-composer{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:10px;background:var(--dsw-alias-bg-layer-2)}\n.iprs-inline-ta{width:100%;resize:vertical;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;padding:7px 9px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);font-family:inherit;font-size:12.5px;line-height:1.5}\n.iprs-inline-actions{display:flex;gap:6px;justify-content:flex-end}\n\n.iprs-settled-list{display:flex;flex-direction:column}\n.iprs-settled-row{appearance:none;border:0;border-top:1px solid var(--dsw-alias-border-l1);background:transparent;width:100%;display:flex;align-items:flex-start;gap:9px;padding:10px 4px;text-align:left;cursor:pointer;font-family:inherit;border-radius:6px}\n.iprs-settled-row:last-child{border-bottom:1px solid var(--dsw-alias-border-l1)}\n.iprs-settled-ico{flex:none;margin-top:2px;color:var(--dsw-alias-label-primary)}\n.iprs-settled-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}\n.iprs-settled-q{font-size:13px;font-weight:600;line-height:1.5;color:var(--dsw-alias-label-primary);display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n.iprs-settled-res{font-size:12.5px;line-height:1.58;color:var(--dsw-alias-label-secondary)}\n\n.iprs-blind-list{display:flex;flex-direction:column;gap:8px}\n.iprs-blind-card{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;border:1px dashed var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base))}\n.iprs-blind-text{flex:1;min-width:160px;font-size:12.5px;line-height:1.55;color:var(--dsw-alias-label-primary)}\n\n.iprs-warn-card{padding:11px 12px;border-radius:10px;background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 10%,transparent);display:flex;flex-direction:column;gap:5px}\n.iprs-warn-head{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--dsw-alias-state-warn-primary);flex-wrap:wrap}\n.iprs-warn-hist{font-size:11px;font-weight:500;opacity:.88}\n.iprs-warn-claim{font-size:13px;font-weight:600;line-height:1.5;color:var(--dsw-alias-label-primary)}\n.iprs-warn-note{font-size:12px;line-height:1.55;color:var(--dsw-alias-label-secondary)}\n.iprs-ev-list{display:flex;flex-direction:column}\n.iprs-ev-row{display:flex;align-items:flex-start;gap:8px;padding:9px 2px;border-top:1px solid var(--dsw-alias-border-l1)}\n.iprs-ev-dot{flex:none;margin-top:3px;color:var(--dsw-alias-state-success-primary)}\n.iprs-ev-dot.is-warn{color:var(--dsw-alias-state-warn-primary)}\n.iprs-ev-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}\n.iprs-ev-claim{font-size:12.5px;line-height:1.55;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}\n.iprs-ev-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--dsw-alias-label-secondary)}\n.iprs-source-chip{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-size:11px;font-weight:550;text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n\n.iprs-ledger-foot{padding-top:16px;border-top:1px solid var(--dsw-alias-border-l1);display:flex;flex-direction:column;gap:10px}\n.iprs-ledger-foot-note{font-size:12px;line-height:1.6;color:var(--dsw-alias-label-secondary)}\n.iprs-foot-btn{appearance:none;border:0;height:34px;padding:0 14px;border-radius:9px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;width:fit-content;white-space:nowrap}\n.iprs-foot-btn.is-primary{background:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));color:white}\n\n/* Timeline View (实录) */\n.iprs-timeline-wrap{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}\n.iprs-live-banner{appearance:none;border:0;border-bottom:1px solid var(--dsw-alias-border-l1);background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 8%,var(--dsw-alias-bg-layer-1,transparent));display:flex;align-items:center;gap:8px;padding:8px 14px;font-family:inherit;font-size:12px;text-align:left;cursor:pointer;color:var(--dsw-alias-label-primary)}\n.iprs-live-banner-badge{font-weight:650;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));flex:none}\n.iprs-live-banner-text{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.iprs-tl-filterbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:6px 14px;border-bottom:1px solid var(--dsw-alias-border-l1);flex-wrap:wrap}\n.iprs-tl-chips{display:flex;align-items:center;gap:5px;flex-wrap:wrap}\n.iprs-filter-pill{appearance:none;border:0;height:24px;padding:0 9px;border-radius:999px;background:transparent;font-family:inherit;font-size:11.5px;color:var(--dsw-alias-label-secondary);cursor:pointer;white-space:nowrap}\n.iprs-filter-pill.is-active{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-weight:600}\n.iprs-filter-pill.is-user.is-active{background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 12%,transparent);color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-avatar-pill{appearance:none;width:24px;height:24px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--iprs-accent) 65%,transparent);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);font-size:10px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}\n.iprs-avatar-pill.is-active{background:color-mix(in srgb,var(--iprs-accent) 18%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--iprs-accent) 26%,transparent)}\n.iprs-toggle-btn{appearance:none;border:1px solid var(--dsw-alias-border-l2);background:transparent;height:24px;padding:0 9px;border-radius:999px;font-family:inherit;font-size:11px;color:var(--dsw-alias-label-secondary);cursor:pointer;white-space:nowrap}\n.iprs-toggle-btn.is-active{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-weight:600}\n\n.iprs-tl-body{gap:18px;padding-top:16px}\n.iprs-prior-collapse{appearance:none;border:0;width:100%;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:var(--dsw-alias-bg-layer-2);font-family:inherit;font-size:12px;color:var(--dsw-alias-label-primary);cursor:pointer;text-align:left}\n.iprs-prior-rounds{font-weight:650}\n.iprs-prior-meta{color:var(--dsw-alias-label-secondary)}\n.iprs-prior-act{color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));font-weight:600;flex:none}\n.iprs-opening-card{appearance:none;border:0;width:100%;text-align:left;padding:11px 12px;border-radius:10px;background:var(--dsw-alias-bg-layer-2);display:flex;flex-direction:column;gap:6px;cursor:pointer;font-family:inherit}\n.iprs-opening-head{font-size:12px;color:var(--dsw-alias-label-secondary)}\n.iprs-opening-roster{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px}\n.iprs-opening-seat{display:flex;align-items:baseline;gap:4px;min-width:0;width:100%}\n.iprs-opening-name{font-weight:650;color:var(--iprs-accent);white-space:nowrap;flex:none}\n.iprs-opening-stance{color:var(--dsw-alias-label-secondary);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n\n.iprs-tl-round{display:flex;flex-direction:column;gap:14px}\n.iprs-tl-round-divider{display:flex;align-items:center;gap:8px;padding-top:4px;font-size:11.5px;font-weight:600;color:var(--dsw-alias-label-secondary)}\n.iprs-tl-round-divider::after{content:\"\";flex:1;height:1px;background:var(--dsw-alias-border-l1)}\n.iprs-user-interjection{padding:11px 12px;border-radius:12px;background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 8%,var(--dsw-alias-bg-layer-1,transparent));display:flex;flex-direction:column;gap:6px}\n.iprs-user-int-head{display:flex;align-items:center;gap:7px;font-size:11.5px}\n.iprs-user-badge{font-weight:700;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-user-int-sub{color:var(--dsw-alias-label-secondary)}\n.iprs-user-int-text{font-size:13px;line-height:1.65;color:var(--dsw-alias-label-primary);white-space:pre-wrap;overflow-wrap:anywhere}\n.iprs-user-int-crux{appearance:none;border:0;background:transparent;padding:0;text-align:left;font-family:inherit;font-size:11.5px;font-weight:600;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));cursor:pointer}\n.iprs-tl-question{font-size:13px;font-weight:600;line-height:1.5;color:var(--dsw-alias-label-primary)}\n\n.iprs-tl-speech{display:grid;grid-template-columns:26px 1fr;column-gap:10px;padding:6px;border-radius:10px;animation:iprs-enter 180ms ease-out both}\n.iprs-tl-speech[data-focused=\"true\"]{box-shadow:inset 3px 0 0 var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 4.5%,transparent)}\n.iprs-tl-rail{display:flex;flex-direction:column;align-items:center;padding-top:2px}\n.iprs-tl-avatar{width:24px;height:24px;border-radius:12px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));box-shadow:inset 0 0 0 1.5px var(--iprs-accent);display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;color:var(--iprs-accent);flex:none}\n.iprs-tl-avatar.is-speaking{animation:iprs-ring 1.6s ease-out infinite}\n.iprs-tl-stem{width:1px;flex:1;margin-top:6px;min-height:10px;background:var(--dsw-alias-border-l1)}\n.iprs-tl-main{min-width:0;display:flex;flex-direction:column;gap:6px}\n.iprs-tl-shead{display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n.iprs-tl-sname{font-size:13px;font-weight:650;color:var(--iprs-accent)}\n.iprs-tl-replying{font-size:11px;color:var(--dsw-alias-label-secondary)}\n.iprs-speaking-sec{font-size:11.5px;font-weight:600;color:var(--dsw-alias-state-success-primary)}\n.iprs-tl-absent{font-size:12.5px;color:var(--dsw-alias-label-secondary)}\n.iprs-tl-thesis{font-size:14px;font-weight:600;line-height:1.55;color:var(--dsw-alias-label-primary)}\n.iprs-exchange-list{display:flex;flex-direction:column;gap:4px}\n.iprs-exchange-row{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:12px;line-height:1.5;color:var(--dsw-alias-label-secondary)}\n.iprs-exchange-tag{font-weight:600;color:var(--dsw-alias-label-primary);white-space:nowrap}\n.iprs-exchange-snip{min-width:0;overflow-wrap:anywhere}\n.iprs-tl-dossier{margin:0 0 2px}\n.iprs-tl-fullbody{font-size:13px;line-height:1.7;color:var(--dsw-alias-label-primary)}\n.iprs-tl-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:2px}\n.iprs-effect-chip{appearance:none;border:0;height:22px;padding:0 8px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-family:inherit;font-size:11px;font-weight:550;cursor:pointer;white-space:nowrap}\n.iprs-read-full-btn{appearance:none;border:0;background:transparent;font-family:inherit;font-size:11.5px;font-weight:600;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));cursor:pointer;padding:2px 4px;white-space:nowrap}\n.iprs-mod-summary{padding:10px 12px;border-radius:10px;background:var(--dsw-alias-bg-layer-2);display:flex;flex-direction:column;gap:4px}\n.iprs-mod-head{font-size:11px;font-weight:600;color:var(--dsw-alias-label-secondary)}\n.iprs-mod-text{font-size:12.5px;line-height:1.6;color:var(--dsw-alias-label-primary)}\n.iprs-mod-diff{font-size:11.5px;line-height:1.5;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-follow-float{position:absolute;right:14px;bottom:14px;z-index:20;appearance:none;border:1px solid var(--dsw-alias-border-l2);height:30px;padding:0 12px;border-radius:15px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-state-success-primary);font-family:inherit;font-size:12px;font-weight:600;box-shadow:0 4px 12px color-mix(in srgb,var(--dsw-alias-label-primary) 12%,transparent);cursor:pointer}\n\n/* Report View (按报告阅读) */\n.iprs-report-view{flex:1;min-height:0;display:flex;flex-direction:column}\n.iprs-report-banner{flex:none;padding:9px 14px;font-size:12px;line-height:1.5;border-bottom:1px solid var(--dsw-alias-border-l1)}\n.iprs-report-banner.is-draft{background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 10%,transparent);color:var(--dsw-alias-state-warn-primary)}\n.iprs-report-banner.is-confirmed{background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 10%,transparent);color:var(--dsw-alias-state-success-primary)}\n.iprs-report-head{display:flex;flex-direction:column;gap:8px}\n.iprs-report-kicker-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}\n.iprs-report-kicker{font-size:11.5px;font-weight:600;color:var(--dsw-alias-label-secondary)}\n.iprs-report-sub{font-size:12px;color:var(--dsw-alias-label-secondary)}\n.iprs-authors-card{display:flex;flex-direction:column;gap:9px;padding:12px;border-radius:12px;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));border:1px solid var(--dsw-alias-border-l1)}\n.iprs-authors-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}\n.iprs-author-chip{display:flex;align-items:flex-start;gap:8px;padding:7px 9px;border-radius:9px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));border:1px solid var(--dsw-alias-border-l1);min-width:0}\n.iprs-author-meta{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}\n.iprs-author-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--dsw-alias-label-primary)}\n.iprs-author-role{font-size:11.5px;line-height:1.45;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}\n.iprs-deep-wrap{gap:10px}\n.iprs-deep-md{display:flex;flex-direction:column;gap:10px;font-size:13px;line-height:1.72;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}\n.iprs-deep-md h2,.iprs-deep-md h3,.iprs-deep-md h4,.iprs-deep-md .iprs-deep-h{margin:10px 0 2px;font-family:'Songti SC','STSong','Noto Serif CJK SC','Source Han Serif SC',Georgia,serif;font-weight:700;line-height:1.42;color:var(--dsw-alias-label-primary)}\n.iprs-deep-md h2,.iprs-deep-md h3{font-size:15.5px}\n.iprs-deep-md h4,.iprs-deep-md h5{font-size:14px}\n.iprs-deep-md p{margin:0}\n.iprs-deep-md ul,.iprs-deep-md ol{margin:2px 0;padding-left:18px;display:flex;flex-direction:column;gap:5px}\n.iprs-deep-md blockquote{margin:2px 0;padding:6px 10px;border-left:2px solid var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 6%,transparent);border-radius:0 7px 7px 0;font-size:12.5px}\n.iprs-md-table-wrap,.iprs-deep-md table{display:block;max-width:100%;overflow-x:auto;border-radius:9px}\n.iprs-md-table,.iprs-deep-md table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.52;border:1px solid var(--dsw-alias-border-l2)}\n.iprs-md-table th,.iprs-md-table td,.iprs-deep-md th,.iprs-deep-md td{padding:7px 9px;border:1px solid var(--dsw-alias-border-l1);text-align:left;vertical-align:top;min-width:92px;overflow-wrap:anywhere}\n.iprs-md-table th,.iprs-deep-md th{background:var(--dsw-alias-bg-layer-2);font-weight:600;color:var(--dsw-alias-label-primary)}\n.iprs-report-divider-label{font-size:12px;font-weight:650;color:var(--dsw-alias-label-primary);padding-top:8px;border-top:1px dashed var(--dsw-alias-border-l2)}\n.iprs-bib-sec{padding-top:8px;border-top:1px solid var(--dsw-alias-border-l1)}\n.iprs-bib-list{display:flex;flex-direction:column;gap:8px}\n.iprs-bib-row{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;border-radius:9px;background:var(--dsw-alias-bg-layer-2);font-size:12px;line-height:1.55;min-width:0}\n.iprs-bib-idx{flex:none;font-weight:700;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));font-variant-numeric:tabular-nums}\n.iprs-bib-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}\n.iprs-bib-head{display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap}\n.iprs-bib-claim{font-weight:600;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}\n.iprs-bib-note{color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}\n.iprs-bib-link{width:fit-content;max-width:100%;overflow-wrap:anywhere}\n.iprs-report-sec{display:flex;flex-direction:column;gap:10px}\n.iprs-report-items{display:flex;flex-direction:column}\n.iprs-report-item{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-top:1px solid var(--dsw-alias-border-l1)}\n.iprs-report-num{flex:none;font-size:11.5px;font-weight:600;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;padding-top:2px}\n.iprs-report-item-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}\n.iprs-report-item-text{font-size:13px;line-height:1.68;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}\n.iprs-report-item-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}\n.iprs-report-refs{display:flex;align-items:center;gap:5px;flex-wrap:wrap}\n.iprs-ref-chip{appearance:none;border:0;height:22px;padding:0 8px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font-family:inherit;font-size:11px;cursor:pointer;white-space:nowrap}\n.iprs-ref-chip.is-ok{color:var(--dsw-alias-state-success-primary)}\n.iprs-edit-item-btn{appearance:none;border:0;background:transparent;font-family:inherit;font-size:11.5px;font-weight:600;color:var(--dsw-alias-label-secondary);cursor:pointer;padding:2px 6px;border-radius:6px}\n@media(hover:hover){.iprs-edit-item-btn:hover{color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));background:var(--dsw-alias-bg-layer-2)}}\n.iprs-report-confirm-bar{display:flex;gap:8px;flex-wrap:wrap;padding-top:8px}\n\n/* Bottom Sheets & Modals */\n.iprs-sheet-backdrop{position:fixed;inset:0;z-index:9999;background:color-mix(in srgb,var(--dsw-alias-bg-base) 65%,transparent);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:12px;font-family:var(--dsw-font-family,sans-serif)}\n.iprs-sheet-panel{width:min(96vw,520px);max-height:86dvh;display:flex;flex-direction:column;border-radius:16px 16px 12px 12px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));border:1px solid var(--dsw-alias-border-l2);box-shadow:0 20px 48px color-mix(in srgb,var(--dsw-alias-label-primary) 20%,transparent);color:var(--dsw-alias-label-primary);overflow:hidden}\n.iprs-sheet-panel.is-wide{width:min(94vw,900px);max-height:90dvh;margin:auto;border-radius:14px}\n.iprs-sheet-handle{width:36px;height:4px;border-radius:2px;background:var(--dsw-alias-border-l2);margin:8px auto 0;flex:none}\n.iprs-sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 16px 12px;border-bottom:1px solid var(--dsw-alias-border-l1);flex:none}\n.iprs-sheet-head-info{min-width:0;display:flex;flex-direction:column;gap:2px}\n.iprs-sheet-title{font-size:15px;font-weight:700;color:var(--dsw-alias-label-primary)}\n.iprs-sheet-sub{font-size:12px;color:var(--dsw-alias-label-secondary)}\n.iprs-sheet-close{appearance:none;border:0;width:28px;height:28px;border-radius:14px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font-size:16px;line-height:1;cursor:pointer;flex:none}\n.iprs-sheet-body{flex:1;min-height:0;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}\n.iprs-speech-sheet{display:flex;flex-direction:column;gap:14px}\n.iprs-impact-callout{padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 8%,transparent);display:flex;flex-direction:column;gap:4px}\n.iprs-impact-head{font-size:11px;font-weight:650;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-impact-line{font-size:12.5px;line-height:1.55;color:var(--dsw-alias-label-primary)}\n.iprs-replying-box{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--dsw-alias-border-l1)}\n.iprs-replying-chips{display:flex;gap:6px;flex-wrap:wrap}\n.iprs-sheet-pager{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px 12px;border-top:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base))}\n.iprs-pager-mid{font-size:12px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}\n\n/* Left Main Chat Cards */\n.iprs-diff-card,.iprs-report-card{display:flex;flex-direction:column;gap:11px;padding:14px 16px;border-radius:14px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));box-shadow:0 0 0 1px var(--dsw-alias-border-l1),0 2px 8px color-mix(in srgb,var(--dsw-alias-label-primary) 4%,transparent);color:var(--dsw-alias-label-primary);font-family:var(--dsw-font-family,inherit);margin:4px 0}\n.iprs-diff-card *,.iprs-report-card *{box-sizing:border-box}\n.iprs-diff-head,.iprs-report-card-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.iprs-diff-title{font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary)}\n.iprs-diff-watching{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-diff-watch-dot{width:6px;height:6px;border-radius:3px;background:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-diff-rows{display:flex;flex-direction:column}\n.iprs-diff-row{appearance:none;border:0;border-top:1px solid var(--dsw-alias-border-l1);background:transparent;width:100%;display:flex;align-items:flex-start;gap:10px;padding:9px 2px;text-align:left;cursor:pointer;font-family:inherit}\n@media(hover:hover){.iprs-diff-row:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 3%,transparent)}}\n.iprs-diff-kind{flex:none;width:46px;font-size:11px;font-weight:600;color:var(--dsw-alias-label-secondary);padding-top:2px}\n.iprs-diff-body{flex:1;min-width:0;font-size:13px;line-height:1.6;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}\n.iprs-diff-badge{font-weight:650}\n.iprs-diff-badge.is-ok{color:var(--dsw-alias-state-success-primary)}\n.iprs-diff-badge.is-warn{color:var(--dsw-alias-state-warn-primary)}\n.iprs-diff-legacy{font-size:12.5px;line-height:1.58;color:var(--dsw-alias-label-secondary)}\n\n.iprs-report-card-head{font-size:12px;color:var(--dsw-alias-label-secondary)}\n.iprs-report-status{font-weight:650}\n.iprs-report-status.is-warn{color:var(--dsw-alias-state-warn-primary)}\n.iprs-report-status.is-ok{color:var(--dsw-alias-state-success-primary)}\n.iprs-report-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}\n.iprs-stat-cell{display:flex;flex-direction:column;gap:2px}\n.iprs-stat-cell b{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}\n.iprs-stat-cell span{font-size:11.5px;color:var(--dsw-alias-label-secondary)}\n.iprs-report-card-sub{font-size:12px;line-height:1.58;color:var(--dsw-alias-label-secondary)}\n.iprs-report-card-btns{display:flex;gap:8px;flex-wrap:wrap}\n\n/* Shared Badges, Markdown, AnchorCard, Live, Graph */\n.iprs-anchor{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:12px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);font-family:var(--dsw-font-family,inherit);margin:4px 0}\n.iprs-anchor.is-compact{padding:9px 12px}\n.iprs-anchor-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}\n.iprs-meta-line{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:500;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}\n.iprs-live-dot{width:7px;height:7px;border-radius:999px;background:var(--dsw-alias-state-success-primary);animation:iprs-pulse-dot 1.5s ease-in-out infinite;flex:none}\n.iprs-question-sm{font-size:14px;font-weight:600;line-height:1.45;color:var(--dsw-alias-label-primary)}\n.iprs-link-btn{appearance:none;display:inline-flex;align-items:center;gap:4px;border:0.5px solid color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 28%,transparent);background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 6%,var(--dsw-alias-bg-layer-1,transparent));color:var(--dsw-alias-label-primary);border-radius:7px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}\n.iprs-tldr-list{display:flex;flex-direction:column;border-top:0.5px solid var(--dsw-alias-border-l1)}\n.iprs-tldr-row{appearance:none;border:none;border-bottom:0.5px solid var(--dsw-alias-border-l1);background:transparent;width:100%;text-align:left;font-family:inherit;display:flex;align-items:flex-start;gap:9px;padding:7px 6px;cursor:pointer}\n.iprs-tldr-row:last-child{border-bottom:none;padding-bottom:2px}\n.iprs-mini-badge{width:20px;height:20px;border-radius:999px;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--dsw-alias-label-primary);background:color-mix(in srgb,var(--iprs-accent) 12%,transparent);border:1px solid color-mix(in srgb,var(--iprs-accent) 42%,transparent);margin-top:1px}\n.iprs-mini-badge[data-speaking=\"true\"]{animation:iprs-ring 1.6s ease-out infinite}\n.iprs-tldr-text{flex:1;min-width:0;font-size:12.5px;line-height:1.52;color:var(--dsw-alias-label-secondary)}\n.iprs-tldr-name{font-weight:600;color:var(--dsw-alias-label-primary);margin-right:6px}\n.iprs-tag{display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;color:var(--dsw-alias-label-primary);font-size:10.5px;font-weight:600;line-height:1.4;white-space:nowrap}\n.iprs-tag[data-tone=\"business\"]{background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 12%,transparent)}\n.iprs-tag[data-tone=\"error\"]{background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 12%,transparent)}\n.iprs-tag[data-tone=\"success\"]{background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 12%,transparent)}\n.iprs-tag[data-tone=\"done\"]{background:color-mix(in srgb,var(--dsw-alias-state-done-primary) 12%,transparent)}\n.iprs-tag[data-tone=\"warn\"]{background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 12%,transparent)}\n.iprs-tag[data-tone=\"neutral\"]{color:var(--dsw-alias-label-secondary);background:color-mix(in srgb,var(--dsw-alias-label-primary) 7%,transparent)}\n\n.iprs-board-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px 12px;border-radius:8px;border:0.5px solid var(--dsw-alias-border-l2);border-left:2px solid var(--dsw-alias-state-done-primary);background:var(--dsw-alias-bg-layer-2);margin:2px 0}\n.iprs-board-strip[data-tone=\"error\"]{border-left-color:var(--dsw-alias-state-error-primary)}\n.iprs-board-strip-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}\n.iprs-board-strip-title{font-size:12.5px;font-weight:600;color:var(--dsw-alias-label-primary)}\n.iprs-board-strip-sub{font-size:12px;color:var(--dsw-alias-label-secondary)}\n.iprs-header-pill{appearance:none;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2,transparent);color:var(--dsw-alias-label-primary);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}\n.iprs-icon-btn{appearance:none;border:none;background:transparent;color:var(--dsw-alias-label-secondary);font-size:11.5px;font-weight:550;padding:2px 7px;border-radius:6px;cursor:pointer;font-family:inherit;white-space:nowrap}\n.iprs-toolbar{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}\n.iprs-seg{display:inline-flex;align-items:center;padding:2px;border-radius:8px;background:var(--dsw-alias-bg-layer-2);border:0.5px solid var(--dsw-alias-border-l2);gap:2px}\n.iprs-seg-btn{appearance:none;border:0.5px solid transparent;background:transparent;color:var(--dsw-alias-label-secondary);font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:6px;cursor:pointer;font-family:inherit;white-space:nowrap}\n.iprs-seg-btn[aria-pressed=\"true\"]{background:var(--dsw-alias-bg-layer-1);border-color:var(--dsw-alias-border-l2);color:var(--dsw-alias-label-primary)}\n\n.iprs-speech{font-size:13.5px;line-height:1.7;color:var(--dsw-alias-label-primary);word-break:break-word}\n.iprs-speech p{margin:0 0 11px}\n.iprs-speech p:last-child{margin-bottom:0}\n.iprs-speech ul,.iprs-speech ol{margin:4px 0 11px;padding-left:18px}\n.iprs-speech blockquote{margin:6px 0;padding:4px 10px;border-left:2px solid var(--iprs-accent);background:color-mix(in srgb,var(--iprs-accent) 5%,transparent);border-radius:0 6px 6px 0}\n.iprs-skel-stack{display:flex;flex-direction:column;gap:6px;padding:4px 0}\n.iprs-skel-line{height:9px;border-radius:5px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 11%,transparent);animation:iprs-skel 1.4s ease-in-out infinite}\n.iprs-shimmer-text{display:inline-block;font-size:12.5px;font-weight:500;color:var(--dsw-alias-label-secondary);background:linear-gradient(90deg,var(--dsw-alias-label-secondary) 0%,var(--dsw-alias-label-primary) 50%,var(--dsw-alias-label-secondary) 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:iprs-shimmer 1.8s linear infinite}\n\n.iprs-stepper-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}\n.iprs-stepper{display:flex;align-items:center;flex-wrap:wrap}\n.iprs-step-item{display:inline-flex;align-items:center}\n.iprs-step-btn{appearance:none;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}\n.iprs-step-btn[aria-current=\"step\"]{border-color:color-mix(in srgb,var(--dsw-alias-state-done-primary) 55%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-done-primary) 11%,transparent);color:var(--dsw-alias-label-primary)}\n.iprs-step-line{width:14px;height:1px;background:var(--dsw-alias-border-l2)}\n\n.iprs-graph-sheet{display:flex;flex-direction:column;gap:12px}\n.iprs-graph-frame{position:relative;border-radius:10px;border:0.5px solid var(--dsw-alias-border-l2);background-color:var(--dsw-alias-bg-layer-2);background-image:radial-gradient(color-mix(in srgb,var(--dsw-alias-label-primary) 9%,transparent) 1px,transparent 1px);background-size:18px 18px;overflow:hidden}\n.iprs-zoom-controls{display:flex;justify-content:flex-end;gap:6px}\n.iprs-graph-viewport{max-height:min(62dvh,600px);overflow:auto;overscroll-behavior:contain;cursor:grab}\n.iprs-graph-stage{position:relative;overflow:hidden}\n.iprs-graph-stage .iprs-graph-frame{box-sizing:border-box;transform-origin:top left}\n.iprs-graph-svg{display:block;pointer-events:none}\n.iprs-graph-nodes{position:absolute;inset:0;pointer-events:none}\n.iprs-gnode{appearance:none;pointer-events:auto;position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:7px 9px;border-radius:9px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);text-align:left;cursor:pointer;font-family:inherit}\n.iprs-gnode-top{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}\n.iprs-gnode-kind{font-size:10px;font-weight:600;color:var(--dsw-alias-label-secondary);white-space:nowrap}\n.iprs-gnode-status{font-size:9.5px;font-weight:650;padding:0 5px;border-radius:999px;color:var(--dsw-alias-label-primary);background:color-mix(in srgb,var(--dsw-alias-state-done-primary) 13%,transparent)}\n.iprs-gnode-label{font-size:12px;font-weight:650;line-height:1.32;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}\n.iprs-gnode-foot{display:flex;align-items:center;justify-content:flex-end;gap:3px;min-height:14px}\n.iprs-gnode-avatar{width:15px;height:15px;border-radius:999px;font-size:8px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--iprs-accent) 14%,transparent)}\n.iprs-edge-pill{box-sizing:border-box;height:18px;line-height:15px;overflow:hidden;text-overflow:ellipsis;text-align:center;font-size:10px;font-weight:600;padding:1px 6px;border-radius:999px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);white-space:nowrap;transform:translate(-50%,-50%);position:absolute;pointer-events:none}\n.iprs-inspector{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:9px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2)}\n.iprs-inspector-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}\n.iprs-inspector-title{font-size:13px;font-weight:650}\n.iprs-inspector-detail{font-size:12.5px;line-height:1.55;color:var(--dsw-alias-label-secondary);margin:0}\n.iprs-inspector-rels{display:flex;flex-direction:column;gap:3px;padding-top:4px;border-top:0.5px solid var(--dsw-alias-border-l1);font-size:11.5px;color:var(--dsw-alias-label-secondary)}\n.iprs-inspector-links{display:flex;gap:6px;flex-wrap:wrap}\n.iprs-graph-legend{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--dsw-alias-label-secondary)}\n.iprs-legend-items{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}\n.iprs-legend-item{display:inline-flex;align-items:center;gap:4px}\n.iprs-legend-line{width:15px;height:0;border-top:1.75px solid color-mix(in srgb,var(--dsw-alias-label-secondary) 72%,transparent)}\n.iprs-legend-line[data-kind=\"supports\"]{border-color:var(--dsw-alias-state-success-primary)}\n.iprs-legend-line[data-kind=\"clashes\"]{border-top-style:dashed;border-color:var(--dsw-alias-state-warn-primary)}\n.iprs-legend-line[data-kind=\"shifts\"]{border-top-style:dashed;border-color:var(--dsw-alias-state-done-primary)}\n.iprs-graph-pre{margin:0;padding:12px;border-radius:9px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);font-family:var(--dsw-font-mono,ui-monospace,monospace);font-size:11.5px;line-height:1.5;overflow-x:auto;white-space:pre}\n\n.iprs-ledger{display:flex;flex-direction:column}\n.iprs-ledger-row{display:flex;flex-direction:column;gap:5px;padding:10px 0;border-bottom:1px solid var(--dsw-alias-border-l1)}\n.iprs-ledger-row:last-child{border-bottom:none}\n.iprs-ledger-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}\n.iprs-turn-id{display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n.iprs-ledger-desc{font-size:12.5px;line-height:1.55;color:var(--dsw-alias-label-secondary)}\n.iprs-model-txt{font-size:11px;color:var(--dsw-alias-label-secondary);font-family:var(--dsw-font-mono,ui-monospace,monospace)}\n.iprs-roster-dossier{margin-top:2px;font-size:12px;line-height:1.52;color:var(--dsw-alias-label-secondary)}\n.iprs-roster-dossier>summary{cursor:pointer;font-weight:600;color:var(--dsw-alias-label-primary);width:fit-content}\n.iprs-roster-dossier-body{margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere}\n.iprs-metrics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}\n.iprs-metric-card{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:8px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2)}\n.iprs-metric-label{font-size:11px;color:var(--dsw-alias-label-secondary)}\n.iprs-metric-value{font-size:13px;font-weight:650;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}\n\n.iprs-toast{position:sticky;bottom:10px;align-self:center;z-index:30;padding:6px 12px;border-radius:999px;background:var(--dsw-alias-label-primary);color:var(--dsw-alias-bg-layer-1,white);font-size:12px;font-weight:500;box-shadow:0 4px 12px color-mix(in srgb,var(--dsw-alias-label-primary) 18%,transparent)}\n.iprs-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:42px 20px;color:var(--dsw-alias-label-secondary)}\n.iprs-empty-title{font-size:14.5px;font-weight:650;color:var(--dsw-alias-label-primary)}\n.iprs-empty-desc{font-size:12.5px;line-height:1.55;max-width:290px}\n";
+    const CSS = "@keyframes iprs-enter{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}\n@keyframes iprs-ring{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--iprs-accent) 30%,transparent)}60%{box-shadow:0 0 0 5px color-mix(in srgb,var(--iprs-accent) 0%,transparent)}}\n@keyframes iprs-pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.85)}}\n@keyframes iprs-skel{0%,100%{opacity:.4}50%{opacity:.86}}\n@keyframes iprs-shimmer{0%{background-position:120% 0}100%{background-position:-120% 0}}\n@media(prefers-reduced-motion:reduce){\n  .iprs-tl-speech,.iprs-mini-badge,.iprs-tl-avatar,.iprs-live-dot,.iprs-skel-line,.iprs-shimmer-text{animation:none!important;transition:none!important}\n}\n\n.iprs-flex-spacer{flex:1;min-width:0}\n.iprs-serif-h1{margin:0;font-family:'Songti SC','STSong','Noto Serif CJK SC','Source Han Serif SC',Georgia,serif;font-size:20px;font-weight:700;line-height:1.48;letter-spacing:.01em;color:var(--dsw-alias-label-primary)}\n.iprs-serif-h2{margin:0;font-family:'Songti SC','STSong','Noto Serif CJK SC','Source Han Serif SC',Georgia,serif;font-size:17px;font-weight:700;line-height:1.5;color:var(--dsw-alias-label-primary)}\n\n/* Right Workbench Chrome */\n.iprs-wb{position:relative;display:flex;flex-direction:column;height:100%;min-height:0;box-sizing:border-box;color:var(--dsw-alias-label-primary);font-family:var(--dsw-font-family,-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Noto Sans SC',sans-serif);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base))}\n.iprs-wb *{box-sizing:border-box}\n.iprs-topbar{position:relative;flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 6px 6px 14px;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));flex-wrap:wrap}\n.iprs-topbar.is-report{justify-content:space-between;padding:6px 12px}\n.iprs-topbar-status{flex:1;min-width:0;display:flex;align-items:center;gap:7px;flex-wrap:wrap}\n.iprs-round-ticks{display:flex;gap:3px;flex:none}\n.iprs-round-tick{width:12px;height:4px;border-radius:2px;background:var(--dsw-alias-label-primary)}\n.iprs-phase-txt{font-size:12px;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.iprs-phase-txt.is-live{color:var(--dsw-alias-state-success-primary);font-weight:600}\n.iprs-phase-att{font-size:12px;font-weight:600;color:var(--dsw-alias-state-warn-primary);white-space:nowrap}\n.iprs-view-seg{display:inline-flex;padding:2px;border-radius:8px;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));flex:none}\n.iprs-view-btn{position:relative;appearance:none;border:0;background:transparent;height:26px;padding:0 10px;border-radius:6px;font-family:inherit;font-size:12px;font-weight:500;color:var(--dsw-alias-label-secondary);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}\n.iprs-view-btn[aria-selected=\"true\"]{background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);font-weight:600;box-shadow:0 1px 2px color-mix(in srgb,var(--dsw-alias-label-primary) 9%,transparent)}\n.iprs-tab-dot{width:6px;height:6px;border-radius:3px;background:var(--dsw-alias-state-warn-primary);flex:none}\n.iprs-topbar-more{position:relative;flex:none;margin-left:auto}\n.iprs-more-details{position:relative}\n.iprs-more-details>summary{list-style:none}\n.iprs-more-details>summary::-webkit-details-marker{display:none}\n.iprs-more-btn{appearance:none;border:0;background:transparent;width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--dsw-alias-label-secondary);cursor:pointer}\n@media(hover:hover){.iprs-more-btn:hover{background:var(--dsw-alias-bg-layer-2)}}\n.iprs-inline-md,.iprs-source-details,.iprs-ledger-meta-details{margin-top:4px;font-size:11.5px;color:var(--dsw-alias-label-secondary)}\n.iprs-inline-md>summary,.iprs-source-details>summary,.iprs-ledger-meta-details>summary{cursor:pointer;font-weight:550;width:fit-content}\n.iprs-fact-sources{font-size:11.5px;color:var(--dsw-alias-label-secondary);white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}\n.iprs-fact-src{color:var(--dsw-alias-label-primary);text-underline-offset:2px}\n.iprs-back-btn,.iprs-top-export-btn{appearance:none;border:0;background:transparent;display:inline-flex;align-items:center;gap:4px;font-family:inherit;font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary);padding:4px 8px;border-radius:7px;cursor:pointer;white-space:nowrap}\n@media(hover:hover){.iprs-back-btn:hover,.iprs-top-export-btn:hover{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-2)}}\n.iprs-topbar-center{font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary)}\n.iprs-topbar-right{position:relative}\n.iprs-popover-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:40;min-width:190px;max-width:min(220px,calc(100vw - 24px));padding:5px;border-radius:11px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));border:1px solid var(--dsw-alias-border-l2);box-shadow:0 8px 24px color-mix(in srgb,var(--dsw-alias-label-primary) 12%,transparent);display:flex;flex-direction:column;gap:2px}\n.iprs-menu-item{appearance:none;border:0;background:transparent;text-align:left;padding:7px 10px;border-radius:7px;font-family:inherit;font-size:12.5px;color:var(--dsw-alias-label-primary);cursor:pointer;white-space:normal}\n@media(hover:hover){.iprs-menu-item:hover{background:var(--dsw-alias-bg-layer-2)}}\n.iprs-menu-sep{height:1px;background:var(--dsw-alias-border-l1);margin:3px 6px}\n\n.iprs-wb-body{flex:1;min-height:0;overflow-y:auto;padding:20px 14px 36px;display:flex;flex-direction:column;gap:24px}\n\n/* Overview View (概览) */\n.iprs-ledger-head{display:flex;flex-direction:column;gap:10px}\n.iprs-ledger-summary{margin:0;font-size:13px;line-height:1.68;color:var(--dsw-alias-label-secondary)}\n.iprs-overview-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}\n.iprs-status-pills{display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n.iprs-stat-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:550;font-variant-numeric:tabular-nums;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary)}\n.iprs-stat-pill.is-settled{background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 11%,transparent);color:var(--dsw-alias-state-success-primary)}\n.iprs-stat-pill.is-converging{background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 10%,transparent);color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-graph-btn{appearance:none;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);height:26px;padding:0 10px;border-radius:999px;font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap}\n@media(hover:hover){.iprs-graph-btn:hover{background:var(--dsw-alias-bg-layer-2)}}\n.iprs-ledger-sec{display:flex;flex-direction:column;gap:12px}\n.iprs-sec-label{font-size:12px;font-weight:500;color:var(--dsw-alias-label-secondary)}\n\n.iprs-crux-card{display:flex;flex-direction:column;gap:14px;padding:14px;border-radius:14px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));box-shadow:0 0 0 1px var(--dsw-alias-border-l1);min-width:0}\n.iprs-crux-card.is-lead{box-shadow:0 0 0 1px var(--dsw-alias-border-l1),0 4px 14px color-mix(in srgb,var(--dsw-alias-label-primary) 5%,transparent)}\n.iprs-crux-card[data-focused=\"true\"],.iprs-settled-row[data-focused=\"true\"],.iprs-warn-card[data-focused=\"true\"],.iprs-ev-row[data-focused=\"true\"]{box-shadow:0 0 0 1.5px var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 4%,var(--dsw-alias-bg-layer-1,transparent))}\n.iprs-crux-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:11px;color:var(--dsw-alias-label-secondary)}\n.iprs-crux-code{font-weight:650;color:var(--dsw-alias-label-primary)}\n.iprs-crux-origin{font-size:11px;color:var(--dsw-alias-label-secondary)}\n.iprs-crux-summary{margin:0;font-size:13px;line-height:1.62;color:var(--dsw-alias-label-secondary)}\n.iprs-user-pill,.iprs-focus-pill{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:600;background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 10%,transparent);color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));white-space:nowrap}\n\n.iprs-crux-spectrum{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2,color-mix(in srgb,var(--dsw-alias-label-primary) 3%,transparent))}\n.iprs-spectrum-poles{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:11px;font-weight:600;color:var(--dsw-alias-label-secondary);padding-bottom:6px;border-bottom:1px solid var(--dsw-alias-border-l1)}\n.iprs-spectrum-pole{min-width:0;overflow-wrap:anywhere}\n.iprs-spectrum-pole.is-right{text-align:right}\n.iprs-spectrum-midlabel{flex:none;font-size:10.5px;font-weight:500;color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary))}\n.iprs-spectrum-lanes{display:flex;flex-direction:column;gap:8px}\n.iprs-spectrum-lane{display:flex;flex-direction:column;gap:3px}\n.iprs-spectrum-lane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.5px}\n.iprs-spectrum-speaker{display:inline-flex;align-items:center;gap:5px;min-width:0;font-weight:600;color:var(--dsw-alias-label-primary)}\n.iprs-spectrum-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.iprs-spectrum-dot-mini{width:7px;height:7px;border-radius:999px;background:var(--iprs-accent);flex:none}\n.iprs-spectrum-delta{font-size:11px;color:var(--dsw-alias-label-secondary);white-space:nowrap}\n.iprs-spectrum-delta.is-shifted{font-weight:600;color:var(--iprs-accent)}\n.iprs-spectrum-bar{position:relative;height:18px;margin:0 8px}\n.iprs-spectrum-rail{position:absolute;left:0;right:0;top:7px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 13%,transparent)}\n.iprs-spectrum-tick{position:absolute;left:50%;top:3px;width:1px;height:12px;background:var(--dsw-alias-border-l2)}\n.iprs-spectrum-connector{position:absolute;top:7px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--iprs-accent) 55%,transparent)}\n.iprs-spectrum-arrow{position:absolute;top:0;transform:translateX(-50%);font-size:11px;line-height:18px;font-weight:700;color:var(--iprs-accent);pointer-events:none}\n.iprs-spectrum-node{position:absolute;top:50%;transform:translate(-50%,-50%)}\n.iprs-spectrum-node.is-prev{width:8px;height:8px;border-radius:4px;border:1.5px dashed var(--iprs-accent);background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));z-index:1}\n.iprs-spectrum-node.is-cur{width:12px;height:12px;border-radius:6px;background:var(--iprs-accent);box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));z-index:2}\n.iprs-spectrum-node.is-cur.is-shifted{width:13px;height:13px;border-radius:7px;box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base)),0 0 0 3.5px color-mix(in srgb,var(--iprs-accent) 26%,transparent)}\n\n.iprs-pos-list{display:flex;flex-direction:column}\n.iprs-pos-row{appearance:none;border:0;border-top:1px solid var(--dsw-alias-border-l1);background:transparent;width:100%;display:flex;align-items:flex-start;gap:10px;padding:10px 4px;text-align:left;cursor:pointer;font-family:inherit;border-radius:6px;transition:background-color 140ms ease}\n@media(hover:hover){.iprs-pos-row:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 3.5%,transparent)}}\n.iprs-pos-mono{flex:none;width:16px;font-size:13px;font-weight:700;color:var(--iprs-accent);line-height:1.55;text-align:center}\n.iprs-pos-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}\n.iprs-pos-text{font-size:13px;line-height:1.58;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}\n.iprs-pos-meta{font-size:11px;color:var(--dsw-alias-label-secondary)}\n\n.iprs-settle-box{border-radius:10px;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));padding:11px 12px;display:flex;flex-direction:column;gap:6px}\n.iprs-settle-title{font-size:11px;font-weight:600;color:var(--dsw-alias-label-secondary)}\n.iprs-settle-text{font-size:13px;line-height:1.62;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}\n.iprs-premise-list{display:flex;flex-direction:column;gap:4px;padding-top:2px}\n.iprs-premise-chip{display:flex;align-items:flex-start;gap:5px;font-size:11.5px;line-height:1.45;color:var(--dsw-alias-state-success-primary)}\n.iprs-premise-chip svg{flex:none;margin-top:3px}\n\n.iprs-user-action-box{display:flex;flex-direction:column;gap:8px}\n.iprs-user-action-q{font-size:12px;color:var(--dsw-alias-label-secondary)}\n.iprs-user-action-btns{display:flex;gap:6px;flex-wrap:wrap}\n.iprs-pill-btn{appearance:none;border:0;height:29px;padding:0 11px;border-radius:15px;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);font-family:inherit;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background-color 140ms ease}\n.iprs-pill-btn.is-primary{background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 12%,transparent);color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));font-weight:600}\n.iprs-pill-btn:disabled{opacity:.45;cursor:default}\n@media(hover:hover){.iprs-pill-btn:not(:disabled):hover{filter:brightness(0.96)}}\n.iprs-inline-composer{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:10px;background:var(--dsw-alias-bg-layer-2)}\n.iprs-inline-ta{width:100%;resize:vertical;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;padding:7px 9px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);font-family:inherit;font-size:12.5px;line-height:1.5}\n.iprs-inline-actions{display:flex;gap:6px;justify-content:flex-end}\n\n.iprs-settled-list{display:flex;flex-direction:column}\n.iprs-settled-row{appearance:none;border:0;border-top:1px solid var(--dsw-alias-border-l1);background:transparent;width:100%;display:flex;align-items:flex-start;gap:9px;padding:10px 4px;text-align:left;cursor:pointer;font-family:inherit;border-radius:6px}\n.iprs-settled-row:last-child{border-bottom:1px solid var(--dsw-alias-border-l1)}\n.iprs-settled-ico{flex:none;margin-top:2px;color:var(--dsw-alias-label-primary)}\n.iprs-settled-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}\n.iprs-settled-q{font-size:13px;font-weight:600;line-height:1.5;color:var(--dsw-alias-label-primary);display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n.iprs-settled-res{font-size:12.5px;line-height:1.58;color:var(--dsw-alias-label-secondary)}\n\n.iprs-blind-list{display:flex;flex-direction:column;gap:8px}\n.iprs-blind-card{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;border:1px dashed var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base))}\n.iprs-blind-text{flex:1;min-width:160px;font-size:12.5px;line-height:1.55;color:var(--dsw-alias-label-primary)}\n\n.iprs-warn-card{padding:11px 12px;border-radius:10px;background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 10%,transparent);display:flex;flex-direction:column;gap:5px}\n.iprs-warn-head{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--dsw-alias-state-warn-primary);flex-wrap:wrap}\n.iprs-warn-hist{font-size:11px;font-weight:500;opacity:.88}\n.iprs-warn-claim{font-size:13px;font-weight:600;line-height:1.5;color:var(--dsw-alias-label-primary)}\n.iprs-warn-note{font-size:12px;line-height:1.55;color:var(--dsw-alias-label-secondary)}\n.iprs-ev-list{display:flex;flex-direction:column}\n.iprs-ev-row{display:flex;align-items:flex-start;gap:8px;padding:9px 2px;border-top:1px solid var(--dsw-alias-border-l1)}\n.iprs-ev-dot{flex:none;margin-top:3px;color:var(--dsw-alias-state-success-primary)}\n.iprs-ev-dot.is-warn{color:var(--dsw-alias-state-warn-primary)}\n.iprs-ev-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}\n.iprs-ev-claim{font-size:12.5px;line-height:1.55;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}\n.iprs-ev-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--dsw-alias-label-secondary)}\n.iprs-source-chip{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-size:11px;font-weight:550;text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n\n.iprs-ledger-foot{padding-top:16px;border-top:1px solid var(--dsw-alias-border-l1);display:flex;flex-direction:column;gap:10px}\n.iprs-ledger-foot-note{font-size:12px;line-height:1.6;color:var(--dsw-alias-label-secondary)}\n.iprs-foot-btn{appearance:none;border:0;height:34px;padding:0 14px;border-radius:9px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;width:fit-content;white-space:nowrap}\n.iprs-foot-btn.is-primary{background:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));color:white}\n\n/* Timeline View (实录) */\n.iprs-timeline-wrap{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}\n.iprs-live-banner{appearance:none;border:0;border-bottom:1px solid var(--dsw-alias-border-l1);background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 8%,var(--dsw-alias-bg-layer-1,transparent));display:flex;align-items:center;gap:8px;padding:8px 14px;font-family:inherit;font-size:12px;text-align:left;cursor:pointer;color:var(--dsw-alias-label-primary)}\n.iprs-live-banner-badge{font-weight:650;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));flex:none}\n.iprs-live-banner-text{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.iprs-tl-filterbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:6px 14px;border-bottom:1px solid var(--dsw-alias-border-l1);flex-wrap:wrap}\n.iprs-tl-chips{display:flex;align-items:center;gap:5px;flex-wrap:wrap}\n.iprs-filter-pill{appearance:none;border:0;height:24px;padding:0 9px;border-radius:999px;background:transparent;font-family:inherit;font-size:11.5px;color:var(--dsw-alias-label-secondary);cursor:pointer;white-space:nowrap}\n.iprs-filter-pill.is-active{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-weight:600}\n.iprs-filter-pill.is-user.is-active{background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 12%,transparent);color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-avatar-pill{appearance:none;width:24px;height:24px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--iprs-accent) 65%,transparent);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);font-size:10px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}\n.iprs-avatar-pill.is-active{background:color-mix(in srgb,var(--iprs-accent) 18%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--iprs-accent) 26%,transparent)}\n.iprs-toggle-btn{appearance:none;border:1px solid var(--dsw-alias-border-l2);background:transparent;height:24px;padding:0 9px;border-radius:999px;font-family:inherit;font-size:11px;color:var(--dsw-alias-label-secondary);cursor:pointer;white-space:nowrap}\n.iprs-toggle-btn.is-active{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-weight:600}\n\n.iprs-tl-body{gap:18px;padding-top:16px}\n.iprs-prior-collapse{appearance:none;border:0;width:100%;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:var(--dsw-alias-bg-layer-2);font-family:inherit;font-size:12px;color:var(--dsw-alias-label-primary);cursor:pointer;text-align:left}\n.iprs-prior-rounds{font-weight:650}\n.iprs-prior-meta{color:var(--dsw-alias-label-secondary)}\n.iprs-prior-act{color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));font-weight:600;flex:none}\n.iprs-opening-card{appearance:none;border:0;width:100%;text-align:left;padding:11px 12px;border-radius:10px;background:var(--dsw-alias-bg-layer-2);display:flex;flex-direction:column;gap:6px;cursor:pointer;font-family:inherit}\n.iprs-opening-head{font-size:12px;color:var(--dsw-alias-label-secondary)}\n.iprs-opening-roster{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px}\n.iprs-opening-seat{display:flex;align-items:baseline;gap:4px;min-width:0;width:100%}\n.iprs-opening-name{font-weight:650;color:var(--iprs-accent);white-space:nowrap;flex:none}\n.iprs-opening-stance{color:var(--dsw-alias-label-secondary);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n\n.iprs-tl-round{display:flex;flex-direction:column;gap:14px}\n.iprs-tl-round-divider{display:flex;align-items:center;gap:8px;padding-top:4px;font-size:11.5px;font-weight:600;color:var(--dsw-alias-label-secondary)}\n.iprs-tl-round-divider::after{content:\"\";flex:1;height:1px;background:var(--dsw-alias-border-l1)}\n.iprs-user-interjection{padding:11px 12px;border-radius:12px;background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 8%,var(--dsw-alias-bg-layer-1,transparent));display:flex;flex-direction:column;gap:6px}\n.iprs-user-int-head{display:flex;align-items:center;gap:7px;font-size:11.5px}\n.iprs-user-badge{font-weight:700;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-user-int-sub{color:var(--dsw-alias-label-secondary)}\n.iprs-user-int-text{font-size:13px;line-height:1.65;color:var(--dsw-alias-label-primary);white-space:pre-wrap;overflow-wrap:anywhere}\n.iprs-user-int-crux{appearance:none;border:0;background:transparent;padding:0;text-align:left;font-family:inherit;font-size:11.5px;font-weight:600;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));cursor:pointer}\n.iprs-tl-question{font-size:13px;font-weight:600;line-height:1.5;color:var(--dsw-alias-label-primary)}\n\n.iprs-tl-speech{display:grid;grid-template-columns:26px 1fr;column-gap:10px;padding:6px;border-radius:10px;animation:iprs-enter 180ms ease-out both}\n.iprs-tl-speech[data-focused=\"true\"]{box-shadow:inset 3px 0 0 var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 4.5%,transparent)}\n.iprs-tl-rail{display:flex;flex-direction:column;align-items:center;padding-top:2px}\n.iprs-tl-avatar{width:24px;height:24px;border-radius:12px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));box-shadow:inset 0 0 0 1.5px var(--iprs-accent);display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;color:var(--iprs-accent);flex:none}\n.iprs-tl-avatar.is-speaking{animation:iprs-ring 1.6s ease-out infinite}\n.iprs-tl-stem{width:1px;flex:1;margin-top:6px;min-height:10px;background:var(--dsw-alias-border-l1)}\n.iprs-tl-main{min-width:0;display:flex;flex-direction:column;gap:6px}\n.iprs-tl-shead{display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n.iprs-tl-sname{font-size:13px;font-weight:650;color:var(--iprs-accent)}\n.iprs-tl-replying{font-size:11px;color:var(--dsw-alias-label-secondary)}\n.iprs-speaking-sec{font-size:11.5px;font-weight:600;color:var(--dsw-alias-state-success-primary)}\n.iprs-tl-absent{font-size:12.5px;color:var(--dsw-alias-label-secondary)}\n.iprs-tl-thesis{font-size:14px;font-weight:600;line-height:1.55;color:var(--dsw-alias-label-primary)}\n.iprs-exchange-list{display:flex;flex-direction:column;gap:4px}\n.iprs-exchange-row{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:12px;line-height:1.5;color:var(--dsw-alias-label-secondary)}\n.iprs-exchange-tag{font-weight:600;color:var(--dsw-alias-label-primary);white-space:nowrap}\n.iprs-exchange-snip{min-width:0;overflow-wrap:anywhere}\n.iprs-tl-dossier{margin:0 0 2px}\n.iprs-tl-fullbody{font-size:13px;line-height:1.7;color:var(--dsw-alias-label-primary)}\n.iprs-tl-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:2px}\n.iprs-effect-chip{appearance:none;border:0;height:22px;padding:0 8px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-family:inherit;font-size:11px;font-weight:550;cursor:pointer;white-space:nowrap}\n.iprs-read-full-btn{appearance:none;border:0;background:transparent;font-family:inherit;font-size:11.5px;font-weight:600;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));cursor:pointer;padding:2px 4px;white-space:nowrap}\n.iprs-mod-summary{padding:10px 12px;border-radius:10px;background:var(--dsw-alias-bg-layer-2);display:flex;flex-direction:column;gap:4px}\n.iprs-mod-head{font-size:11px;font-weight:600;color:var(--dsw-alias-label-secondary)}\n.iprs-mod-text{font-size:12.5px;line-height:1.6;color:var(--dsw-alias-label-primary)}\n.iprs-mod-diff{font-size:11.5px;line-height:1.5;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-follow-float{position:absolute;right:14px;bottom:14px;z-index:20;appearance:none;border:1px solid var(--dsw-alias-border-l2);height:30px;padding:0 12px;border-radius:15px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-state-success-primary);font-family:inherit;font-size:12px;font-weight:600;box-shadow:0 4px 12px color-mix(in srgb,var(--dsw-alias-label-primary) 12%,transparent);cursor:pointer}\n\n/* Report View (按报告阅读) */\n.iprs-report-view{flex:1;min-height:0;display:flex;flex-direction:column}\n.iprs-report-banner{flex:none;padding:9px 14px;font-size:12px;line-height:1.5;border-bottom:1px solid var(--dsw-alias-border-l1)}\n.iprs-report-banner.is-draft{background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 10%,transparent);color:var(--dsw-alias-state-warn-primary)}\n.iprs-report-banner.is-confirmed{background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 10%,transparent);color:var(--dsw-alias-state-success-primary)}\n.iprs-report-head{display:flex;flex-direction:column;gap:8px}\n.iprs-report-kicker-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}\n.iprs-report-kicker{font-size:11.5px;font-weight:600;color:var(--dsw-alias-label-secondary)}\n.iprs-report-sub{font-size:12px;color:var(--dsw-alias-label-secondary)}\n.iprs-authors-card{display:flex;flex-direction:column;gap:9px;padding:12px;border-radius:12px;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));border:1px solid var(--dsw-alias-border-l1)}\n.iprs-authors-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}\n.iprs-author-chip{display:flex;align-items:flex-start;gap:8px;padding:7px 9px;border-radius:9px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));border:1px solid var(--dsw-alias-border-l1);min-width:0}\n.iprs-author-meta{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}\n.iprs-author-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--dsw-alias-label-primary)}\n.iprs-author-role{font-size:11.5px;line-height:1.45;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}\n.iprs-deep-wrap{gap:10px}\n.iprs-deep-md{display:flex;flex-direction:column;gap:10px;font-size:13px;line-height:1.72;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}\n.iprs-deep-md h2,.iprs-deep-md h3,.iprs-deep-md h4,.iprs-deep-md .iprs-deep-h{margin:10px 0 2px;font-family:'Songti SC','STSong','Noto Serif CJK SC','Source Han Serif SC',Georgia,serif;font-weight:700;line-height:1.42;color:var(--dsw-alias-label-primary)}\n.iprs-deep-md h2,.iprs-deep-md h3{font-size:15.5px}\n.iprs-deep-md h4,.iprs-deep-md h5{font-size:14px}\n.iprs-deep-md p{margin:0}\n.iprs-deep-md ul,.iprs-deep-md ol{margin:2px 0;padding-left:18px;display:flex;flex-direction:column;gap:5px}\n.iprs-deep-md blockquote{margin:2px 0;padding:6px 10px;border-left:2px solid var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 6%,transparent);border-radius:0 7px 7px 0;font-size:12.5px}\n.iprs-md-table-wrap,.iprs-deep-md table{display:block;max-width:100%;overflow-x:auto;border-radius:9px}\n.iprs-md-table,.iprs-deep-md table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.52;border:1px solid var(--dsw-alias-border-l2)}\n.iprs-md-table th,.iprs-md-table td,.iprs-deep-md th,.iprs-deep-md td{padding:7px 9px;border:1px solid var(--dsw-alias-border-l1);text-align:left;vertical-align:top;min-width:92px;overflow-wrap:anywhere}\n.iprs-md-table th,.iprs-deep-md th{background:var(--dsw-alias-bg-layer-2);font-weight:600;color:var(--dsw-alias-label-primary)}\n.iprs-report-divider-label{font-size:12px;font-weight:650;color:var(--dsw-alias-label-primary);padding-top:8px;border-top:1px dashed var(--dsw-alias-border-l2)}\n.iprs-bib-sec{padding-top:8px;border-top:1px solid var(--dsw-alias-border-l1)}\n.iprs-bib-list{display:flex;flex-direction:column;gap:8px}\n.iprs-bib-row{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;border-radius:9px;background:var(--dsw-alias-bg-layer-2);font-size:12px;line-height:1.55;min-width:0}\n.iprs-bib-idx{flex:none;font-weight:700;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));font-variant-numeric:tabular-nums}\n.iprs-bib-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}\n.iprs-bib-head{display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap}\n.iprs-bib-claim{font-weight:600;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}\n.iprs-bib-note{color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}\n.iprs-bib-link{width:fit-content;max-width:100%;overflow-wrap:anywhere}\n.iprs-report-sec{display:flex;flex-direction:column;gap:10px}\n.iprs-report-items{display:flex;flex-direction:column}\n.iprs-report-item{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-top:1px solid var(--dsw-alias-border-l1)}\n.iprs-report-num{flex:none;font-size:11.5px;font-weight:600;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;padding-top:2px}\n.iprs-report-item-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}\n.iprs-report-item-text{font-size:13px;line-height:1.68;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}\n.iprs-report-item-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}\n.iprs-report-refs{display:flex;align-items:center;gap:5px;flex-wrap:wrap}\n.iprs-ref-chip{appearance:none;border:0;height:22px;padding:0 8px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font-family:inherit;font-size:11px;cursor:pointer;white-space:nowrap}\n.iprs-ref-chip.is-ok{color:var(--dsw-alias-state-success-primary)}\n.iprs-edit-item-btn{appearance:none;border:0;background:transparent;font-family:inherit;font-size:11.5px;font-weight:600;color:var(--dsw-alias-label-secondary);cursor:pointer;padding:2px 6px;border-radius:6px}\n@media(hover:hover){.iprs-edit-item-btn:hover{color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));background:var(--dsw-alias-bg-layer-2)}}\n.iprs-report-confirm-bar{display:flex;gap:8px;flex-wrap:wrap;padding-top:8px}\n\n/* Bottom Sheets & Modals */\n.iprs-sheet-backdrop{position:fixed;inset:0;z-index:9999;background:color-mix(in srgb,var(--dsw-alias-bg-base) 65%,transparent);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:12px;font-family:var(--dsw-font-family,sans-serif)}\n.iprs-sheet-panel{width:min(96vw,520px);max-height:86dvh;display:flex;flex-direction:column;border-radius:16px 16px 12px 12px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));border:1px solid var(--dsw-alias-border-l2);box-shadow:0 20px 48px color-mix(in srgb,var(--dsw-alias-label-primary) 20%,transparent);color:var(--dsw-alias-label-primary);overflow:hidden}\n.iprs-sheet-panel.is-wide{width:min(94vw,900px);max-height:90dvh;margin:auto;border-radius:14px}\n.iprs-sheet-handle{width:36px;height:4px;border-radius:2px;background:var(--dsw-alias-border-l2);margin:8px auto 0;flex:none}\n.iprs-sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 16px 12px;border-bottom:1px solid var(--dsw-alias-border-l1);flex:none}\n.iprs-sheet-head-info{min-width:0;display:flex;flex-direction:column;gap:2px}\n.iprs-sheet-title{font-size:15px;font-weight:700;color:var(--dsw-alias-label-primary)}\n.iprs-sheet-sub{font-size:12px;color:var(--dsw-alias-label-secondary)}\n.iprs-sheet-close{appearance:none;border:0;width:28px;height:28px;border-radius:14px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font-size:16px;line-height:1;cursor:pointer;flex:none}\n.iprs-sheet-body{flex:1;min-height:0;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}\n.iprs-speech-sheet{display:flex;flex-direction:column;gap:14px}\n.iprs-impact-callout{padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 8%,transparent);display:flex;flex-direction:column;gap:4px}\n.iprs-impact-head{font-size:11px;font-weight:650;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-impact-line{font-size:12.5px;line-height:1.55;color:var(--dsw-alias-label-primary)}\n.iprs-replying-box{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--dsw-alias-border-l1)}\n.iprs-replying-chips{display:flex;gap:6px;flex-wrap:wrap}\n.iprs-sheet-pager{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px 12px;border-top:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base))}\n.iprs-pager-mid{font-size:12px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}\n\n/* Left Main Chat Cards */\n.iprs-diff-card,.iprs-report-card{display:flex;flex-direction:column;gap:11px;padding:14px 16px;border-radius:14px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));box-shadow:0 0 0 1px var(--dsw-alias-border-l1),0 2px 8px color-mix(in srgb,var(--dsw-alias-label-primary) 4%,transparent);color:var(--dsw-alias-label-primary);font-family:var(--dsw-font-family,inherit);margin:4px 0}\n.iprs-diff-card *,.iprs-report-card *{box-sizing:border-box}\n.iprs-diff-head,.iprs-report-card-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.iprs-diff-title{font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary)}\n.iprs-diff-watching{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-diff-watch-dot{width:6px;height:6px;border-radius:3px;background:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-diff-rows{display:flex;flex-direction:column}\n.iprs-diff-row{appearance:none;border:0;border-top:1px solid var(--dsw-alias-border-l1);background:transparent;width:100%;display:flex;align-items:flex-start;gap:10px;padding:9px 2px;text-align:left;cursor:pointer;font-family:inherit}\n@media(hover:hover){.iprs-diff-row:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 3%,transparent)}}\n.iprs-diff-kind{flex:none;width:46px;font-size:11px;font-weight:600;color:var(--dsw-alias-label-secondary);padding-top:2px}\n.iprs-diff-body{flex:1;min-width:0;font-size:13px;line-height:1.6;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}\n.iprs-diff-badge{font-weight:650}\n.iprs-diff-badge.is-ok{color:var(--dsw-alias-state-success-primary)}\n.iprs-diff-badge.is-warn{color:var(--dsw-alias-state-warn-primary)}\n.iprs-diff-legacy{font-size:12.5px;line-height:1.58;color:var(--dsw-alias-label-secondary)}\n\n.iprs-report-card-head{font-size:12px;color:var(--dsw-alias-label-secondary)}\n.iprs-report-status{font-weight:650}\n.iprs-report-status.is-warn{color:var(--dsw-alias-state-warn-primary)}\n.iprs-report-status.is-ok{color:var(--dsw-alias-state-success-primary)}\n.iprs-report-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}\n.iprs-stat-cell{display:flex;flex-direction:column;gap:2px}\n.iprs-stat-cell b{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}\n.iprs-stat-cell span{font-size:11.5px;color:var(--dsw-alias-label-secondary)}\n.iprs-report-card-sub{font-size:12px;line-height:1.58;color:var(--dsw-alias-label-secondary)}\n.iprs-report-card-btns{display:flex;gap:8px;flex-wrap:wrap}\n\n/* Shared Badges, Markdown, AnchorCard, Live, Graph */\n.iprs-anchor{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:12px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);font-family:var(--dsw-font-family,inherit);margin:4px 0}\n.iprs-anchor.is-compact{padding:9px 12px}\n.iprs-anchor-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}\n.iprs-meta-line{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:500;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}\n.iprs-live-dot{width:7px;height:7px;border-radius:999px;background:var(--dsw-alias-state-success-primary);animation:iprs-pulse-dot 1.5s ease-in-out infinite;flex:none}\n.iprs-question-sm{font-size:14px;font-weight:600;line-height:1.45;color:var(--dsw-alias-label-primary)}\n.iprs-link-btn{appearance:none;display:inline-flex;align-items:center;gap:4px;border:0.5px solid color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 28%,transparent);background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 6%,var(--dsw-alias-bg-layer-1,transparent));color:var(--dsw-alias-label-primary);border-radius:7px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}\n.iprs-tldr-list{display:flex;flex-direction:column;border-top:0.5px solid var(--dsw-alias-border-l1)}\n.iprs-tldr-row{appearance:none;border:none;border-bottom:0.5px solid var(--dsw-alias-border-l1);background:transparent;width:100%;text-align:left;font-family:inherit;display:flex;align-items:flex-start;gap:9px;padding:7px 6px;cursor:pointer}\n.iprs-tldr-row:last-child{border-bottom:none;padding-bottom:2px}\n.iprs-mini-badge{width:20px;height:20px;border-radius:999px;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--dsw-alias-label-primary);background:color-mix(in srgb,var(--iprs-accent) 12%,transparent);border:1px solid color-mix(in srgb,var(--iprs-accent) 42%,transparent);margin-top:1px}\n.iprs-mini-badge[data-speaking=\"true\"]{animation:iprs-ring 1.6s ease-out infinite}\n.iprs-tldr-text{flex:1;min-width:0;font-size:12.5px;line-height:1.52;color:var(--dsw-alias-label-secondary)}\n.iprs-tldr-name{font-weight:600;color:var(--dsw-alias-label-primary);margin-right:6px}\n.iprs-tag{display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;color:var(--dsw-alias-label-primary);font-size:10.5px;font-weight:600;line-height:1.4;white-space:nowrap}\n.iprs-tag[data-tone=\"business\"]{background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 12%,transparent)}\n.iprs-tag[data-tone=\"error\"]{background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 12%,transparent)}\n.iprs-tag[data-tone=\"success\"]{background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 12%,transparent)}\n.iprs-tag[data-tone=\"done\"]{background:color-mix(in srgb,var(--dsw-alias-state-done-primary) 12%,transparent)}\n.iprs-tag[data-tone=\"warn\"]{background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 12%,transparent)}\n.iprs-tag[data-tone=\"neutral\"]{color:var(--dsw-alias-label-secondary);background:color-mix(in srgb,var(--dsw-alias-label-primary) 7%,transparent)}\n\n.iprs-board-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px 12px;border-radius:8px;border:0.5px solid var(--dsw-alias-border-l2);border-left:2px solid var(--dsw-alias-state-done-primary);background:var(--dsw-alias-bg-layer-2);margin:2px 0}\n.iprs-board-strip[data-tone=\"error\"]{border-left-color:var(--dsw-alias-state-error-primary)}\n.iprs-board-strip-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}\n.iprs-board-strip-title{font-size:12.5px;font-weight:600;color:var(--dsw-alias-label-primary)}\n.iprs-board-strip-sub{font-size:12px;color:var(--dsw-alias-label-secondary)}\n.iprs-header-pill{appearance:none;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2,transparent);color:var(--dsw-alias-label-primary);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}\n.iprs-icon-btn{appearance:none;border:none;background:transparent;color:var(--dsw-alias-label-secondary);font-size:11.5px;font-weight:550;padding:2px 7px;border-radius:6px;cursor:pointer;font-family:inherit;white-space:nowrap}\n.iprs-toolbar{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}\n.iprs-seg{display:inline-flex;align-items:center;padding:2px;border-radius:8px;background:var(--dsw-alias-bg-layer-2);border:0.5px solid var(--dsw-alias-border-l2);gap:2px}\n.iprs-seg-btn{appearance:none;border:0.5px solid transparent;background:transparent;color:var(--dsw-alias-label-secondary);font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:6px;cursor:pointer;font-family:inherit;white-space:nowrap}\n.iprs-seg-btn[aria-pressed=\"true\"]{background:var(--dsw-alias-bg-layer-1);border-color:var(--dsw-alias-border-l2);color:var(--dsw-alias-label-primary)}\n\n.iprs-speech{font-size:13.5px;line-height:1.7;color:var(--dsw-alias-label-primary);word-break:break-word}\n.iprs-speech p{margin:0 0 11px}\n.iprs-speech p:last-child{margin-bottom:0}\n.iprs-speech ul,.iprs-speech ol{margin:4px 0 11px;padding-left:18px}\n.iprs-speech blockquote{margin:6px 0;padding:4px 10px;border-left:2px solid var(--iprs-accent);background:color-mix(in srgb,var(--iprs-accent) 5%,transparent);border-radius:0 6px 6px 0}\n.iprs-skel-stack{display:flex;flex-direction:column;gap:6px;padding:4px 0}\n.iprs-skel-line{height:9px;border-radius:5px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 11%,transparent);animation:iprs-skel 1.4s ease-in-out infinite}\n.iprs-shimmer-text{display:inline-block;font-size:12.5px;font-weight:500;color:var(--dsw-alias-label-secondary);background:linear-gradient(90deg,var(--dsw-alias-label-secondary) 0%,var(--dsw-alias-label-primary) 50%,var(--dsw-alias-label-secondary) 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:iprs-shimmer 1.8s linear infinite}\n\n.iprs-stepper-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}\n.iprs-stepper{display:flex;align-items:center;flex-wrap:wrap}\n.iprs-step-item{display:inline-flex;align-items:center}\n.iprs-step-btn{appearance:none;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}\n.iprs-step-btn[aria-current=\"step\"]{border-color:color-mix(in srgb,var(--dsw-alias-state-done-primary) 55%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-done-primary) 11%,transparent);color:var(--dsw-alias-label-primary)}\n.iprs-step-line{width:14px;height:1px;background:var(--dsw-alias-border-l2)}\n\n.iprs-graph-sheet{display:flex;flex-direction:column;gap:12px}\n.iprs-graph-frame{position:relative;border-radius:10px;border:0.5px solid var(--dsw-alias-border-l2);background-color:var(--dsw-alias-bg-layer-2);background-image:radial-gradient(color-mix(in srgb,var(--dsw-alias-label-primary) 9%,transparent) 1px,transparent 1px);background-size:18px 18px;overflow:hidden}\n.iprs-zoom-controls{display:flex;justify-content:flex-end;gap:6px}\n.iprs-graph-viewport{max-height:min(62dvh,600px);overflow:auto;overscroll-behavior:contain;cursor:grab}\n.iprs-graph-stage{position:relative;overflow:hidden}\n.iprs-graph-stage .iprs-graph-frame{box-sizing:border-box;transform-origin:top left}\n.iprs-graph-svg{display:block;pointer-events:none}\n.iprs-graph-nodes{position:absolute;inset:0;pointer-events:none}\n.iprs-gnode{appearance:none;pointer-events:auto;position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:7px 9px;border-radius:9px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);text-align:left;cursor:pointer;font-family:inherit}\n.iprs-gnode-top{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}\n.iprs-gnode-kind{font-size:10px;font-weight:600;color:var(--dsw-alias-label-secondary);white-space:nowrap}\n.iprs-gnode-status{font-size:9.5px;font-weight:650;padding:0 5px;border-radius:999px;color:var(--dsw-alias-label-primary);background:color-mix(in srgb,var(--dsw-alias-state-done-primary) 13%,transparent)}\n.iprs-gnode-label{font-size:12px;font-weight:650;line-height:1.32;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}\n.iprs-gnode-foot{display:flex;align-items:center;justify-content:flex-end;gap:3px;min-height:14px}\n.iprs-gnode-avatar{width:15px;height:15px;border-radius:999px;font-size:8px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--iprs-accent) 14%,transparent)}\n.iprs-edge-pill{box-sizing:border-box;height:18px;line-height:15px;overflow:hidden;text-overflow:ellipsis;text-align:center;font-size:10px;font-weight:600;padding:1px 6px;border-radius:999px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);white-space:nowrap;transform:translate(-50%,-50%);position:absolute;pointer-events:none}\n.iprs-inspector{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:9px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2)}\n.iprs-inspector-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}\n.iprs-inspector-title{font-size:13px;font-weight:650}\n.iprs-inspector-detail{font-size:12.5px;line-height:1.55;color:var(--dsw-alias-label-secondary);margin:0}\n.iprs-inspector-rels{display:flex;flex-direction:column;gap:3px;padding-top:4px;border-top:0.5px solid var(--dsw-alias-border-l1);font-size:11.5px;color:var(--dsw-alias-label-secondary)}\n.iprs-inspector-links{display:flex;gap:6px;flex-wrap:wrap}\n.iprs-graph-legend{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--dsw-alias-label-secondary)}\n.iprs-legend-items{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}\n.iprs-legend-item{display:inline-flex;align-items:center;gap:4px}\n.iprs-legend-line{width:15px;height:0;border-top:1.75px solid color-mix(in srgb,var(--dsw-alias-label-secondary) 72%,transparent)}\n.iprs-legend-line[data-kind=\"supports\"]{border-color:var(--dsw-alias-state-success-primary)}\n.iprs-legend-line[data-kind=\"clashes\"]{border-top-style:dashed;border-color:var(--dsw-alias-state-warn-primary)}\n.iprs-legend-line[data-kind=\"shifts\"]{border-top-style:dashed;border-color:var(--dsw-alias-state-done-primary)}\n.iprs-graph-pre{margin:0;padding:12px;border-radius:9px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);font-family:var(--dsw-font-mono,ui-monospace,monospace);font-size:11.5px;line-height:1.5;overflow-x:auto;white-space:pre}\n\n.iprs-ledger{display:flex;flex-direction:column}\n.iprs-ledger-row{display:flex;flex-direction:column;gap:5px;padding:10px 0;border-bottom:1px solid var(--dsw-alias-border-l1)}\n.iprs-ledger-row:last-child{border-bottom:none}\n.iprs-ledger-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}\n.iprs-turn-id{display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n.iprs-ledger-desc{font-size:12.5px;line-height:1.55;color:var(--dsw-alias-label-secondary)}\n.iprs-model-txt{font-size:11px;color:var(--dsw-alias-label-secondary);font-family:var(--dsw-font-mono,ui-monospace,monospace)}\n.iprs-roster-dossier{margin-top:2px;font-size:12px;line-height:1.52;color:var(--dsw-alias-label-secondary)}\n.iprs-roster-dossier>summary{cursor:pointer;font-weight:600;color:var(--dsw-alias-label-primary);width:fit-content}\n.iprs-roster-dossier-body{margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere}\n.iprs-metrics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}\n.iprs-metric-card{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:8px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2)}\n.iprs-metric-label{font-size:11px;color:var(--dsw-alias-label-secondary)}\n.iprs-metric-value{font-size:13px;font-weight:650;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}\n\n.iprs-toast{position:sticky;bottom:10px;align-self:center;z-index:30;padding:6px 12px;border-radius:999px;background:var(--dsw-alias-label-primary);color:var(--dsw-alias-bg-layer-1,white);font-size:12px;font-weight:500;box-shadow:0 4px 12px color-mix(in srgb,var(--dsw-alias-label-primary) 18%,transparent)}\n.iprs-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:42px 20px;color:var(--dsw-alias-label-secondary)}\n.iprs-empty-title{font-size:14.5px;font-weight:650;color:var(--dsw-alias-label-primary)}\n.iprs-empty-desc{font-size:12.5px;line-height:1.55;max-width:290px}\n\n/* Interactive Circular Roundtable Stage (v0.9.1 Nameplate + Plan A Host Hub) */\n@keyframes iprs-beacon-ping{0%,100%{r:6;opacity:.6}50%{r:9.5;opacity:.12}}\n@keyframes iprs-eq-bar{0%,100%{height:3px}50%{height:10px}}\n@keyframes iprs-dash-flow{to{stroke-dashoffset:-17}}\n@keyframes iprs-host-pulse{0%,100%{stroke-opacity:.42}50%{stroke-opacity:.95}}\n\n.iprs-stage{flex:none;border-bottom:1px solid var(--dsw-alias-border-l1);background:color-mix(in srgb,var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base)) 64%,var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base)));padding:8px 10px 10px;display:flex;flex-direction:column;gap:7px;overflow:hidden}\n.iprs-stage.is-collapsed{padding:4px 10px;gap:0}\n.iprs-stage-minibar{display:flex;align-items:center;gap:8px;min-height:32px}\n.iprs-stage-minidots{display:inline-flex;align-items:center;flex:none}\n.iprs-mini-chip{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));background:color-mix(in srgb,var(--iprs-accent,var(--dsw-alias-label-secondary)) 18%,var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base)));color:var(--iprs-accent,var(--dsw-alias-label-primary));font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-left:-4px}\n.iprs-mini-chip:first-child{margin-left:0}\n.iprs-mini-chip.is-active{box-shadow:0 0 0 1.5px var(--iprs-accent,var(--dsw-alias-brand-primary));z-index:2}\n.iprs-stage-mini-txt{flex:1;min-width:0;font-size:12px;font-weight:550;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n\n.iprs-stage-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;min-height:26px}\n.iprs-stage-rounds{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:7px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));border:1px solid var(--dsw-alias-border-l1);flex-wrap:wrap;min-width:0}\n.iprs-stage-head-acts{display:inline-flex;align-items:center;gap:5px;flex:none}\n.iprs-stage-rbtn{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-secondary);height:22px;padding:0 7px;border-radius:5px;font-family:inherit;font-size:11px;font-weight:550;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}\n.iprs-stage-rbtn.is-active{background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);font-weight:650}\n.iprs-stage-rbtn.is-live:not(.is-active){color:var(--dsw-alias-state-success-primary)}\n.iprs-live-pip{width:6px;height:6px;border-radius:50%;background:var(--dsw-alias-state-success-primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--dsw-alias-state-success-primary) 24%,transparent)}\n.iprs-stage-pairbtn,.iprs-stage-toggle{appearance:none;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-secondary);height:24px;padding:0 8px;border-radius:6px;font-family:inherit;font-size:11px;font-weight:550;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}\n.iprs-stage-toggle{border-color:transparent;background:transparent;padding:0 5px}\n.iprs-stage-pairbtn.is-on{border-color:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 55%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 14%,var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base)));color:var(--dsw-alias-state-warn-primary);font-weight:650}\n.iprs-stage-ico{flex:none;display:inline-block}\n@media(hover:hover){.iprs-stage-rbtn:hover:not(.is-active),.iprs-stage-pairbtn:hover,.iprs-stage-toggle:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}}\n\n.iprs-stage-arena{width:100%;user-select:none}\n.iprs-stage-canvas{position:relative;margin:0 auto;user-select:none}\n.iprs-stage-svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;pointer-events:none}\n.iprs-tbl-shadow{fill:color-mix(in srgb,var(--dsw-alias-label-primary) 11%,transparent)}\n.iprs-tbl-bevel{fill:color-mix(in srgb,var(--dsw-alias-label-primary) 16%,var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base)));stroke:color-mix(in srgb,var(--dsw-alias-label-primary) 20%,var(--dsw-alias-border-l2));stroke-width:1}\n.iprs-tbl-top{stroke:color-mix(in srgb,var(--dsw-alias-label-primary) 18%,var(--dsw-alias-border-l2));stroke-width:1.2}\n.iprs-tbl-inlay{fill:none;stroke:color-mix(in srgb,var(--dsw-alias-label-primary) 12%,transparent);stroke-width:1;stroke-dasharray:2 5}\n\n.iprs-host-ring{fill:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));stroke:color-mix(in srgb,var(--dsw-alias-label-primary) 18%,transparent);stroke-width:1.1}\n.iprs-host-hub.is-host-active .iprs-host-ring{stroke:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));stroke-width:1.6;animation:iprs-host-pulse 1.8s ease-in-out infinite}\n.iprs-host-label{fill:var(--dsw-alias-label-secondary);font-size:9px;font-weight:600;text-anchor:middle;dominant-baseline:central}\n.iprs-host-round{fill:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary));font-size:8.5px;font-weight:700;letter-spacing:.04em;text-anchor:middle;dominant-baseline:central}\n\n.iprs-chord-path{transition:opacity .18s ease,stroke-width .18s ease}\n.iprs-chord-path.is-flowing{animation:iprs-dash-flow 1.2s linear infinite}\n.iprs-beacon-housing{fill:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));stroke:color-mix(in srgb,var(--dsw-alias-label-primary) 22%,var(--dsw-alias-border-l2));stroke-width:1}\n.iprs-beacon-pulse{fill:none;stroke-width:1.3;animation:iprs-beacon-ping 1.8s ease-in-out infinite}\n\n.iprs-seat-card{appearance:none;position:absolute;transform:translate(-50%,-50%);padding:3px 6px 3px 8px;border-radius:8px;border:1px solid color-mix(in srgb,var(--dsw-alias-label-primary) 15%,var(--dsw-alias-border-l2));border-bottom-width:2.5px;border-bottom-color:color-mix(in srgb,var(--dsw-alias-label-primary) 26%,var(--dsw-alias-border-l2));background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);font-family:inherit;text-align:left;cursor:pointer;display:flex;align-items:center;gap:0;box-shadow:0 2px 6px color-mix(in srgb,var(--dsw-alias-label-primary) 8%,transparent);transition:transform .16s ease,box-shadow .16s ease,opacity .16s ease,border-color .16s ease;z-index:4}\n.iprs-card-bar{position:absolute;left:3px;top:5px;bottom:5px;width:3px;border-radius:2px;background:var(--iprs-accent,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)))}\n.iprs-card-body{min-width:0;width:100%;display:flex;flex-direction:column;justify-content:center;gap:1px}\n.iprs-card-top{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0}\n.iprs-card-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;font-weight:650;line-height:1.2;color:var(--dsw-alias-label-primary)}\n.iprs-card-sub{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9.5px;font-weight:550;line-height:1.15;color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary))}\n.iprs-card-sub.is-speaking{color:var(--iprs-accent,var(--dsw-alias-state-success-primary));font-weight:650}\n.iprs-card-sub.is-oppose{color:var(--dsw-alias-state-error-primary);font-weight:650}\n.iprs-card-sub.is-concede{color:var(--dsw-alias-state-success-primary);font-weight:650}\n.iprs-card-sub.is-reply-user{color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));font-weight:650}\n.iprs-card-sub.is-fallback{color:var(--dsw-alias-state-warn-primary);font-weight:650}\n\n.iprs-eq{flex:none;display:inline-flex;align-items:flex-end;gap:1.5px;height:10px}\n.iprs-eq i{display:block;width:2px;border-radius:1px;background:var(--iprs-accent,var(--dsw-alias-state-success-primary));animation:iprs-eq-bar .85s ease-in-out infinite}\n.iprs-eq i:nth-child(1){height:5px}\n.iprs-eq i:nth-child(2){height:9px;animation-delay:.18s}\n.iprs-eq i:nth-child(3){height:6px;animation-delay:.34s}\n\n.iprs-seat-card.is-speaking{border-color:var(--iprs-accent);border-bottom-color:var(--iprs-accent);background:color-mix(in srgb,var(--iprs-accent) 9%,var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base)));box-shadow:0 0 0 2px color-mix(in srgb,var(--iprs-accent) 22%,transparent),0 4px 12px color-mix(in srgb,var(--iprs-accent) 18%,transparent);z-index:6}\n.iprs-seat-card.is-fallback{border-style:dashed;border-color:var(--dsw-alias-state-warn-primary)}\n.iprs-seat-card.is-spotlit{border-color:var(--dsw-alias-label-primary);border-bottom-color:var(--dsw-alias-label-primary);box-shadow:0 0 0 2.5px color-mix(in srgb,var(--iprs-accent) 34%,transparent),0 5px 14px color-mix(in srgb,var(--dsw-alias-label-primary) 16%,transparent);z-index:7}\n.iprs-seat-card.is-paired{border-color:var(--dsw-alias-state-warn-primary);border-bottom-color:var(--dsw-alias-state-warn-primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--dsw-alias-state-warn-primary) 26%,transparent);z-index:7}\n.iprs-seat-card.is-dim{opacity:.38;filter:saturate(.68)}\n@media(hover:hover){.iprs-seat-card:hover:not(.is-dim){border-color:color-mix(in srgb,var(--iprs-accent,var(--dsw-alias-brand-primary)) 58%,var(--dsw-alias-border-l2))}}\n\n.iprs-seat-card.is-user{padding:3px 9px 3px 8px;border-style:dashed;border-bottom-style:solid;border-color:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 36%,var(--dsw-alias-border-l2));background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 6%,var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base)));gap:6px;z-index:6}\n.iprs-seat-card.is-user.has-replies{border-style:solid;border-color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 11%,var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base)))}\n.iprs-user-led{flex:none;width:7px;height:7px;border-radius:50%;background:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));box-shadow:0 0 0 2.5px color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 22%,transparent)}\n.iprs-stage-arena.is-narrow .iprs-seat-card{padding:2px 5px 2px 7px}\n.iprs-stage-arena.is-narrow .iprs-card-name{font-size:11px}\n\n.iprs-seat-pin{position:absolute;top:-6px;right:-5px;min-width:14px;height:14px;padding:0 3px;border-radius:999px;font-size:9px;font-weight:700;line-height:13px;text-align:center;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));border:1px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-primary)}\n.iprs-seat-pin.is-shift{color:var(--dsw-alias-state-success-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-success-primary) 45%,transparent)}\n.iprs-seat-pin.is-fallback{color:var(--dsw-alias-state-warn-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 55%,transparent)}\n.iprs-seat-pin.is-pair{background:var(--dsw-alias-state-warn-primary);color:var(--dsw-alias-bg-layer-1,white);border-color:var(--dsw-alias-state-warn-primary)}\n\n.iprs-apron{border-radius:10px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));padding:7px 9px;display:flex;flex-direction:column;gap:6px;animation:iprs-enter .16s ease}\n.iprs-apron.is-spot{border-color:color-mix(in srgb,var(--iprs-accent,var(--dsw-alias-border-l2)) 38%,transparent)}\n.iprs-apron.is-pair{border-color:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 45%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 6%,var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base)))}\n.iprs-apron-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}\n.iprs-apron-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}\n.iprs-apron-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px}\n.iprs-spot-dot{width:7px;height:7px;border-radius:999px;background:var(--iprs-accent);flex:none}\n.iprs-rel-pill{display:inline-flex;align-items:center;gap:3px;height:18px;padding:0 6px;border-radius:999px;font-size:10px;font-weight:650}\n.iprs-rel-pill.is-error{background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 12%,transparent);color:var(--dsw-alias-state-error-primary)}\n.iprs-rel-pill.is-success{background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 12%,transparent);color:var(--dsw-alias-state-success-primary)}\n.iprs-rel-pill.is-business{background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 12%,transparent);color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-rel-pill.is-warn{background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 14%,transparent);color:var(--dsw-alias-state-warn-primary)}\n.iprs-apron-pair{font-size:12px;font-weight:650;color:var(--dsw-alias-label-primary)}\n.iprs-apron-model{font-size:10.5px;color:var(--dsw-alias-label-secondary);font-family:var(--dsw-font-mono,ui-monospace,monospace)}\n.iprs-apron-quote{margin:0;font-size:12px;line-height:1.45;color:var(--dsw-alias-label-secondary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}\n.iprs-apron-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}\n.iprs-apron-btn{appearance:none;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-secondary);height:22px;padding:0 7px;border-radius:6px;font-family:inherit;font-size:10.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}\n.iprs-apron-link{appearance:none;border:0;background:transparent;padding:0;font-family:inherit;font-size:11px;font-weight:600;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));cursor:pointer;white-space:nowrap}\n.iprs-apron-empty{font-size:11.5px;color:var(--dsw-alias-label-secondary);line-height:1.45}\n.iprs-spot-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:2px}\n.iprs-mini-btn{appearance:none;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);height:24px;padding:0 8px;border-radius:6px;font-family:inherit;font-size:11px;font-weight:550;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}\n.iprs-mini-btn.is-primary{border-color:color-mix(in srgb,var(--iprs-accent,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))) 46%,transparent);background:color-mix(in srgb,var(--iprs-accent,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))) 12%,var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base)));color:var(--iprs-accent,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)));font-weight:650}\n\n.iprs-console{border-radius:10px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));overflow:hidden;display:flex;flex-direction:column}\n.iprs-console-head{padding:5px 9px 4px;font-size:10.5px;font-weight:600;color:var(--dsw-alias-label-secondary);border-bottom:1px solid var(--dsw-alias-border-l1);background:color-mix(in srgb,var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base)) 44%,var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base)))}\n.iprs-mode-rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--dsw-alias-border-l1);background:color-mix(in srgb,var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base)) 60%,var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base)))}\n.iprs-mode-key{appearance:none;border:0;border-right:1px solid var(--dsw-alias-border-l1);background:transparent;height:28px;padding:0 3px;font-family:inherit;font-size:11px;font-weight:550;color:var(--dsw-alias-label-secondary);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 0 2px 0 transparent;transition:background .14s ease,color .14s ease}\n.iprs-console.is-narrow .iprs-mode-key{font-size:10.5px;padding:0 2px}\n.iprs-mode-key:last-child{border-right:0}\n.iprs-mode-key.is-active{background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));font-weight:650;box-shadow:inset 0 2.5px 0 var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-mode-desc{padding:5px 9px 2px;font-size:11px;color:var(--dsw-alias-label-secondary);line-height:1.4}\n.iprs-console-form{display:flex;align-items:center;gap:6px;padding:5px 6px 6px 9px;min-width:0}\n.iprs-target-chip{flex:none;font-size:10.5px;font-weight:650;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 10%,transparent);padding:2px 6px;border-radius:5px;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}\n.iprs-target-chip.is-pair{color:var(--dsw-alias-state-warn-primary);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 13%,transparent)}\n.iprs-console-input{flex:1;min-width:0;height:26px;border:0;outline:0;background:transparent;color:var(--dsw-alias-label-primary);font-family:inherit;font-size:12px}\n.iprs-console-input::placeholder{color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary))}\n.iprs-console-send{appearance:none;flex:none;height:26px;padding:0 10px;border-radius:7px;border:0;background:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));color:var(--dsw-alias-bg-layer-1,white);font-family:inherit;font-size:11px;font-weight:650;cursor:pointer;white-space:nowrap}\n.iprs-console-send:disabled{opacity:.4;cursor:not-allowed}\n.iprs-console-feedback{padding:4px 9px 6px;border-top:1px solid var(--dsw-alias-border-l1);font-size:10.5px;line-height:1.4;color:var(--dsw-alias-label-secondary);background:color-mix(in srgb,var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base)) 38%,transparent)}\n.iprs-console-feedback.is-ok{color:var(--dsw-alias-state-success-primary);font-weight:600}\n.iprs-console-feedback.is-info{color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));font-weight:600}\n.iprs-console-feedback.is-warn{color:var(--dsw-alias-state-warn-primary);font-weight:600}\n.iprs-preview-lead{color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary));font-weight:600}\n\n@media(prefers-reduced-motion:reduce){\n  .iprs-seat-card,.iprs-apron,.iprs-beacon-pulse,.iprs-eq i,.iprs-chord-path,.iprs-host-ring,.iprs-mode-key{animation:none!important;transition:none!important}\n}\n";
 
     // --- metrics.js ---
     /**
@@ -634,6 +770,83 @@ window.__ModuleLoader__.load({
       }
     }
 
+    function isFailedToolResult(event) {
+      const data = event?.data ?? event
+      if (!data || typeof data !== 'object') return false
+      if (Boolean(data.message?.isError)) return true
+      const meta = data.meta
+      if (!meta || typeof meta !== 'object') return false
+      if (meta.ok === false) return true
+      if (meta.statusCode !== undefined && meta.statusCode !== null && meta.statusCode !== '') {
+        const sc = Number(meta.statusCode)
+        if (Number.isFinite(sc) && sc >= 400) return true
+      }
+      if (meta.status !== undefined && meta.status !== null && meta.status !== '') {
+        const st = Number(meta.status)
+        if (Number.isFinite(st) && st >= 400) return true
+      }
+      return false
+    }
+
+    const REQUEST_ECHO_META_KEYS = new Set([
+      'query', 'q', 'searchquery', 'search_query', 'rawquery',
+      'request', 'input', 'args', 'arguments', 'params',
+    ])
+
+    function hasNonEmptyToolContent(content) {
+      if (typeof content === 'string') return content.trim() !== ''
+      if (Array.isArray(content)) {
+        return content.some(item => (
+          (typeof item === 'string' && item.trim() !== '')
+          || (item && typeof item === 'object' && (
+            (typeof item.text === 'string' && item.text.trim() !== '')
+            || (typeof item.content === 'string' && item.content.trim() !== '')
+            || (typeof item.url === 'string' && item.url.trim() !== '')
+          ))
+        ))
+      }
+      return Boolean(content && typeof content === 'object' && Object.keys(content).length > 0)
+    }
+
+    function sanitizeResultMetaForSources(meta) {
+      if (!meta || typeof meta !== 'object') return undefined
+      if (typeof meta.kind === 'string' && meta.kind.startsWith('insightpaper-roundtable')) return undefined
+      if (
+        (Array.isArray(meta.results) && meta.results.length === 0)
+        || (Array.isArray(meta.items) && meta.items.length === 0)
+        || (Array.isArray(meta.hits) && meta.hits.length === 0)
+      ) {
+        return undefined
+      }
+      const clean = {}
+      for (const [k, v] of Object.entries(meta)) {
+        if (REQUEST_ECHO_META_KEYS.has(k.toLowerCase())) continue
+        clean[k] = v
+      }
+      return Object.keys(clean).length > 0 ? clean : undefined
+    }
+
+    const TRACKING_QUERY_PARAMS = new Set([
+      'fbclid', 'gclid', 'mc_cid', 'mc_eid', 'spm', 'ref', 'ref_src', 'ref_url',
+    ])
+
+    function stripTrackingQueryParams(search) {
+      if (typeof search !== 'string' || search === '' || search === '?') return ''
+      try {
+        const params = new URLSearchParams(search)
+        const kept = new URLSearchParams()
+        for (const [k, v] of params.entries()) {
+          const lower = k.toLowerCase()
+          if (lower.startsWith('utm_') || TRACKING_QUERY_PARAMS.has(lower)) continue
+          kept.append(k, v)
+        }
+        const qs = kept.toString()
+        return qs ? `?${qs}` : ''
+      } catch {
+        return search
+      }
+    }
+
     /** Extract normalized locatable source tokens (URLs, DOIs, PIIs, PMIDs, PMCIDs, arXiv, bioRxiv, NCT, file paths). */
     function extractSourceTokens(text) {
       if (typeof text !== 'string' || text.trim() === '') return []
@@ -650,10 +863,11 @@ window.__ModuleLoader__.load({
             .replace(/_reference(?:\.pdf)?$/iu, '')
             .replace(/\/+$/u, '')
           const decodedSearch = safeDecode(url.search)
+          const cleanQuery = stripTrackingQueryParams(url.search)
           const normHost = url.hostname.toLowerCase().replace(/^(?:embargoed\.)?(?:www\.|m\.)/u, '')
-          if (decodedPath !== '') {
-            tokens.add(`${url.origin.toLowerCase()}${decodedPath.toLowerCase()}`)
-            tokens.add(`https://${normHost}${decodedPath.toLowerCase()}`)
+          if (decodedPath !== '' || cleanQuery !== '') {
+            tokens.add(`${url.origin.toLowerCase()}${decodedPath.toLowerCase()}${cleanQuery}`)
+            tokens.add(`https://${normHost}${decodedPath.toLowerCase()}${cleanQuery}`)
           }
           if (normHost.endsWith('doi.org') && decodedPath.length > 2) {
             tokens.add(`doi:${decodedPath.slice(1).toLowerCase()}`)
@@ -1200,30 +1414,34 @@ window.__ModuleLoader__.load({
         if (!seenLabels.has(key)) {
           seenLabels.add(key);
           const snippet = findQuoteSnippet(['【你】', '【You】', '反例', '预算']) || statement.tldr || '';
-          rows.push({ kind: t('exchangeReply'), target: t('youLabel'), snippet });
+          rows.push({ kind: t('exchangeReply'), target: t('youLabel'), targetId: 'user', kindCode: 'respond', snippet });
         }
       }
 
       for (const peer of peers) {
-        const prefixRe = new RegExp(`(?:^|\\n)\\s*(?:[-*>]\\s*)?(?:先)?(?:(反驳|质疑|挑战|驳|同意|赞同|让步于?|回应|回复)\\s*${peer.name.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}|${peer.name.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}[^\\n]{0,8}[：:])`, 'u');
+        const escapedName = peer.name.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+        const prefixRe = new RegExp(`(?:^|\\n)\\s*(?:[-*>•]\\s*)?(?:先)?(?:(反驳|质疑|挑战|驳|反对|异议|rebut|challenge|object|disagree|同意|赞同|认同|让步于?|采纳|concede|agree|endorse|accept|回应|回复|respond|reply|针对)\\s*(?:to\\s+)?${escapedName}|${escapedName}[^\\n]{0,8}[：:])`, 'iu');
         const m = prefixRe.exec(body);
         if (m) {
           const verb = m[1] || '';
-          const kind = /反驳|质疑|挑战|驳/u.test(verb)
+          const isOppose = /反驳|质疑|挑战|驳|反对|异议|rebut|challenge|object|disagree/iu.test(verb);
+          const isConcede = /让步|同意|赞同|认同|采纳|concede|agree|endorse|accept/iu.test(verb);
+          const kind = isOppose
             ? t('exchangeOppose')
-            : (/让步|同意|赞同/u.test(verb) ? t('exchangeConcede') : t('exchangeReply'));
+            : (isConcede ? t('exchangeConcede') : t('exchangeReply'));
+          const kindCode = isOppose ? 'oppose' : (isConcede ? 'concede' : 'respond');
           const key = `${kind}:${peer.name}`;
           if (!seenLabels.has(key)) {
             seenLabels.add(key);
             const snippet = findQuoteSnippet([peer.name]);
-            rows.push({ kind, target: peer.name, targetId: peer.id, snippet });
+            rows.push({ kind, kindCode, target: peer.name, targetId: peer.id, snippet });
           }
         } else if (body.includes(peer.name) && rows.length < 3) {
           const key = `mention:${peer.name}`;
           if (!seenLabels.has(key)) {
             seenLabels.add(key);
             const snippet = findQuoteSnippet([peer.name]);
-            if (snippet) rows.push({ kind: t('exchangeReply'), target: peer.name, targetId: peer.id, snippet });
+            if (snippet) rows.push({ kind: t('exchangeReply'), kindCode: 'respond', target: peer.name, targetId: peer.id, snippet });
           }
         }
       }
@@ -1438,28 +1656,135 @@ window.__ModuleLoader__.load({
     }
 
     function dispatchSteerText(text, onFeedback) {
-      let prefilled = false;
+      const cleanText = String(text || '').trim();
+      const normWs = value => String(value || '').replace(/\s+/gu, ' ').trim();
+      const targetNormLines = cleanText.split(/\r?\n/u).map(normWs).filter(Boolean);
+      const hasTargetText = (value) => {
+        if (targetNormLines.length === 0) return true;
+        const valLines = String(value || '').split(/\r?\n/u).map(normWs);
+        if (targetNormLines.length === 1) return valLines.some(l => l === targetNormLines[0]);
+        for (let i = 0; i <= valLines.length - targetNormLines.length; i += 1) {
+          let ok = true;
+          for (let j = 0; j < targetNormLines.length; j += 1) {
+            if (valLines[i + j] !== targetNormLines[j]) {
+              ok = false;
+              break;
+            }
+          }
+          if (ok) return true;
+        }
+        return false;
+      };
+      const finish = (prefilled) => {
+        copyText(cleanText, (copied) => {
+          onFeedback?.({ prefilled: Boolean(prefilled), copied });
+        });
+      };
+      const isVisibleTarget = (el) => {
+        if (!el || el.closest?.('.iprs-wb')) return false;
+        const rect = el.getBoundingClientRect?.();
+        return Boolean(rect && rect.width > 120 && rect.height > 20);
+      };
       try {
-        if (typeof document !== 'undefined') {
-          const inputs = [...document.querySelectorAll('textarea')].filter((el) => {
-            if (el.disabled || el.readOnly) return false;
-            const rect = el.getBoundingClientRect?.();
-            return rect && rect.width > 120 && rect.height > 20;
-          });
-          if (inputs.length === 1) {
-            const ta = inputs[0];
+        if (typeof document !== 'undefined' && cleanText) {
+          const dshComposer = [...document.querySelectorAll('[data-composer-input]')].filter(isVisibleTarget);
+          const textareas = [...document.querySelectorAll('textarea')].filter(el => !el.disabled && !el.readOnly && isVisibleTarget(el));
+          const genericEditables = [...document.querySelectorAll('[contenteditable="true"], [contenteditable=""], [role="textbox"][contenteditable]')].filter(isVisibleTarget);
+          const ta = dshComposer.find(el => el.tagName === 'TEXTAREA') || (dshComposer.length === 0 ? textareas[0] : null);
+          if (ta && !ta.disabled && !ta.readOnly) {
+            const existing = String(ta.value || '').trim();
+            if (hasTargetText(existing)) {
+              ta.focus?.();
+              finish(true);
+              return;
+            }
+            const nextVal = existing ? `${existing}\n${cleanText}` : cleanText;
             const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value')?.set;
-            if (setter) setter.call(ta, text);
-            else ta.value = text;
+            if (setter) setter.call(ta, nextVal);
+            else ta.value = nextVal;
             ta.dispatchEvent(new Event('input', { bubbles: true }));
-            ta.focus();
-            prefilled = true;
+            ta.focus?.();
+            finish(hasTargetText(ta.value));
+            return;
+          }
+          const ce = dshComposer.find(el => el.isContentEditable || el.getAttribute?.('contenteditable') !== null) || genericEditables[0];
+          if (ce) {
+            const existing = String(ce.textContent || '').trim();
+            if (hasTargetText(existing)) {
+              ce.focus?.();
+              finish(true);
+              return;
+            }
+            const payload = existing ? `\n${cleanText}` : cleanText;
+            ce.focus?.();
+            try {
+              const range = document.createRange();
+              let lastText = null;
+              if (existing && typeof document.createTreeWalker === 'function') {
+                const walker = document.createTreeWalker(ce, typeof NodeFilter !== 'undefined' ? NodeFilter.SHOW_TEXT : 4);
+                let node = null;
+                while ((node = walker.nextNode())) {
+                  if (node.nodeValue !== null) lastText = node;
+                }
+              }
+              if (lastText) {
+                range.setStart(lastText, lastText.length);
+                range.collapse(true);
+              } else {
+                range.selectNodeContents(ce);
+                range.collapse(false);
+              }
+              const sel = window.getSelection?.();
+              sel?.removeAllRanges?.();
+              sel?.addRange?.(range);
+              try { document.dispatchEvent?.(new Event('selectionchange')); } catch {}
+            } catch {}
+            const tryInsertText = (textToInsert) => {
+              let execOk = false;
+              try { execOk = Boolean(document.execCommand?.('insertText', false, textToInsert)); } catch {}
+              if (!execOk) {
+                try {
+                  ce.dispatchEvent(new InputEvent('beforeinput', {
+                    inputType: 'insertText',
+                    data: textToInsert,
+                    bubbles: true,
+                    cancelable: true,
+                  }));
+                } catch {}
+              }
+              return execOk;
+            };
+            const tryPasteText = (textToPaste) => {
+              try {
+                if (typeof DataTransfer === 'function' && typeof ClipboardEvent === 'function') {
+                  const dt = new DataTransfer();
+                  dt.setData('text/plain', textToPaste);
+                  return ce.dispatchEvent(new ClipboardEvent('paste', {
+                    clipboardData: dt,
+                    bubbles: true,
+                    cancelable: true,
+                  }));
+                }
+              } catch {}
+              return false;
+            };
+            setTimeout(() => {
+              tryInsertText(payload);
+              // Rich-text editors (e.g. Lexical in DSH 0.3) commit DOM asynchronously after insertText.
+              setTimeout(() => {
+                let ok = hasTargetText(ce.textContent);
+                if (!ok) tryPasteText(payload);
+                setTimeout(() => {
+                  ok = hasTargetText(ce.textContent);
+                  finish(ok);
+                }, 50);
+              }, 60);
+            }, 25);
+            return;
           }
         }
       } catch {}
-      copyText(text, (copied) => {
-        onFeedback?.({ prefilled, copied });
-      });
+      finish(false);
     }
 
     function markdownLabels(t) {
@@ -1716,6 +2041,7 @@ window.__ModuleLoader__.load({
     }
 
     function LedgerView({
+      sessionId,
       projection,
       ledger,
       phaseInfo,
@@ -1758,8 +2084,9 @@ window.__ModuleLoader__.load({
       };
 
       const latestRound = rounds.at(-1)?.round || boards.at(-1)?.round || 0;
-      const focusedCruxId = focusSnap?.cruxId || '';
-      const focusedCheckId = focusSnap?.checkId || '';
+      const sameFocusSession = !focusSnap?.sessionId || !sessionId || focusSnap.sessionId === sessionId;
+      const focusedCruxId = sameFocusSession ? (focusSnap?.cruxId || '') : '';
+      const focusedCheckId = sameFocusSession ? (focusSnap?.checkId || '') : '';
       const focusedCheckNorm = normalizeClientCheckId(focusedCheckId.replace(/^check:/u, ''));
       const isCheckFocused = (ev) => Boolean(focusedCheckId && (
         focusedCheckId === ev.key
@@ -2111,6 +2438,7 @@ window.__ModuleLoader__.load({
 
     // --- view-timeline.js ---
     function TimelineView({
+      sessionId,
       projection,
       ledger,
       isLiveActive,
@@ -2154,14 +2482,16 @@ window.__ModuleLoader__.load({
 
       const liveSec = useElapsedSeconds(Boolean(isLiveActive && effectiveLive?.activeSpeakerId));
 
+      const sameFocusSession = !focusSnap?.sessionId || !sessionId || focusSnap.sessionId === sessionId;
+
       React.useEffect(() => {
-        if (!focusSnap?.turnKey && !focusSnap?.round) return;
+        if (!sameFocusSession || (!focusSnap?.turnKey && !focusSnap?.round)) return;
         const targetKey = focusSnap.turnKey;
         if (targetKey && turnRefs.current.has(targetKey)) {
           const el = turnRefs.current.get(targetKey);
           el?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
         }
-      }, [focusSnap?.ts, focusSnap?.turnKey, focusSnap?.round]);
+      }, [sameFocusSession, focusSnap?.ts, focusSnap?.turnKey, focusSnap?.round]);
 
       React.useEffect(() => {
         if (!isLiveActive || !pinnedFollow || !bodyRef.current) return;
@@ -2373,7 +2703,7 @@ window.__ModuleLoader__.load({
                 const { thesis } = extractThesisAndPreview(st);
                 const headline = distinctHeadlineOf(st, thesis);
                 const exchanges = parseExchanges(st, rnd, roster, speechEffects, cruxById, t);
-                const isFocused = focusSnap?.turnKey === turnKey;
+                const isFocused = sameFocusSession && focusSnap?.turnKey === turnKey;
                 const replyTargets = exchanges.map(ex => ex.target).filter(Boolean).slice(0, 2);
                 const panelSeat = Array.isArray(rnd.panel) ? rnd.panel.find(p => p.id === st.id) : null;
                 const speakerDossier = panelSeat?.dossier || rosterById.get(st.id)?.dossier || '';
@@ -2493,6 +2823,1045 @@ window.__ModuleLoader__.load({
               },
             }, t('followLiveBtn'))
           : null);
+    }
+
+    // --- stage.js ---
+    const STAGE_MODES = [
+      { id: 'free', shortKey: 'stageModeShortFree', descKey: 'stageModeDescFree' },
+      { id: 'steelman', shortKey: 'stageModeShortSteelman', descKey: 'stageModeDescSteelman' },
+      { id: 'assumptions', shortKey: 'stageModeShortAssumptions', descKey: 'stageModeDescAssumptions' },
+      { id: 'stress', shortKey: 'stageModeShortStress', descKey: 'stageModeDescStress' },
+      { id: 'so-what', shortKey: 'stageModeShortSoWhat', descKey: 'stageModeDescSoWhat' },
+    ];
+
+    const STAGE_ANGLES = {
+      1: [270],
+      2: [220, 320],
+      3: [200, 270, 340],
+      4: [186, 242, 298, 354],
+      5: [182, 229, 270, 311, 358],
+    };
+
+    function shortSeatName(name) {
+      const cleaned = String(name || '').trim();
+      const chars = Array.from(cleaned);
+      if (chars.length <= 5) return cleaned;
+      const words = cleaned.split(/\s+/u).filter(Boolean);
+      if (words.length >= 2) {
+        const last = words[words.length - 1];
+        if (last.length <= 8) return last;
+      }
+      const cjkCount = chars.filter(ch => /[\u4e00-\u9fff]/u.test(ch)).length;
+      if (cjkCount >= 3) return chars.slice(0, 4).join('') + '…';
+      return chars.length <= 8 ? cleaned : chars.slice(0, 7).join('') + '…';
+    }
+
+    function measureTextPx(text) {
+      let width = 0;
+      for (const ch of Array.from(String(text || ''))) {
+        width += /[\u2e80-\u9fff\uff00-\uffef]/u.test(ch) ? 12.2 : 7.0;
+      }
+      return width;
+    }
+
+    function rectsOverlap(a, b, pad = 6) {
+      return !(
+        a.x + a.w / 2 + pad <= b.x - b.w / 2 ||
+        b.x + b.w / 2 + pad <= a.x - a.w / 2 ||
+        a.y + a.h / 2 + pad <= b.y - b.h / 2 ||
+        b.y + b.h / 2 + pad <= a.y - a.h / 2
+      );
+    }
+
+    function pointInsideRect(px, py, rect, margin = 7) {
+      return (
+        px >= rect.x - rect.w / 2 - margin &&
+        px <= rect.x + rect.w / 2 + margin &&
+        py >= rect.y - rect.h / 2 - margin &&
+        py <= rect.y + rect.h / 2 + margin
+      );
+    }
+
+    /**
+     * Pure pixel-space solver for the tabletop nameplate arena.
+     * Guarantees non-overlapping cards, bounds containment in [0, width],
+     * and visible edge mic beacons inside the felt surface.
+     */
+    function solveStageLayout(rawWidth, seats, userLabel = '你 · 围观席') {
+      const width = Math.max(196, Math.min(520, Math.round(Number(rawWidth) || 380)));
+      const ultraNarrow = width < 240;
+      const veryNarrow = width < 280;
+      const isNarrow = width < 350;
+      const list = Array.isArray(seats) ? seats.slice(0, 5) : [];
+      const cardH = isNarrow ? 34 : 36;
+      const minW = ultraNarrow ? 44 : (veryNarrow ? 54 : (isNarrow ? 64 : 74));
+      const maxW = ultraNarrow ? 56 : (veryNarrow ? 70 : (isNarrow ? 86 : 108));
+
+      const cardDims = list.map((seat) => {
+        const label = shortSeatName(seat?.name || seat?.id || '');
+        const w = Math.max(minW, Math.min(maxW, Math.ceil(measureTextPx(label) + (isNarrow ? 18 : 26))));
+        return { w, h: cardH };
+      });
+      const avgMaxW = cardDims.length > 0 ? Math.max(...cardDims.map(d => d.w)) : maxW;
+      const userW = Math.max(ultraNarrow ? 72 : (veryNarrow ? 84 : (isNarrow ? 94 : 104)), Math.min(134, Math.ceil(measureTextPx(userLabel) + 22)));
+
+      const cx = width / 2;
+      const rx = Math.max(44, Math.min(134, (width - avgMaxW * 1.14) / 2));
+      const ry = Math.max(34, Math.min(54, rx * 0.46));
+      let cy = ry + cardH + 20;
+
+      const angles = STAGE_ANGLES[list.length] || STAGE_ANGLES[5];
+      const cards = list.map((seat, idx) => {
+        const deg = angles[idx] ?? 270;
+        const rad = (deg * Math.PI) / 180;
+        const { w, h } = cardDims[idx];
+        const orbitX = rx + w * 0.34;
+        const orbitY = ry + h * 0.68;
+        let x = cx + orbitX * Math.cos(rad);
+        let y = cy + orbitY * Math.sin(rad);
+        x = Math.max(w / 2 + 2, Math.min(width - w / 2 - 2, x));
+        return { id: seat.id, idx, deg, w, h, x, y };
+      });
+
+      // Push upper card upward if any two guest cards get too close horizontally/vertically
+      for (let pass = 0; pass < 6; pass += 1) {
+        let moved = false;
+        for (let i = 0; i < cards.length; i += 1) {
+          for (let j = i + 1; j < cards.length; j += 1) {
+            if (rectsOverlap(cards[i], cards[j], isNarrow ? 4 : 6)) {
+              const upper = cards[i].y <= cards[j].y ? cards[i] : cards[j];
+              upper.y -= 6;
+              moved = true;
+            }
+          }
+        }
+        if (!moved) break;
+      }
+
+      // Normalize vertical origin so highest card sits cleanly at top >= 6px
+      const minTop = cards.length > 0 ? Math.min(...cards.map(c => c.y - c.h / 2)) : 6;
+      const shiftY = 6 - minTop;
+      cy += shiftY;
+      for (const c of cards) c.y += shiftY;
+
+      const userCard = {
+        id: 'user',
+        deg: 90,
+        w: userW,
+        h: cardH,
+        x: cx,
+        y: cy + ry + cardH * 0.56 + 6,
+      };
+
+      const allCards = [...cards, userCard];
+      const placeBeacon = (deg) => {
+        const rad = (deg * Math.PI) / 180;
+        let t = 0.84;
+        for (let step = 0; step < 12; step += 1) {
+          const bx = cx + rx * t * Math.cos(rad);
+          const by = cy + ry * t * Math.sin(rad);
+          const blocked = allCards.some(c => pointInsideRect(bx, by, c, isNarrow ? 5 : 7));
+          if (!blocked) return { x: Math.round(bx), y: Math.round(by) };
+          t -= 0.045;
+        }
+        return {
+          x: Math.round(cx + rx * 0.45 * Math.cos(rad)),
+          y: Math.round(cy + ry * 0.45 * Math.sin(rad)),
+        };
+      };
+
+      const beacons = {};
+      for (const c of cards) beacons[c.id] = placeBeacon(c.deg);
+      beacons.user = {
+        x: Math.round(cx),
+        y: Math.round(Math.min(cy + ry * 0.80, userCard.y - userCard.h / 2 - 8)),
+      };
+
+      const height = Math.ceil(userCard.y + userCard.h / 2 + 6);
+      return {
+        width,
+        height,
+        isNarrow,
+        cx: Math.round(cx),
+        cy: Math.round(cy),
+        rx: Math.round(rx),
+        ry: Math.round(ry),
+        cards,
+        userCard,
+        beacons,
+      };
+    }
+
+    function stageIcon(kind) {
+      const common = { width: 12, height: 12, viewBox: '0 0 16 16', className: 'iprs-stage-ico', 'aria-hidden': 'true' };
+      if (kind === 'duel') {
+        return h('svg', { ...common, fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' },
+          h('path', { d: 'M2 5h10M9 2l3 3-3 3M14 11H4M7 8l-3 3 3 3' }));
+      }
+      if (kind === 'mic') {
+        return h('svg', { ...common, fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' },
+          h('rect', { x: 5.5, y: 2, width: 5, height: 8, rx: 2.5 }),
+          h('path', { d: 'M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5M6 14.5h4' }));
+      }
+      if (kind === 'oppose') {
+        return h('svg', { ...common, fill: 'currentColor' },
+          h('path', { d: 'M9.2 1.5L3.8 8.8h4L6.8 14.5l5.4-7.3h-4l1-5.7z' }));
+      }
+      if (kind === 'concede' || kind === 'cycle') {
+        return h('svg', { ...common, fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' },
+          h('path', { d: 'M13 7A5 5 0 1 0 11.7 11.2' }),
+          h('path', { d: 'M13 3.5V7h-3.5' }));
+      }
+      return h('svg', { ...common, fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' },
+        h('path', { d: 'M6.5 4.5L3 8l3.5 3.5' }),
+        h('path', { d: 'M3 8h6.5a3.5 3.5 0 0 1 3.5 3.5v1' }));
+    }
+
+    function deriveStageChords({ roundObj, liveObj, isLiveTarget, seats, ledger, accentMap, t }) {
+      const chords = [];
+      const seen = new Set();
+      const seatById = new Map(seats.map(s => [s.id, s]));
+      const cruxById = new Map((ledger?.cruxes || []).map(c => [c.id, c]));
+      const roundNum = isLiveTarget ? (liveObj?.round || 1) : (roundObj?.round || 1);
+      const roundEffects = ledger?.effectsByRound?.[roundNum] || [];
+      const statements = isLiveTarget
+        ? (Array.isArray(liveObj?.statements) ? liveObj.statements : [])
+        : (Array.isArray(roundObj?.statements) ? roundObj.statements : []);
+
+      const pushChord = (fromId, toId, kind, snippet, cruxId = '') => {
+        if (!fromId || !toId || fromId === toId) return;
+        if (!seatById.has(fromId)) return;
+        if (toId !== 'user' && !seatById.has(toId)) return;
+        const stableKey = `r${roundNum}:${fromId}->${toId}:${kind}`;
+        if (seen.has(stableKey)) return;
+        seen.add(stableKey);
+        chords.push({
+          key: stableKey,
+          round: roundNum,
+          fromId,
+          toId,
+          kind,
+          snippet: String(snippet || '').trim(),
+          cruxId,
+          accent: seatAccentFor(accentMap, fromId, 0),
+        });
+      };
+
+      for (const st of statements) {
+        if (!st || (st.status && st.status !== 'ok')) continue;
+        const turnKey = `r${roundNum}-${st.id}`;
+        const speechEffects = roundEffects.filter(ef => ef.ref === turnKey);
+        const parsed = parseExchanges(st, roundObj, seats, speechEffects, cruxById, t);
+
+        for (const ex of parsed) {
+          if (ex.targetId) {
+            pushChord(st.id, ex.targetId, ex.kindCode || 'respond', ex.snippet || st.tldr || '');
+          }
+        }
+        if (Array.isArray(st.replyTo)) {
+          const kind = st.interactionKind === 'oppose' || st.interactionKind === 'concede'
+            ? st.interactionKind
+            : 'respond';
+          for (const targetId of st.replyTo) {
+            pushChord(st.id, targetId, kind, st.tldr || '');
+          }
+        }
+      }
+
+      const liveStates = isLiveTarget && liveObj?.speakerStates && typeof liveObj.speakerStates === 'object'
+        ? liveObj.speakerStates
+        : null;
+      if (liveStates) {
+        for (const [sid, stInfo] of Object.entries(liveStates)) {
+          if (!stInfo || !Array.isArray(stInfo.replyTo) || stInfo.replyTo.length === 0) continue;
+          const kind = stInfo.interactionKind === 'oppose' || stInfo.interactionKind === 'concede'
+            ? stInfo.interactionKind
+            : 'respond';
+          for (const targetId of stInfo.replyTo) {
+            pushChord(sid, targetId, kind, '');
+          }
+        }
+      }
+
+      return chords;
+    }
+
+    function chordVisualSpec(chord, t) {
+      if (chord.kind === 'oppose') {
+        return {
+          stroke: 'var(--dsw-alias-state-error-primary)',
+          dashed: true,
+          badge: t('stageStatusOppose'),
+          tone: 'error',
+        };
+      }
+      if (chord.kind === 'concede') {
+        return {
+          stroke: 'var(--dsw-alias-state-success-primary)',
+          dashed: false,
+          badge: t('stageStatusConcede'),
+          tone: 'success',
+        };
+      }
+      return {
+        stroke: 'var(--dsw-alias-brand-primary, var(--dsw-alias-state-business-primary))',
+        dashed: false,
+        badge: chord.toId === 'user' ? t('stageStatusReplyUser') : t('stageBubbleReply'),
+        tone: 'business',
+      };
+    }
+
+    function compactSeatModel(modelStr) {
+      const s = String(modelStr || '').trim();
+      if (!s) return '';
+      if (/deepseek/i.test(s)) return 'DeepSeek';
+      if (/claude/i.test(s)) return 'Claude';
+      if (/gemini/i.test(s)) return 'Gemini';
+      if (/gpt/i.test(s)) return 'GPT';
+      if (/qwen/i.test(s)) return 'Qwen';
+      if (/kimi|moonshot/i.test(s)) return 'Kimi';
+      if (/grok/i.test(s)) return 'Grok';
+      const short = shortModelName(s);
+      return short.length <= 9 ? short : short.slice(0, 8) + '…';
+    }
+
+    function stageChordPath(a, b, cx, cy, ry = 46, curveBias = 0) {
+      const mx = (a.x + b.x) / 2;
+      const my = (a.y + b.y) / 2;
+      const vx = b.x - a.x;
+      const vy = b.y - a.y;
+      const segLen = Math.hypot(vx, vy) || 1;
+      const distToCenter = Math.abs(vx * (a.y - cy) - (a.x - cx) * vy) / segLen;
+      if (distToCenter < 24) {
+        // Arc smoothly around the center Host Hub so chords never strike through the Host text
+        const archDir = my > cy + 8 ? 1 : -1;
+        const archLift = Math.max(36, Math.round(ry * 0.94));
+        const qx = mx + (curveBias * 0.6);
+        const qy = cy + archDir * archLift + curveBias;
+        return `M ${a.x} ${a.y} Q ${qx.toFixed(1)} ${qy.toFixed(1)} ${b.x} ${b.y}`;
+      }
+      const dx = cx - mx;
+      const dy = cy - my;
+      const len = Math.hypot(dx, dy) || 1;
+      const pull = Math.min(18, Math.max(7, len * 0.30)) + curveBias;
+      const qx = mx + (dx / len) * pull;
+      const qy = my + (dy / len) * pull;
+      return `M ${a.x} ${a.y} Q ${qx.toFixed(1)} ${qy.toFixed(1)} ${b.x} ${b.y}`;
+    }
+
+    function RoundtableStage({
+      projection,
+      ledger,
+      roster,
+      rounds,
+      boards,
+      isLiveActive,
+      effectiveLive,
+      activeView,
+      accentMap,
+      speakerNameById,
+      onOpenSpeech,
+      onJumpToCrux,
+      onToast,
+      t,
+    }) {
+      const [collapsedPref, setCollapsedPref] = React.useState(null);
+      const [selectedRound, setSelectedRound] = React.useState(null);
+      const [spotlightId, setSpotlightId] = React.useState('');
+      const [selectedChordKey, setSelectedChordKey] = React.useState('');
+      const [pairMode, setPairMode] = React.useState(false);
+      const [pairIds, setPairIds] = React.useState([]);
+      const [selectedMode, setSelectedMode] = React.useState(() => {
+        const lastMode = rounds.at(-1)?.mode || effectiveLive?.mode || 'free';
+        return STAGE_MODES.some(m => m.id === lastMode) ? lastMode : 'free';
+      });
+      const [steerText, setSteerText] = React.useState('');
+      const [filledNotice, setFilledNotice] = React.useState({ text: '', tone: 'is-ok' });
+      const [arenaWidth, setArenaWidth] = React.useState(380);
+      const arenaRef = React.useRef(null);
+      const inputRef = React.useRef(null);
+      const cometPathIdRef = React.useRef(`iprs-live-${Math.random().toString(36).slice(2, 8)}`);
+      const svgUidRef = React.useRef(`iprs-svg-${Math.random().toString(36).slice(2, 8)}`);
+      const svgUid = svgUidRef.current;
+
+      const isCollapsed = collapsedPref !== null ? collapsedPref : activeView === 'report';
+
+      React.useEffect(() => {
+        if (isCollapsed) return undefined;
+        const el = arenaRef.current;
+        if (!el) return undefined;
+        const measure = () => {
+          const w = el.clientWidth || el.getBoundingClientRect?.().width;
+          if (w) setArenaWidth(prev => (Math.abs(w - prev) > 2 ? Math.round(w) : prev));
+        };
+        measure();
+        if (typeof ResizeObserver === 'undefined') return undefined;
+        const ro = new ResizeObserver(measure);
+        ro.observe(el);
+        return () => ro.disconnect();
+      }, [isCollapsed]);
+      const roundNums = rounds.map(r => r.round);
+      const liveRoundNum = isLiveActive ? (effectiveLive?.round || (roundNums.at(-1) || 0) + 1) : null;
+      const latestAvailableRound = liveRoundNum || roundNums.at(-1) || 1;
+      const displayRound = selectedRound !== null && (roundNums.includes(selectedRound) || selectedRound === liveRoundNum)
+        ? selectedRound
+        : latestAvailableRound;
+      const isViewingLive = Boolean(isLiveActive && displayRound === liveRoundNum);
+      const roundObj = rounds.find(r => r.round === displayRound) || null;
+
+      const stmtList = isViewingLive
+        ? (Array.isArray(effectiveLive?.statements) ? effectiveLive.statements : [])
+        : (Array.isArray(roundObj?.statements) ? roundObj.statements : []);
+      const stmtById = new Map(stmtList.map(s => [s.id, s]));
+
+      const rawSeats = isViewingLive && Array.isArray(effectiveLive?.roster) && effectiveLive.roster.length > 0
+        ? effectiveLive.roster
+        : (Array.isArray(roundObj?.panel) && roundObj.panel.length > 0
+            ? roundObj.panel
+            : (Array.isArray(roster) && roster.length > 0
+                ? roster
+                : stmtList));
+      const seats = rawSeats.slice(0, 5).map((item, idx) => {
+        const stmt = stmtById.get(item.id);
+        const resolvedModel = item.actualModel
+          || item.model
+          || (item.assignedProvider && item.assignedModel ? `${item.assignedProvider}/${item.assignedModel}` : '')
+          || stmt?.model
+          || (stmt?.assignedProvider && stmt?.assignedModel ? `${stmt.assignedProvider}/${stmt.assignedModel}` : '');
+        return {
+          id: item.id,
+          name: item.name || speakerNameById.get(item.id) || item.id,
+          stance: item.stance || '',
+          model: resolvedModel,
+          seatIndex: typeof item.seatIndex === 'number' ? item.seatIndex : idx,
+        };
+      });
+
+      const chords = deriveStageChords({
+        roundObj,
+        liveObj: effectiveLive,
+        isLiveTarget: isViewingLive,
+        seats,
+        ledger,
+        accentMap,
+        t,
+      });
+
+      const shiftedIds = new Set();
+      for (const c of ledger?.cruxes || []) {
+        for (const hStep of c.history || []) {
+          if (hStep.round !== displayRound) continue;
+          for (const pos of hStep.positions || []) {
+            if (pos.move === 'shifted' || pos.move === 'conceded') shiftedIds.add(pos.speakerId);
+          }
+        }
+      }
+
+      const repliedToUserCount = chords.filter(c => c.toId === 'user').length;
+      const userLine = `${t('youLabel')} · ${t('stageViewerRole')}`;
+      const layout = solveStageLayout(arenaWidth, seats, userLine);
+
+      const chordList = spotlightId
+        ? chords.filter(c => c.fromId === spotlightId || c.toId === spotlightId)
+        : chords;
+      const activeChord = chordList.find(c => c.key === selectedChordKey)
+        || chordList[chordList.length - 1]
+        || null;
+      const activeChordIdx = activeChord ? chordList.findIndex(c => c.key === activeChord.key) : -1;
+
+      const pairKeySet = new Set(chords.map(c => `${c.fromId}->${c.toId}`));
+      const dimLimit = layout.isNarrow ? 6 : 8;
+      const showDimChords = !pairMode && chordList.length <= dimLimit;
+
+      const leadCrux = (ledger?.cruxes || []).find(c => c.status === 'open' || c.status === 'converging') || (ledger?.cruxes || [])[0] || null;
+      const activeSpeakerId = isViewingLive ? (effectiveLive?.activeSpeakerId || '') : '';
+      const hostCoordinating = Boolean(isViewingLive && !activeSpeakerId);
+
+      let liveArc = null;
+      if (isViewingLive && activeSpeakerId) {
+        const doneList = Array.isArray(effectiveLive?.statements) ? effectiveLive.statements : [];
+        const prevId = doneList.length > 0 ? doneList[doneList.length - 1].id : 'host';
+        const fromPt = prevId === 'host' ? { x: layout.cx, y: layout.cy } : layout.beacons[prevId];
+        const toPt = layout.beacons[activeSpeakerId];
+        if (fromPt && toPt && prevId !== activeSpeakerId) {
+          liveArc = { fromPt, toPt, accent: seatAccentFor(accentMap, activeSpeakerId, 0) };
+        }
+      }
+
+      const spotlightSeat = spotlightId ? seats.find(s => s.id === spotlightId) || null : null;
+      const spotlightStmt = spotlightId
+        ? (isViewingLive
+            ? (effectiveLive?.statements || []).find(s => s.id === spotlightId)
+            : (roundObj?.statements || []).find(s => s.id === spotlightId))
+        : null;
+      const spotlightLiveState = spotlightId && isViewingLive ? effectiveLive?.speakerStates?.[spotlightId] : null;
+      const spotlightChords = spotlightId ? chords.filter(c => c.fromId === spotlightId) : [];
+
+      const buildModeSuffix = () => {
+        if (selectedMode === 'free') return '';
+        return t('stageModeSuffix', { mode: t(`mode.${selectedMode}`) });
+      };
+
+      const composePrompt = () => {
+        const note = steerText.trim();
+        if (pairMode && pairIds.length === 2) {
+          const s1 = seats.find(s => s.id === pairIds[0]);
+          const s2 = seats.find(s => s.id === pairIds[1]);
+          if (!s1 || !s2) return '';
+          const focusTitle = leadCrux?.question || projection?.topic || '';
+          return note
+            ? t('stagePromptPairNote', { a: s1.name, b: s2.name, focus: focusTitle, note, modeSuffix: buildModeSuffix() })
+            : t('stagePromptPair', { a: s1.name, b: s2.name, focus: focusTitle, modeSuffix: buildModeSuffix() });
+        }
+        if (spotlightSeat) {
+          return note
+            ? t('stagePromptPassMicNote', { who: spotlightSeat.name, note, modeSuffix: buildModeSuffix() })
+            : t('stagePromptPassMic', { who: spotlightSeat.name, modeSuffix: buildModeSuffix() });
+        }
+        if (note) return `${note}${buildModeSuffix()}`;
+        if (selectedMode !== 'free') return t('stagePromptModeOnly', { mode: t(`mode.${selectedMode}`) });
+        return '';
+      };
+
+      const dispatchStagePrompt = (text) => {
+        if (!text || !text.trim()) return;
+        dispatchSteerText(text.trim(), ({ prefilled, copied }) => {
+          setFilledNotice({
+            text: prefilled
+              ? t('stageFilledNotice')
+              : (copied ? t('stageCopiedNotice') : t('stageCopyFailedNotice')),
+            tone: prefilled ? 'is-ok' : (copied ? 'is-info' : 'is-warn'),
+          });
+          onToast?.(prefilled ? t('toastPrefilled') : (copied ? t('toastCopiedPrompt') : t('copyFailed')));
+        });
+      };
+
+      const handleSendQuickSteer = (e) => {
+        e?.preventDefault?.();
+        const prompt = composePrompt();
+        if (!prompt) return;
+        dispatchStagePrompt(prompt);
+        if (pairMode && pairIds.length === 2) {
+          setPairMode(false);
+          setPairIds([]);
+        }
+      };
+
+      const onSeatClick = (seatId) => {
+        setFilledNotice({ text: '', tone: 'is-ok' });
+        if (seatId === 'user') {
+          setSpotlightId('');
+          setPairMode(false);
+          setPairIds([]);
+          inputRef.current?.focus?.();
+          return;
+        }
+        if (pairMode) {
+          setSpotlightId('');
+          setPairIds((prev) => {
+            if (prev.includes(seatId)) return prev.filter(x => x !== seatId);
+            if (prev.length >= 2) return [prev[1], seatId];
+            return [...prev, seatId];
+          });
+          return;
+        }
+        setSpotlightId(prev => (prev === seatId ? '' : seatId));
+        setSelectedChordKey('');
+      };
+
+      const miniStageSummary = isLiveActive
+        ? t('stageMiniLive', {
+            round: liveRoundNum,
+            who: effectiveLive?.activeSpeakerName || effectiveLive?.activeSpeakerId || t('stageHostLabel'),
+          })
+        : t('stageMiniIdle', {
+            seats: seats.length,
+            round: displayRound,
+          });
+
+      // Collapsed 40px Mini Strip
+      if (isCollapsed) {
+        return h('section', { className: 'iprs-stage is-collapsed', 'aria-label': t('stageLabel') },
+          h('div', { className: 'iprs-stage-minibar' },
+            h('div', { className: 'iprs-stage-minidots', 'aria-hidden': 'true' },
+              seats.map((seat, idx) => {
+                const acc = seatAccentFor(accentMap, seat.id, idx);
+                const isSpeak = activeSpeakerId === seat.id;
+                const badgeChar = Array.from(shortSeatName(seat.name))[0] || '?';
+                return h('span', {
+                  key: `md-${seat.id}`,
+                  className: `iprs-mini-chip${isSpeak ? ' is-active' : ''}`,
+                  style: { '--iprs-accent': acc },
+                }, badgeChar);
+              })),
+            h('span', { className: 'iprs-stage-mini-txt' }, miniStageSummary),
+            h('button', {
+              type: 'button',
+              className: 'iprs-stage-toggle',
+              'aria-expanded': 'false',
+              onClick: () => setCollapsedPref(false),
+            }, t('stageExpand'))));
+      }
+
+      const roundTabs = [...roundNums];
+      if (liveRoundNum && !roundTabs.includes(liveRoundNum)) roundTabs.push(liveRoundNum);
+
+      // Compute compact seat subline & status class
+      const describeSeatState = (seat) => {
+        const liveSt = isViewingLive ? effectiveLive?.speakerStates?.[seat.id] : null;
+        const isSpeaking = activeSpeakerId === seat.id;
+        const isFallbackLive = Boolean(liveSt?.phase === 'fallback');
+        const usedFallback = Boolean(liveSt?.usedFallback || (roundObj?.statements || []).some(s => s.id === seat.id && s.usedFallback));
+        const outChords = chords.filter(c => c.fromId === seat.id);
+        const latestOut = outChords[outChords.length - 1] || null;
+        const isWaiting = Boolean(isViewingLive && !isSpeaking && !liveSt?.phase && !(effectiveLive?.statements || []).some(s => s.id === seat.id));
+
+        if (isSpeaking) return { text: t('stageStatusSpeaking'), cls: 'is-speaking', isSpeaking: true, isFallback: isFallbackLive || usedFallback };
+        if (isFallbackLive) return { text: t('stageStatusFallback'), cls: 'is-fallback', isSpeaking: false, isFallback: true };
+        if (latestOut?.kind === 'oppose') return { text: t('stageStatusOppose'), cls: 'is-oppose', isSpeaking: false, isFallback: usedFallback };
+        if (latestOut?.kind === 'concede') return { text: t('stageStatusConcede'), cls: 'is-concede', isSpeaking: false, isFallback: usedFallback };
+        if (latestOut?.toId === 'user') return { text: t('stageStatusReplyUser'), cls: 'is-reply-user', isSpeaking: false, isFallback: usedFallback };
+        if (usedFallback) return { text: t('stageStatusUsedFallback'), cls: 'is-fallback', isSpeaking: false, isFallback: true };
+        if (isWaiting) return { text: t('stageStatusWaiting'), cls: 'is-waiting', isSpeaking: false, isFallback: false };
+        if (seat.model) return { text: compactSeatModel(seat.model), cls: 'is-model', isSpeaking: false, isFallback: false };
+        if (stmtById.get(seat.id)?.status === 'ok') return { text: t('stageStatusDone'), cls: 'is-model', isSpeaking: false, isFallback: false };
+        return { text: '', cls: '', isSpeaking: false, isFallback: false };
+      };
+
+      const activeModeObj = STAGE_MODES.find(m => m.id === selectedMode) || STAGE_MODES[0];
+      const previewPrompt = composePrompt();
+      const canFill = Boolean(previewPrompt);
+      const fallbackActiveSeat = isViewingLive
+        ? seats.find(s => effectiveLive?.speakerStates?.[s.id]?.phase === 'fallback')
+        : null;
+
+      return h('section', { className: 'iprs-stage', 'aria-label': t('stageLabel') },
+        // 1. Header: round replay switcher + duel mode + collapse
+        h('div', { className: 'iprs-stage-head' },
+          h('div', { className: 'iprs-stage-rounds', role: 'group', 'aria-label': t('stageReplayLabel') },
+            roundTabs.map((rn) => {
+              const isLiveTab = rn === liveRoundNum;
+              const isSelected = rn === displayRound;
+              return h('button', {
+                key: `sr-${rn}`,
+                type: 'button',
+                className: `iprs-stage-rbtn${isSelected ? ' is-active' : ''}${isLiveTab ? ' is-live' : ''}`,
+                'aria-pressed': String(isSelected),
+                onClick: () => {
+                  setSelectedRound(rn);
+                  setSelectedChordKey('');
+                  setSpotlightId('');
+                },
+              },
+              isLiveTab ? h('span', { className: 'iprs-live-pip', 'aria-hidden': 'true' }) : null,
+              isLiveTab ? `${t('roundShort', { n: rn })} · ${t('liveBadge')}` : t('roundShort', { n: rn }));
+            })),
+          h('div', { className: 'iprs-stage-head-acts' },
+            seats.length >= 2
+              ? h('button', {
+                  type: 'button',
+                  className: `iprs-stage-pairbtn${pairMode ? ' is-on' : ''}`,
+                  'aria-pressed': String(pairMode),
+                  onClick: () => {
+                    setSpotlightId('');
+                    setPairMode(prev => !prev);
+                    setPairIds([]);
+                    setFilledNotice({ text: '', tone: 'is-ok' });
+                  },
+                },
+                stageIcon('duel'),
+                h('span', null, pairMode ? `${pairIds.length}/2` : t('stagePairBtn')))
+              : null,
+            h('button', {
+              type: 'button',
+              className: 'iprs-stage-toggle',
+              'aria-expanded': 'true',
+              onClick: () => setCollapsedPref(true),
+            }, t('stageCollapse')))),
+
+        // 2. Pixel-Solved Architectural Roundtable + Nameplate Arena (SVG + HTML share exact canvas box)
+        h('div', {
+          ref: arenaRef,
+          className: `iprs-stage-arena${layout.isNarrow ? ' is-narrow' : ''}`,
+        },
+        h('div', {
+          className: 'iprs-stage-canvas',
+          style: { width: `${layout.width}px`, height: `${layout.height}px` },
+        },
+        h('svg', {
+          viewBox: `0 0 ${layout.width} ${layout.height}`,
+          className: 'iprs-stage-svg',
+          'aria-hidden': 'true',
+        },
+        h('defs', null,
+          h('radialGradient', { id: `${svgUid}-tbl-grad`, cx: '50%', cy: '40%', r: '64%' },
+            h('stop', { offset: '0%', stopColor: 'var(--dsw-alias-bg-layer-1, var(--dsw-alias-bg-base))' }),
+            h('stop', { offset: '100%', stopColor: 'var(--dsw-alias-bg-layer-2, var(--dsw-alias-bg-base))' })),
+          h('marker', { id: `${svgUid}-term-oppose`, viewBox: '0 0 8 10', refX: '5', refY: '5', markerWidth: '6', markerHeight: '7', orient: 'auto' },
+            h('path', { d: 'M5 1.5v7', stroke: 'var(--dsw-alias-state-error-primary)', strokeWidth: 2, strokeLinecap: 'round' })),
+          h('marker', { id: `${svgUid}-term-concede`, viewBox: '0 0 8 8', refX: '4', refY: '4', markerWidth: '5.5', markerHeight: '5.5', orient: 'auto' },
+            h('circle', { cx: 4, cy: 4, r: 2.8, fill: 'var(--dsw-alias-state-success-primary)' })),
+          h('marker', { id: `${svgUid}-term-respond`, viewBox: '0 0 10 10', refX: '7', refY: '5', markerWidth: '5.5', markerHeight: '5.5', orient: 'auto' },
+            h('path', { d: 'M1.5 2L8 5L1.5 8Z', fill: 'var(--dsw-alias-brand-primary, var(--dsw-alias-state-business-primary))' })),
+          h('marker', { id: `${svgUid}-term-pair`, viewBox: '0 0 10 10', refX: '7', refY: '5', markerWidth: '5.5', markerHeight: '5.5', orient: 'auto-start-reverse' },
+            h('path', { d: 'M1.5 2L8 5L1.5 8Z', fill: 'var(--dsw-alias-state-warn-primary)' }))),
+
+        // Four-layer beveled architectural table
+        h('ellipse', { cx: layout.cx, cy: layout.cy + 12, rx: layout.rx + 4, ry: layout.ry + 2, className: 'iprs-tbl-shadow' }),
+        h('ellipse', { cx: layout.cx, cy: layout.cy + 6, rx: layout.rx, ry: layout.ry, className: 'iprs-tbl-bevel' }),
+        h('ellipse', { cx: layout.cx, cy: layout.cy, rx: layout.rx, ry: layout.ry, className: 'iprs-tbl-top', style: { fill: `url(#${svgUid}-tbl-grad)` } }),
+        h('ellipse', { cx: layout.cx, cy: layout.cy, rx: Math.max(40, layout.rx - 14), ry: Math.max(22, layout.ry - 9), className: 'iprs-tbl-inlay' }),
+
+        // Dim background chords rendered behind the center Host Hub
+        !pairMode
+          ? chordList.map((chord) => {
+              const b1 = layout.beacons[chord.fromId];
+              const b2 = layout.beacons[chord.toId];
+              if (!b1 || !b2) return null;
+              const isFocus = activeChord && chord.key === activeChord.key;
+              if (isFocus || !showDimChords) return null;
+              const spec = chordVisualSpec(chord, t);
+              const hasReverse = pairKeySet.has(`${chord.toId}->${chord.fromId}`);
+              const bias = hasReverse ? (chord.fromId < chord.toId ? 7 : -7) : 0;
+              const d = stageChordPath(b1, b2, layout.cx, layout.cy, layout.ry, bias);
+              return h('path', {
+                key: chord.key,
+                d,
+                fill: 'none',
+                stroke: spec.stroke,
+                strokeWidth: 1.1,
+                strokeDasharray: spec.dashed ? '5 3.5' : undefined,
+                opacity: 0.25,
+                className: 'iprs-chord-path',
+              });
+            })
+          : null,
+
+        // Plan A Center Host Coordinating Hub (sits cleanly over dim lines)
+        h('g', { className: `iprs-host-hub${hostCoordinating ? ' is-host-active' : ''}` },
+          h('circle', { cx: layout.cx, cy: layout.cy, r: layout.isNarrow ? 15 : 17, className: 'iprs-host-ring' }),
+          h('text', { x: layout.cx, y: layout.cy - 4, className: 'iprs-host-label' }, t('stageHostLabel')),
+          h('text', { x: layout.cx, y: layout.cy + 7, className: 'iprs-host-round' }, `R${displayRound}`)),
+
+        // Live handoff arc + comet
+        liveArc
+          ? h('g', { className: 'iprs-live-handoff' },
+              h('path', {
+                id: cometPathIdRef.current,
+                d: stageChordPath(liveArc.fromPt, liveArc.toPt, layout.cx, layout.cy, layout.ry, 4),
+                fill: 'none',
+                stroke: liveArc.accent,
+                strokeWidth: 1.8,
+                strokeDasharray: '4 4',
+              }),
+              h('circle', { r: 3.5, fill: liveArc.accent, className: 'iprs-live-comet' },
+                h('animateMotion', { dur: '0.8s', repeatCount: '1', fill: 'freeze' },
+                  h('mpath', { href: `#${cometPathIdRef.current}` }))))
+          : null,
+
+        // Duel rope when 2 seats selected in pairMode
+        pairMode && pairIds.length === 2 && layout.beacons[pairIds[0]] && layout.beacons[pairIds[1]]
+          ? (() => {
+              const p1 = layout.beacons[pairIds[0]];
+              const p2 = layout.beacons[pairIds[1]];
+              return h('path', {
+                d: stageChordPath(p1, p2, layout.cx, layout.cy, layout.ry, 2),
+                fill: 'none',
+                stroke: 'var(--dsw-alias-state-warn-primary)',
+                strokeWidth: 2.2,
+                strokeDasharray: '5 3.5',
+                markerStart: `url(#${svgUid}-term-pair)`,
+                markerEnd: `url(#${svgUid}-term-pair)`,
+              });
+            })()
+          : null,
+
+        // Active focused chord raised with halo
+        !pairMode && activeChord
+          ? (() => {
+              const b1 = layout.beacons[activeChord.fromId];
+              const b2 = layout.beacons[activeChord.toId];
+              if (!b1 || !b2) return null;
+              const spec = chordVisualSpec(activeChord, t);
+              const markerId = spec.tone === 'error' ? `${svgUid}-term-oppose` : (spec.tone === 'success' ? `${svgUid}-term-concede` : `${svgUid}-term-respond`);
+              const hasReverse = pairKeySet.has(`${activeChord.toId}->${activeChord.fromId}`);
+              const bias = hasReverse ? (activeChord.fromId < activeChord.toId ? 7 : -7) : 0;
+              const d = stageChordPath(b1, b2, layout.cx, layout.cy, layout.ry, bias);
+
+              return h('g', { key: `${activeChord.key}-focus` },
+                h('path', {
+                  d,
+                  fill: 'none',
+                  stroke: 'var(--dsw-alias-bg-layer-1, var(--dsw-alias-bg-base))',
+                  strokeWidth: 5.5,
+                  strokeLinecap: 'round',
+                  opacity: 0.78,
+                }),
+                h('path', {
+                  d,
+                  fill: 'none',
+                  stroke: spec.stroke,
+                  strokeWidth: 2.2,
+                  strokeDasharray: spec.dashed ? '5 3.5' : undefined,
+                  markerEnd: `url(#${markerId})`,
+                  className: `iprs-chord-path is-focus${spec.dashed ? ' is-flowing' : ''}`,
+                }));
+            })()
+          : null,
+
+        // Felt edge mic beacons
+        layout.cards.map((card) => {
+          const seat = seats[card.idx];
+          const b = layout.beacons[seat.id];
+          if (!b) return null;
+          const acc = seatAccentFor(accentMap, seat.id, card.idx);
+          const isSpeak = activeSpeakerId === seat.id;
+          const isSpot = spotlightId === seat.id;
+          const isRel = activeChord && (activeChord.fromId === seat.id || activeChord.toId === seat.id);
+          const ledFill = isSpeak
+            ? 'var(--dsw-alias-state-success-primary)'
+            : (isSpot || isRel ? acc : 'var(--dsw-alias-label-tertiary)');
+          return h('g', { key: `bc-${seat.id}` },
+            isSpeak
+              ? h('circle', { cx: b.x, cy: b.y, r: 6.5, className: 'iprs-beacon-pulse', style: { stroke: ledFill } })
+              : null,
+            h('circle', { cx: b.x, cy: b.y, r: 4.5, className: 'iprs-beacon-housing' }),
+            h('circle', { cx: b.x, cy: b.y, r: isSpeak ? 3.2 : (isSpot ? 3.0 : 2.2), fill: ledFill }));
+        }),
+        h('g', null,
+          h('circle', { cx: layout.beacons.user.x, cy: layout.beacons.user.y, r: 4.3, className: 'iprs-beacon-housing' }),
+          h('circle', { cx: layout.beacons.user.x, cy: layout.beacons.user.y, r: repliedToUserCount > 0 ? 2.9 : 2.2, fill: 'var(--dsw-alias-brand-primary, var(--dsw-alias-state-business-primary))' }))),
+
+        // Guest Two-Line Nameplate Cards
+        layout.cards.map((card) => {
+          const seat = seats[card.idx];
+          const acc = seatAccentFor(accentMap, seat.id, card.idx);
+          const st = describeSeatState(seat);
+          const isSpotlit = spotlightId === seat.id;
+          const isPaired = pairIds.includes(seat.id);
+          const pairRank = pairIds.indexOf(seat.id);
+          const isShifted = shiftedIds.has(seat.id);
+          const isDim = (spotlightId && !isSpotlit) || (pairMode && pairIds.length === 2 && !isPaired);
+
+          const cls = [
+            'iprs-seat-card',
+            st.isSpeaking ? 'is-speaking' : '',
+            st.isFallback ? 'is-fallback' : '',
+            isSpotlit ? 'is-spotlit' : '',
+            isPaired ? 'is-paired' : '',
+            isDim ? 'is-dim' : '',
+          ].filter(Boolean).join(' ');
+
+          return h('button', {
+            key: `seat-${seat.id}`,
+            type: 'button',
+            className: cls,
+            'aria-pressed': String(isSpotlit || isPaired),
+            'aria-label': `${seat.name}${st.text ? ` · ${st.text}` : ''}${seat.stance ? ` · ${seat.stance}` : ''}`,
+            title: seat.model ? `${seat.name} · ${shortModelName(seat.model)}` : seat.name,
+            style: {
+              left: `${card.x}px`,
+              top: `${card.y}px`,
+              width: `${card.w}px`,
+              height: `${card.h}px`,
+              '--iprs-accent': acc,
+            },
+            onClick: () => onSeatClick(seat.id),
+          },
+          h('span', { className: 'iprs-card-bar', 'aria-hidden': 'true' }),
+          h('span', { className: 'iprs-card-body' },
+            h('span', { className: 'iprs-card-top' },
+              h('span', { className: 'iprs-card-name' }, shortSeatName(seat.name)),
+              st.isSpeaking
+                ? h('span', { className: 'iprs-eq', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'))
+                : null),
+            st.text
+              ? h('span', { className: `iprs-card-sub ${st.cls}` }, st.text)
+              : null),
+          isShifted
+            ? h('span', { className: 'iprs-seat-pin is-shift', title: t('stageShiftHint') }, '↻')
+            : null,
+          st.isFallback
+            ? h('span', { className: 'iprs-seat-pin is-fallback', title: t('modelFallback') }, '⇄')
+            : null,
+          isPaired
+            ? h('span', { className: 'iprs-seat-pin is-pair' }, String(pairRank + 1))
+            : null);
+        }),
+
+        // 6 o'clock Viewer Seat (You)
+        h('button', {
+          type: 'button',
+          className: `iprs-seat-card is-user${repliedToUserCount > 0 ? ' has-replies' : ''}`,
+          title: t('stageYouTitle'),
+          style: {
+            left: `${layout.userCard.x}px`,
+            top: `${layout.userCard.y}px`,
+            width: `${layout.userCard.w}px`,
+            height: `${layout.userCard.h}px`,
+          },
+          onClick: () => onSeatClick('user'),
+        },
+        h('span', { className: 'iprs-user-led', 'aria-hidden': 'true' }),
+        h('span', { className: 'iprs-card-body' },
+          h('span', { className: 'iprs-card-top' },
+            h('span', { className: 'iprs-card-name' }, userLine)),
+          h('span', { className: `iprs-card-sub${repliedToUserCount > 0 ? ' is-reply-user' : ''}` },
+            repliedToUserCount > 0 ? t('stageYouReplied', { n: repliedToUserCount }) : t('stageYouPrompt')))))),
+
+        // 3. Apron Region Below Table: Pair Hint / Spotlight Card / Exchange Caption
+        pairMode
+          ? h('div', { className: 'iprs-apron is-pair' },
+              h('div', { className: 'iprs-apron-row' },
+                h('div', { className: 'iprs-apron-main' },
+                  h('span', { className: 'iprs-apron-pair' }, t('stagePairHeader')),
+                  h('span', { className: 'iprs-apron-quote' }, t('stagePairHint', { count: pairIds.length }))),
+                h('button', {
+                  type: 'button',
+                  className: 'iprs-apron-btn',
+                  onClick: () => { setPairMode(false); setPairIds([]); },
+                }, t('stageCancel'))))
+          : spotlightSeat
+            ? h('div', { className: 'iprs-apron is-spot', style: { '--iprs-accent': seatAccentFor(accentMap, spotlightSeat.id, 0) } },
+                h('div', { className: 'iprs-apron-row' },
+                  h('div', { className: 'iprs-apron-main' },
+                    h('div', { className: 'iprs-apron-meta' },
+                      h('span', { className: 'iprs-spot-dot' }),
+                      h('strong', { className: 'iprs-apron-pair' }, spotlightSeat.name),
+                      spotlightSeat.model
+                        ? h('span', { className: 'iprs-apron-model' }, shortModelName(spotlightSeat.model))
+                        : null,
+                      spotlightLiveState?.usedFallback || spotlightStmt?.usedFallback
+                        ? h('span', { className: 'iprs-rel-pill is-warn' }, t('stageStatusUsedFallback'))
+                        : null),
+                    h('p', { className: 'iprs-apron-quote' },
+                      spotlightStmt?.tldr || spotlightSeat.stance || spotlightChords[0]?.snippet || '')),
+                  h('button', {
+                    type: 'button',
+                    className: 'iprs-apron-btn',
+                    onClick: () => setSpotlightId(''),
+                  }, t('stageBackLive'))),
+                h('div', { className: 'iprs-spot-actions' },
+                  h('button', {
+                    type: 'button',
+                    className: 'iprs-mini-btn is-primary',
+                    onClick: () => {
+                      const prompt = composePrompt();
+                      if (prompt) dispatchStagePrompt(prompt);
+                      inputRef.current?.focus?.();
+                    },
+                  }, stageIcon('mic'), h('span', null, t('stagePassMic'))),
+                  seats.length >= 2
+                    ? h('button', {
+                        type: 'button',
+                        className: 'iprs-mini-btn',
+                        onClick: () => {
+                          setSpotlightId('');
+                          setPairMode(true);
+                          setPairIds([spotlightSeat.id]);
+                        },
+                      }, stageIcon('duel'), h('span', null, t('stagePullPair')))
+                    : null,
+                  h('button', {
+                    type: 'button',
+                    className: 'iprs-mini-btn',
+                    onClick: () => onOpenSpeech?.(displayRound, spotlightSeat.id, ''),
+                  }, t('stageViewSpeech'))))
+            : h('div', { className: 'iprs-apron', 'aria-live': 'polite' },
+                activeChord
+                  ? (() => {
+                      const fromName = shortSeatName(speakerNameById.get(activeChord.fromId) || activeChord.fromId);
+                      const toName = activeChord.toId === 'user'
+                        ? t('youLabel')
+                        : shortSeatName(speakerNameById.get(activeChord.toId) || activeChord.toId);
+                      const spec = chordVisualSpec(activeChord, t);
+                      return h('div', { className: 'iprs-apron-row' },
+                        h('div', { className: 'iprs-apron-main' },
+                          h('div', { className: 'iprs-apron-meta' },
+                            h('span', { className: `iprs-rel-pill is-${spec.tone}` },
+                              stageIcon(activeChord.kind === 'oppose' ? 'oppose' : (activeChord.kind === 'concede' ? 'concede' : 'respond')),
+                              h('span', null, spec.badge)),
+                            h('span', { className: 'iprs-apron-pair' }, `${fromName} → ${toName}`)),
+                          activeChord.snippet
+                            ? h('p', { className: 'iprs-apron-quote' }, activeChord.snippet)
+                            : null),
+                        h('div', { className: 'iprs-apron-side' },
+                          chordList.length > 1
+                            ? h('button', {
+                                type: 'button',
+                                className: 'iprs-apron-btn',
+                                title: t('stageNextClash'),
+                                onClick: () => {
+                                  const next = chordList[(activeChordIdx + 1) % chordList.length];
+                                  if (next) setSelectedChordKey(next.key);
+                                },
+                              },
+                              stageIcon('cycle'),
+                              h('span', null, `${activeChordIdx + 1}/${chordList.length}`))
+                            : null,
+                          h('button', {
+                            type: 'button',
+                            className: 'iprs-apron-link',
+                            onClick: () => onOpenSpeech?.(activeChord.round, activeChord.fromId, activeChord.cruxId || ''),
+                          }, t('stageViewSpeech'))));
+                    })()
+                  : h('div', { className: 'iprs-apron-empty' },
+                      fallbackActiveSeat
+                        ? t('stageCapFallback', { who: fallbackActiveSeat.name })
+                        : (activeSpeakerId
+                            ? t('stageCapSpeaking', { who: speakerNameById.get(activeSpeakerId) || activeSpeakerId })
+                            : t('stageCapEmpty')))),
+
+        // 4. Bottom Console: Explicit Section Label + Single-Row 5-Equal-Key Rail + Target Tag + Input + Honest Preview
+        h('div', { className: `iprs-console${layout.isNarrow ? ' is-narrow' : ''}` },
+          h('div', { className: 'iprs-console-head' }, t('stageModesLabel')),
+          h('div', { className: 'iprs-mode-rail', role: 'group', 'aria-label': t('stageModesLabel') },
+            STAGE_MODES.map(m => h('button', {
+              key: m.id,
+              type: 'button',
+              className: `iprs-mode-key${selectedMode === m.id ? ' is-active' : ''}`,
+              'aria-pressed': String(selectedMode === m.id),
+              title: t(m.descKey),
+              onClick: () => {
+                setSelectedMode(m.id);
+                setFilledNotice({ text: '', tone: 'is-ok' });
+              },
+            }, t(m.shortKey)))),
+          h('div', { className: 'iprs-mode-desc' }, t(activeModeObj.descKey)),
+
+          h('form', { className: 'iprs-console-form', onSubmit: handleSendQuickSteer },
+            pairMode && pairIds.length === 2
+              ? h('span', { className: 'iprs-target-chip is-pair' },
+                  `${shortSeatName(speakerNameById.get(pairIds[0]) || pairIds[0])} ⇄ ${shortSeatName(speakerNameById.get(pairIds[1]) || pairIds[1])}`)
+              : spotlightSeat
+                ? h('span', { className: 'iprs-target-chip' }, `@${shortSeatName(spotlightSeat.name)}`)
+                : null,
+            h('input', {
+              ref: inputRef,
+              type: 'text',
+              className: 'iprs-console-input',
+              value: steerText,
+              placeholder: pairMode
+                ? (pairIds.length === 2 ? t('stagePairInputReady') : t('stagePairInputPick'))
+                : (spotlightSeat ? t('stageInputSpot', { who: spotlightSeat.name }) : t('stageInputDefault')),
+              onChange: (e) => {
+                setSteerText(e.target.value);
+                setFilledNotice({ text: '', tone: 'is-ok' });
+              },
+            }),
+            h('button', {
+              type: 'submit',
+              className: 'iprs-console-send',
+              disabled: !canFill,
+            }, t('stageInsertBtn'))),
+
+          filledNotice.text
+            ? h('div', { className: `iprs-console-feedback ${filledNotice.tone}` }, filledNotice.text)
+            : previewPrompt
+              ? h('div', { className: 'iprs-console-feedback' },
+                  h('span', { className: 'iprs-preview-lead' }, t('stagePreviewLead')),
+                  previewPrompt)
+              : null));
     }
 
     // --- view-report.js ---
@@ -2720,11 +4089,13 @@ window.__ModuleLoader__.load({
                     h('div', { className: 'iprs-report-item-foot' },
                       h('div', { className: 'iprs-report-refs' },
                         (item.refs || []).map((r, rIdx) => renderRefChip(r, rIdx))),
-                      h('button', {
-                        type: 'button',
-                        className: 'iprs-edit-item-btn',
-                        onClick: () => requestEditItem(secTitle, idx + 1, item.text),
-                      }, t('editItemShort'))))))));
+                      report.status !== 'confirmed'
+                        ? h('button', {
+                            type: 'button',
+                            className: 'iprs-edit-item-btn',
+                            onClick: () => requestEditItem(secTitle, idx + 1, item.text),
+                          }, t('editItemShort'))
+                        : null))))));
           }),
 
           reportMode === 'deep' && (evidenceList.length > 0 || authors.some(a => a.kind === 'panelist' && a.dossier))
@@ -3041,6 +4412,7 @@ window.__ModuleLoader__.load({
       const containerRef = React.useRef(null);
       const viewportRef = React.useRef(null);
       const dragRef = React.useRef(null);
+      const svgUidRef = React.useRef(`iprs-g-${Math.random().toString(36).slice(2, 8)}`);
       const [zoomPercent, setZoomPercent] = React.useState(100);
       const [width, setWidth] = React.useState(wide ? 860 : 396);
       const [hoveredId, setHoveredId] = React.useState('');
@@ -3099,7 +4471,7 @@ window.__ModuleLoader__.load({
         return edges.filter(e => e.from === inspectedNode.id || e.to === inspectedNode.id);
       }, [inspectedNode, edges]);
 
-      const markerSuffix = wide ? 'wide' : 'pane';
+      const markerSuffix = svgUidRef.current;
 
       const zoom = zoomPercent / 100;
       const frame = h('div', {
@@ -3440,14 +4812,17 @@ window.__ModuleLoader__.load({
           ? h('div', { className: 'iprs-replying-box' },
               h('div', { className: 'iprs-sec-label' }, t('speechRespondingTitle')),
               h('div', { className: 'iprs-replying-chips' },
-                exchanges.map((ex, i) => ex.targetId
-                  ? h('button', {
-                      key: i,
-                      type: 'button',
-                      className: 'iprs-ref-chip',
-                      onClick: () => onSelectTarget?.({ round: roundObj.round, speakerId: ex.targetId }),
-                    }, `${ex.kind} · ${ex.target}`)
-                  : h('span', { key: i, className: 'iprs-ref-chip' }, `${ex.kind} · ${ex.target}`))))
+                exchanges.map((ex, i) => {
+                  const hasSpeakerReply = Boolean(ex.targetId && ex.targetId !== 'user' && statements.some(s => s.id === ex.targetId));
+                  return hasSpeakerReply
+                    ? h('button', {
+                        key: i,
+                        type: 'button',
+                        className: 'iprs-ref-chip',
+                        onClick: () => onSelectTarget?.({ round: roundObj.round, speakerId: ex.targetId }),
+                      }, `${ex.kind} · ${ex.target}`)
+                    : h('span', { key: i, className: 'iprs-ref-chip' }, `${ex.kind} · ${ex.target}`);
+                })))
           : null));
     }
 
@@ -3987,7 +5362,7 @@ window.__ModuleLoader__.load({
         : ['recommendation', 'actions', 'risks', 'conditions', 'agreements', 'disagreements', 'validation'];
       const authors = resolveReportAuthors(projection, report, t);
       const deepMd = resolveDeepReportMarkdown(projection, report, authors, t);
-      const board = projection.boards.at(-1);
+      const board = Array.isArray(projection?.boards) ? projection.boards.at(-1) : undefined;
       const nodes = (board?.graphNodes || []).filter(node => (report.graphNodeIds || []).includes(node.id));
       const edges = (board?.graphEdges || []).filter(edge => nodes.some(node => node.id === edge.from) && nodes.some(node => node.id === edge.to));
       const graph = nodes.length ? reportGraphSvg({ ...board, graphNodes: nodes, graphEdges: edges }, t) : '';
@@ -4458,7 +5833,8 @@ window.__ModuleLoader__.load({
         } catch {}
       };
 
-      const isWatchingThisRound = focusSnap.view !== '' && (focusSnap.round === meta.round || (!focusSnap.round && projection?.rounds?.at(-1)?.round === meta.round));
+      const sameFocusSession = !focusSnap.sessionId || !sessionId || focusSnap.sessionId === sessionId;
+      const isWatchingThisRound = sameFocusSession && focusSnap.view !== '' && (focusSnap.round === meta.round || (!focusSnap.round && projection?.rounds?.at(-1)?.round === meta.round));
 
       if (rows.length === 0) {
         return h('section', { className: 'iprs-diff-card', 'data-tool': BOARD_TOOL }, style,
@@ -4514,7 +5890,7 @@ window.__ModuleLoader__.load({
         return h('section', { className: 'iprs-report-card', 'data-tool': REPORT_TOOL }, style,
           h('span', { className: 'iprs-meta-line' }, t('preparing')));
       }
-      const meta = extractMeta(props.block, REPORT_META_KIND) || projection?.report;
+      const meta = props.block?.isError ? null : (extractMeta(props.block, REPORT_META_KIND) || projection?.report);
       if (!meta) {
         return h('section', { className: 'iprs-report-card', 'data-tool': REPORT_TOOL }, style,
           h('div', { className: 'iprs-meta-line' }, resultText(props.block) || t('reportUnavailable')));
@@ -4551,7 +5927,7 @@ window.__ModuleLoader__.load({
           const safeTopic = topic.toWellFormed().replace(/[<>:"/\\|?*%#\p{Cc}\p{Cf}]/gu, '_').replace(/^[.\s]+|[.\s]+$/gu, '') || 'roundtable';
           const fileBase = Array.from(safeTopic).slice(0, 48).join('');
           const archiveName = `${fileBase}-archive.html`;
-          const reportProj = { ...(projection || {}), topic, report: meta };
+          const reportProj = { ...(projection || {}), boards: Array.isArray(projection?.boards) ? projection.boards : [], topic, report: meta };
           downloadReport(`${fileBase}-${isExplore ? 'insight' : 'action'}.html`, actionReport(reportProj, archiveName, t), 'text/html;charset=utf-8');
         } catch {
           setToastMsg(t('reportDownloadFailed'));
@@ -4667,6 +6043,28 @@ window.__ModuleLoader__.load({
       const [toastMsg, setToastMsg] = React.useState('');
 
       const rpcRef = React.useRef(null);
+      const toastTimerRef = React.useRef(null);
+      const moreMenuRef = React.useRef(null);
+      React.useEffect(() => () => {
+        if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      }, []);
+      React.useEffect(() => {
+        if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') return undefined;
+        const onPointerDown = (ev) => {
+          const el = moreMenuRef.current;
+          if (el?.open && ev?.target && !el.contains(ev.target)) el.open = false;
+        };
+        const onKeyDown = (ev) => {
+          const el = moreMenuRef.current;
+          if (el?.open && ev?.key === 'Escape') el.open = false;
+        };
+        document.addEventListener('pointerdown', onPointerDown);
+        document.addEventListener('keydown', onKeyDown);
+        return () => {
+          document.removeEventListener('pointerdown', onPointerDown);
+          document.removeEventListener('keydown', onKeyDown);
+        };
+      }, []);
       rpcRef.current = props.connection && props.connection.rpc && typeof props.connection.rpc.call === 'function'
         ? props.connection.rpc
         : null;
@@ -4785,8 +6183,12 @@ window.__ModuleLoader__.load({
 
       const showToast = (msg) => {
         if (!msg) return;
+        if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
         setToastMsg(msg);
-        setTimeout(() => setToastMsg(prev => (prev === msg ? '' : prev)), 2400);
+        toastTimerRef.current = setTimeout(() => {
+          toastTimerRef.current = null;
+          setToastMsg(prev => (prev === msg ? '' : prev));
+        }, 2400);
       };
 
       const topicTitle = projection.topic || effectiveLive?.topic || t('tabTitle');
@@ -4810,7 +6212,11 @@ window.__ModuleLoader__.load({
       const reportFileSuffix = isExploreReport ? 'insight' : 'action';
       const latestGraph = boards.at(-1);
 
+      const closeMoreMenu = () => {
+        if (moreMenuRef.current) moreMenuRef.current.open = false;
+      };
       const doExport = (filename, contents, type) => {
+        closeMoreMenu();
         try {
           downloadReport(filename, contents, type);
         } catch {
@@ -4966,7 +6372,7 @@ window.__ModuleLoader__.load({
             t('viewReport'),
             projection.report?.status === 'draft' ? h('span', { className: 'iprs-tab-dot', 'aria-hidden': 'true' }) : null)),
           h('div', { className: 'iprs-topbar-more' },
-            h('details', { className: 'iprs-more-details' },
+            h('details', { className: 'iprs-more-details', ref: moreMenuRef },
               h('summary', {
                 className: 'iprs-more-btn',
                 'aria-label': t('moreMenuLabel'),
@@ -4975,23 +6381,41 @@ window.__ModuleLoader__.load({
                 h('button', {
                   type: 'button',
                   className: 'iprs-menu-item',
-                  onClick: () => setActiveSheet('graph'),
+                  onClick: () => { closeMoreMenu(); setActiveSheet('graph'); },
                 }, t('knowledgeGraph')),
                 h('button', {
                   type: 'button',
                   className: 'iprs-menu-item',
-                  onClick: () => setActiveSheet('dossiers'),
+                  onClick: () => { closeMoreMenu(); setActiveSheet('dossiers'); },
                 }, t('rosterTitle')),
                 h('button', {
                   type: 'button',
                   className: 'iprs-menu-item',
-                  onClick: () => setActiveSheet('metrics'),
+                  onClick: () => { closeMoreMenu(); setActiveSheet('metrics'); },
                 }, t('metricsTitle')),
                 h('div', { className: 'iprs-menu-sep' }),
                 exportMenuItems)))),
 
+        h(RoundtableStage, {
+          projection,
+          ledger,
+          roster,
+          rounds,
+          boards,
+          isLiveActive,
+          effectiveLive,
+          activeView,
+          accentMap,
+          speakerNameById,
+          onOpenSpeech: handleOpenSpeech,
+          onJumpToCrux: handleJumpToCrux,
+          onToast: showToast,
+          t,
+        }),
+
         activeView === 'ledger'
           ? h(LedgerView, {
+              sessionId,
               projection,
               ledger,
               phaseInfo,
@@ -5009,6 +6433,7 @@ window.__ModuleLoader__.load({
             })
           : activeView === 'timeline'
             ? h(TimelineView, {
+                sessionId,
                 projection,
                 ledger,
                 isLiveActive,

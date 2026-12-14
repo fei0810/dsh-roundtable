@@ -279,7 +279,8 @@
         } catch {}
       };
 
-      const isWatchingThisRound = focusSnap.view !== '' && (focusSnap.round === meta.round || (!focusSnap.round && projection?.rounds?.at(-1)?.round === meta.round));
+      const sameFocusSession = !focusSnap.sessionId || !sessionId || focusSnap.sessionId === sessionId;
+      const isWatchingThisRound = sameFocusSession && focusSnap.view !== '' && (focusSnap.round === meta.round || (!focusSnap.round && projection?.rounds?.at(-1)?.round === meta.round));
 
       if (rows.length === 0) {
         return h('section', { className: 'iprs-diff-card', 'data-tool': BOARD_TOOL }, style,
@@ -335,7 +336,7 @@
         return h('section', { className: 'iprs-report-card', 'data-tool': REPORT_TOOL }, style,
           h('span', { className: 'iprs-meta-line' }, t('preparing')));
       }
-      const meta = extractMeta(props.block, REPORT_META_KIND) || projection?.report;
+      const meta = props.block?.isError ? null : (extractMeta(props.block, REPORT_META_KIND) || projection?.report);
       if (!meta) {
         return h('section', { className: 'iprs-report-card', 'data-tool': REPORT_TOOL }, style,
           h('div', { className: 'iprs-meta-line' }, resultText(props.block) || t('reportUnavailable')));
@@ -372,7 +373,7 @@
           const safeTopic = topic.toWellFormed().replace(/[<>:"/\\|?*%#\p{Cc}\p{Cf}]/gu, '_').replace(/^[.\s]+|[.\s]+$/gu, '') || 'roundtable';
           const fileBase = Array.from(safeTopic).slice(0, 48).join('');
           const archiveName = `${fileBase}-archive.html`;
-          const reportProj = { ...(projection || {}), topic, report: meta };
+          const reportProj = { ...(projection || {}), boards: Array.isArray(projection?.boards) ? projection.boards : [], topic, report: meta };
           downloadReport(`${fileBase}-${isExplore ? 'insight' : 'action'}.html`, actionReport(reportProj, archiveName, t), 'text/html;charset=utf-8');
         } catch {
           setToastMsg(t('reportDownloadFailed'));

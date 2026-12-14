@@ -8,6 +8,7 @@ const SOURCE_PARTS = [
   'shared.js',
   'view-ledger.js',
   'view-timeline.js',
+  'stage.js',
   'view-report.js',
   'tab-insights.js',
   'sheets.js',

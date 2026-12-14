@@ -9,8 +9,8 @@
  */
 import { loadSkill } from './skill/load.js'
 import { clearRoundProgress, publishRoundProgress } from './live.js'
-import { addressesUserInput, speakerNameTokens } from './metrics.js'
-import { getOpenGoalTurnRound, getSearchesInCurrentRound, peekOpeningHumanTexts, peekPendingUserInputs, reserveRound } from './round-lifecycle.js'
+import { addressesUserInput, extractSourceTokens, speakerNameTokens } from './metrics.js'
+import { getObservedSessionSources, getOpenGoalTurnRound, getSearchesInCurrentRound, peekOpeningHumanTexts, peekPendingUserInputs, reserveRound } from './round-lifecycle.js'
 import {
   BOARD_META_KIND,
   CRUX_STATUSES,
@@ -31,6 +31,7 @@ import {
   deriveSessionLedger,
   foldLedger,
   ledgerMap,
+  isTextConsumedIn,
   normalizeCheckId,
   projectionDefinition,
   renderAsciiGraph,
@@ -190,6 +191,44 @@ function statementText(statement) {
   const head = `【${statement.name}】${statement.action === '' ? '' : `【${statement.action}】`}`
   if (statement.status !== 'ok') return `${head} (did not speak this round: ${statement.body})`
   return `${head}: ${statement.body}${statement.tldr === '' ? '' : `\n\nTL;DR: ${statement.tldr}`}`
+}
+
+export function extractStatementInteractions(body, tldr, speakerId, speakers = []) {
+  const combined = `${String(tldr || '')}\n${String(body || '')}`.trim()
+  if (combined === '') return { replyTo: [], interactionKind: '' }
+  const replyTo = []
+  let hasOppose = false
+  let hasConcede = false
+  let hasRespond = false
+
+  if (/(?:【你】|【You】|你的|你方|反例|预算上限)/iu.test(combined)) {
+    replyTo.push('user')
+    hasRespond = true
+  }
+
+  const peers = Array.isArray(speakers) ? speakers.filter(p => p && p.id && p.id !== speakerId && typeof p.name === 'string' && p.name.trim() !== '') : []
+  for (const peer of peers) {
+    const escaped = peer.name.trim().replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
+    const explicitRe = new RegExp(`(?:^|\\n|\\s)(?:[-*>•]\\s*)?(?:先)?(?:(反驳|质疑|挑战|驳|反对|异议|rebut|challenge|object|disagree|同意|赞同|认同|让步于?|采纳|concede|agree|endorse|accept|回应|回复|respond|reply|针对)\\s*(?:to\\s+)?${escaped}|${escaped}[^\\n]{0,8}[：:])`, 'iu')
+    const m = explicitRe.exec(combined)
+    if (m) {
+      replyTo.push(peer.id)
+      const verb = m[1] || ''
+      if (/反驳|质疑|挑战|驳|反对|异议|rebut|challenge|object|disagree/iu.test(verb)) hasOppose = true
+      else if (/让步|同意|赞同|认同|采纳|concede|agree|endorse|accept/iu.test(verb)) hasConcede = true
+      else hasRespond = true
+    } else if (combined.includes(peer.name.trim())) {
+      replyTo.push(peer.id)
+      hasRespond = true
+    }
+  }
+
+  let interactionKind = ''
+  if (hasOppose) interactionKind = 'oppose'
+  else if (hasConcede) interactionKind = 'concede'
+  else if (hasRespond) interactionKind = 'respond'
+
+  return { replyTo: [...new Set(replyTo)], interactionKind }
 }
 
 export function renderHistory(rounds) {
@@ -863,6 +902,21 @@ export function validateBoardArgs(rawInput, priorBoards = [], options = {}) {
   const rawRoundMissing = raw.round === undefined
     || raw.round === null
     || (typeof raw.round === 'string' && raw.round.trim() === '')
+  const alreadyVerifiedSources = new Set()
+  const alreadyVerifiedTokens = new Set()
+  for (const pb of Array.isArray(priorBoards) ? priorBoards : []) {
+    for (const fc of Array.isArray(pb?.factChecks) ? pb.factChecks : []) {
+      if (fc?.status === 'verified' && typeof fc.source === 'string' && fc.source.trim() !== '') {
+        const trimmedSrc = fc.source.trim()
+        alreadyVerifiedSources.add(trimmedSrc)
+        for (const tok of extractSourceTokens(trimmedSrc)) alreadyVerifiedTokens.add(tok)
+      }
+    }
+  }
+  const hasSearchEvidence = options?.hasSearchEvidence === undefined ? true : Boolean(options.hasSearchEvidence)
+  const observedSessionSources = options?.observedSessionSources instanceof Set
+    ? options.observedSessionSources
+    : new Set(Array.isArray(options?.observedSessionSources) ? options.observedSessionSources : [])
   let round
   if (rawRoundMissing && Number.isInteger(options?.defaultRound) && options.defaultRound >= 1 && options.defaultRound <= 99) {
     round = options.defaultRound
@@ -1075,6 +1129,24 @@ export function validateBoardArgs(rawInput, priorBoards = [], options = {}) {
             throw new Error(`invalid arguments: "factChecks.${index}.source" is required when status is "verified" (use "unverified" when unverified)`)
           } else {
             throw new Error(`invalid arguments: "factChecks.${index}.source" for a "verified" claim must contain a verifiable URL, DOI/PMID/arXiv ID, local file path, or dated citation (use "unverified" otherwise)`)
+          }
+        } else if (healLive && !alreadyVerifiedSources.has(source.trim())) {
+          const sourceTokens = extractSourceTokens(source)
+          const hasPriorToken = sourceTokens.some(tok => alreadyVerifiedTokens.has(tok))
+          if (!hasPriorToken) {
+            if (!hasSearchEvidence) {
+              status = 'unverified'
+              note = note
+                ? `${note} [unsearched: ${source}]`.slice(0, 600)
+                : `Source listed without session search/fetch evidence: ${source}`.slice(0, 600)
+              warnings.push(`factChecks.${index} downgraded from "verified" to "unverified" because no search/fetch evidence was recorded in this session.`)
+            } else if (sourceTokens.length === 0 || !sourceTokens.some(tok => observedSessionSources.has(tok))) {
+              status = 'unverified'
+              note = note
+                ? `${note} [not in retrieved results: ${source}]`.slice(0, 600)
+                : `Source not observed in session search/fetch results: ${source}`.slice(0, 600)
+              warnings.push(`factChecks.${index} downgraded from "verified" to "unverified" because source was not found in retrieved session evidence.`)
+            }
           }
         }
       }
@@ -1454,8 +1526,9 @@ function healAndValidateCruxPatch(rawArgs, board, state, matchedRound) {
         warnings.push(`crux "${id}" ignored short update question (<4 chars) to preserve existing framing.`)
         question = undefined
       } else if (!prev && (!question || Array.from(question).length < 4)) {
-        question = trimChars(board.coreContradiction || board.nextQuestion || `争点 ${idx + 1}`, 60)
-        if (Array.from(question).length < 4) question = `圆桌争点 ${idx + 1}`
+        const isEnHeal = isEnglishReportContext(state)
+        question = trimChars(board.coreContradiction || board.nextQuestion || (isEnHeal ? `Focus ${idx + 1}` : `讨论焦点 ${idx + 1}`), 60)
+        if (Array.from(question).length < 4) question = isEnHeal ? `Discussion focus ${idx + 1}` : `本轮讨论焦点 ${idx + 1}`
       }
 
       const distinctFrom = Array.isArray(obj.distinctFrom) ? [...obj.distinctFrom] : []
@@ -1488,7 +1561,14 @@ function healAndValidateCruxPatch(rawArgs, board, state, matchedRound) {
           status = 'open'
           warnings.push(`crux "${id}" coerced "settled -> converging" to "open" with reopenReason.`)
         }
-        if (!reopenReason) reopenReason = trimChars(board.nextQuestion || board.coreContradiction || '新一轮讨论出现新反例或条件变化。', 160)
+        if (!reopenReason) {
+          reopenReason = trimChars(
+            board.nextQuestion || board.coreContradiction || (isEnglishReportContext(state)
+              ? 'New counterevidence or boundary condition surfaced in this round.'
+              : '新一轮讨论出现新反例或条件变化。'),
+            160,
+          )
+        }
       } else if (prev?.status === 'dropped' && status !== 'dropped') {
         if (status === 'settled') {
           status = 'dropped'
@@ -1557,11 +1637,18 @@ function healAndValidateCruxPatch(rawArgs, board, state, matchedRound) {
         ? trimChars(obj.resolution, 120)
         : undefined
 
-      if ((status === 'open' || status === 'converging') && !settleBy && !prev?.settleBy) {
-        settleBy = trimChars(board.nextQuestion || board.coreContradiction || '通过下一轮交叉质证与文献核查分出胜负。', 160)
+      const canCarryPriorResolution = prev?.status === 'settled' && Boolean(prev?.resolution)
+      if (status === 'settled' && !resolution && !canCarryPriorResolution) {
+        status = prev && prev.status !== 'settled' ? prev.status : 'open'
+        warnings.push(`crux "${id}" kept "${status}" instead of "settled" because no explicit resolution was provided.`)
       }
-      if (status === 'settled' && !resolution && !prev?.resolution) {
-        resolution = trimChars(board.synthesis || board.coreContradiction || '各方在本轮达成共识。', 120)
+      if ((status === 'open' || status === 'converging') && !settleBy && !prev?.settleBy) {
+        settleBy = trimChars(
+          board.nextQuestion || board.coreContradiction || (isEnglishReportContext(state)
+            ? 'Test through cross-examination and literature verification in the next round.'
+            : '通过下一轮交叉质证与文献核查分出胜负。'),
+          160,
+        )
       }
 
       const raisedByRaw = obj.raisedBy !== undefined ? resolveSpeaker(obj.raisedBy) : undefined
@@ -1583,27 +1670,35 @@ function healAndValidateCruxPatch(rawArgs, board, state, matchedRound) {
     }
   }
 
-  // Enforce MAX_ACTIVE_CRUXES without rejecting the board
+  // Enforce MAX_ACTIVE_CRUXES without fabricating consensus or settling unresolved cruxes
   const activeEntries = [...workingLedger.values()].filter(c => c.status === 'open' || c.status === 'converging')
   if (activeEntries.length > MAX_ACTIVE_CRUXES) {
-    const excess = activeEntries.length - MAX_ACTIVE_CRUXES
-    const patchIds = new Set(healedCruxes.map(c => c.id))
-    const candidates = [
-      ...activeEntries.filter(c => !patchIds.has(c.id)),
-      ...activeEntries.filter(c => patchIds.has(c.id)),
-    ]
-    for (let k = 0; k < excess && k < candidates.length; k += 1) {
-      const target = candidates[k]
-      const resText = target.resolution || trimChars(board.synthesis || target.settleBy || '已合并或收束至核心议题。', 120)
-      const existingPatch = healedCruxes.find(p => p.id === target.id)
-      if (existingPatch) {
-        existingPatch.status = 'settled'
-        existingPatch.resolution = resText
-      } else {
-        healedCruxes.push({ id: target.id, status: 'settled', resolution: resText })
+    let excess = activeEntries.length - MAX_ACTIVE_CRUXES
+    const newlyAddedActive = [...activeEntries].reverse().filter(c => !priorLedger.has(c.id))
+    for (const target of newlyAddedActive) {
+      if (excess <= 0) break
+      const idxInPatch = healedCruxes.findIndex(p => p.id === target.id)
+      if (idxInPatch !== -1) healedCruxes.splice(idxInPatch, 1)
+      workingLedger.delete(target.id)
+      excess -= 1
+      warnings.push(`active focuses exceeded ${MAX_ACTIVE_CRUXES}; deferred "${target.id}" without auto-settling.`)
+    }
+    if (excess > 0) {
+      const reopenedActive = [...activeEntries].reverse().filter(c => {
+        const prior = priorLedger.get(c.id)
+        return prior && prior.status !== 'open' && prior.status !== 'converging'
+      })
+      for (const target of reopenedActive) {
+        if (excess <= 0) break
+        const idxInPatch = healedCruxes.findIndex(p => p.id === target.id)
+        if (idxInPatch !== -1) healedCruxes.splice(idxInPatch, 1)
+        workingLedger.set(target.id, priorLedger.get(target.id))
+        excess -= 1
+        warnings.push(`active focuses already at ${MAX_ACTIVE_CRUXES}; deferred reopening "${target.id}" without auto-settling.`)
       }
-      workingLedger.set(target.id, { ...target, status: 'settled', resolution: resText })
-      warnings.push(`active cruxes exceeded ${MAX_ACTIVE_CRUXES}; auto-settled "${target.id}" to preserve zero-retry archival.`)
+    }
+    if (excess > 0) {
+      warnings.push(`active focuses (${MAX_ACTIVE_CRUXES + excess}) exceed display budget (${MAX_ACTIVE_CRUXES}); existing open items preserved without auto-settling.`)
     }
   }
 
@@ -1644,6 +1739,10 @@ function healAndValidateCruxPatch(rawArgs, board, state, matchedRound) {
     refs: roundRefs,
     checkIds,
     maxPatchCruxes: MAX_PATCH_CRUXES + MAX_ACTIVE_CRUXES,
+    maxActiveCruxes: Math.max(
+      MAX_ACTIVE_CRUXES,
+      [...priorLedger.values()].filter(c => c.status === 'open' || c.status === 'converging').length,
+    ),
   }
   const validated = validateCruxPatch({ cruxes: healedCruxes, effects: healedEffects }, checkCtx)
   if (!validated.ok) {
@@ -1781,6 +1880,8 @@ const roundOutputSchema = {
           assignedProvider: STRING,
           assignedModel: STRING,
           durationMs: { type: 'integer' },
+          replyTo: { type: 'array', items: STRING },
+          interactionKind: { type: 'string', enum: ['oppose', 'concede', 'respond'] },
         },
       },
     },
@@ -2095,6 +2196,7 @@ const boardOutputSchema = {
       },
     },
     warnings: { type: 'array', items: STRING },
+    zeroSearchWarning: { type: 'boolean' },
   },
 }
 
@@ -2139,6 +2241,7 @@ const reportFields = {
   userInput: STRING,
   authors: { type: 'array', items: AUTHOR_ITEM },
   deepMarkdown: STRING,
+  autonomousGoalDraft: { type: 'boolean' },
 }
 const reportToolSchema = {
   name: REPORT_TOOL_NAME,
@@ -2197,13 +2300,14 @@ function buildExploreSectionsFromLedger(state) {
       refs: cruxSpeechRefs(c),
     }))
 
+  const isEnglishScope = isEnglishReportContext(state)
   const active = cruxes.filter(c => c.status === 'open' || c.status === 'converging')
   const mechanismsSource = active.length > 0 ? active : cruxes.filter(c => c.status !== 'dropped')
   const mechanisms = mechanismsSource.slice(0, 8).map((c) => {
     const posSummary = (c.positions || [])
       .slice(0, 3)
-      .map(p => `${speakerNameById.get(p.speakerId) || (p.speakerId === USER_ID ? '你' : p.speakerId)}：${p.text}`)
-      .join('；')
+      .map(p => `${speakerNameById.get(p.speakerId) || (p.speakerId === USER_ID ? (isEnglishScope ? 'You' : '你') : p.speakerId)}${isEnglishScope ? ': ' : '：'}${p.text}`)
+      .join(isEnglishScope ? '; ' : '；')
     const txt = posSummary ? joinClauses(c.question, posSummary) : c.question
     return { text: trimChars(txt, 220), refs: cruxSpeechRefs(c) }
   })
@@ -2332,7 +2436,7 @@ function buildDeterministicDeepMarkdown(state, savedReport, authors, isEnglish) 
   if (Array.isArray(leadSection) && leadSection.length > 0) {
     for (const item of leadSection) {
       const cites = (item.refs || []).map(refBadge).filter(Boolean)
-      lines.push(`- ${item.text}${cites.length ? `（${cites.join('，')}）` : ''}`)
+      lines.push(`- ${item.text}${cites.length ? (isEnglish ? ` (${cites.join(', ')})` : `（${cites.join('，')}）`) : ''}`)
     }
     lines.push('')
   }
@@ -2369,7 +2473,7 @@ function buildDeterministicDeepMarkdown(state, savedReport, authors, isEnglish) 
       const statusText = crux.status === 'settled'
         ? (isEnglish ? 'Agreed' : '已达成共识')
         : (crux.status === 'converging' ? (isEnglish ? 'Converging' : '渐趋一致') : (isEnglish ? 'Open' : '尚存分歧'))
-      lines.push(`### ${idx + 1}. ${crux.question}（${statusText}）`, '')
+      lines.push(isEnglish ? `### ${idx + 1}. ${crux.question} (${statusText})` : `### ${idx + 1}. ${crux.question}（${statusText}）`, '')
       if (crux.axis) {
         lines.push(isEnglish
           ? `**Position spectrum**: ${crux.axis.left} ↔ ${crux.axis.right}`
@@ -2384,7 +2488,9 @@ function buildDeterministicDeepMarkdown(state, savedReport, authors, isEnglish) 
           shifted: isEnglish ? 'shifted' : '调整',
           conceded: isEnglish ? 'conceded' : '采纳修正',
         }[pos.move] || ''
-        lines.push(`- **${who}**${roundLabel || moveLabel ? `（${[roundLabel, moveLabel].filter(Boolean).join(' · ')}）` : ''}：${pos.text}`)
+        lines.push(isEnglish
+          ? `- **${who}**${roundLabel || moveLabel ? ` (${[roundLabel, moveLabel].filter(Boolean).join(' · ')})` : ''}: ${pos.text}`
+          : `- **${who}**${roundLabel || moveLabel ? `（${[roundLabel, moveLabel].filter(Boolean).join(' · ')}）` : ''}：${pos.text}`)
       }
       if (crux.resolution) {
         lines.push('', isEnglish ? `**Conclusion**: ${crux.resolution}` : `**阶段共识**：${crux.resolution}`)
@@ -2397,7 +2503,7 @@ function buildDeterministicDeepMarkdown(state, savedReport, authors, isEnglish) 
         const ev = evidence.find(item => item.id === normalizeCheckId(eid) || item.key === eid)
         if (!ev) return ''
         const st = ev.status === 'verified' ? (isEnglish ? 'Verified' : '已核实') : (ev.status === 'disputed' ? (isEnglish ? 'Disputed' : '存在争议') : (isEnglish ? 'Unverified' : '待核实'))
-        return `${tag ? `${tag} ` : ''}[${st}] ${ev.claim}${ev.source ? `（${ev.source}）` : ''}`
+        return `${tag ? `${tag} ` : ''}[${st}] ${ev.claim}${ev.source ? (isEnglish ? ` (${ev.source})` : `（${ev.source}）`) : ''}`
       }).filter(Boolean)
       if (evNotes.length > 0) {
         lines.push('', isEnglish ? '**Grounding checks**:' : '**相关查证依据**：', ...evNotes.map(n => `- ${n}`))
@@ -2426,11 +2532,11 @@ function buildDeterministicDeepMarkdown(state, savedReport, authors, isEnglish) 
     for (const c of cruxes.filter(x => x.status !== 'dropped').slice(0, 8)) {
       const posCell = (c.positions || []).slice(0, 3)
         .map(p => `${speakerNameById.get(p.speakerId) || p.speakerId}: ${p.text}`)
-        .join('；') || '—'
+        .join(isEnglish ? '; ' : '；') || '—'
       const evCell = (c.evidence || [])
         .map(eid => refBadge(eid) || eid)
         .filter(Boolean)
-        .join('、') || (isEnglish ? 'Needs check' : '待补充')
+        .join(isEnglish ? ', ' : '、') || (isEnglish ? 'Needs check' : '待补充')
       const settleCell = c.resolution || c.settleBy || '—'
       lines.push(`| ${compactCellText(c.question, 72)} | ${compactCellText(posCell, 120)} | ${compactCellText(evCell, 60)} | ${compactCellText(settleCell, 100)} |`)
     }
@@ -2443,7 +2549,7 @@ function buildDeterministicDeepMarkdown(state, savedReport, authors, isEnglish) 
         '| --- | --- | --- |',
       )
       for (const row of fallbackRows) {
-        const cites = (row.refs || []).map(refBadge).filter(Boolean).join('、') || '—'
+        const cites = (row.refs || []).map(refBadge).filter(Boolean).join(isEnglish ? ', ' : '、') || '—'
         lines.push(`| ${isExplore ? (isEnglish ? 'Mechanism' : '核心分歧') : (isEnglish ? 'Action' : '执行步骤')} | ${compactCellText(row.text, 140)} | ${cites} |`)
       }
       lines.push('')
@@ -2466,7 +2572,7 @@ function buildDeterministicDeepMarkdown(state, savedReport, authors, isEnglish) 
       lines.push(`### ${title}`, '')
       for (const item of items) {
         const cites = (item.refs || []).map(refBadge).filter(Boolean)
-        lines.push(`- ${item.text}${cites.length ? `（${cites.join('，')}）` : ''}`)
+        lines.push(`- ${item.text}${cites.length ? (isEnglish ? ` (${cites.join(', ')})` : `（${cites.join('，')}）`) : ''}`)
       }
       lines.push('')
     }
@@ -2600,9 +2706,30 @@ function saveReport(rawInput, state, options = {}) {
   if (!isRecord(raw)) throw new Error('Provide valid report arguments.')
   if (raw.status === 'confirmed') {
     if (!state.report || state.report.round !== round) throw new Error('Save a draft before confirming the report.')
-    if (state.report.status === 'confirmed') return state.report
-    const userInput = verbatim(raw.userInput, 'userInput', 24000)
-    return { ...state.report, status: 'confirmed', userInput: userInput || state.report.userInput }
+    const alreadyConfirmed = state.report.status === 'confirmed'
+    const userInput = alreadyConfirmed ? '' : verbatim(raw.userInput, 'userInput', 24000)
+    const cleanSections = {}
+    for (const secKey of ALL_REPORT_SECTIONS) {
+      if (Array.isArray(state.report.sections?.[secKey])) {
+        cleanSections[secKey] = state.report.sections[secKey].map(it => ({
+          text: String(it?.text ?? ''),
+          refs: Array.isArray(it?.refs) ? it.refs.map(r => String(r)) : [],
+        }))
+      }
+    }
+    const confirmed = {
+      kind: REPORT_META_KIND,
+      round: state.report.round,
+      status: 'confirmed',
+      ...(QUESTION_TYPES.includes(state.report.questionType) ? { questionType: state.report.questionType } : {}),
+      sections: cleanSections,
+      graphNodeIds: Array.isArray(state.report.graphNodeIds) ? state.report.graphNodeIds.map(id => String(id)) : [],
+      userInput: userInput || (typeof state.report.userInput === 'string' ? state.report.userInput : ''),
+      ...(Array.isArray(state.report.authors) ? { authors: state.report.authors.map(a => ({ id: String(a.id || ''), name: String(a.name || ''), role: String(a.role || ''), model: String(a.model || ''), dossier: String(a.dossier || ''), kind: a.kind })) } : {}),
+      ...(typeof state.report.deepMarkdown === 'string' ? { deepMarkdown: state.report.deepMarkdown } : {}),
+      ...(typeof state.report.autonomousGoalDraft === 'boolean' ? { autonomousGoalDraft: state.report.autonomousGoalDraft } : {}),
+    }
+    return confirmed
   }
   if (state.report?.round === round && state.report.status === 'confirmed') {
     throw new Error('The report for this round is already confirmed.')
@@ -2819,8 +2946,6 @@ export async function apply(ctx, rawConfig) {
   const config = normalizeConfig(rawConfig)
   const skill = loadSkill()
   const record = await ctx.sessionProjections.register(projectionDefinition)
-  const zeroSearchBoards = new WeakSet()
-  const goalTurnReports = new WeakSet()
 
   ctx.effect(() => ctx.systemPrompt.section({
     name: 'insightpaper-roundtable-sidebar',
@@ -2829,14 +2954,19 @@ export async function apply(ctx, rawConfig) {
     text: skill.content,
   }), 'roundtableSidebar.section()')
 
-  async function speak(parent, args, speaker, route, round, history, spoken, signal) {
+  async function speak(parent, args, speaker, route, round, history, spoken, signal, onStatusChange) {
     const prompt = [{ type: 'text', text: guestPrompt({ args, speaker, round, history, spoken }) }]
     const maxDepth = ctx.subagents.resolveMaxDepth(undefined)
     const queue = route === undefined ? [undefined] : [route, undefined]
     let retriedDefaultTimeout = false
     let failure = 'no reply'
+    let attemptIndex = 0
     while (queue.length > 0) {
       const attempt = queue.shift()
+      if (attemptIndex > 0) {
+        onStatusChange?.('fallback')
+      }
+      attemptIndex += 1
       signal.throwIfAborted()
       const timeoutAc = new AbortController()
       let timedOut = false
@@ -3016,7 +3146,7 @@ export async function apply(ctx, rawConfig) {
       const pendingInputs = peekPendingUserInputs(session, callId, state)
       let resolvedUserInput = args.context.userInput
       if (pendingInputs.length > 0) {
-        const missing = pendingInputs.filter(text => !resolvedUserInput.includes(text))
+        const missing = pendingInputs.filter(text => !isTextConsumedIn(text, resolvedUserInput))
         if (missing.length > 0) {
           resolvedUserInput = resolvedUserInput === ''
             ? missing.join('\n\n')
@@ -3033,7 +3163,13 @@ export async function apply(ctx, rawConfig) {
         const round = history.reduce((max, item) => Math.max(max, Number.isInteger(item.round) ? item.round : 0), 0) + 1
         const pool = resolveModelPool(ctx, config)
         const routes = assignRoutes(effectiveSpeakers, history, pool)
+        const liveRoster = effectiveSpeakers.map((s, idx) => ({ id: s.id, name: s.name, stance: s.stance, seatIndex: idx }))
+        const speakerStates = Object.fromEntries(effectiveSpeakers.map(s => [
+          s.id,
+          { phase: 'waiting', usedFallback: false, replyTo: [], interactionKind: '' },
+        ]))
         for (const [index, speaker] of effectiveSpeakers.entries()) {
+          speakerStates[speaker.id] = { phase: 'speaking', usedFallback: false, replyTo: [], interactionKind: '' }
           publishRoundProgress(sessionId, callId, {
             round,
             mode: args.mode,
@@ -3041,15 +3177,54 @@ export async function apply(ctx, rawConfig) {
             question: args.question,
             activeSpeakerId: speaker.id,
             activeSpeakerName: speaker.name,
+            roster: liveRoster,
+            speakerStates: { ...speakerStates },
             statements: [...statements],
           })
           const route = routes[index]
           const speakStartMs = Date.now()
-          const spoken = await speak(parent, { ...args, context: effectiveContext, ...effectiveLengthGuidance ? { lengthGuidance: effectiveLengthGuidance } : {}, speakers: effectiveSpeakers }, speaker, route, round, history, statements, exec.signal)
+          const spoken = await speak(
+            parent,
+            { ...args, context: effectiveContext, ...effectiveLengthGuidance ? { lengthGuidance: effectiveLengthGuidance } : {}, speakers: effectiveSpeakers },
+            speaker,
+            route,
+            round,
+            history,
+            statements,
+            exec.signal,
+            (phase) => {
+              if (phase === 'fallback') {
+                speakerStates[speaker.id] = { ...speakerStates[speaker.id], phase: 'fallback', usedFallback: true }
+                publishRoundProgress(sessionId, callId, {
+                  round,
+                  mode: args.mode,
+                  topic: args.topic,
+                  question: args.question,
+                  activeSpeakerId: speaker.id,
+                  activeSpeakerName: speaker.name,
+                  roster: liveRoster,
+                  speakerStates: { ...speakerStates },
+                  statements: [...statements],
+                })
+              }
+            },
+          )
+          const interactions = spoken.status === 'ok'
+            ? extractStatementInteractions(spoken.body, spoken.tldr, speaker.id, effectiveSpeakers)
+            : { replyTo: [], interactionKind: '' }
+          const usedFallback = Boolean(spoken.status === 'ok' && route && spoken.model === '')
+          speakerStates[speaker.id] = {
+            phase: spoken.status === 'ok' ? 'done' : 'error',
+            usedFallback,
+            replyTo: interactions.replyTo,
+            interactionKind: interactions.interactionKind,
+          }
           statements.push({
             id: speaker.id, name: speaker.name, stance: speaker.stance, ...spoken,
             assignedProvider: route?.provider ?? '', assignedModel: route?.model ?? '',
             durationMs: Math.max(0, Date.now() - speakStartMs),
+            ...interactions.replyTo.length > 0 ? { replyTo: interactions.replyTo } : {},
+            ...interactions.interactionKind ? { interactionKind: interactions.interactionKind } : {},
           })
           publishRoundProgress(sessionId, callId, {
             round,
@@ -3058,6 +3233,8 @@ export async function apply(ctx, rawConfig) {
             question: args.question,
             activeSpeakerId: effectiveSpeakers[index + 1]?.id ?? '',
             activeSpeakerName: effectiveSpeakers[index + 1]?.name ?? '',
+            roster: liveRoster,
+            speakerStates: { ...speakerStates },
             statements: [...statements],
           })
         }
@@ -3098,7 +3275,7 @@ export async function apply(ctx, rawConfig) {
             ...(value.goalHint ? [value.goalHint] : []),
             `Right Sidebar workbench synced for Round ${value.round} (projection "${PROJECTION_KEY}").`,
             'The user can inspect the relationship graph (SVG & text), stance trajectories, unexplored questions, and fact-checks directly in the Right Sidebar.',
-            ...(zeroSearchBoards.has(value)
+            ...(value.zeroSearchWarning
               ? [`Per-round search note: no new \`web_search\` was logged between Round ${value.round} and this board sync; remember to run at least 1 fresh \`web_search\` on subsequent rounds.`]
               : []),
             ...(Array.isArray(value.warnings) && value.warnings.length > 0
@@ -3122,10 +3299,18 @@ export async function apply(ctx, rawConfig) {
       const defaultRound = session !== undefined
         ? inferDefaultBoardRound(rawArgs, sessionRounds, state?.boards ?? [])
         : undefined
+      const observedSessionSources = session === undefined
+        ? new Set()
+        : new Set([...(state?.telemetry?.observedSources ?? []), ...getObservedSessionSources(session)])
+      const hasSearchEvidence = session === undefined
+        ? true
+        : (getSearchesInCurrentRound(session) > 0 || observedSessionSources.size > 0)
       const board = validateBoardArgs(rawArgs, state?.boards ?? [], {
         preserveUnresolvedEdges: true,
         defaultRound,
         healLiveInput: session !== undefined,
+        hasSearchEvidence,
+        observedSessionSources,
       })
       let goalHint
       let loggedZeroSearch = false
@@ -3201,9 +3386,12 @@ export async function apply(ctx, rawConfig) {
           goalHint = '【硬性门禁 / MANDATORY FOR EXECUTE ROUND 1】Round 1 board is saved for an "execute" discussion. Next: write 2–4 sentences summarizing Round 1 tensions in the main chat, then call `ask_user_question` with ONE card whose `options` array MUST contain an option labeled `"批准多轮计划并自动推进"` (to arm `create_goal` for the remaining rounds and Action Report draft). NEVER omit `"批准多轮计划并自动推进"` or replace it with an alternate-angle option — if you also want to offer a mode shift, pass 4 options: [1] "按主持人建议继续（推荐）", [2] "批准多轮计划并自动推进", [3] optional mode shift (e.g. "换个追问角度（查默认前提 / 极端情形检验）"), [4] "结束讨论并生成报告". Wait for the user reply.'
         }
       }
-      const result = { kind: BOARD_META_KIND, ...board, ...(goalHint ? { goalHint } : {}) }
-      if (loggedZeroSearch) zeroSearchBoards.add(result)
-      return result
+      return {
+        kind: BOARD_META_KIND,
+        ...board,
+        ...(goalHint ? { goalHint } : {}),
+        ...(loggedZeroSearch ? { zeroSearchWarning: true } : {}),
+      }
     },
   }
 
@@ -3219,7 +3407,7 @@ export async function apply(ctx, rawConfig) {
       render(_args, value) {
         const label = value.questionType === 'explore' ? 'Insight report' : 'Action report'
         const suffix = value.status === 'draft'
-          ? (goalTurnReports.has(value)
+          ? (value.autonomousGoalDraft
               ? 'Draft saved inside autonomous <goal_round>. Next, call get_goal() and update_goal(action: "complete"), then write a plain-text closing summary and END THE TURN (NEVER call ask_user_question).'
               : 'A Report Card is now shown in the left chat and openable in the Right Sidebar "报告" view; ask the user with ask_user_question whether to revise any item or confirm.')
           : 'The confirmed report is available for HTML export in the Right Sidebar.'
@@ -3239,7 +3427,7 @@ export async function apply(ctx, rawConfig) {
         )
       }
       if (getOpenGoalTurnRound(session) > 0 && saved.status === 'draft') {
-        goalTurnReports.add(saved)
+        saved.autonomousGoalDraft = true
       }
       return saved
     },

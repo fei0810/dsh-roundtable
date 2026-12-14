@@ -237,6 +237,7 @@
       const containerRef = React.useRef(null);
       const viewportRef = React.useRef(null);
       const dragRef = React.useRef(null);
+      const svgUidRef = React.useRef(`iprs-g-${Math.random().toString(36).slice(2, 8)}`);
       const [zoomPercent, setZoomPercent] = React.useState(100);
       const [width, setWidth] = React.useState(wide ? 860 : 396);
       const [hoveredId, setHoveredId] = React.useState('');
@@ -295,7 +296,7 @@
         return edges.filter(e => e.from === inspectedNode.id || e.to === inspectedNode.id);
       }, [inspectedNode, edges]);
 
-      const markerSuffix = wide ? 'wide' : 'pane';
+      const markerSuffix = svgUidRef.current;
 
       const zoom = zoomPercent / 100;
       const frame = h('div', {

@@ -1,4 +1,5 @@
     function TimelineView({
+      sessionId,
       projection,
       ledger,
       isLiveActive,
@@ -42,14 +43,16 @@
 
       const liveSec = useElapsedSeconds(Boolean(isLiveActive && effectiveLive?.activeSpeakerId));
 
+      const sameFocusSession = !focusSnap?.sessionId || !sessionId || focusSnap.sessionId === sessionId;
+
       React.useEffect(() => {
-        if (!focusSnap?.turnKey && !focusSnap?.round) return;
+        if (!sameFocusSession || (!focusSnap?.turnKey && !focusSnap?.round)) return;
         const targetKey = focusSnap.turnKey;
         if (targetKey && turnRefs.current.has(targetKey)) {
           const el = turnRefs.current.get(targetKey);
           el?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
         }
-      }, [focusSnap?.ts, focusSnap?.turnKey, focusSnap?.round]);
+      }, [sameFocusSession, focusSnap?.ts, focusSnap?.turnKey, focusSnap?.round]);
 
       React.useEffect(() => {
         if (!isLiveActive || !pinnedFollow || !bodyRef.current) return;
@@ -261,7 +264,7 @@
                 const { thesis } = extractThesisAndPreview(st);
                 const headline = distinctHeadlineOf(st, thesis);
                 const exchanges = parseExchanges(st, rnd, roster, speechEffects, cruxById, t);
-                const isFocused = focusSnap?.turnKey === turnKey;
+                const isFocused = sameFocusSession && focusSnap?.turnKey === turnKey;
                 const replyTargets = exchanges.map(ex => ex.target).filter(Boolean).slice(0, 2);
                 const panelSeat = Array.isArray(rnd.panel) ? rnd.panel.find(p => p.id === st.id) : null;
                 const speakerDossier = panelSeat?.dossier || rosterById.get(st.id)?.dossier || '';

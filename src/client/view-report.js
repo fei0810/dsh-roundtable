@@ -222,11 +222,13 @@
                     h('div', { className: 'iprs-report-item-foot' },
                       h('div', { className: 'iprs-report-refs' },
                         (item.refs || []).map((r, rIdx) => renderRefChip(r, rIdx))),
-                      h('button', {
-                        type: 'button',
-                        className: 'iprs-edit-item-btn',
-                        onClick: () => requestEditItem(secTitle, idx + 1, item.text),
-                      }, t('editItemShort'))))))));
+                      report.status !== 'confirmed'
+                        ? h('button', {
+                            type: 'button',
+                            className: 'iprs-edit-item-btn',
+                            onClick: () => requestEditItem(secTitle, idx + 1, item.text),
+                          }, t('editItemShort'))
+                        : null))))));
           }),
 
           reportMode === 'deep' && (evidenceList.length > 0 || authors.some(a => a.kind === 'panelist' && a.dossier))

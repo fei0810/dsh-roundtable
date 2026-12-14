@@ -380,7 +380,7 @@
         : ['recommendation', 'actions', 'risks', 'conditions', 'agreements', 'disagreements', 'validation'];
       const authors = resolveReportAuthors(projection, report, t);
       const deepMd = resolveDeepReportMarkdown(projection, report, authors, t);
-      const board = projection.boards.at(-1);
+      const board = Array.isArray(projection?.boards) ? projection.boards.at(-1) : undefined;
       const nodes = (board?.graphNodes || []).filter(node => (report.graphNodeIds || []).includes(node.id));
       const edges = (board?.graphEdges || []).filter(edge => nodes.some(node => node.id === edge.from) && nodes.some(node => node.id === edge.to));
       const graph = nodes.length ? reportGraphSvg({ ...board, graphNodes: nodes, graphEdges: edges }, t) : '';

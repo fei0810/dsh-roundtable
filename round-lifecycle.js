@@ -1,4 +1,5 @@
-import { ROUND_META_KIND, extractHumanMessageTexts } from './projection.js'
+import { extractSourceTokens, hasNonEmptyToolContent, isFailedToolResult, sanitizeResultMetaForSources } from './metrics.js'
+import { ROUND_META_KIND, extractHumanMessageTexts, isTextConsumedIn } from './projection.js'
 
 const ROUND_TOOL_NAME = 'roundtable_sidebar_round'
 const roundSessions = new WeakMap()
@@ -8,6 +9,7 @@ function ensureSessionState(session) {
   if (!state) {
     state = {
       calls: new Map(),
+      searchCalls: new Map(),
       reservation: undefined,
       openTurnGoalRound: 0,
       openTurnRoundsCompleted: 0,
@@ -15,6 +17,7 @@ function ensureSessionState(session) {
       pendingUserInputs: [],
       openingHumanTexts: [],
       searchesInCurrentRound: 0,
+      observedSources: new Set(),
     }
     roundSessions.set(session, state)
   }
@@ -80,15 +83,44 @@ export function observeRoundSessionEvent(session, event) {
   }
   if (event.type === 'tool/call' && typeof data.name === 'string'
     && !data.name.startsWith('roundtable_sidebar_')
-    && /(?:web_search|web_fetch|search|fetch)/iu.test(data.name)) {
+    && /(?:web_search|web_fetch)/iu.test(data.name)) {
     const state = ensureSessionState(session)
-    state.searchesInCurrentRound += 1
+    state.searchCalls.set(event.seq, event.data ? event : { ...event, data })
     return
   }
   const state = roundSessions.get(session)
   if (!state || !['tool/result', 'step/end', 'turn/end'].includes(event.type)) return
   for (const [seq, call] of state.calls) {
     if (endsCall(event, call)) state.calls.delete(seq)
+  }
+  for (const [seq, sCall] of state.searchCalls) {
+    if (endsCall(event, sCall)) {
+      state.searchCalls.delete(seq)
+      if (event.type === 'tool/result' && !isFailedToolResult(event)) {
+        state.searchesInCurrentRound += 1
+        try {
+          const toolName = String(sCall.data?.name || '')
+          const cleanMeta = sanitizeResultMetaForSources(data?.meta)
+          const hasFetchBody = /web_fetch/iu.test(toolName) && (hasNonEmptyToolContent(data?.message?.content) || Boolean(cleanMeta))
+          const payload = {
+            ...hasFetchBody ? { args: sCall.data?.args ?? sCall.data?.arguments ?? sCall.data?.input } : {},
+            content: data?.message?.content,
+            ...cleanMeta ? { meta: cleanMeta } : {},
+          }
+          const serialized = JSON.stringify(payload)
+          for (const tok of extractSourceTokens(serialized)) {
+            state.observedSources.add(tok)
+          }
+        } catch {}
+      }
+    }
+  }
+  if (event.type === 'tool/result' && !isFailedToolResult(event) && typeof data?.name === 'string' && !data.name.startsWith('roundtable_sidebar_')) {
+    try {
+      const cleanMeta = sanitizeResultMetaForSources(data?.meta)
+      const serialized = JSON.stringify(cleanMeta ? { content: data?.message?.content, meta: cleanMeta } : { content: data?.message?.content })
+      for (const tok of extractSourceTokens(serialized)) state.observedSources.add(tok)
+    } catch {}
   }
   const reservation = state.reservation
   if (reservation && !reservation.terminal && endsCall(event, reservation.call)) {
@@ -100,7 +132,7 @@ export function observeRoundSessionEvent(session, event) {
     if (state.openTurnGoalRound > 0) state.openTurnRoundsCompleted += 1
     const usedInput = typeof data.meta.context?.userInput === 'string' ? data.meta.context.userInput : ''
     if (usedInput !== '') {
-      state.pendingUserInputs = state.pendingUserInputs.filter(entry => !usedInput.includes(entry.text))
+      state.pendingUserInputs = state.pendingUserInputs.filter(entry => !isTextConsumedIn(entry.text, usedInput))
     }
   }
   if (event.type === 'turn/end') {
@@ -125,6 +157,10 @@ export function getSearchesInCurrentRound(session) {
   return roundSessions.get(session)?.searchesInCurrentRound ?? 0
 }
 
+export function getObservedSessionSources(session) {
+  return new Set(roundSessions.get(session)?.observedSources ?? [])
+}
+
 /** Return unconsumed human messages ready for this round call, preserving arrival order. */
 export function peekPendingUserInputs(session, callId = '', projectionState = undefined) {
   const liveEntries = roundSessions.get(session)?.pendingUserInputs ?? []
@@ -133,18 +169,14 @@ export function peekPendingUserInputs(session, callId = '', projectionState = un
       .filter(entry => entry.blockedCallId !== '' && entry.blockedCallId === callId)
       .map(entry => entry.text),
   )
-  const consumedInRounds = (Array.isArray(projectionState?.rounds) ? projectionState.rounds : [])
-    .map(r => (typeof r?.context?.userInput === 'string' ? r.context.userInput : ''))
-    .filter(Boolean)
-  const isConsumed = text => consumedInRounds.some(used => used.includes(text))
 
   const merged = []
   for (const entry of liveEntries) {
     if (entry.blockedCallId !== '' && entry.blockedCallId === callId) continue
-    if (!isConsumed(entry.text) && !merged.includes(entry.text)) merged.push(entry.text)
+    if (!merged.includes(entry.text)) merged.push(entry.text)
   }
   for (const text of projectionState?.telemetry?.pendingUserInputs ?? []) {
-    if (typeof text === 'string' && text.trim() !== '' && !blockedSet.has(text) && !isConsumed(text) && !merged.includes(text)) {
+    if (typeof text === 'string' && text.trim() !== '' && !blockedSet.has(text) && !merged.includes(text)) {
       merged.push(text)
     }
   }
@@ -160,8 +192,9 @@ export function reserveRound(session, callId, history) {
     throw new Error(`${ROUND_TOOL_NAME}: a round is already running in this session or awaiting its recorded result`)
   }
   const meta = terminal?.data.meta
+  const isFailedTerminal = Boolean(terminal?.data?.message?.isError)
   // The committed result and its SessionProjection can be observed separately.
-  if (meta?.kind === ROUND_META_KIND && !history.some(round => round.round === meta.round)) {
+  if (!isFailedTerminal && meta?.kind === ROUND_META_KIND && !history.some(round => round.round === meta.round)) {
     throw new Error(`${ROUND_TOOL_NAME}: a round is already running in this session or awaiting its recorded result`)
   }
   const matches = state ? [...state.calls.values()].filter(event => event.data.callId === callId) : []

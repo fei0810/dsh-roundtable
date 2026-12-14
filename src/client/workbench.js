@@ -27,6 +27,28 @@
       const [toastMsg, setToastMsg] = React.useState('');
 
       const rpcRef = React.useRef(null);
+      const toastTimerRef = React.useRef(null);
+      const moreMenuRef = React.useRef(null);
+      React.useEffect(() => () => {
+        if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      }, []);
+      React.useEffect(() => {
+        if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') return undefined;
+        const onPointerDown = (ev) => {
+          const el = moreMenuRef.current;
+          if (el?.open && ev?.target && !el.contains(ev.target)) el.open = false;
+        };
+        const onKeyDown = (ev) => {
+          const el = moreMenuRef.current;
+          if (el?.open && ev?.key === 'Escape') el.open = false;
+        };
+        document.addEventListener('pointerdown', onPointerDown);
+        document.addEventListener('keydown', onKeyDown);
+        return () => {
+          document.removeEventListener('pointerdown', onPointerDown);
+          document.removeEventListener('keydown', onKeyDown);
+        };
+      }, []);
       rpcRef.current = props.connection && props.connection.rpc && typeof props.connection.rpc.call === 'function'
         ? props.connection.rpc
         : null;
@@ -145,8 +167,12 @@
 
       const showToast = (msg) => {
         if (!msg) return;
+        if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
         setToastMsg(msg);
-        setTimeout(() => setToastMsg(prev => (prev === msg ? '' : prev)), 2400);
+        toastTimerRef.current = setTimeout(() => {
+          toastTimerRef.current = null;
+          setToastMsg(prev => (prev === msg ? '' : prev));
+        }, 2400);
       };
 
       const topicTitle = projection.topic || effectiveLive?.topic || t('tabTitle');
@@ -170,7 +196,11 @@
       const reportFileSuffix = isExploreReport ? 'insight' : 'action';
       const latestGraph = boards.at(-1);
 
+      const closeMoreMenu = () => {
+        if (moreMenuRef.current) moreMenuRef.current.open = false;
+      };
       const doExport = (filename, contents, type) => {
+        closeMoreMenu();
         try {
           downloadReport(filename, contents, type);
         } catch {
@@ -326,7 +356,7 @@
             t('viewReport'),
             projection.report?.status === 'draft' ? h('span', { className: 'iprs-tab-dot', 'aria-hidden': 'true' }) : null)),
           h('div', { className: 'iprs-topbar-more' },
-            h('details', { className: 'iprs-more-details' },
+            h('details', { className: 'iprs-more-details', ref: moreMenuRef },
               h('summary', {
                 className: 'iprs-more-btn',
                 'aria-label': t('moreMenuLabel'),
@@ -335,23 +365,41 @@
                 h('button', {
                   type: 'button',
                   className: 'iprs-menu-item',
-                  onClick: () => setActiveSheet('graph'),
+                  onClick: () => { closeMoreMenu(); setActiveSheet('graph'); },
                 }, t('knowledgeGraph')),
                 h('button', {
                   type: 'button',
                   className: 'iprs-menu-item',
-                  onClick: () => setActiveSheet('dossiers'),
+                  onClick: () => { closeMoreMenu(); setActiveSheet('dossiers'); },
                 }, t('rosterTitle')),
                 h('button', {
                   type: 'button',
                   className: 'iprs-menu-item',
-                  onClick: () => setActiveSheet('metrics'),
+                  onClick: () => { closeMoreMenu(); setActiveSheet('metrics'); },
                 }, t('metricsTitle')),
                 h('div', { className: 'iprs-menu-sep' }),
                 exportMenuItems)))),
 
+        h(RoundtableStage, {
+          projection,
+          ledger,
+          roster,
+          rounds,
+          boards,
+          isLiveActive,
+          effectiveLive,
+          activeView,
+          accentMap,
+          speakerNameById,
+          onOpenSpeech: handleOpenSpeech,
+          onJumpToCrux: handleJumpToCrux,
+          onToast: showToast,
+          t,
+        }),
+
         activeView === 'ledger'
           ? h(LedgerView, {
+              sessionId,
               projection,
               ledger,
               phaseInfo,
@@ -369,6 +417,7 @@
             })
           : activeView === 'timeline'
             ? h(TimelineView, {
+                sessionId,
                 projection,
                 ledger,
                 isLiveActive,

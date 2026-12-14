@@ -41,8 +41,30 @@ function resolveWatchTarget(target) {
 
 function cloneSnapshot(snapshot, callId) {
   const statements = Array.isArray(snapshot?.statements)
-    ? snapshot.statements.map(statement => Object.freeze({ ...statement }))
+    ? snapshot.statements.map(statement => Object.freeze({
+      ...statement,
+      ...Array.isArray(statement?.replyTo) ? { replyTo: Object.freeze([...statement.replyTo]) } : {},
+    }))
     : []
+  const roster = Array.isArray(snapshot?.roster)
+    ? snapshot.roster.map((seat, idx) => Object.freeze({
+      id: typeof seat?.id === 'string' ? seat.id : '',
+      name: typeof seat?.name === 'string' ? seat.name : '',
+      stance: typeof seat?.stance === 'string' ? seat.stance : '',
+      seatIndex: Number.isInteger(seat?.seatIndex) ? seat.seatIndex : idx,
+    }))
+    : []
+  const rawStates = snapshot?.speakerStates && typeof snapshot.speakerStates === 'object' ? snapshot.speakerStates : {}
+  const speakerStates = {}
+  for (const [sid, st] of Object.entries(rawStates)) {
+    if (!sid || !st || typeof st !== 'object') continue
+    speakerStates[sid] = Object.freeze({
+      phase: typeof st.phase === 'string' ? st.phase : 'waiting',
+      usedFallback: Boolean(st.usedFallback),
+      replyTo: Object.freeze(Array.isArray(st.replyTo) ? st.replyTo.filter(x => typeof x === 'string') : []),
+      interactionKind: typeof st.interactionKind === 'string' ? st.interactionKind : '',
+    })
+  }
   return Object.freeze({
     callId: typeof callId === 'string' && callId !== '' ? callId : (typeof snapshot?.callId === 'string' ? snapshot.callId : ''),
     round: snapshot?.round,
@@ -51,6 +73,8 @@ function cloneSnapshot(snapshot, callId) {
     question: typeof snapshot?.question === 'string' ? snapshot.question : '',
     activeSpeakerId: typeof snapshot?.activeSpeakerId === 'string' ? snapshot.activeSpeakerId : '',
     activeSpeakerName: typeof snapshot?.activeSpeakerName === 'string' ? snapshot.activeSpeakerName : '',
+    roster: Object.freeze(roster),
+    speakerStates: Object.freeze(speakerStates),
     statements: Object.freeze(statements),
   })
 }
