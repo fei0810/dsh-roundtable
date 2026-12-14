@@ -327,14 +327,71 @@
       const projection = projHook(PROJECTION_KEY) || props.projection;
       const srRef = React.useRef(null);
       srRef.current = props.sidebarRight || null;
+      const rpcRef = React.useRef(null);
+      rpcRef.current = props.connection && props.connection.rpc && typeof props.connection.rpc.call === 'function'
+        ? props.connection.rpc
+        : null;
+      const hasRpc = rpcRef.current !== null;
       const sessionId = typeof props.sessionId === 'string' ? props.sessionId : '';
+      const callId = props.callId;
       const t = props.t;
       const style = h('style', null, CSS);
       const [toastMsg, setToastMsg] = React.useState('');
+      const [reportLiveUpdate, setReportLiveUpdate] = React.useState(null);
+      const isRunning = props.phase === 'preparing' || props.phase === 'start';
 
-      if (props.phase === 'preparing' || props.phase === 'start') {
+      React.useEffect(() => {
+        if (props.phase !== 'start' || !callId || !hasRpc) return undefined;
+        const controller = new AbortController();
+        let cancelled = false;
+        (async () => {
+          let revision = 0;
+          while (!cancelled && !controller.signal.aborted) {
+            const rpc = rpcRef.current;
+            if (!rpc || typeof rpc.call !== 'function') break;
+            const prevRev = revision;
+            const startedAt = Date.now();
+            try {
+              const res = await rpc.call(RPC_CHANNEL, 'watch', { sessionId, callId, revision }, controller.signal);
+              if (cancelled || controller.signal.aborted) break;
+              if (!res || res.ok !== true) {
+                if (res?.error?.code === 'roundtable-sidebar/forbidden'
+                    || res?.error?.code === 'roundtable-sidebar/invalid-request') break;
+                await new Promise(resolve => setTimeout(resolve, 750));
+                continue;
+              }
+              const value = res.value;
+              if (value?.snapshot?.kind === 'report') {
+                setReportLiveUpdate({ sessionId, callId, snapshot: value.snapshot });
+              }
+              if (value && typeof value.revision === 'number') revision = value.revision;
+              if (value && (value.state === 'settled' || (value.state === undefined && value.active === false))) break;
+              if (Date.now() - startedAt < 250 && revision <= prevRev) {
+                await new Promise(resolve => setTimeout(resolve, 750));
+              }
+            } catch (error) {
+              if (cancelled || controller.signal.aborted || permanentWatchError(error)) break;
+              await new Promise(resolve => setTimeout(resolve, 750));
+            }
+          }
+        })();
+        return () => {
+          cancelled = true;
+          controller.abort();
+        };
+      }, [props.phase, callId, sessionId, hasRpc]);
+
+      const reportLive = reportLiveUpdate?.sessionId === sessionId && reportLiveUpdate.callId === callId
+        ? reportLiveUpdate.snapshot
+        : null;
+      const elapsedSec = useElapsedSeconds(isRunning, reportLive?.startedAt);
+
+      if (isRunning) {
+        const statusText = reportLive?.stage === 'finalizing'
+          ? t('reportFinalizing')
+          : (elapsedSec > 0 ? t('reportSynthesizingElapsed', { sec: elapsedSec }) : t('reportSynthesizing'));
         return h('section', { className: 'iprs-report-card', 'data-tool': REPORT_TOOL }, style,
-          h('span', { className: 'iprs-meta-line' }, t('preparing')));
+          h('span', { className: 'iprs-meta-line' }, statusText));
       }
       const meta = props.block?.isError ? null : (extractMeta(props.block, REPORT_META_KIND) || projection?.report);
       if (!meta) {
@@ -398,6 +455,9 @@
               h('div', { className: 'iprs-stat-cell' }, h('b', null, String(actionsCount)), h('span', null, t('reportSection.actions'))),
               h('div', { className: 'iprs-stat-cell' }, h('b', null, String(risksCount)), h('span', null, t('reportSection.risks')))),
         h('div', { className: 'iprs-report-card-sub' }, t('reportCardSyncHint')),
+        meta.synthesisMode === 'deterministic_fallback'
+          ? h('div', { className: 'iprs-report-card-sub' }, t('reportFallbackNotice'))
+          : null,
         h('div', { className: 'iprs-report-card-btns' },
           h('button', {
             type: 'button',

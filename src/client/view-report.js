@@ -158,6 +158,9 @@
           saved?.status === 'confirmed'
             ? t('reportBannerConfirmed')
             : (saved?.status === 'draft' ? t('reportBannerDraft') : t('reportBannerPreview'))),
+        report?.synthesisMode === 'deterministic_fallback'
+          ? h('div', { className: 'iprs-report-banner is-draft' }, t('reportFallbackNotice'))
+          : null,
 
         h('div', { className: 'iprs-wb-body iprs-report-body' },
           h('header', { className: 'iprs-report-head' },

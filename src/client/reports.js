@@ -473,8 +473,12 @@
         bibItems.length ? reportLink(t('reportVerifiedBibHeading'), '#bibliography') : '',
         references.length ? reportLink(t(isExplore ? 'reportEvidenceExplore' : 'reportEvidence'), '#provenance') : '',
       ].filter(Boolean).join(' ');
+      const fallbackNoteHtml = report.synthesisMode === 'deterministic_fallback'
+        ? `<p class="meta">${reportEscape(t('reportFallbackNotice'))}</p>`
+        : '';
       return reportDocument(`${topic} · ${titleLabel}`,
         `<p class="meta">${reportEscape(status)} · ${reportEscape(t('round', { n: report.round }))} · ${reportLink(t('reportArchive'), encodeURIComponent(archiveName))}</p>` +
+        fallbackNoteHtml +
         (navLinks ? `<nav>${navLinks}</nav>` : '') +
         authorsHtml + deepSectionHtml +
         `<div id="keypoints"><h2>${reportEscape(t('reportKeyPointsHeading'))}</h2>${renderedSections}</div>` +
@@ -493,6 +497,9 @@
         : ['recommendation', 'actions', 'risks', 'conditions', 'agreements', 'disagreements', 'validation'];
       const lines = [`# ${topic}`, ''];
       lines.push(`> ${t(isExplore ? 'reportInsight' : 'reportAction')} · ${t(report.status === 'confirmed' ? 'reportConfirmed' : 'reportDraft')} · ${t('round', { n: report.round || projection?.rounds?.length || 1 })}`, '');
+      if (report.synthesisMode === 'deterministic_fallback') {
+        lines.push(`> ${t('reportFallbackNotice')}`, '');
+      }
       if (authors.length > 0) {
         lines.push(`## ${t('reportAuthorsTitle')}`, '');
         for (const a of authors) {

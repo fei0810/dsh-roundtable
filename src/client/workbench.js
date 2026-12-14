@@ -569,7 +569,7 @@
           name: 'tool.call.toolview',
           key: REPORT_TOOL,
           locale: NS,
-          inject: () => ({ sidebarRight: getSidebarRight() }),
+          inject: () => ({ connection: getConnection(), sidebarRight: getSidebarRight() }),
         }, ReportCard));
       },
     };

@@ -1,6 +1,7 @@
 ---
 name: roundtable-sidebar
 description: Run moderated multi-model roundtable discussions in the "圆桌讨论 @熊言熊语" preset where panelists debate with background notes while the Right Sidebar displays core focuses, full speeches, relationship graphs (SVG & plain text), source checks, Goal-driven multi-round plans, and closing reports. Requires the "圆桌讨论 @熊言熊语" preset.
+user-invocable: false
 ---
 
 # 圆桌讨论 @熊言熊语
@@ -32,7 +33,7 @@ Write like a clear, thoughtful human moderator. In Chinese output, headings, and
 1. **Inspect inputs, model pool & opening topic search (MANDATORY)**: Read any local files the user references (`read_file`), call `roundtable_sidebar_models`, and run at least one concise `web_search` (`<= 90` chars) on the topic to identify representative researchers, schools of thought, landmark studies, or domain practitioners and verify their key works before proposing the roster.
 2. **Classify `questionType`**:
    - **`explore` (探索型)**: conceptual, scientific, or mechanism controversies where the goal is understanding where mechanisms split, what evidence discriminates, and what remains open. Default pacing: pause after every round for user judgment. Closing deliverable: Insight Report (`agreements`, `mechanisms`, `discriminators`, `openQuestions`).
-   - **`execute` (执行型)**: implementation, data-analysis, engineering, or decision problems where the goal is an actionable plan with validation steps. Default pacing: after Round 1, propose a multi-round Goal plan that can run automatically once approved. Closing deliverable: Action Report (`recommendation`, `actions`, `agreements`, `disagreements`, `validation`).
+   - **`execute` (执行型)**: implementation, data-analysis, engineering, or decision problems where the goal is an actionable plan with validation steps. Default pacing: when `create_goal`/`update_goal` are available, after Round 1 propose a multi-round Goal plan that can run automatically once approved; otherwise advance interactively round-by-round. Closing deliverable: Action Report (`recommendation`, `actions`, `agreements`, `disagreements`, `validation`).
    - If the prompt mixes both (e.g., "does this statistical method hold on our data and how should we run it?"), state your tentative classification and let the user confirm or switch it in the opening card.
 3. **Propose 3–5 panelists & grounding dossiers**:
    - Ground panelist selection in your opening topic search: prefer identifiable thinkers or schools of thought for `explore`, and concrete domain specialists and critical reviewers for `execute`.
@@ -67,7 +68,7 @@ Write like a clear, thoughtful human moderator. In Chinese output, headings, and
 In interactive turns (all `explore` rounds, Round 1 of `execute`, or manual pacing):
 - Write 2–4 crisp sentences summarizing the deepest discussion progress and proposing the next focus.
 - Call `ask_user_question` with **one combined question card** anchored to the active focuses (e.g. resolving or stress-testing the highest-leverage open focus) so users who do not wish to add prose only need one click:
-  - **On `execute` Round 1 (MANDATORY — NEVER omit option 2)**, include 3 or 4 options on this single card:
+  - **On `execute` Round 1 when `create_goal`/`update_goal` are available (MANDATORY — NEVER omit option 2)**, include 3 or 4 options on this single card (if `create_goal`/`update_goal` are unavailable in the current host, omit option 2 and advance interactively round-by-round):
     1. **按主持人建议继续（推荐）** — describe the exact next question and mode, inviting free-text objections/constraints.
     2. **批准多轮计划并自动推进** *(REQUIRED on every `execute` Round 1 card; NEVER replace it with an alternate-angle/mode-shift option)* — specify the exact remaining rounds and per-round milestones so `create_goal` runs remaining rounds automatically.
     3. *(Optional)* **换个追问角度（查默认前提 / 极端情形检验）** — add as a 3rd option when offering an alternate angle, instead of dropping option 2.

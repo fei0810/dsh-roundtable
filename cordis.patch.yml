@@ -22,8 +22,8 @@
                 Follow the insightpaper-roundtable-sidebar system instructions for model discovery,
                 question-type routing (explore vs execute), opening ask_user_question confirmation before Round 1,
                 guest dossiers, per-round board sync, search-verified fact-checks,
-                mandatory "批准多轮计划并自动推进" option on the Round 1 ask_user_question card of every execute discussion (never replaced by a mode-shift option),
-                per-speech lengthGuidance propagation, goal-driven execution plans,
+                mandatory "批准多轮计划并自动推进" option on the Round 1 ask_user_question card of every execute discussion when create_goal/update_goal are available (never replaced by a mode-shift option; omit only when the host lacks Goal tools and advance interactively round-by-round),
+                per-speech lengthGuidance propagation, goal-driven execution plans (when supported by the host),
                 compact closing reports, plain everyday phrasing in the user's language (avoid obscure debate jargon, DevOps buzzwords on non-software topics, or mixed English tags),
                 and quote-safe tool JSON (use 「…」 or single quotes instead of inner ASCII double quotes).
           - id: time-context

@@ -6,7 +6,7 @@
  * folds runtime telemetry (`board` retries, Goal interruptions, search evidence),
  * and exposes computed quality metrics.
  */
-import { EMPTY_TELEMETRY, computeRoundtableMetrics, extractSourceTokens, isFailedToolResult, sanitizeResultMetaForSources } from './metrics.js'
+import { EMPTY_TELEMETRY, computeRoundtableMetrics, extractSourceTokens, extractStructuredFileSources, isFailedToolResult, sanitizeResultMetaForSources } from './metrics.js'
 
 export const PROJECTION_KEY = 'insightpaperRoundtableSidebar'
 export const ROUND_META_KIND = 'insightpaper-roundtable-sidebar/round'
@@ -545,6 +545,137 @@ function isSubstantiveHumanText(text) {
   return true
 }
 
+/** Extract raw human-authored text blocks without filtering short confirmations (used for explicit gate approvals). */
+export function extractRawHumanMessageTexts(event) {
+  if (!isRecord(event)) return []
+  const data = isRecord(event.data) ? event.data : event
+  const texts = []
+  if (event.type === 'user/message') {
+    const src = data.source ?? event.source
+    if (!isRecord(src) || src.kind !== 'user') return []
+    const payload = data.content ?? (isRecord(data.message) ? data.message.content : undefined) ?? event.content
+    texts.push(...extractBlockTexts(payload))
+  } else if (event.type === 'agent/inbox/spliced') {
+    if (Array.isArray(data.inserted)) {
+      for (const item of data.inserted) {
+        if (typeof item === 'string') texts.push(item.trim())
+        else if (isRecord(item)) texts.push(...extractBlockTexts(item.content ?? item.text ?? item.message?.content))
+      }
+    }
+    const direct = data.content ?? event.content
+    if (direct !== undefined) texts.push(...extractBlockTexts(direct))
+  }
+  return [...new Set(texts.map(t => t.trim()).filter(t => t !== '' && !/^(?:<goal_round>|<system-reminder>|Agent lead sent a message:)/iu.test(t)))]
+}
+
+const APPROVAL_NEGATIVE_RE = /(?:调整|修改|删掉|删除|更换|换个|换一|切换|补充|重写|重选|去掉|不要|取消|跳过|暂停|反对|不同意|不确认|先不要|先别|暂不|先放着|稍后|暂缓|保留草稿|不过|但是|除了|revise|edit|change|adjust|switch|modify|remove|delete|cancel|skip|reject|decline|not\s+yet|hold|later|defer|keep\s+draft|instead|however|but\s+)/iu
+const OPENING_APPROVAL_RE = /^(?:确认阵容(?:并开始)?|确认并开始|确认开跑|同意阵容|同意开始|按此阵容(?:开始)?|同意开讨论|confirm\s*(?:the\s*)?(?:roster|panel|lineup)|approve\s*(?:the\s*)?(?:roster|panel|lineup)|start\s*(?:the\s*)?roundtable|确认|同意|开始|好的?|可以|行|没问题|ok|okay|yes|yep|sure|proceed|go\s+ahead|approved?)[。！!.\s]*$/iu
+const OPENING_APPROVAL_CONTAINS_RE = /(?:确认阵容|确认并开始|同意阵容|按此阵容|确认开始讨论|confirm\s*(?:the\s*)?(?:roster|panel|lineup)|approve\s*(?:the\s*)?(?:roster|panel|lineup)|start\s*(?:the\s*)?roundtable)/iu
+const REPORT_APPROVAL_CONTAINS_RE = /(?:确认(?:这份|该份|此份|当前|最终|本)?(?:报告|草稿|定稿|终版)|批准(?:这份|该份|此份|当前|最终|本)?(?:报告|草稿|定稿|终版)|同意(?:这份|该份|此份|当前|最终|本)?(?:定稿|报告|终版)|可以定稿|定稿吧|confirm(?:\s+(?:the|this))?\s+(?:report|draft)|approve(?:\s+(?:the|this))?\s+(?:report|draft)|finalize(?:\s+(?:the|this))?\s+(?:report|draft))/iu
+const REPORT_APPROVAL_SHORT_RE = /^(?:确认|同意|批准|定稿|确认定稿|确认报告|approved?|confirmed?|looks?\s+good)[。！!.\s]*$/iu
+
+export function classifyDirectHumanApproval(text, kind) {
+  if (typeof text !== 'string') return false
+  const trimmed = text.trim()
+  if (trimmed === '' || /[?？]\s*$/u.test(trimmed)) return false
+  if (APPROVAL_NEGATIVE_RE.test(trimmed)) return false
+  if (kind === 'opening') {
+    return OPENING_APPROVAL_RE.test(trimmed) || OPENING_APPROVAL_CONTAINS_RE.test(trimmed)
+  }
+  if (kind === 'report') {
+    return REPORT_APPROVAL_CONTAINS_RE.test(trimmed) || REPORT_APPROVAL_SHORT_RE.test(trimmed)
+  }
+  return false
+}
+
+function extractToolPayloadObject(event) {
+  const data = isRecord(event?.data) ? event.data : event
+  if (!isRecord(data)) return null
+  if (isRecord(data.meta)) return data.meta
+  const content = data.message?.content ?? data.content
+  if (isRecord(content) && Array.isArray(content.answers)) return content
+  const texts = extractBlockTexts(content)
+  for (const rawText of texts) {
+    try {
+      const parsed = JSON.parse(rawText)
+      if (isRecord(parsed)) return parsed
+    } catch {}
+  }
+  return null
+}
+
+function normalizeQuestionList(rawArgs) {
+  let obj = rawArgs
+  if (typeof rawArgs === 'string') {
+    try { obj = JSON.parse(rawArgs) } catch { return [] }
+  }
+  if (!isRecord(obj)) return []
+  const qs = obj.questions
+  return Array.isArray(qs) ? qs.filter(isRecord) : []
+}
+
+export function classifyAskUserAnswer(callArgs, resultEvent, kind) {
+  const payload = extractToolPayloadObject(resultEvent)
+  if (!payload) return { approved: false, status: 'empty', custom: '', proposedText: '', proposedQuestionType: '' }
+  if (payload.status === 'pending' || payload.timedOut === true || payload.cancelled === true || payload.skipped === true) {
+    return { approved: false, status: 'incomplete', custom: '', proposedText: '', proposedQuestionType: '' }
+  }
+  const answers = Array.isArray(payload.answers) ? payload.answers.filter(isRecord) : []
+  if (answers.length === 0) {
+    return { approved: false, status: 'empty', custom: '', proposedText: '', proposedQuestionType: '' }
+  }
+  const questions = normalizeQuestionList(callArgs)
+  const questionTexts = questions.map(q => [q.id, q.header, q.question, ...(Array.isArray(q.options) ? q.options.map(o => o?.label) : [])].filter(x => typeof x === 'string').join(' ')).join('\n')
+  const selectedAll = []
+  const customAll = []
+  for (const ans of answers) {
+    if (Array.isArray(ans.selected)) {
+      for (const s of ans.selected) {
+        if (typeof s === 'string' && s.trim() !== '') selectedAll.push(s.trim())
+      }
+    }
+    if (typeof ans.custom === 'string' && ans.custom.trim() !== '') {
+      customAll.push(ans.custom.trim())
+    }
+  }
+  if (selectedAll.length === 0 && customAll.length === 0) {
+    return { approved: false, status: 'empty', custom: '', proposedText: questionTexts, proposedQuestionType: '' }
+  }
+  const customJoined = customAll.join('\n')
+  const hasExplicitNegativeSelected = selectedAll.some(s => APPROVAL_NEGATIVE_RE.test(s))
+  const hasExplicitNegativeCustom = customJoined !== '' && APPROVAL_NEGATIVE_RE.test(customJoined)
+  if (hasExplicitNegativeSelected || hasExplicitNegativeCustom) {
+    return { approved: false, status: 'rejected_or_modify', custom: customJoined, proposedText: questionTexts, proposedQuestionType: '' }
+  }
+  const combinedTexts = [...selectedAll, ...customAll]
+  let approved = false
+  if (kind === 'opening') {
+    const looksLikeRosterPrompt = /(?:确认|阵容|嘉宾|问题类型|explore|execute|roster|panel|lineup|moderator|seats?|confirm)/iu.test(questionTexts)
+    const hasAffirmative = combinedTexts.some(t => OPENING_APPROVAL_RE.test(t) || OPENING_APPROVAL_CONTAINS_RE.test(t))
+    approved = hasAffirmative || (looksLikeRosterPrompt && selectedAll.length > 0 && !selectedAll.some(t => /[?？]\s*$/u.test(t)))
+  } else if (kind === 'report') {
+    const looksLikeReportPrompt = /(?:报告|定稿|草稿|confirm|finalize|report|draft)/iu.test(questionTexts)
+    const hasAffirmative = combinedTexts.some(t => REPORT_APPROVAL_CONTAINS_RE.test(t) || REPORT_APPROVAL_SHORT_RE.test(t))
+    approved = hasAffirmative || (looksLikeReportPrompt && selectedAll.length > 0 && !selectedAll.some(t => /[?？]\s*$/u.test(t)))
+  }
+  const qTypeMatch = /\bquestionType\s*[:=：]?\s*["'`「]?(explore|execute)\b/iu.exec(questionTexts)
+    || /(?:类型|模式)\s*[:：]\s*(explore|execute)/iu.exec(questionTexts)
+  return {
+    approved,
+    status: approved ? 'approved' : 'not_approved',
+    custom: customJoined,
+    proposedText: questionTexts,
+    proposedQuestionType: qTypeMatch ? qTypeMatch[1].toLowerCase() : '',
+  }
+}
+
+export function openingRosterFingerprint(speakers = [], questionType = '') {
+  const ids = (Array.isArray(speakers) ? speakers : [])
+    .map(s => `${String(s?.id || '').trim()}:${String(s?.provider || '').trim()}/${String(s?.model || '').trim()}`)
+    .filter(Boolean)
+  return `${String(questionType || '').trim()}|${ids.join(',')}`
+}
+
 /** Extract substantive human-authored text blocks from DSH user/message or inbox/spliced events. */
 export function extractHumanMessageTexts(event) {
   if (!isRecord(event)) return []
@@ -626,6 +757,7 @@ export function isBoardMeta(meta) {
     && (meta.unresolvedEdges === undefined || (Array.isArray(meta.unresolvedEdges) && meta.unresolvedEdges.every(isGraphEdgeRecord)))
     && (meta.warnings === undefined || (Array.isArray(meta.warnings) && meta.warnings.every(x => typeof x === 'string')))
     && (meta.zeroSearchWarning === undefined || typeof meta.zeroSearchWarning === 'boolean')
+    && (meta.verificationStatus === undefined || ['verified_search', 'verified_local', 'verified_mixed', 'unsearched'].includes(meta.verificationStatus))
     && (meta.cruxes === undefined || (Array.isArray(meta.cruxes) && meta.cruxes.every(c => isRecord(c) && typeof c.id === 'string')))
     && (meta.effects === undefined || (Array.isArray(meta.effects) && meta.effects.every(e => isRecord(e) && typeof e.ref === 'string' && typeof e.crux === 'string' && typeof e.kind === 'string')))
 }
@@ -636,6 +768,8 @@ export function isReportMeta(meta) {
   if (!['draft', 'confirmed'].includes(meta.status)) return false
   if (meta.questionType !== undefined && !QUESTION_TYPES.includes(meta.questionType)) return false
   if (meta.autonomousGoalDraft !== undefined && typeof meta.autonomousGoalDraft !== 'boolean') return false
+  if (meta.synthesisMode !== undefined && !['writer', 'deterministic_fallback'].includes(meta.synthesisMode)) return false
+  if (meta.fallbackReason !== undefined && typeof meta.fallbackReason !== 'string') return false
   if (typeof meta.userInput !== 'string') return false
   if (meta.deepMarkdown !== undefined && typeof meta.deepMarkdown !== 'string') return false
   if (meta.authors !== undefined && (!Array.isArray(meta.authors) || !meta.authors.every(a =>
@@ -702,6 +836,66 @@ function normalizeTelemetry(raw) {
   }
 }
 
+export const EMPTY_GATES = Object.freeze({
+  lastSeq: 0,
+  modelsCheckedSeq: 0,
+  openingProposedSeq: 0,
+  openingProposedText: '',
+  openingProposedQuestionType: '',
+  openingApprovedSeq: 0,
+  openingApprovedKind: '',
+  openingApprovedText: '',
+  openingApprovedQuestionType: '',
+  openingApprovedCustom: '',
+  draftReportSeq: 0,
+  draftReportVersion: 0,
+  draftBoardRound: 0,
+  reportApprovedSeq: 0,
+  reportApprovedVersion: 0,
+  reportApprovedKind: '',
+  pendingCalls: Object.freeze({}),
+})
+
+export function normalizeGates(raw) {
+  if (!isRecord(raw)) {
+    return { ...EMPTY_GATES, pendingCalls: {} }
+  }
+  const int0 = v => (Number.isInteger(v) && v >= 0 ? v : 0)
+  const str = v => (typeof v === 'string' ? v : '')
+  const pendingCalls = {}
+  if (isRecord(raw.pendingCalls)) {
+    for (const [cid, entry] of Object.entries(raw.pendingCalls).slice(-40)) {
+      if (cid && isRecord(entry) && typeof entry.name === 'string') {
+        pendingCalls[cid] = {
+          name: entry.name,
+          seq: int0(entry.seq),
+          ...Number.isInteger(entry.callSeq) ? { callSeq: entry.callSeq } : {},
+          ...entry.args !== undefined ? { args: entry.args } : {},
+        }
+      }
+    }
+  }
+  return {
+    lastSeq: int0(raw.lastSeq),
+    modelsCheckedSeq: int0(raw.modelsCheckedSeq),
+    openingProposedSeq: int0(raw.openingProposedSeq),
+    openingProposedText: str(raw.openingProposedText).slice(0, 4000),
+    openingProposedQuestionType: str(raw.openingProposedQuestionType),
+    openingApprovedSeq: int0(raw.openingApprovedSeq),
+    openingApprovedKind: str(raw.openingApprovedKind),
+    openingApprovedText: str(raw.openingApprovedText).slice(0, 2000),
+    openingApprovedQuestionType: str(raw.openingApprovedQuestionType),
+    openingApprovedCustom: str(raw.openingApprovedCustom).slice(0, 1000),
+    draftReportSeq: int0(raw.draftReportSeq),
+    draftReportVersion: int0(raw.draftReportVersion),
+    draftBoardRound: int0(raw.draftBoardRound),
+    reportApprovedSeq: int0(raw.reportApprovedSeq),
+    reportApprovedVersion: int0(raw.reportApprovedVersion),
+    reportApprovedKind: str(raw.reportApprovedKind),
+    pendingCalls,
+  }
+}
+
 function appendObservedSources(existing, payload) {
   if (payload === undefined || payload === null) return null
   let serialized = ''
@@ -710,7 +904,10 @@ function appendObservedSources(existing, payload) {
   } catch {
     return null
   }
-  const found = extractSourceTokens(serialized)
+  const found = [...new Set([
+    ...extractStructuredFileSources(payload),
+    ...extractSourceTokens(serialized),
+  ])]
   if (found.length === 0) return null
   const currentSet = new Set(existing)
   let added = false
@@ -749,6 +946,7 @@ export const INITIAL_STATE = Object.freeze({
   ledger: EMPTY_LEDGER,
   goalProgress: null,
   telemetry: EMPTY_TELEMETRY,
+  gates: EMPTY_GATES,
   metrics: Object.freeze(computeRoundtableMetrics({})),
 })
 
@@ -829,6 +1027,7 @@ function normalizeState(raw) {
       ledger: deriveSessionLedger([]),
       goalProgress: null,
       telemetry,
+      gates: normalizeGates(undefined),
       metrics: computeRoundtableMetrics({ telemetry }),
     }
   }
@@ -893,6 +1092,7 @@ function normalizeState(raw) {
     : undefined
 
   const telemetry = normalizeTelemetry(raw.telemetry)
+  const gates = normalizeGates(raw.gates)
   const goalProgress = normalizeGoalProgress(raw.goalProgress)
   const questionType = deriveQuestionType(rounds, validReport, raw.questionType)
   const metrics = computeRoundtableMetrics({ rounds, boards, report: validReport, telemetry })
@@ -907,6 +1107,7 @@ function normalizeState(raw) {
     ledger,
     goalProgress,
     telemetry,
+    gates,
     metrics,
     ...validReport ? { report: validReport } : {},
   }
@@ -935,6 +1136,9 @@ const stateSchema = {
     if (value.telemetry !== undefined && !isRecord(value.telemetry)) {
       throw new Error('roundtable-sidebar: invalid projection telemetry')
     }
+    if (value.gates !== undefined && !isRecord(value.gates)) {
+      throw new Error('roundtable-sidebar: invalid projection gates')
+    }
     return normalizeState(value)
   },
 }
@@ -947,10 +1151,66 @@ export const projectionDefinition = {
   apply(state, event) {
     if (!event) return state
 
+    const resolveNextSeq = (baseGates) => (
+      Number.isInteger(event.seq) && event.seq > baseGates.lastSeq
+        ? event.seq
+        : baseGates.lastSeq + 1
+    )
+
+    if (event.type === 'assistant/message') {
+      const base = normalizeState(state)
+      const seq = resolveNextSeq(base.gates)
+      if (base.rounds.length === 0 && base.gates.modelsCheckedSeq > 0) {
+        const data = isRecord(event.data) ? event.data : event
+        const texts = extractBlockTexts(data.content ?? data.message?.content ?? event.content)
+        const joined = texts.join('\n').trim()
+        if (joined !== '') {
+          const qMatch = /\bquestionType\s*[:=：]?\s*["'`「]?(explore|execute)\b/iu.exec(joined)
+          const gates = {
+            ...base.gates,
+            lastSeq: seq,
+            openingProposedSeq: seq,
+            openingProposedText: joined.slice(0, 4000),
+            ...qMatch ? { openingProposedQuestionType: qMatch[1].toLowerCase() } : {},
+          }
+          return { ...base, gates }
+        }
+      }
+      if (seq !== base.gates.lastSeq) return { ...base, gates: { ...base.gates, lastSeq: seq } }
+      return state
+    }
+
     if (event.type === 'tool/call') {
       const toolName = event.data?.name ?? event.name
       const callId = typeof (event.data?.callId ?? event.callId) === 'string' ? (event.data?.callId ?? event.callId) : ''
+      const args = event.data?.args ?? event.data?.arguments ?? event.data?.input
       const base = normalizeState(state)
+      const seq = resolveNextSeq(base.gates)
+      const TRACKED = new Set(['roundtable_sidebar_models', 'ask_user_question', 'roundtable_sidebar_report', 'roundtable_sidebar_board', 'roundtable_sidebar_round'])
+      let gates = { ...base.gates, lastSeq: seq }
+      let gatesChanged = false
+      if (callId !== '' && typeof toolName === 'string' && TRACKED.has(toolName)) {
+        const entries = Object.entries(gates.pendingCalls).slice(-39)
+        entries.push([callId, {
+          name: toolName,
+          seq,
+          ...Number.isInteger(event.seq) ? { callSeq: event.seq } : {},
+          ...args !== undefined ? { args } : {},
+        }])
+        gates.pendingCalls = Object.fromEntries(entries)
+        gatesChanged = true
+      }
+      if (toolName === 'ask_user_question' && base.rounds.length === 0 && gates.modelsCheckedSeq > 0) {
+        const qs = normalizeQuestionList(args)
+        const qText = qs.map(q => [q.header, q.question, ...(Array.isArray(q.options) ? q.options.map(o => o?.label) : [])].filter(x => typeof x === 'string').join(' ')).join('\n').trim()
+        if (qText !== '') {
+          gates.openingProposedSeq = Math.max(gates.openingProposedSeq, seq)
+          gates.openingProposedText = [gates.openingProposedText, qText].filter(Boolean).join('\n').slice(0, 4000)
+          const qMatch = /\bquestionType\s*[:=：]?\s*["'`「]?(explore|execute)\b/iu.exec(qText)
+          if (qMatch) gates.openingProposedQuestionType = qMatch[1].toLowerCase()
+          gatesChanged = true
+        }
+      }
       if (toolName === 'roundtable_sidebar_board') {
         const nextPending = callId && !base.telemetry.pendingBoardCallIds.includes(callId)
           ? [...base.telemetry.pendingBoardCallIds, callId]
@@ -962,15 +1222,17 @@ export const projectionDefinition = {
         }
         return {
           ...base,
+          gates,
           telemetry,
           metrics: computeRoundtableMetrics({ ...base, telemetry }),
         }
       }
-      return state
+      return gatesChanged ? { ...base, gates } : state
     }
 
     if (event.type === 'user/message' || event.type === 'agent/inbox/spliced') {
       const base = normalizeState(state)
+      const seq = resolveNextSeq(base.gates)
       const src = event.data?.source ?? event.source
       let nextGoalProgress = base.goalProgress
       if (event.type === 'user/message' && isRecord(src) && src.kind === 'goal' && Number.isInteger(src.round) && src.round >= 1) {
@@ -986,7 +1248,45 @@ export const projectionDefinition = {
           nextPendingInputs = [...nextPendingInputs, ...additions].slice(-20)
         }
       }
-      if (nextGoalProgress === base.goalProgress && nextPendingInputs === base.telemetry.pendingUserInputs) return state
+      let gates = base.gates
+      const isGoalTurn = event.type === 'user/message' && isRecord(src) && src.kind === 'goal'
+      if (!isGoalTurn) {
+        const rawTexts = extractRawHumanMessageTexts(event)
+        for (const txt of rawTexts) {
+          if (base.rounds.length === 0 && gates.modelsCheckedSeq > 0 && gates.openingProposedSeq > gates.modelsCheckedSeq && seq > gates.openingProposedSeq) {
+            if (classifyDirectHumanApproval(txt, 'opening')) {
+              gates = {
+                ...gates,
+                lastSeq: seq,
+                openingApprovedSeq: seq,
+                openingApprovedKind: 'user_message',
+                openingApprovedText: txt.slice(0, 2000),
+              }
+            }
+          }
+          if (gates.draftReportSeq > 0 && seq > gates.draftReportSeq) {
+            if (classifyDirectHumanApproval(txt, 'report')) {
+              gates = {
+                ...gates,
+                lastSeq: seq,
+                reportApprovedSeq: seq,
+                reportApprovedVersion: gates.draftReportVersion,
+                reportApprovedKind: 'user_message',
+              }
+            } else if (APPROVAL_NEGATIVE_RE.test(txt)) {
+              gates = {
+                ...gates,
+                lastSeq: seq,
+                reportApprovedSeq: 0,
+                reportApprovedVersion: 0,
+                reportApprovedKind: '',
+              }
+            }
+          }
+        }
+      }
+      if (gates === base.gates && nextGoalProgress === base.goalProgress && nextPendingInputs === base.telemetry.pendingUserInputs) return state
+      const nextGates = gates === base.gates ? { ...gates, lastSeq: seq } : gates
       const telemetry = nextPendingInputs === base.telemetry.pendingUserInputs
         ? base.telemetry
         : { ...base.telemetry, pendingUserInputs: nextPendingInputs }
@@ -994,6 +1294,7 @@ export const projectionDefinition = {
         ...base,
         goalProgress: nextGoalProgress,
         telemetry,
+        gates: nextGates,
         metrics: nextPendingInputs === base.telemetry.pendingUserInputs ? base.metrics : computeRoundtableMetrics({ ...base, telemetry }),
       }
     }
@@ -1055,11 +1356,23 @@ export const projectionDefinition = {
     if (event.type !== 'tool/result') return state
 
     const base = normalizeState(state)
+    const seq = resolveNextSeq(base.gates)
     const callId = typeof event.data?.message?.source?.callId === 'string' ? event.data.message.source.callId : ''
     const isError = Boolean(event.data?.message?.isError)
     const meta = event.data?.meta
     let telemetry = base.telemetry
     let telemetryChanged = false
+    let gates = { ...base.gates, lastSeq: seq }
+    let gatesChanged = false
+    const pairedCall = callId !== '' ? gates.pendingCalls[callId] : undefined
+    const expectedCallSeq = Number.isInteger(pairedCall?.callSeq) ? pairedCall.callSeq : pairedCall?.seq
+    const seqMatches = pairedCall && (!Array.isArray(event.sourceEventSeqs) || event.sourceEventSeqs.includes(expectedCallSeq))
+    if (pairedCall) {
+      const nextPending = { ...gates.pendingCalls }
+      delete nextPending[callId]
+      gates.pendingCalls = nextPending
+      gatesChanged = true
+    }
     const wasPendingBoard = callId !== '' && telemetry.pendingBoardCallIds.includes(callId)
 
     if (wasPendingBoard) {
@@ -1072,13 +1385,53 @@ export const projectionDefinition = {
     }
 
     if (isError) {
-      return telemetryChanged
-        ? {
-            ...base,
-            telemetry,
-            metrics: computeRoundtableMetrics({ ...base, telemetry }),
-          }
-        : state
+      if (telemetryChanged || gatesChanged) {
+        return {
+          ...base,
+          gates,
+          telemetry,
+          metrics: telemetryChanged ? computeRoundtableMetrics({ ...base, telemetry }) : base.metrics,
+        }
+      }
+      return state
+    }
+
+    if (seqMatches && pairedCall.name === 'roundtable_sidebar_models') {
+      gates.modelsCheckedSeq = seq
+      gatesChanged = true
+    }
+
+    if (seqMatches && pairedCall.name === 'ask_user_question') {
+      if (base.rounds.length === 0 && gates.modelsCheckedSeq > 0 && pairedCall.seq >= gates.modelsCheckedSeq) {
+        const res = classifyAskUserAnswer(pairedCall.args, event, 'opening')
+        if (res.approved) {
+          gates.openingApprovedSeq = seq
+          gates.openingApprovedKind = 'ask_user_question'
+          gates.openingApprovedText = res.proposedText.slice(0, 2000)
+          gates.openingApprovedQuestionType = res.proposedQuestionType
+          gates.openingApprovedCustom = res.custom.slice(0, 1000)
+        } else {
+          gates.openingApprovedSeq = 0
+          gates.openingApprovedKind = ''
+          gates.openingApprovedText = ''
+          gates.openingApprovedQuestionType = ''
+          gates.openingApprovedCustom = ''
+        }
+        gatesChanged = true
+      }
+      if (gates.draftReportSeq > 0 && pairedCall.seq > gates.draftReportSeq) {
+        const res = classifyAskUserAnswer(pairedCall.args, event, 'report')
+        if (res.approved) {
+          gates.reportApprovedSeq = seq
+          gates.reportApprovedVersion = gates.draftReportVersion
+          gates.reportApprovedKind = 'ask_user_question'
+        } else {
+          gates.reportApprovedSeq = 0
+          gates.reportApprovedVersion = 0
+          gates.reportApprovedKind = ''
+        }
+        gatesChanged = true
+      }
     }
 
     if (isRoundMeta(meta)) {
@@ -1094,6 +1447,11 @@ export const projectionDefinition = {
         hasStartedRound: true,
         pendingUserInputs: nextPendingInputs,
       }
+      gates.draftReportSeq = 0
+      gates.draftBoardRound = 0
+      gates.reportApprovedSeq = 0
+      gates.reportApprovedVersion = 0
+      gates.reportApprovedKind = ''
       return {
         topic: nextTopic,
         questionType,
@@ -1103,6 +1461,7 @@ export const projectionDefinition = {
         ledger: base.ledger,
         goalProgress: base.goalProgress,
         telemetry: nextTelemetry,
+        gates,
         metrics: computeRoundtableMetrics({ rounds: nextRounds, boards: base.boards, telemetry: nextTelemetry }),
       }
     }
@@ -1114,6 +1473,11 @@ export const projectionDefinition = {
       if (telemetry.boardCalls < minCalls) {
         telemetry = { ...telemetry, boardCalls: minCalls }
       }
+      gates.draftReportSeq = 0
+      gates.draftBoardRound = 0
+      gates.reportApprovedSeq = 0
+      gates.reportApprovedVersion = 0
+      gates.reportApprovedKind = ''
       return {
         topic: nextTopic,
         questionType: base.questionType,
@@ -1123,6 +1487,7 @@ export const projectionDefinition = {
         ledger: deriveSessionLedger(nextBoards),
         goalProgress: base.goalProgress,
         telemetry,
+        gates,
         metrics: computeRoundtableMetrics({ rounds: base.rounds, boards: nextBoards, telemetry }),
       }
     }
@@ -1130,11 +1495,20 @@ export const projectionDefinition = {
     if (isReportMeta(meta)) {
       if (base.rounds.at(-1)?.round === meta.round && base.boards.at(-1)?.round === meta.round) {
         const questionType = QUESTION_TYPES.includes(meta.questionType) ? meta.questionType : base.questionType
+        if (meta.status === 'draft') {
+          gates.draftReportSeq = seq
+          gates.draftReportVersion = base.gates.draftReportVersion + 1
+          gates.draftBoardRound = meta.round
+          gates.reportApprovedSeq = 0
+          gates.reportApprovedVersion = 0
+          gates.reportApprovedKind = ''
+        }
         return {
           ...base,
           questionType,
           goalProgress: base.goalProgress,
           telemetry,
+          gates,
           report: meta,
           metrics: computeRoundtableMetrics({
             rounds: base.rounds,
@@ -1158,11 +1532,12 @@ export const projectionDefinition = {
       }
     }
 
-    if (telemetryChanged) {
+    if (telemetryChanged || gatesChanged) {
       return {
         ...base,
+        gates,
         telemetry,
-        metrics: computeRoundtableMetrics({ ...base, telemetry }),
+        metrics: telemetryChanged ? computeRoundtableMetrics({ ...base, telemetry }) : base.metrics,
       }
     }
     return state

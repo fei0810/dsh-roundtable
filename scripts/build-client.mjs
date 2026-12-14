@@ -1,6 +1,6 @@
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 
 const DEFAULT_PKG_DIR = dirname(dirname(fileURLToPath(import.meta.url)))
 const HEX_COLOR_RE = /#[0-9a-fA-F]{3,8}\b/u
@@ -88,7 +88,16 @@ export function buildClientBundle(pkgDir = DEFAULT_PKG_DIR) {
   return bundle
 }
 
-const isMain = process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url
+function isMainModule() {
+  if (!process.argv[1]) return false
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))
+  } catch {
+    return false
+  }
+}
+
+const isMain = isMainModule()
 if (isMain) {
   const checkOnly = process.argv.includes('--check')
   const built = buildClientBundle(DEFAULT_PKG_DIR)

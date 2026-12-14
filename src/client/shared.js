@@ -714,17 +714,18 @@
       return h('span', { className: 'iprs-shimmer-text' }, text);
     }
 
-    function useElapsedSeconds(active) {
-      const [sec, setSec] = React.useState(0);
+    function useElapsedSeconds(active, startedAt) {
+      const origin = typeof startedAt === 'number' && Number.isFinite(startedAt) && startedAt > 0 ? startedAt : 0;
+      const [sec, setSec] = React.useState(() => (active && origin ? Math.max(0, Math.floor((Date.now() - origin) / 1000)) : 0));
       React.useEffect(() => {
         if (!active) return undefined;
-        const start = Date.now();
-        setSec(0);
+        const start = origin || Date.now();
+        setSec(Math.max(0, Math.floor((Date.now() - start) / 1000)));
         const timer = setInterval(() => {
-          setSec(Math.floor((Date.now() - start) / 1000));
+          setSec(Math.max(0, Math.floor((Date.now() - start) / 1000)));
         }, 1000);
         return () => clearInterval(timer);
-      }, [active]);
+      }, [active, origin]);
       return sec;
     }
 

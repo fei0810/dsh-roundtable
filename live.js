@@ -40,6 +40,19 @@ function resolveWatchTarget(target) {
 }
 
 function cloneSnapshot(snapshot, callId) {
+  const resolvedCallId = typeof callId === 'string' && callId !== '' ? callId : (typeof snapshot?.callId === 'string' ? snapshot.callId : '')
+  if (snapshot?.kind === 'report') {
+    return Object.freeze({
+      kind: 'report',
+      callId: resolvedCallId,
+      stage: typeof snapshot.stage === 'string' ? snapshot.stage : 'synthesizing',
+      startedAt: typeof snapshot.startedAt === 'number' && Number.isFinite(snapshot.startedAt) ? snapshot.startedAt : Date.now(),
+      timeoutMs: typeof snapshot.timeoutMs === 'number' && Number.isFinite(snapshot.timeoutMs) ? snapshot.timeoutMs : 75_000,
+      round: snapshot.round,
+      questionType: typeof snapshot.questionType === 'string' ? snapshot.questionType : '',
+      topic: typeof snapshot.topic === 'string' ? snapshot.topic : '',
+    })
+  }
   const statements = Array.isArray(snapshot?.statements)
     ? snapshot.statements.map(statement => Object.freeze({
       ...statement,
@@ -66,7 +79,7 @@ function cloneSnapshot(snapshot, callId) {
     })
   }
   return Object.freeze({
-    callId: typeof callId === 'string' && callId !== '' ? callId : (typeof snapshot?.callId === 'string' ? snapshot.callId : ''),
+    callId: resolvedCallId,
     round: snapshot?.round,
     mode: typeof snapshot?.mode === 'string' ? snapshot.mode : 'free',
     topic: typeof snapshot?.topic === 'string' ? snapshot.topic : '',
@@ -151,6 +164,17 @@ export function publishRoundProgress(sessionId, callId, snapshot) {
 export function clearRoundProgress(sessionId, callId) {
   settleKey(callKey(sessionId, callId), false, callId)
   settleKey(sessionKey(sessionId), true, callId)
+}
+
+/** Publish a report synthesis snapshot ONLY to the call-scoped (sessionId, callId) channel. */
+export function publishReportProgress(sessionId, callId, snapshot) {
+  const cloned = cloneSnapshot({ ...snapshot, kind: 'report' }, callId)
+  publishToKey(callKey(sessionId, callId), cloned)
+}
+
+/** Mark a report synthesis call settled ONLY on its call-scoped channel. */
+export function clearReportProgress(sessionId, callId) {
+  settleKey(callKey(sessionId, callId), false, callId)
 }
 
 function currentState(key, afterRevision) {

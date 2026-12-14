@@ -20,7 +20,12 @@ const ARXIV_RE = /\barxiv:\s*(\d{4}\.\d{4,5}(?:v\d+)?)\b/giu
 const PMID_RE = /\bpmid:\s*(\d{4,9})\b/giu
 const PMCID_RE = /\bpmcid:\s*(pmc\d+)\b/giu
 const NCT_RE = /\b(nct\d{8})\b/giu
-const FILE_RE = /(?:file:\/\/([^\s<>"'`]+)|(?:^|[\s(])((?:\.{1,2}\/|\/)[\w.-]+\/[\w./-]*|[\w.-]+\/[\w./-]*\.(?:md|txt|json|jsonl|ya?ml|csv|tsv|pdf|html?|xml|js|mjs|cjs|ts|tsx|jsx|py|r|sh|sql|toml|ini|cfg|log|tex|bib)|[\w.-]+\/[\w./-]+(?=#L\d+))(?:#L\d+(?:-L?\d+)?)?(?=[\s),;]|$))/giu
+const FILE_EXT_GROUP = '(?:md|txt|json|jsonl|ya?ml|csv|tsv|pdf|html?|xml|js|mjs|cjs|ts|tsx|jsx|py|r|sh|sql|toml|ini|cfg|log|tex|bib)'
+const FILE_SEP = '(?:\\/|\\\\\\\\|\\\\)'
+const FILE_RE = new RegExp(
+  `(?:file:\\/\\/([^\\s<>"'\`]+)|(?:^|[\\s("'\`{[:,])((?:[A-Za-z]:${FILE_SEP}[\\w.-]+(?:${FILE_SEP}[\\w.-]+)*|(?:\\.{1,2}${FILE_SEP}|${FILE_SEP})[\\w.-]+${FILE_SEP}[\\w.\\\\/-]*|[\\w.-]+(?:${FILE_SEP}[\\w.-]+)+\\.${FILE_EXT_GROUP}|[\\w.-]+(?:${FILE_SEP}[\\w.-]+)+(?=#L\\d+))(?:#L\\d+(?:-L?\\d+)?)?)(?=[\\s)"'\`},;]|$))`,
+  'giu',
+)
 
 const QUOTE_SYNTAX_RE = /(?:"[^"\n]{3,}"|“[^”\n]{3,}”|「[^」\n]{3,}」|『[^』\n]{3,}』|(?:^|\n)>\s+\S)/u
 const USER_ADDRESS_RE = /(?:【你】|【You】|你(?:提到|指出|提出|问|关心|担心|反驳)|你的(?:观点|问题|反例|判断|补充|约束)|用户(?:提到|提出|指出)|you\s+(?:raised|noted|asked|pointed|argued|mentioned)|your\s+(?:point|question|counterexample|argument|constraint))/iu
@@ -153,6 +158,48 @@ function stripTrackingQueryParams(search) {
   }
 }
 
+export function normalizeFilePathToken(raw) {
+  if (typeof raw !== 'string') return ''
+  let candidate = raw.trim()
+  if (candidate === '') return ''
+  if (/^file:\/\//iu.test(candidate)) candidate = candidate.slice(7)
+  candidate = candidate
+    .replace(/#L\d+(?:-L?\d+)?$/iu, '')
+    .replace(/:\d+(?::\d+)?$/u, '')
+    .replace(/\\+/gu, '/')
+    .replace(/\/+/gu, '/')
+    .replace(/^(?:\.\/)+/u, '')
+    .trim()
+  if (!candidate || candidate.includes('://') || /^10\.\d{4,9}\//u.test(candidate)) return ''
+  if (!/[/.]/u.test(candidate)) return ''
+  return `file:${candidate.toLowerCase()}`
+}
+
+const STRUCTURED_FILE_KEYS = new Set([
+  'path', 'file', 'filepath', 'file_path', 'filename', 'target_file', 'targetfile', 'document_url', 'uri',
+])
+
+export function extractStructuredFileSources(value, maxDepth = 4) {
+  const tokens = new Set()
+  const visit = (node, depth) => {
+    if (!node || typeof node !== 'object' || depth > maxDepth) return
+    if (Array.isArray(node)) {
+      for (const item of node.slice(0, 50)) visit(item, depth + 1)
+      return
+    }
+    for (const [key, val] of Object.entries(node)) {
+      if (typeof val === 'string' && STRUCTURED_FILE_KEYS.has(key.toLowerCase())) {
+        const tok = normalizeFilePathToken(val)
+        if (tok) tokens.add(tok)
+      } else if (val && typeof val === 'object') {
+        visit(val, depth + 1)
+      }
+    }
+  }
+  visit(value, 0)
+  return [...tokens]
+}
+
 /** Extract normalized locatable source tokens (URLs, DOIs, PIIs, PMIDs, PMCIDs, arXiv, bioRxiv, NCT, file paths). */
 export function extractSourceTokens(text) {
   if (typeof text !== 'string' || text.trim() === '') return []
@@ -208,20 +255,22 @@ export function extractSourceTokens(text) {
   }
   const withoutUrls = text.replace(URL_RE, ' ')
   for (const match of withoutUrls.matchAll(FILE_RE)) {
-    const candidate = (match[1] || match[2] || '').replace(/#L\d+(?:-L?\d+)?$/iu, '').replace(/^\.\//u, '').trim()
-    if (candidate && !candidate.includes('://') && !/^10\.\d{4,9}\//u.test(candidate)) {
-      tokens.add(`file:${candidate.toLowerCase()}`)
-    }
+    const tok = normalizeFilePathToken(match[1] || match[2] || '')
+    if (tok) tokens.add(tok)
   }
   return [...tokens]
 }
 
-function isLocatableSourceLocal(source) {
+export function isLocatableFactSource(source) {
   if (typeof source !== 'string') return false
   const trimmed = source.trim()
   if (trimmed === '' || LOCATABLE_UNVERIFIABLE_RE.test(trimmed)) return false
   if (extractSourceTokens(trimmed).length > 0) return true
   return trimmed.length >= 16 && DATED_CITATION_RE.test(trimmed)
+}
+
+function isLocatableSourceLocal(source) {
+  return isLocatableFactSource(source)
 }
 
 export function speakerNameTokens(name) {
