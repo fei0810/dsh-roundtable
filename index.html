@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="圆桌讨论是 DeepSeek Harness 的开源插件。邀请多位 AI 嘉宾同桌讨论，你可以随时插话，看清谁改变了立场，从报告点回嘉宾原话。">
+<title>圆桌讨论 · 和 AI 一起，把分歧聊透</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='9.4' cy='9' r='2.8' fill='%233B5BDB'/%3E%3Ccircle cx='26.6' cy='9' r='2.8' fill='%233B5BDB'/%3E%3Ccircle cx='18' cy='17.6' r='5.8' fill='none' stroke='%233B5BDB' stroke-width='3.6'/%3E%3Ccircle cx='18' cy='17.6' r='1.65' fill='%233B5BDB'/%3E%3Ccircle cx='18' cy='29.1' r='2.7' fill='%23F08C00'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5/600.css">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#fff;--soft:#f6f7f9;--soft2:#eef0f3;--line:#e4e7ec;--line2:#d5d9e0;
+  --ink:#14161b;--text:#3c414b;--muted:#7a808b;
+  --s0:#3b5bdb;--s1:#4f9ae6;--s2:#e8890c;--you:#14161b;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  font:16px/1.75 var(--sans);color:var(--text);background:var(--bg);
+  -webkit-font-smoothing:antialiased;scroll-behavior:smooth;scroll-padding-top:84px;
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure,blockquote,ul{margin:0}
+ul{padding:0;list-style:none}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+img,video{display:block;max-width:100%}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--s0);outline-offset:3px;border-radius:6px}
+::selection{background:#dfe6ff;color:var(--ink)}
+.ic{display:inline-flex;width:1.1em;height:1.1em;flex-shrink:0}
+.ic svg{width:100%;height:100%;fill:currentColor}
+.wrap{width:min(100% - 48px,1180px);margin-inline:auto}
+.serif{font-family:var(--serif);font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex-shrink:0;background:var(--c,var(--ink))}
+.c0{--c:var(--s0)}.c1{--c:var(--s1)}.c2{--c:var(--s2)}.cy{--c:var(--you)}
+.eyebrow{font-size:13px;letter-spacing:.08em;color:var(--muted);display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:18px;height:1px;background:var(--line2)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 22px;border-radius:12px;font-size:15px;font-weight:600;white-space:nowrap;transition:background .2s,border-color .2s,transform .2s}
+.btn:active{transform:translateY(1px)}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.dark:hover{background:#2c3039}
+.btn.line{border:1px solid var(--line2);color:var(--ink);background:#fff}
+.btn.line:hover{border-color:var(--ink)}
+.btn small{color:var(--muted);font-weight:500;font-family:var(--mono);font-size:12px}
+.btn .ic{transition:transform .2s}
+.btn:hover .ic.up{transform:translate(2px,-2px)}
+.link{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-weight:600;font-size:14px;border-bottom:1px solid var(--line2);padding-bottom:2px}
+.link:hover{border-color:var(--ink)}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.88);backdrop-filter:saturate(1.4) blur(16px);-webkit-backdrop-filter:saturate(1.4) blur(16px);border-bottom:1px solid transparent;transition:border-color .2s}
+header.scrolled{border-color:var(--line)}
+.bar{height:68px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:flex;align-items:center;gap:9px;color:var(--ink);font-weight:700;font-size:17px;letter-spacing:.02em}
+.brand svg{width:30px;height:30px}
+nav{display:flex;gap:32px;font-size:14px}
+nav a{color:var(--text)}
+nav a:hover{color:var(--ink)}
+.bar-r{display:flex;align-items:center;gap:18px;font-size:14px}
+.bar-r .gh{display:flex;align-items:center;gap:6px;color:var(--text)}
+.bar-r .gh:hover{color:var(--ink)}
+.bar-r .btn{height:38px;padding:0 16px;border-radius:10px;font-size:14px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1fr 1.05fr;gap:40px;align-items:center;padding:72px 0 96px;min-height:min(760px,calc(100vh - 68px))}
+.hero h1{font-family:var(--serif);font-weight:600;color:var(--ink);font-size:clamp(46px,5.6vw,80px);line-height:1.2;letter-spacing:-.01em;margin:26px 0 26px}
+.mark{background:linear-gradient(transparent 62%,#dde5ff 62%,#dde5ff 92%,transparent 92%);padding:0 .04em}
+.hero .lead{font-size:clamp(16px,1.3vw,18px);max-width:27em;color:var(--text)}
+.hero .acts{display:flex;gap:12px;margin-top:36px;flex-wrap:wrap}
+.hero .meta{margin-top:28px;font-size:13px;color:var(--muted);display:flex;gap:18px;flex-wrap:wrap}
+.hero .meta span{display:flex;align-items:center;gap:6px}
+.hero .meta span::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--line2)}
+
+/* table */
+.stage{position:relative;width:100%;max-width:560px;aspect-ratio:1;margin-left:auto;user-select:none}
+.stage svg.rings{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.seat{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;color:var(--muted);transition:color .3s;z-index:2}
+.seat .dot{width:16px;height:16px;box-shadow:0 0 0 5px #fff,0 0 0 6px var(--line);transition:box-shadow .35s,transform .35s}
+.seat>span:last-child{background:rgba(255,255,255,.9);padding:0 4px;border-radius:4px}
+.seat.on{color:var(--ink);font-weight:600}
+.seat.on .dot{box-shadow:0 0 0 5px #fff,0 0 0 6px var(--c),0 0 0 14px color-mix(in srgb,var(--c) 10%,transparent);transform:scale(1.08)}
+.seat.you .dot{background:#fff;border:2px solid var(--ink)}
+.seat.you.on .dot{background:var(--ink)}
+.bubble{position:absolute;left:50%;top:50%;width:52%;transform:translate(-50%,-50%);text-align:center;z-index:1}
+.bubble .who{font-size:12px;color:var(--muted);letter-spacing:.04em;display:flex;justify-content:center;align-items:center;gap:6px;margin-bottom:12px}
+.bubble blockquote{font-family:var(--serif);font-weight:600;color:var(--ink);font-size:clamp(14px,1.45vw,18px);line-height:1.7;text-wrap:balance}
+.bubble.swap{animation:swap .55s ease both}
+@keyframes swap{from{opacity:0;transform:translate(-50%,calc(-50% + 8px))}to{opacity:1;transform:translate(-50%,-50%)}}
+.ray{transition:opacity .4s}
+.stage-ctl{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;font-size:12px;color:var(--muted);font-family:var(--mono);white-space:nowrap}
+.stage-ctl button{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--text)}
+.stage-ctl button:hover{background:var(--soft2);color:var(--ink)}
+.pips{display:flex;gap:5px}
+.pips i{width:14px;height:2px;border-radius:2px;background:var(--line2);transition:background .3s}
+.pips i.on{background:var(--ink)}
+
+/* sections */
+section.block{padding:112px 0}
+.sec-head{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:56px}
+.sec-head h2{font-family:var(--serif);font-weight:600;color:var(--ink);font-size:clamp(30px,3.4vw,46px);line-height:1.3;margin-top:16px;text-wrap:balance}
+.sec-head p{color:var(--text);max-width:30em;justify-self:end}
+
+/* transcript */
+.transcript{background:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.paper{display:grid;grid-template-columns:300px 1fr;gap:64px;align-items:start}
+.cast{position:sticky;top:100px}
+.cast h3{font-size:13px;color:var(--muted);font-weight:500;letter-spacing:.06em;margin-bottom:14px}
+.guest{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:16px 0;border-top:1px solid var(--line)}
+.guest .dot{margin-top:8px}
+.guest b{color:var(--ink);font-size:15px}
+.guest p{grid-column:2;font-size:13px;line-height:1.7;color:var(--muted)}
+.cast .note{margin-top:18px;font-size:12px;color:var(--muted);line-height:1.7;padding-top:16px;border-top:1px solid var(--line)}
+.sheet{background:#fff;border:1px solid var(--line);border-radius:18px;padding:48px 56px 40px;box-shadow:0 1px 2px rgba(20,22,27,.03),0 12px 40px -24px rgba(20,22,27,.12)}
+.topic{padding-bottom:28px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.topic .q{font-family:var(--serif);font-weight:600;color:var(--ink);font-size:clamp(22px,2.2vw,28px);line-height:1.45}
+.topic .sub{font-size:14px;color:var(--muted);margin-top:8px}
+.round{display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.12em;color:var(--muted);margin:36px 0 6px;font-family:var(--mono)}
+.round::after{content:"";flex:1;height:1px;background:var(--line)}
+.say{position:relative;padding:20px 0 20px 28px;border-radius:12px;transition:background .4s}
+.say::before{content:"";position:absolute;left:4px;top:28px;bottom:20px;width:2px;border-radius:2px;background:color-mix(in srgb,var(--c) 30%,transparent)}
+.say .dot{position:absolute;left:0;top:23px}
+.say .hd{display:flex;align-items:baseline;gap:10px;font-size:14px}
+.say .hd b{color:var(--ink)}
+.say .hd em{font-style:normal;font-size:12px;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 35%,transparent);border-radius:20px;padding:0 8px;line-height:20px}
+.say blockquote{font-family:var(--serif);font-weight:600;color:var(--ink);font-size:18px;line-height:1.75;margin:8px 0 10px}
+.say .more{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:4px}
+.say .more:hover{color:var(--ink)}
+.say .more .ic{transition:transform .25s}
+.say.open .more .ic{transform:rotate(180deg)}
+.say .full{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s ease}
+.say.open .full{grid-template-rows:1fr}
+.say .full>div{overflow:hidden}
+.say .full p{font-size:15px;line-height:1.9;color:var(--text);margin-top:14px}
+.say .full p:first-child{margin-top:16px}
+.say.flash{background:color-mix(in srgb,var(--c) 7%,transparent)}
+.you-say{margin:28px 0 8px;display:flex;gap:14px;align-items:flex-start;justify-content:flex-end}
+.you-say .bub{background:var(--ink);color:#fff;border-radius:16px 16px 4px 16px;padding:14px 20px;max-width:30em}
+.you-say .bub small{display:block;font-size:12px;color:#a3a8b2;margin-bottom:2px}
+.you-say .bub span{font-family:var(--serif);font-weight:600;font-size:17px}
+.you-say .avatar{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-size:13px;color:var(--ink);font-weight:600;flex-shrink:0}
+.report{margin-top:36px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.report .rh{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;background:var(--soft);font-size:13px;color:var(--muted);border-bottom:1px solid var(--line)}
+.report .rh b{color:var(--ink);font-size:14px}
+.finding{display:grid;grid-template-columns:76px 1fr;gap:16px;padding:20px 22px;border-top:1px solid var(--line)}
+.finding:first-of-type{border-top:0}
+.finding h4{margin:0;font-size:13px;font-weight:600;color:var(--ink);padding-top:2px}
+.finding h4::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:8px;vertical-align:2px;background:var(--k)}
+.finding p{color:var(--ink);font-size:15px;line-height:1.8}
+.refs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ref{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text);border:1px solid var(--line);border-radius:20px;padding:3px 10px 3px 8px;transition:border-color .2s,color .2s}
+.ref:hover{border-color:var(--ink);color:var(--ink)}
+.ref .dot{width:7px;height:7px}
+
+/* films */
+.films-grid{display:grid;grid-template-columns:340px 1fr;gap:48px;align-items:start}
+.chapters{border-top:1px solid var(--line)}
+.chap{display:block;width:100%;text-align:left;padding:20px 4px 20px 0;border-bottom:1px solid var(--line);position:relative}
+.chap .t{display:flex;justify-content:space-between;align-items:baseline;color:var(--muted);font-size:16px}
+.chap .t b{font-weight:600;transition:color .2s}
+.chap .t time{font-family:var(--mono);font-size:12px}
+.chap .d{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s}
+.chap .d>span{overflow:hidden;font-size:14px;line-height:1.75;color:var(--text)}
+.chap[aria-pressed=true] .t b,.chap:hover .t b{color:var(--ink)}
+.chap[aria-pressed=true] .d{grid-template-rows:1fr}
+.chap[aria-pressed=true] .d>span{padding-top:8px}
+.chap .prog{position:absolute;left:0;bottom:-1px;height:1px;background:var(--ink);width:0}
+.screen{position:relative;background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:14px;}
+.screen video{width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:10px;background:#fff;cursor:pointer}
+.screen .ctl{display:flex;align-items:center;gap:12px;padding:12px 4px 2px;font-size:12px;color:var(--muted);font-family:var(--mono)}
+.screen .ctl button{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--ink)}
+.screen .ctl button:hover{background:var(--soft2)}
+.screen .ctl .rate{width:auto;height:26px;padding:0 8px;border:1px solid var(--line2);border-radius:7px;font-family:var(--mono);font-size:12px;color:var(--ink)}
+.screen .ctl .rate:hover{border-color:var(--ink);background:#fff}
+.screen .track{flex:1;height:2px;background:var(--line2);border-radius:2px;position:relative;overflow:hidden}
+.screen .track i{position:absolute;inset:0 auto 0 0;background:var(--ink);width:0}
+.failure{font-size:13px;color:var(--muted);padding:8px 4px}
+.failure a{text-decoration:underline}
+
+/* faq */
+.faq{display:grid;grid-template-columns:1fr 1.6fr;gap:64px}
+.faq h2{font-family:var(--serif);font-weight:600;color:var(--ink);font-size:clamp(30px,3.4vw,46px);line-height:1.3;margin:16px 0 20px}
+details{border-bottom:1px solid var(--line)}
+details:first-child{border-top:1px solid var(--line)}
+summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0;color:var(--ink);font-size:17px;font-weight:600;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary .ic{color:var(--muted);transition:transform .25s}
+details[open] summary .ic{transform:rotate(45deg)}
+details p{padding:0 40px 18px 0;font-size:15px;line-height:1.9}
+details p+p{margin-top:-6px}
+
+/* closing */
+.closing{padding:120px 0 128px;text-align:center;border-top:1px solid var(--line);background:linear-gradient(#fff,var(--soft))}
+.closing h2{font-family:var(--serif);font-weight:600;color:var(--ink);font-size:clamp(32px,4.2vw,56px);line-height:1.3}
+.asker{margin:40px auto 0;width:min(100%,640px);display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line2);border-radius:16px;padding:10px 10px 10px 22px;box-shadow:0 18px 40px -28px rgba(20,22,27,.25);text-align:left}
+.asker .ph{flex:1;min-width:0;color:var(--muted);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asker .ph b{color:var(--ink);font-weight:500}
+.asker .caret{display:inline-block;width:1.5px;height:1.1em;background:var(--ink);vertical-align:-3px;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.closing .hint{margin-top:16px;font-size:13px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;font-size:13px;color:var(--muted)}
+footer .wrap{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+footer .brand{font-size:15px}
+footer .brand svg{width:24px;height:24px}
+footer .sp{flex:1}
+footer a:hover{color:var(--ink)}
+
+/* dialogs */
+dialog{border:0;padding:0;color:var(--text);background:#fff;border-radius:20px;box-shadow:0 30px 80px -20px rgba(20,22,27,.35)}
+dialog::backdrop{background:rgba(246,247,249,.72);backdrop-filter:blur(6px)}
+.install{width:min(100% - 32px,520px);padding:36px 36px 30px}
+.install h2{font-family:var(--serif);font-weight:600;color:var(--ink);font-size:26px;margin:4px 0 8px}
+.install .x,.viewer .x{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
+.install .x:hover,.viewer .x:hover{background:var(--soft2);color:var(--ink)}
+.install>p{font-size:14px}
+.tabs{display:inline-flex;background:var(--soft2);border-radius:10px;padding:3px;margin:22px 0 14px}
+.tabs button{padding:6px 14px;border-radius:8px;font-size:13px;color:var(--muted)}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.cmd{display:flex;align-items:center;gap:10px;background:var(--ink);color:#e9ebef;border-radius:12px;padding:6px 6px 6px 16px;font-family:var(--mono);font-size:13px}
+.cmd code{flex:1;white-space:normal;word-break:break-all;line-height:1.6;padding:8px 0}
+.cmd code::before{content:"$ ";color:#7d8390}
+.cmd.pkg code::before{content:""}
+.cmd button{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:#c9ccd3}
+.cmd button:hover{background:#2b2f37;color:#fff}
+.copied{height:20px;font-size:12px;color:var(--muted);margin-top:6px}
+.steps{font-size:14px;line-height:1.85;margin:6px 0 20px}
+.viewer{width:min(100% - 32px,1100px);padding:52px 16px 16px;background:#fff}
+.viewer video{width:100%;max-height:calc(90dvh - 68px);border-radius:12px;background:var(--soft)}
+.viewer .vt{position:absolute;top:18px;left:22px;font-size:13px;color:var(--muted)}
+
+@media (max-width:960px){
+  nav{display:none}
+  .hero{grid-template-columns:1fr;min-height:0;max-height:none;padding:40px 0 56px;gap:48px}
+  .stage{margin:0 auto;max-width:480px}
+  .sec-head{grid-template-columns:1fr;gap:16px}
+  .sec-head p{justify-self:start}
+  .paper{grid-template-columns:1fr;gap:32px}
+  .cast{position:static}
+  #cast{display:grid;grid-template-columns:repeat(3,1fr);gap:0 20px}
+  .films-grid{grid-template-columns:1fr;gap:28px}
+  .faq{grid-template-columns:1fr;gap:12px}
+  section.block{padding:80px 0}
+}
+@media (max-width:640px){
+  .wrap{width:min(100% - 36px,1180px)}
+  .bar-r .gh span{display:none}
+  .hero h1{font-size:44px;margin:20px 0}
+  #cast{grid-template-columns:1fr}
+  .sheet{padding:28px 20px 24px;border-radius:14px}
+  .say{padding-left:24px}
+  .say blockquote{font-size:16.5px}
+  .finding{grid-template-columns:1fr;gap:6px}
+  .bubble{width:56%}
+  .bubble blockquote{font-size:14px;line-height:1.65}
+  .bubble .who{margin-bottom:6px}
+  .seat{font-size:12px}
+  .install{padding:30px 22px 24px}
+  .closing{padding:88px 0 96px}
+  .asker .btn span{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}:root{scroll-behavior:auto}}
+</style>
+<script defer src="assets/glyphs.js"></script>
+<script defer src="assets/session.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top" aria-label="圆桌讨论首页">
+      <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="9.4" cy="9" r="2.8" fill="#3B5BDB"/><circle cx="26.6" cy="9" r="2.8" fill="#3B5BDB"/><circle cx="18" cy="17.6" r="5.8" fill="none" stroke="#3B5BDB" stroke-width="3.6"/><circle cx="18" cy="17.6" r="1.65" fill="#3B5BDB"/><circle cx="18" cy="29.1" r="2.7" fill="#F08C00"/></svg>
+      圆桌讨论
+    </a>
+    <nav aria-label="主导航"><a href="#transcript">讨论实录</a><a href="#films">功能演示</a><a href="#faq">常见问题</a></nav>
+    <div class="bar-r">
+      <a class="gh" href="https://github.com/fei0810/dsh-roundtable" target="_blank" rel="noopener" aria-label="GitHub"><i class="ic" data-i="GithubLogo"></i><span>GitHub</span></a>
+      <button class="btn dark" data-install>安装插件</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="wrap hero" aria-labelledby="h1">
+    <div>
+      <div class="eyebrow">DeepSeek Harness 插件 · 开源</div>
+      <h1 id="h1">和 AI 一起，<br>把分歧<span class="mark">聊透</span>。</h1>
+      <p class="lead">请几位 AI 嘉宾同桌讨论，你坐在桌边，随时插话、追问、补充反例。讨论结束，看清谁改了立场，从报告里的每条结论点回嘉宾原话。</p>
+      <div class="acts">
+        <button class="btn dark" data-install>安装插件<i class="ic up" data-i="ArrowUpRight"></i></button>
+        <button class="btn line" id="watch"><i class="ic" data-i="Play"></i>观看演示<small>0:18</small></button>
+      </div>
+      <div class="meta"><span>MIT 开源免费</span><span>每席可指定不同模型</span><span>报告可溯源</span></div>
+    </div>
+
+    <div class="stage" id="stage" role="group" aria-label="圆桌演示：选择席位阅读发言">
+      <svg class="rings" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="31" fill="#f6f7f9" stroke="#e4e7ec" stroke-width=".3"/>
+        <circle cx="50" cy="50" r="27" fill="none" stroke="#e4e7ec" stroke-width=".25" stroke-dasharray=".6 1.2"/>
+        <circle cx="50" cy="50" r="46" fill="none" stroke="#eef0f3" stroke-width=".25"/>
+        <g id="rays"></g>
+      </svg>
+      <div class="bubble" id="bubble" aria-live="polite"><div class="who"></div><blockquote></blockquote></div>
+      <div class="stage-ctl">
+        <button id="prevQ" aria-label="上一句"><i class="ic" data-i="CaretLeft"></i></button>
+        <span id="roundLabel">第一轮</span><span class="pips" id="pips"></span>
+        <button id="nextQ" aria-label="下一句"><i class="ic" data-i="CaretRight"></i></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="block transcript" id="transcript" aria-labelledby="t-title">
+    <div class="wrap" id="replay">
+      <div class="sec-head">
+        <div><div class="eyebrow">讨论实录</div><h2 id="t-title">一场真实的讨论，<br>原样摆在这里。</h2></div>
+        <p>三位 AI 嘉宾讨论了两轮。中间你插了一句话，第二轮就围着这个新限制展开。最后的报告把共识、分歧和待验证的问题分开写，每条都能点回原话。</p>
+      </div>
+      <div class="paper">
+        <aside class="cast">
+          <h3>本场嘉宾</h3>
+          <div id="cast"></div>
+          <p class="note">嘉宾由主持人联网检索后推荐，开场前可以换人。本场三席均使用 Kimi K3.1 Pro，发言由 AI 生成。</p>
+        </aside>
+        <article class="sheet">
+          <div class="topic">
+            <p class="q">AI 当评委，顺序会影响结果吗？</p>
+            <p class="sub">同一对答案，只交换先后顺序，AI 就改判了。还能相信这次结果吗？</p>
+          </div>
+          <div id="log"></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="films" aria-labelledby="f-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="eyebrow">功能演示</div><h2 id="f-title">这场讨论，由你主持。</h2></div>
+        <p>从一句追问到一份报告。四段短片，看圆桌讨论在 DSH 里实际怎么用。</p>
+      </div>
+      <div class="films-grid">
+        <div class="chapters" id="chapters" role="group" aria-label="选择功能短片"></div>
+        <figure class="screen">
+          <video id="film" muted playsinline preload="none"></video>
+          <div class="ctl">
+            <button id="toggle" aria-label="播放"><i class="ic" data-i="Play"></i></button>
+            <span id="elapsed">0:00</span><span class="track"><i id="bar"></i></span><span id="length">0:14</span>
+            <button id="rate" class="rate" aria-label="播放速度">1.5×</button>
+            <button id="expand" aria-label="放大观看"><i class="ic" data-i="ArrowsOutSimple"></i></button>
+          </div>
+          <p class="failure" hidden>视频暂时无法播放。<a download>下载 MP4</a></p>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="faq" style="padding-top:40px" aria-labelledby="q-title">
+    <div class="wrap faq">
+      <div>
+        <div class="eyebrow">常见问题</div>
+        <h2 id="q-title">开桌之前，<br>你可能想知道。</h2>
+        <a class="link" href="https://github.com/fei0810/dsh-roundtable#readme" target="_blank" rel="noopener">阅读使用文档<i class="ic" data-i="ArrowUpRight"></i></a>
+      </div>
+      <div>
+        <details><summary>圆桌上的 AI 嘉宾是怎么选的？<i class="ic" data-i="Plus"></i></summary>
+          <p>主持人先检索与你的问题相关的研究者、学派和实务角色，再根据代表作和观点整理嘉宾档案。你可以在开场前调整阵容。发言由 AI 生成，不代表相关人士本人的意见。</p></details>
+        <details><summary>可以让不同模型同桌讨论吗？<i class="ic" data-i="Plus"></i></summary>
+          <p>可以。在 DSH 的「插件」中打开「子智能体」，进入「模型选择」，允许 Agent 为子智能体选择模型，勾选模型并保存。新建讨论时，在开场确认卡里查看或调整每席的模型。</p>
+          <p>默认所有席位沿用当前会话模型。本站实录中的三个角色均使用 Kimi K3.1 Pro。</p></details>
+        <details><summary>每轮都需要我确认吗？<i class="ic" data-i="Plus"></i></summary>
+          <p>探索型讨论每轮暂停，方便你补充反例或追问。执行型讨论在第一轮后可以批准多轮计划，让主持人自动推进。中途补充的约束会在下一轮转交嘉宾。</p></details>
+        <details><summary>怎样核对报告里的结论和出处？<i class="ic" data-i="Plus"></i></summary>
+          <p>在「报告」里切换到「仅看要点」，点击引用就能回到对应发言。在「概览」里可以查看联网核对过的资料。未查到出处的条目会标为「待核实」。找到出处只说明能查到原文，结论仍值得对照原文判断。</p></details>
+        <details><summary>讨论结束后，可以导出什么？<i class="ic" data-i="Plus"></i></summary>
+          <p>可以导出完整记录与洞察或行动报告的 HTML 文件、深度报告的 Markdown 文件，以及观点关系图的 SVG 和 JSON 数据。将报告和完整记录放在同一文件夹，便可从本地报告跳回原始发言。</p></details>
+        <details><summary>需要单独为插件付费吗？<i class="ic" data-i="Plus"></i></summary>
+          <p>圆桌讨论采用 MIT 许可，插件本身免费开源。使用时需要 DeepSeek Harness，模型调用费用取决于你在 DSH 中配置的服务。</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing" aria-labelledby="c-title">
+    <div class="wrap">
+      <h2 id="c-title">你想把什么问题<br>带上圆桌？</h2>
+      <div class="asker">
+        <div class="ph" aria-hidden="true">例如：<b id="typed"></b><i class="caret"></i></div>
+        <button class="btn dark" data-install aria-label="安装插件"><span>安装插件</span><i class="ic up" data-i="ArrowUpRight"></i></button>
+      </div>
+      <p class="hint">安装后，在 DSH 新建会话，选择「圆桌讨论 @熊言熊语」模式。</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="9.4" cy="9" r="2.8" fill="#3B5BDB"/><circle cx="26.6" cy="9" r="2.8" fill="#3B5BDB"/><circle cx="18" cy="17.6" r="5.8" fill="none" stroke="#3B5BDB" stroke-width="3.6"/><circle cx="18" cy="17.6" r="1.65" fill="#3B5BDB"/><circle cx="18" cy="29.1" r="2.7" fill="#F08C00"/></svg>圆桌讨论</a>
+    <span>© 2026 熊言熊语</span>
+    <span class="sp"></span>
+    <a href="https://github.com/fei0810/dsh-roundtable" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://github.com/fei0810/dsh-roundtable/issues" target="_blank" rel="noopener">问题反馈</a>
+    <a href="#top">回到顶部 ↑</a>
+  </div>
+</footer>
+
+<dialog class="install" id="install" aria-labelledby="i-title">
+  <button class="x" data-close aria-label="关闭"><i class="ic" data-i="X"></i></button>
+  <div class="eyebrow">安装</div>
+  <h2 id="i-title">把圆桌搬进 DSH</h2>
+  <p id="i-desc"></p>
+  <div class="tabs" role="group" aria-label="安装方式">
+    <button data-env="desktop" aria-pressed="true">桌面端</button>
+    <button data-env="web" aria-pressed="false">网页端</button>
+    <button data-env="gui" aria-pressed="false">插件管理</button>
+  </div>
+  <div class="cmd" id="cmdbox"><code id="cmd" tabindex="0"></code><button id="copy" aria-label="复制" autofocus><i class="ic" data-i="Copy"></i></button></div>
+  <div class="copied" role="status"></div>
+  <p class="steps" id="steps"></p>
+  <a class="link" href="https://github.com/fei0810/dsh-roundtable#readme" target="_blank" rel="noopener">阅读使用文档<i class="ic" data-i="ArrowUpRight"></i></a>
+</dialog>
+<dialog class="viewer" id="viewer" aria-labelledby="v-title">
+  <span class="vt" id="v-title"></span>
+  <button class="x" data-close aria-label="关闭视频"><i class="ic" data-i="X"></i></button>
+  <video id="big" muted playsinline controls preload="none"></video>
+</dialog>
+
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+'use strict';
+const MEDIA=document.body.dataset.media||'media/';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const icon=n=>`<svg viewBox="0 0 256 256" aria-hidden="true"><path d="${glyphs[n]}"/></svg>`;
+const paint=root=>root.querySelectorAll('[data-i]').forEach(n=>n.innerHTML=icon(n.dataset.i));
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const {guests:G,reports:R}=session;
+const ASK='如果只能多评一次，该怎么做？';
+const roundName=['第一轮','第二轮'];
+
+addEventListener('scroll',()=>$('header').classList.toggle('scrolled',scrollY>8),{passive:true});
+
+/* ---------- hero table ---------- */
+const stage=$('#stage');
+const pos=[[13,50],[50,11],[87,50],[50,89]]; // left, top, right, you(bottom)
+const names=[...G.map(g=>g.name),'你'];
+names.forEach((n,i)=>{
+  const b=document.createElement('button');
+  b.className='seat '+(i<3?'c'+i:'you cy');
+  b.style.left=pos[i][0]+'%';b.style.top=pos[i][1]+'%';
+  b.innerHTML=`<span class="dot"></span><span>${n}</span>`;
+  b.setAttribute('aria-label',i<3?`听${n}发言`:'你的插话');
+  b.onclick=()=>{stop();const r=seq[cur].r??1;go(seq.findIndex(x=>x.s===i&&(i===3||x.r===r)))};
+  stage.appendChild(b);
+});
+const seq=[{s:0,r:0},{s:1,r:0},{s:2,r:0},{s:3},{s:0,r:1},{s:1,r:1},{s:2,r:1}];
+$('#pips').innerHTML=seq.map(()=>'<i></i>').join('');
+let cur=0,timer=0,paused=false;
+function go(i){
+  cur=(i+seq.length)%seq.length;
+  const {s,r}=seq[cur];
+  $$('.seat').forEach((b,k)=>b.classList.toggle('on',k===s));
+  $$('#pips i').forEach((p,k)=>p.classList.toggle('on',k<=cur));
+  $('#roundLabel').textContent=s===3?'你插话':roundName[r];
+  const bub=$('#bubble');
+  if(s===3){
+    bub.querySelector('.who').innerHTML='<span class="dot cy" style="width:7px;height:7px"></span>你 · 现场插话';
+    bub.querySelector('blockquote').textContent=ASK;
+  }else{
+    const sh=G[s].shots[r];
+    bub.querySelector('.who').innerHTML=`<span class="dot c${s}" style="width:7px;height:7px"></span>${G[s].name} · ${sh.action}`;
+    bub.querySelector('blockquote').textContent=sh.quote;
+  }
+  bub.classList.remove('swap');void bub.offsetWidth;bub.classList.add('swap');
+  const [x,y]=pos[s],col=['#3b5bdb','#4f9ae6','#e8890c','#14161b'][s];
+  const k=.62;// stop ray at table edge
+  $('#rays').innerHTML=`<line class="ray" x1="${x}" y1="${y}" x2="${x+(50-x)*(1-k)}" y2="${y+(50-y)*(1-k)}" stroke="${col}" stroke-width=".35" stroke-dasharray="1 1" stroke-linecap="round"/>`;
+}
+function tick(){timer=setTimeout(()=>{if(!paused)go(cur+1);tick()},5200)}
+function stop(){clearTimeout(timer);timer=0}
+stage.addEventListener('mouseenter',()=>paused=true);
+stage.addEventListener('mouseleave',()=>paused=false);
+$('#prevQ').onclick=()=>{stop();go(cur-1)};
+$('#nextQ').onclick=()=>{stop();go(cur+1)};
+go(0);if(!reduce)tick();
+
+/* ---------- transcript ---------- */
+$('#cast').innerHTML=G.map((g,i)=>`<div class="guest"><span class="dot c${i}"></span><b>${g.name}</b><p>${esc(g.introduction)}</p></div>`).join('');
+const entry=(s,r)=>{const g=G[s],sh=g.shots[r];
+  return `<div class="say c${s}" id="say-${s}-${r}"><span class="dot"></span>
+  <div class="hd"><b>${g.name}</b><em>${sh.action}</em></div>
+  <blockquote>${esc(sh.quote)}</blockquote>
+  <button class="more" aria-expanded="false">展开完整发言<i class="ic" data-i="CaretDown"></i></button>
+  <div class="full"><div>${sh.body.split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('')}</div></div></div>`};
+const kinds=[['共识','#1f9d6b'],['分歧','#e8890c'],['待验证','#7a808b']];
+$('#log').innerHTML=
+  `<div class="round">ROUND 1 · 第一轮</div>`+[0,1,2].map(s=>entry(s,0)).join('')+
+  `<div class="you-say"><div class="bub"><small>你 · 现场插话</small><span>${ASK}</span></div><div class="avatar">你</div></div>`+
+  `<div class="round">ROUND 2 · 第二轮</div>`+[0,1,2].map(s=>entry(s,1)).join('')+
+  `<div class="report"><div class="rh"><b>讨论报告 · 节选</b><span>点击引用，回到原话</span></div>`+
+  R.map((f,i)=>`<div class="finding" style="--k:${kinds[i][1]}"><h4>${kinds[i][0]}</h4><div><p>${esc(f.text)}</p><div class="refs">${
+    f.refs.map(([s,r])=>`<button class="ref" data-s="${s}" data-r="${r}"><span class="dot c${s}"></span>${G[s].name} · ${roundName[r]}</button>`).join('')
+  }</div></div></div>`).join('')+`</div>`;
+paint($('#log'));
+const toggleSay=(el,open)=>{el.classList.toggle('open',open);const b=el.querySelector('.more');b.setAttribute('aria-expanded',open);b.firstChild.textContent=open?'收起':'展开完整发言'};
+$$('.say .more').forEach(b=>b.onclick=()=>{const el=b.closest('.say');toggleSay(el,!el.classList.contains('open'))});
+$$('.ref').forEach(b=>b.onclick=()=>{
+  const el=$(`#say-${b.dataset.s}-${b.dataset.r}`);
+  toggleSay(el,true);el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+  el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1800);
+});
+
+/* ---------- films ---------- */
+const films=[
+  ['01-roundtable','圆桌讨论',18],
+  ['02-interject','现场插话',14,'第一轮结束时，加一句「如果只能多评一次，该怎么做？」，看嘉宾怎样回应这个新限制。'],
+  ['03-duet','双人对辩',13,'点选评测研究员和统计学家，让双方先复述对方的立场，再提出反驳。发送前可以查看对辩指令。'],
+  ['04-positions','立场变化',12,'沿着同一条分歧，比较产品经理两轮的说法：哪些判断保留了，哪些条件是后来补上的。'],
+  ['05-sources','报告溯源',15,'在报告里选「仅看要点」，点开共识下的引用，直接回到统计学家第二轮的完整发言。']
+];
+const t=n=>'0:'+String(Math.floor(n)).padStart(2,'0');
+const film=$('#film'),big=$('#big');
+let sel=1,inView=false,want=!reduce;
+const BASE=1.5,RATES=[1,1.5,2];let rate=1.5; // files are pre-encoded at 1.5×
+const speed=v=>{v.defaultPlaybackRate=rate/BASE;v.playbackRate=rate/BASE};
+const dur=i=>t(Math.round(films[i][2]/rate));
+$('#chapters').innerHTML=films.slice(1).map((f,i)=>`<button class="chap" data-f="${i+1}" aria-pressed="false"><span class="t"><b>${f[1]}</b><time>${dur(i+1)}</time></span><span class="d"><span>${f[3]}</span></span><i class="prog"></i></button>`).join('');
+function load(v,i){const src=MEDIA+films[i][0];v.poster=src+'.webp';v.src=src+'.mp4';v.muted=true;speed(v);
+  const fb=v.parentElement.querySelector('.failure');if(fb){fb.hidden=true;fb.querySelector('a').href=src+'.mp4';v.onerror=()=>fb.hidden=false}}
+function pick(i,manual){
+  sel=i;$$('.chap').forEach((c,k)=>{c.setAttribute('aria-pressed',k===i-1);c.querySelector('.prog').style.width='0'});
+  film.pause();film.removeAttribute('src');film.poster=MEDIA+films[i][0]+'.webp';
+  $('#length').textContent=dur(i);$('#elapsed').textContent='0:00';$('#bar').style.width='0';
+  if(manual){
+    want=true;
+    // Stacked chapters can be visible while the player is still below the fold.
+    film.closest('.screen').scrollIntoView({block:'nearest'});
+  }
+  if((manual||inView)&&want){load(film,i);film.play().catch(()=>{})}
+  state();
+}
+function state(){const b=$('#toggle');b.innerHTML=`<i class="ic">${icon(film.paused?'Play':'Pause')}</i>`;b.setAttribute('aria-label',film.paused?'播放':'暂停')}
+function toggle(){if(film.paused){want=true;if(!film.getAttribute('src'))load(film,sel);film.play().catch(()=>{})}else{want=false;film.pause()}}
+$$('.chap').forEach((c,k)=>c.onclick=()=>pick(k+1,true));
+$('#rate').onclick=()=>{rate=RATES[(RATES.indexOf(rate)+1)%RATES.length];$('#rate').textContent=rate+'×';speed(film);speed(big);$('#length').textContent=dur(sel);$$('.chap time').forEach((n,k)=>n.textContent=dur(k+1));$('#watch small').textContent=dur(0)};
+film.onclick=toggle;$('#toggle').onclick=toggle;film.onplay=film.onpause=state;
+film.ontimeupdate=()=>{const p=film.duration?film.currentTime/film.duration*100:0;$('#elapsed').textContent=t(film.currentTime*BASE/rate);$('#bar').style.width=p+'%';const pr=$(`.chap[data-f="${sel}"] .prog`);if(pr)pr.style.width=p+'%'};
+film.onended=()=>pick(sel%4+1,false);
+new IntersectionObserver(([e])=>{inView=e.isIntersecting&&e.intersectionRatio>.4;
+  if(inView&&want&&!$('dialog[open]')){if(!film.getAttribute('src'))load(film,sel);film.play().catch(()=>{})}else film.pause()},{threshold:[0,.4]}).observe(film);
+pick(1,false);$('#watch small').textContent=dur(0);
+const viewer=$('#viewer');
+function openFilm(i){$('#v-title').textContent=films[i][1]+' · '+rate+'× 播放';film.pause();load(big,i);viewer.showModal();big.play().catch(()=>{})}
+viewer.addEventListener('close',()=>{big.pause();big.removeAttribute('src');big.load()});
+$('#watch').onclick=()=>openFilm(0);$('#expand').onclick=()=>openFilm(sel);
+
+/* ---------- install ---------- */
+const PKG='@insightpaper/dsh-roundtable-sidebar',install=$('#install');
+function env(i){
+  const e=$$('[data-env]')[i].dataset.env;
+  $$('[data-env]').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+  $('#cmd').textContent=e==='gui'?PKG:`dsh plugin --profile ${e} add ${PKG}`;
+  $('#cmdbox').classList.toggle('pkg',e==='gui');
+  $('#i-desc').textContent=e==='gui'?'打开 DSH 桌面端的「插件管理」，在安装入口粘贴下方包名，确认安装。':'已经装好 DeepSeek Harness（DSH）？复制下面的命令，在终端运行。';
+  $('#steps').textContent=e==='web'?'启用插件后，重新打开 DSH 网页端。新建会话，在模式菜单选择「圆桌讨论 @熊言熊语」，输入你的问题。':'在插件管理中确认已启用，然后重启 DSH 桌面端。新建会话，选择「圆桌讨论 @熊言熊语」模式，输入你的问题。';
+  $('.copied').textContent='';$('#copy').innerHTML=`<i class="ic">${icon('Copy')}</i>`;
+}
+$$('[data-env]').forEach((b,i)=>b.onclick=()=>env(i));
+$$('[data-install]').forEach(b=>b.onclick=()=>{env(0);film.pause();install.showModal()});
+$('#copy').onclick=async()=>{const s=$('#cmd').textContent;let ok=false;
+  try{await navigator.clipboard.writeText(s);ok=true}catch{const r=document.createRange();r.selectNodeContents($('#cmd'));getSelection().removeAllRanges();getSelection().addRange(r)}
+  $('.copied').textContent=ok?'已复制':'已选中，请手动复制';if(ok)$('#copy').innerHTML=`<i class="ic">${icon('Check')}</i>`};
+$$('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+
+/* ---------- closing typewriter ---------- */
+const asks=['这项研究的结论站得住吗？','该不该让 AI 当评委？','早筛产品先做哪个癌种？','这个功能要不要砍掉？','论文的审稿意见，哪条最该先改？'];
+let ai=0,ci=0,del=false;const typed=$('#typed');
+(function type(){const w=asks[ai];
+  if(reduce){typed.textContent=w;return}
+  if(!del){typed.textContent=w.slice(0,++ci);if(ci===w.length){del=true;return setTimeout(type,2200)}}
+  else{typed.textContent=w.slice(0,--ci);if(ci===0){del=false;ai=(ai+1)%asks.length}}
+  setTimeout(type,del?35:110)})();
+
+paint(document);
+});
+</script>
+</body>
+</html>
