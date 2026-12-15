@@ -526,8 +526,8 @@ const BASE=1.5,RATES=[1,1.5,2];let rate=1.5; // files are pre-encoded at 1.5×
 const speed=v=>{v.defaultPlaybackRate=rate/BASE;v.playbackRate=rate/BASE};
 const dur=i=>t(Math.round(films[i][2]/rate));
 $('#chapters').innerHTML=films.slice(1).map((f,i)=>`<button class="chap" data-f="${i+1}" aria-pressed="false"><span class="t"><b>${f[1]}</b><time>${dur(i+1)}</time></span><span class="d"><span>${f[3]}</span></span><i class="prog"></i></button>`).join('');
-function load(v,i){const src=MEDIA+films[i][0];v.poster=src+'.webp';v.src=src+'.mp4';v.muted=true;speed(v);
-  const fb=v.parentElement.querySelector('.failure');if(fb){fb.hidden=true;fb.querySelector('a').href=src+'.mp4';v.onerror=()=>fb.hidden=false}}
+function load(v,i){const src=MEDIA+films[i][0];v.poster=src+'.webp';v.src=src+'.mp4?v=2';v.muted=true;speed(v);
+  const fb=v.parentElement.querySelector('.failure');if(fb){fb.hidden=true;fb.querySelector('a').href=v.src;v.onerror=()=>fb.hidden=false}}
 function pick(i,manual){
   sel=i;$$('.chap').forEach((c,k)=>{c.setAttribute('aria-pressed',k===i-1);c.querySelector('.prog').style.width='0'});
   film.pause();film.removeAttribute('src');film.poster=MEDIA+films[i][0]+'.webp';
