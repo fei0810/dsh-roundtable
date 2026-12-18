@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="圆桌讨论是 DeepSeek Harness 的开源插件。邀请多位 AI 嘉宾同桌讨论，你可以随时插话，看清谁改变了立场，从报告点回嘉宾原话。">
+<meta name="description" content="圆桌讨论支持 DeepSeek Harness 和玻尔科学空间。邀请多位 AI 嘉宾同桌讨论，你可以随时插话，看清谁改变了立场，从报告点回嘉宾原话。">
 <title>圆桌讨论 · 和 AI 一起，把分歧聊透</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='9.4' cy='9' r='2.8' fill='%233B5BDB'/%3E%3Ccircle cx='26.6' cy='9' r='2.8' fill='%233B5BDB'/%3E%3Ccircle cx='18' cy='17.6' r='5.8' fill='none' stroke='%233B5BDB' stroke-width='3.6'/%3E%3Ccircle cx='18' cy='17.6' r='1.65' fill='%233B5BDB'/%3E%3Ccircle cx='18' cy='29.1' r='2.7' fill='%23F08C00'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -264,6 +264,42 @@ dialog::backdrop{background:rgba(246,247,249,.72);backdrop-filter:blur(6px)}
   .asker .btn span{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}:root{scroll-behavior:auto}}
+.science{padding:75px 0 100px;border-top:1px solid var(--line)}
+.science h2{font:600 clamp(31px,3.5vw,50px)/1.35 var(--serif);margin:14px 0 44px;letter-spacing:-.025em;color:var(--ink);text-wrap:balance}
+.science-grid{display:grid;grid-template-columns:minmax(190px,1fr) 2.6fr;gap:clamp(28px,6.5vw,93px);align-items:start}
+.switcher{display:grid}
+.switcher button{display:flex;text-align:left;gap:25px;align-items:center;padding:20px 8px;border-top:1px solid var(--line);font-size:21px;line-height:1.5;color:#505664}
+.switcher button:last-child{border-bottom:1px solid var(--line)}
+.switcher button span{font:14px var(--mono);color:#7a808b}
+.switcher button[aria-pressed=true],.switcher button:hover{color:#304ec6}
+.switcher button[aria-pressed=true]{border-top:2px solid var(--s0);padding-top:19px;font-weight:600}
+.switcher button[aria-pressed=true] span,.casefoot button{color:#304ec6}
+.casebook{min-width:0;padding-top:18px;border-top:1px solid var(--ink)}
+.casebook h3{font:600 clamp(22px,2.2vw,31px)/1.42 var(--serif);color:var(--ink);margin:0 0 12px}
+.casebook article p{line-height:1.8;max-width:43em}
+.result{margin:26px 0 18px;padding:2px 0 3px 23px;border-left:3px solid var(--s0)}
+.result strong{color:#304ec6;font-weight:550;font-size:14px;letter-spacing:.03em}
+.result blockquote{margin-top:7px;font:500 clamp(19px,1.65vw,24px)/1.67 var(--serif);color:var(--ink)}
+.casebook .limit{font-size:15px;color:#555d69}
+.casefoot{border-top:1px solid var(--line);margin-top:24px;padding-top:18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:14px;color:#515762}
+.casefoot button{padding:4px 0;font-weight:550;font-size:15px}
+#case-text{box-sizing:border-box;width:100%;min-height:130px;font:inherit;padding:10px}
+.pack-links{display:grid;gap:8px;margin:15px 0 13px}
+.pack-links a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line2);font-weight:550;border-radius:8px;color:var(--ink);font-size:14px}
+.pack-links a span{color:#304ec6;font-size:13px;white-space:nowrap}
+.pack-links a:hover{border-color:var(--s0)}
+.install{max-height:88dvh;overflow-y:auto}
+.install .how{font-size:14px;color:var(--text);line-height:1.7}
+.install .tabs{margin-top:12px}
+.install p.steps{margin-block:8px}
+@media(max-width:760px){
+.science{padding:48px 0 60px}.science h2{margin-bottom:26px;font-size:29px}
+.science-grid{grid-template-columns:1fr;gap:12px}.switcher{display:flex;justify-content:space-between;gap:6px}
+.switcher button{flex:1;font-size:15px;gap:4px;padding:13px 0;justify-content:center}
+.switcher button[aria-pressed=true]{padding-top:12px}
+.switcher button:last-child{border-bottom:0}.switcher button span{display:none}
+.casebook{padding-top:4px;border:none}.casebook article p{font-size:15px}.result{padding-left:15px}.casefoot{gap:6px}
+}
 </style>
 <script defer src="assets/glyphs.js"></script>
 <script defer src="assets/session.js"></script>
@@ -275,7 +311,7 @@ dialog::backdrop{background:rgba(246,247,249,.72);backdrop-filter:blur(6px)}
       <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="9.4" cy="9" r="2.8" fill="#3B5BDB"/><circle cx="26.6" cy="9" r="2.8" fill="#3B5BDB"/><circle cx="18" cy="17.6" r="5.8" fill="none" stroke="#3B5BDB" stroke-width="3.6"/><circle cx="18" cy="17.6" r="1.65" fill="#3B5BDB"/><circle cx="18" cy="29.1" r="2.7" fill="#F08C00"/></svg>
       圆桌讨论
     </a>
-    <nav aria-label="主导航"><a href="#transcript">讨论实录</a><a href="#films">功能演示</a><a href="#faq">常见问题</a></nav>
+    <nav aria-label="主导航"><a href="#science">科研场景</a><a href="#transcript">讨论实录</a><a href="#films">功能演示</a><a href="#faq">常见问题</a></nav>
     <div class="bar-r">
       <a class="gh" href="https://github.com/fei0810/dsh-roundtable" target="_blank" rel="noopener" aria-label="GitHub"><i class="ic" data-i="GithubLogo"></i><span>GitHub</span></a>
       <button class="btn dark" data-install>安装插件</button>
@@ -286,12 +322,12 @@ dialog::backdrop{background:rgba(246,247,249,.72);backdrop-filter:blur(6px)}
 <main id="top">
   <section class="wrap hero" aria-labelledby="h1">
     <div>
-      <div class="eyebrow">DeepSeek Harness 插件 · 开源</div>
+      <div class="eyebrow">DeepSeek Harness · 玻尔科学空间</div>
       <h1 id="h1">和 AI 一起，<br>把分歧<span class="mark">聊透</span>。</h1>
-      <p class="lead">请几位 AI 嘉宾同桌讨论，你坐在桌边，随时插话、追问、补充反例。讨论结束，看清谁改了立场，从报告里的每条结论点回嘉宾原话。</p>
+      <p class="lead">把审稿意见、异常读数或立项材料带上桌。四席独立审阅，你随时补充限制、追问反例，再把有依据的判断写进报告。</p>
       <div class="acts">
         <button class="btn dark" data-install>安装插件<i class="ic up" data-i="ArrowUpRight"></i></button>
-        <button class="btn line" id="watch"><i class="ic" data-i="Play"></i>观看演示<small>0:18</small></button>
+        <button class="btn line" id="watch"><i class="ic" data-i="Play"></i>观看演示<small>0:36</small></button>
       </div>
       <div class="meta"><span>MIT 开源免费</span><span>每席可指定不同模型</span><span>报告可溯源</span></div>
     </div>
@@ -312,6 +348,39 @@ dialog::backdrop{background:rgba(246,247,249,.72);backdrop-filter:blur(6px)}
     </div>
   </section>
 
+<section class="science wrap" id="science" aria-labelledby="science-title">
+  <div class="eyebrow">三个科研场景　·　虚构案例</div>
+  <h2 id="science-title">带着限制条件，讨论下一步。</h2>
+  <div class="science-grid">
+    <div class="switcher" role="group" aria-label="选择科研案例">
+      <button aria-pressed="true" aria-controls="case-0"><span>01</span>论文返修</button>
+      <button aria-pressed="false" aria-controls="case-1"><span>02</span>异常排查</button>
+      <button aria-pressed="false" aria-controls="case-2"><span>03</span>靶点立项</button>
+    </div>
+    <div class="casebook" aria-live="polite">
+      <article id="case-0">
+        <h3>还有五天交稿，能写“外部验证”吗？</h3>
+        <p>审稿人要求证明验证集独立。两组数据都来自甲中心，同一人可能有多条记录，来不及增加新队列。</p>
+        <div class="result"><strong>可直接回复审稿人</strong><blockquote>感谢指出这一问题。两组记录均来自甲中心，目前无法确认受试者独立性，现有材料不足以支持外部验证的表述。</blockquote></div>
+        <p class="limit">先查编号交集，再核对时间划分。即使没有重叠，同一中心的数据也不能据此改称外部验证。</p>
+      </article>
+      <article id="case-1" hidden>
+        <h3>读数高了 12%，只剩一次机会，测吗？</h3>
+        <p>新批次和新传感器同时上线。空白也占一次读数，历史参考片的温度和位置都没有记录。</p>
+        <div class="result"><strong>本轮建议</strong><blockquote>先保留这次机会。没有可比基线，即使原参考片的读数也偏高，仍然无法区分传感器漂移和测量条件变化。</blockquote></div>
+        <p class="limit">两席主张立刻测原片以缩小范围。报告保留这条异议，也列出启用唯一读数前要确认的条件。</p>
+      </article>
+      <article id="case-2" hidden>
+        <h3>如果补齐了人群证据，就能推进吗？</h3>
+        <p>虚构候选 T 的内部摘要只报告了跨物种相关性。目标人群的直接证据缺失，安全窗口未知。</p>
+        <div class="result"><strong>立项判断</strong><blockquote>暂缓进入下一轮论证。补齐目标人群资料后，因果方向和安全性仍需分别核查。</blockquote></div>
+        <p class="limit">公开评价原则无法替代项目证据。资料不足也不足以否定候选本身。此处仅演示资料审查。</p>
+      </article>
+      <div class="casefoot"><span>四个 AI 席位独立审阅，结论可修改</span><button type="button" id="copy-case" aria-live="polite">复制示例问题</button></div>
+      <textarea readonly hidden id="case-text" aria-label="示例问题"></textarea>
+    </div>
+  </div>
+</section>
   <section class="block transcript" id="transcript" aria-labelledby="t-title">
     <div class="wrap" id="replay">
       <div class="sec-head">
@@ -366,18 +435,18 @@ dialog::backdrop{background:rgba(246,247,249,.72);backdrop-filter:blur(6px)}
       </div>
       <div>
         <details><summary>圆桌上的 AI 嘉宾是怎么选的？<i class="ic" data-i="Plus"></i></summary>
-          <p>主持人先检索与你的问题相关的研究者、学派和实务角色，再根据代表作和观点整理嘉宾档案。你可以在开场前调整阵容。发言由 AI 生成，不代表相关人士本人的意见。</p></details>
+          <p>科研场景提供四个分工不同的 AI 席位。自由讨论在允许检索时，会参考相关研究者、学派和实务角色。你可以在开场前调整阵容。发言由 AI 生成，不代表相关人士本人的意见。</p></details>
         <details><summary>可以让不同模型同桌讨论吗？<i class="ic" data-i="Plus"></i></summary>
           <p>可以。在 DSH 的「插件」中打开「子智能体」，进入「模型选择」，允许 Agent 为子智能体选择模型，勾选模型并保存。新建讨论时，在开场确认卡里查看或调整每席的模型。</p>
-          <p>默认所有席位沿用当前会话模型。本站实录中的三个角色均使用 Kimi K3.1 Pro。</p></details>
+          <p>玻尔通过侧栏指定可用的内置模型。未指定时沿用当前会话模型。本站实录中的三个角色均使用 Kimi K3.1 Pro。</p></details>
         <details><summary>每轮都需要我确认吗？<i class="ic" data-i="Plus"></i></summary>
-          <p>探索型讨论每轮暂停，方便你补充反例或追问。执行型讨论在第一轮后可以批准多轮计划，让主持人自动推进。中途补充的约束会在下一轮转交嘉宾。</p></details>
+          <p>探索型讨论每轮暂停，方便你补充反例或追问。执行型讨论在第一轮后可以批准多轮计划，让主持人自动推进。DSH 使用原生计划，玻尔需在当前对话确认，单次最多追加四轮。中途补充的约束会在下一轮转交嘉宾。</p></details>
         <details><summary>怎样核对报告里的结论和出处？<i class="ic" data-i="Plus"></i></summary>
           <p>在「报告」里切换到「仅看要点」，点击引用就能回到对应发言。在「概览」里可以查看联网核对过的资料。未查到出处的条目会标为「待核实」。找到出处只说明能查到原文，结论仍值得对照原文判断。</p></details>
         <details><summary>讨论结束后，可以导出什么？<i class="ic" data-i="Plus"></i></summary>
-          <p>可以导出完整记录与洞察或行动报告的 HTML 文件、深度报告的 Markdown 文件，以及观点关系图的 SVG 和 JSON 数据。将报告和完整记录放在同一文件夹，便可从本地报告跳回原始发言。</p></details>
+          <p>可以导出完整记录与洞察或行动报告的 HTML 文件、深度报告的 Markdown 文件，以及观点关系图的 SVG 和 JSON 数据。科研场景还可以单独导出工作表。将报告和完整记录放在同一文件夹，便可从本地报告跳回原始发言。</p></details>
         <details><summary>需要单独为插件付费吗？<i class="ic" data-i="Plus"></i></summary>
-          <p>圆桌讨论采用 MIT 许可，插件本身免费开源。使用时需要 DeepSeek Harness，模型调用费用取决于你在 DSH 中配置的服务。</p></details>
+          <p>圆桌讨论采用 MIT 许可，插件本身免费开源。请在 DeepSeek Harness 或玻尔科学空间中使用。模型用量与费用按所选服务计算。</p></details>
       </div>
     </div>
   </section>
@@ -389,7 +458,7 @@ dialog::backdrop{background:rgba(246,247,249,.72);backdrop-filter:blur(6px)}
         <div class="ph" aria-hidden="true">例如：<b id="typed"></b><i class="caret"></i></div>
         <button class="btn dark" data-install aria-label="安装插件"><span>安装插件</span><i class="ic up" data-i="ArrowUpRight"></i></button>
       </div>
-      <p class="hint">安装后，在 DSH 新建会话，选择「圆桌讨论 @熊言熊语」模式。</p>
+      <p class="hint">在 DSH 或玻尔科学空间新建会话，选择「圆桌讨论 @熊言熊语」模式。</p>
     </div>
   </section>
 </main>
@@ -408,7 +477,12 @@ dialog::backdrop{background:rgba(246,247,249,.72);backdrop-filter:blur(6px)}
 <dialog class="install" id="install" aria-labelledby="i-title">
   <button class="x" data-close aria-label="关闭"><i class="ic" data-i="X"></i></button>
   <div class="eyebrow">安装</div>
-  <h2 id="i-title">把圆桌搬进 DSH</h2>
+  <h2 id="i-title">选择你的桌面版</h2>
+  <div class="pack-links">
+    <a download href="packages/roundtable-bohrium-0.11.3.tgz">玻尔科学空间<span>下载 0.11.3</span></a>
+    <a download href="packages/roundtable-dsh-0.11.3.tgz">DeepSeek Harness<span>下载 0.11.3</span></a>
+  </div>
+  <p class="how">玻尔请在插件管理中导入对应的 .tgz，启用并重启引擎。DSH 可在下载目录执行下方命令。请勿混装。</p>
   <p id="i-desc"></p>
   <div class="tabs" role="group" aria-label="安装方式">
     <button data-env="desktop" aria-pressed="true">桌面端</button>
@@ -513,7 +587,7 @@ $$('.ref').forEach(b=>b.onclick=()=>{
 
 /* ---------- films ---------- */
 const films=[
-  ['01-roundtable','圆桌讨论',18],
+  ['01-research','圆桌讨论 · 三个科研场景',54],
   ['02-interject','现场插话',14,'第一轮结束时，加一句「如果只能多评一次，该怎么做？」，看嘉宾怎样回应这个新限制。'],
   ['03-duet','双人对辩',13,'点选评测研究员和统计学家，让双方先复述对方的立场，再提出反驳。发送前可以查看对辩指令。'],
   ['04-positions','立场变化',12,'沿着同一条分歧，比较产品经理两轮的说法：哪些判断保留了，哪些条件是后来补上的。'],
@@ -526,7 +600,7 @@ const BASE=1.5,RATES=[1,1.5,2];let rate=1.5; // files are pre-encoded at 1.5×
 const speed=v=>{v.defaultPlaybackRate=rate/BASE;v.playbackRate=rate/BASE};
 const dur=i=>t(Math.round(films[i][2]/rate));
 $('#chapters').innerHTML=films.slice(1).map((f,i)=>`<button class="chap" data-f="${i+1}" aria-pressed="false"><span class="t"><b>${f[1]}</b><time>${dur(i+1)}</time></span><span class="d"><span>${f[3]}</span></span><i class="prog"></i></button>`).join('');
-function load(v,i){const src=MEDIA+films[i][0];v.poster=src+'.webp';v.src=src+'.mp4?v=2';v.muted=true;speed(v);
+function load(v,i){const src=MEDIA+films[i][0];v.poster=src+'.webp';v.src=src+'.mp4?v=3';v.muted=true;speed(v);
   const fb=v.parentElement.querySelector('.failure');if(fb){fb.hidden=true;fb.querySelector('a').href=v.src;v.onerror=()=>fb.hidden=false}}
 function pick(i,manual){
   sel=i;$$('.chap').forEach((c,k)=>{c.setAttribute('aria-pressed',k===i-1);c.querySelector('.prog').style.width='0'});
@@ -555,14 +629,30 @@ function openFilm(i){$('#v-title').textContent=films[i][1]+' · '+rate+'× 播�
 viewer.addEventListener('close',()=>{big.pause();big.removeAttribute('src');big.load()});
 $('#watch').onclick=()=>openFilm(0);$('#expand').onclick=()=>openFilm(sel);
 
+const cases = $$('.switcher button'), samplePrompts=[
+'请用论文返修场景。审稿人要求证明验证集独立。原稿写已完成外部验证，两组均来自甲中心，受试者可能重叠。五天后交稿，只能核对编号和时间。请给出能直接使用的回复、正文替换句和查不清时的退路。',
+'请用科研异常排查场景。新批次光度读数高12%，同日更换了传感器。历史参考片的温度和位置未知，没有空白。只剩一次读数，空白或参考片都算一次。现在要测吗？哪些结果仍无法区分原因？',
+'请用靶点立项场景。虚构代号T的内部摘要只显示跨物种相关，缺少目标人群直接证据，安全窗口未知。仅判断材料能否支持下一轮论证，列出反例、各项解除条件及只补齐人群资料时的结论。不设计实验。'
+].map(s=>s+' 这是虚构练习，仅使用所给材料，不调用外部检索。请先让我确认四席，独立审阅一轮后问我是否生成报告。');
+let activeCase=0;
+cases.forEach((b,i)=>b.onclick=()=>{
+  activeCase=i;
+  cases.forEach((c,j)=>{c.setAttribute('aria-pressed',String(i===j));$('#case-'+j).hidden=i!==j});
+  $('#case-text').hidden=true;$('#copy-case').textContent='复制示例问题';
+});
+$('#copy-case').onclick=async()=>{
+  const text=samplePrompts[activeCase];
+  try{await navigator.clipboard.writeText(text);$('#copy-case').textContent='已复制，可粘贴到圆桌'}
+  catch{const field=$('#case-text');field.hidden=false;field.value=text;field.select();$('#copy-case').textContent='请选中后复制'}
+};
 /* ---------- install ---------- */
 const PKG='@insightpaper/dsh-roundtable-sidebar',install=$('#install');
 function env(i){
   const e=$$('[data-env]')[i].dataset.env;
   $$('[data-env]').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
-  $('#cmd').textContent=e==='gui'?PKG:`dsh plugin --profile ${e} add ${PKG}`;
+  $('#cmd').textContent=e==='gui'?PKG:`dsh plugin --profile ${e} add ./roundtable-dsh-0.11.3.tgz`;
   $('#cmdbox').classList.toggle('pkg',e==='gui');
-  $('#i-desc').textContent=e==='gui'?'打开 DSH 桌面端的「插件管理」，在安装入口粘贴下方包名，确认安装。':'已经装好 DeepSeek Harness（DSH）？复制下面的命令，在终端运行。';
+  $('#i-desc').textContent=e==='gui'?'DSH 插件管理支持按包名查询。请确认版本，获取本页版本请使用上方下载。':'DSH 本地安装命令';
   $('#steps').textContent=e==='web'?'启用插件后，重新打开 DSH 网页端。新建会话，在模式菜单选择「圆桌讨论 @熊言熊语」，输入你的问题。':'在插件管理中确认已启用，然后重启 DSH 桌面端。新建会话，选择「圆桌讨论 @熊言熊语」模式，输入你的问题。';
   $('.copied').textContent='';$('#copy').innerHTML=`<i class="ic">${icon('Copy')}</i>`;
 }
