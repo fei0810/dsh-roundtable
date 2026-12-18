@@ -217,14 +217,14 @@ dialog::backdrop{background:rgba(246,247,249,.72);backdrop-filter:blur(6px)}
 .install h2{font-family:var(--serif);font-weight:600;color:var(--ink);font-size:26px;margin:4px 0 8px}
 .install .x,.viewer .x{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
 .install .x:hover,.viewer .x:hover{background:var(--soft2);color:var(--ink)}
-.install>p{font-size:14px}
+.install h2{margin-right:24px}
 .tabs{display:inline-flex;background:var(--soft2);border-radius:10px;padding:3px;margin:22px 0 14px}
 .tabs button{padding:6px 14px;border-radius:8px;font-size:13px;color:var(--muted)}
 .tabs button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .cmd{display:flex;align-items:center;gap:10px;background:var(--ink);color:#e9ebef;border-radius:12px;padding:6px 6px 6px 16px;font-family:var(--mono);font-size:13px}
 .cmd code{flex:1;white-space:normal;word-break:break-all;line-height:1.6;padding:8px 0}
 .cmd code::before{content:"$ ";color:#7d8390}
-.cmd.pkg code::before{content:""}
+
 .cmd button{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:#c9ccd3}
 .cmd button:hover{background:#2b2f37;color:#fff}
 .copied{height:20px;font-size:12px;color:var(--muted);margin-top:6px}
@@ -284,14 +284,41 @@ dialog::backdrop{background:rgba(246,247,249,.72);backdrop-filter:blur(6px)}
 .casefoot{border-top:1px solid var(--line);margin-top:24px;padding-top:18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:14px;color:#515762}
 .casefoot button{padding:4px 0;font-weight:550;font-size:15px}
 #case-text{box-sizing:border-box;width:100%;min-height:130px;font:inherit;padding:10px}
-.pack-links{display:grid;gap:8px;margin:15px 0 13px}
-.pack-links a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line2);font-weight:550;border-radius:8px;color:var(--ink);font-size:14px}
-.pack-links a span{color:#304ec6;font-size:13px;white-space:nowrap}
-.pack-links a:hover{border-color:var(--s0)}
 .install{max-height:88dvh;overflow-y:auto}
-.install .how{font-size:14px;color:var(--text);line-height:1.7}
-.install .tabs{margin-top:12px}
-.install p.steps{margin-block:8px}
+.install .eyebrow{color:#565e6c}
+.hosts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0 22px}
+.hosts button{padding:13px 6px;border-radius:12px;border:1px solid var(--line2);color:var(--ink);font-size:15px;font-weight:600;line-height:1.4}
+.hosts small{display:block;margin-top:4px;font-size:13px;font-weight:400;color:#565e6c}
+.hosts button:hover{border-color:var(--s0)}
+.hosts button[aria-pressed=true]{border-color:var(--s0);box-shadow:inset 0 0 0 1px var(--s0);background:#f3f6ff;color:#2748c3}
+.hosts button[aria-pressed=true] small{color:inherit}
+.env-line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.env-line .tabs{margin:0}
+.env-line button{min-height:36px;color:#525b67}
+.env-line .link{font-size:13px}
+.install .cmd code{min-width:0;overflow-wrap:anywhere;word-break:normal}
+.install .cmd button{flex:none;width:40px;height:40px}
+.install .copied{color:#405175}
+.install .steps{margin:12px 0 18px;line-height:1.7}
+.install #i-desc{margin-bottom:10px}
+.install #steps{margin-top:0}
+#bohrium-install .btn{width:100%;justify-content:center}
+#bohrium-install ol{padding-left:1.5em;margin:18px 0}
+#bohrium-install li+li{margin-top:9px}
+@media(max-width:440px){
+  .hosts{gap:7px;margin:16px 0 18px}
+  .hosts button{font-size:14px}
+  .hosts small{font-size:12px}
+  .env-line button{padding-inline:10px}
+  .install .cmd{padding-left:12px;gap:4px}
+  .install .cmd code{font-size:12px}
+}
+@media(max-width:375px){
+  .install{padding-inline:16px}
+  .hosts button{font-size:13px;padding-inline:2px}
+  .env-line{gap:6px}
+  .env-line button{padding-inline:8px}
+}
 @media(max-width:760px){
 .science{padding:48px 0 60px}.science h2{margin-bottom:26px;font-size:29px}
 .science-grid{grid-template-columns:1fr;gap:12px}.switcher{display:flex;justify-content:space-between;gap:6px}
@@ -476,22 +503,33 @@ dialog::backdrop{background:rgba(246,247,249,.72);backdrop-filter:blur(6px)}
 
 <dialog class="install" id="install" aria-labelledby="i-title">
   <button class="x" data-close aria-label="关闭"><i class="ic" data-i="X"></i></button>
-  <div class="eyebrow">安装</div>
-  <h2 id="i-title">选择你的桌面版</h2>
-  <div class="pack-links">
-    <a download href="packages/roundtable-bohrium-0.11.3.tgz">玻尔科学空间<span>下载 0.11.3</span></a>
-    <a download href="packages/roundtable-dsh-0.11.3.tgz">DeepSeek Harness<span>下载 0.11.3</span></a>
+  <div class="eyebrow">圆桌讨论 · 0.11.3</div>
+  <h2 id="i-title">安装插件</h2>
+  <div class="hosts" role="group" aria-label="选择你使用的应用">
+    <button data-host="dsh" aria-pressed="true" aria-controls="dsh-install" autofocus>DeepSeek Harness<small>通过 npm 安装</small></button>
+    <button data-host="bohrium" aria-pressed="false" aria-controls="bohrium-install">玻尔科学空间<small>从 GitHub 下载</small></button>
   </div>
-  <p class="how">玻尔请在插件管理中导入对应的 .tgz，启用并重启引擎。DSH 可在下载目录执行下方命令。请勿混装。</p>
-  <p id="i-desc"></p>
-  <div class="tabs" role="group" aria-label="安装方式">
-    <button data-env="desktop" aria-pressed="true">桌面端</button>
-    <button data-env="web" aria-pressed="false">网页端</button>
-    <button data-env="gui" aria-pressed="false">插件管理</button>
-  </div>
-  <div class="cmd" id="cmdbox"><code id="cmd" tabindex="0"></code><button id="copy" aria-label="复制" autofocus><i class="ic" data-i="Copy"></i></button></div>
-  <div class="copied" role="status"></div>
-  <p class="steps" id="steps"></p>
+  <section id="dsh-install" aria-label="DSH 安装说明">
+    <div class="env-line">
+      <div class="tabs" role="group" aria-label="DSH 客户端">
+        <button data-env="desktop" aria-pressed="true">桌面端</button>
+        <button data-env="web" aria-pressed="false">网页端</button>
+      </div>
+      <a class="link" href="https://www.npmjs.com/package/@insightpaper/dsh-roundtable-sidebar" target="_blank" rel="noopener">查看 npm 包<i class="ic" data-i="ArrowUpRight"></i></a>
+    </div>
+    <p class="steps" id="i-desc"></p>
+    <div class="cmd"><code id="cmd" tabindex="0"></code><button id="copy" aria-label="复制安装命令" title="复制安装命令"><i class="ic" data-i="Copy"></i></button></div>
+    <div class="copied" role="status"></div>
+    <p class="steps" id="steps"></p>
+  </section>
+  <section id="bohrium-install" aria-label="玻尔科学空间安装说明" hidden>
+    <a class="btn dark" href="https://github.com/fei0810/dsh-roundtable/releases/download/v0.11.3/roundtable-bohrium-0.11.3.tgz"><i class="ic" data-i="GithubLogo"></i>从 GitHub 下载玻尔版</a>
+    <ol class="steps">
+      <li>打开「智能体广场」的「插件」页，点击「添加插件」，选择「安装本地插件」。</li>
+      <li>直接导入下载的 <code>.tgz</code> 文件并启用。升级时点「覆盖安装」。如需重启 Brain，请等任务结束后再操作。</li>
+      <li>在「智能体广场」选择「圆桌讨论 @熊言熊语」。</li>
+    </ol>
+  </section>
   <a class="link" href="https://github.com/fei0810/dsh-roundtable#readme" target="_blank" rel="noopener">阅读使用文档<i class="ic" data-i="ArrowUpRight"></i></a>
 </dialog>
 <dialog class="viewer" id="viewer" aria-labelledby="v-title">
@@ -646,18 +684,25 @@ $('#copy-case').onclick=async()=>{
   catch{const field=$('#case-text');field.hidden=false;field.value=text;field.select();$('#copy-case').textContent='请选中后复制'}
 };
 /* ---------- install ---------- */
-const PKG='@insightpaper/dsh-roundtable-sidebar',install=$('#install');
-function env(i){
-  const e=$$('[data-env]')[i].dataset.env;
-  $$('[data-env]').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
-  $('#cmd').textContent=e==='gui'?PKG:`dsh plugin --profile ${e} add ./roundtable-dsh-0.11.3.tgz`;
-  $('#cmdbox').classList.toggle('pkg',e==='gui');
-  $('#i-desc').textContent=e==='gui'?'DSH 插件管理支持按包名查询。请确认版本，获取本页版本请使用上方下载。':'DSH 本地安装命令';
-  $('#steps').textContent=e==='web'?'启用插件后，重新打开 DSH 网页端。新建会话，在模式菜单选择「圆桌讨论 @熊言熊语」，输入你的问题。':'在插件管理中确认已启用，然后重启 DSH 桌面端。新建会话，选择「圆桌讨论 @熊言熊语」模式，输入你的问题。';
+const PKG='@insightpaper/dsh-roundtable-sidebar@0.11.3',install=$('#install');
+function env(profile){
+  const desktop=profile==='desktop';
+  $$('[data-env]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.env===profile));
+  $('#cmd').textContent=`dsh plugin --profile ${profile} add ${PKG}`;
+  $('#i-desc').textContent=desktop?'首次使用请先打开一次 DSH。完全退出桌面应用后，在终端运行以下命令。':'在运行 DSH 网页服务的机器上，打开终端运行以下命令。';
+  $('#steps').textContent=(desktop?'重新打开 DSH':'重启 DSH 网页服务')+'，确认插件已启用。新建会话，在模式菜单选择「圆桌讨论 @熊言熊语」。';
   $('.copied').textContent='';$('#copy').innerHTML=`<i class="ic">${icon('Copy')}</i>`;
 }
-$$('[data-env]').forEach((b,i)=>b.onclick=()=>env(i));
-$$('[data-install]').forEach(b=>b.onclick=()=>{env(0);film.pause();install.showModal()});
+function selectHost(host){
+  $$('[data-host]').forEach(b=>{
+    const active=b.dataset.host===host;
+    b.setAttribute('aria-pressed',active);
+    document.getElementById(b.getAttribute('aria-controls')).hidden=!active;
+  });
+}
+$$('[data-host]').forEach(b=>b.onclick=()=>selectHost(b.dataset.host));
+$$('[data-env]').forEach(b=>b.onclick=()=>env(b.dataset.env));
+$$('[data-install]').forEach(b=>b.onclick=()=>{selectHost('dsh');env('desktop');film.pause();install.showModal();install.scrollTop=0});
 $('#copy').onclick=async()=>{const s=$('#cmd').textContent;let ok=false;
   try{await navigator.clipboard.writeText(s);ok=true}catch{const r=document.createRange();r.selectNodeContents($('#cmd'));getSelection().removeAllRanges();getSelection().addRange(r)}
   $('.copied').textContent=ok?'已复制':'已选中，请手动复制';if(ok)$('#copy').innerHTML=`<i class="ic">${icon('Check')}</i>`};
