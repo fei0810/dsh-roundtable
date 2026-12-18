@@ -81,7 +81,7 @@ export function apply(ctx) {
     })
 
     ctx.inject(['connection', 'webServer'], (child) => {
-      child.connection.rpc.handle('/insightpaper-roundtable-sidebar', async (method, payload, signal, peer) => {
+      const watch = async (method, payload, signal, peer) => {
         if (peer?.principal?.kind !== 'owner') {
           return { ok: false, error: { code: 'roundtable-sidebar/forbidden', message: 'Owner access required', details: {} } }
         }
@@ -102,7 +102,31 @@ export function apply(ctx) {
           : 0
         const value = await watchRoundProgress({ callId, sessionId }, rev, signal)
         return { ok: true, value }
-      })
+      }
+      if (typeof child.connection.rpc?.handle === 'function') {
+        child.connection.rpc.handle('/insightpaper-roundtable-sidebar', watch)
+      } else if (typeof child.webServer?.register === 'function' && typeof child.connection.admit === 'function') {
+        // SciX exposes authenticated plugin HTTP routes instead of a host-side RPC handler.
+        child.webServer.register({
+          kind: 'exact',
+          path: '/insightpaper-roundtable-sidebar/api/watch',
+          async handler(req, res) {
+            if (req.method !== 'GET') return res.writeHead(405).end()
+            const { peer } = child.connection.admit(req)
+            if (peer?.principal?.kind !== 'owner') return res.writeHead(403).end()
+            const params = new URL(req.url, 'http://localhost').searchParams
+            const sessionId = params.get('sessionId')
+            if (!sessionId) return res.writeHead(400).end()
+            const result = await watch('watch', {
+              sessionId, callId: params.get('callId'), revision: Number(params.get('revision')),
+            }, peer.signal, peer)
+            if (!res.destroyed) {
+              res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' })
+              res.end(JSON.stringify(result))
+            }
+          },
+        })
+      }
     })
   }
 }

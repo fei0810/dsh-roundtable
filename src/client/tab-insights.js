@@ -170,7 +170,7 @@
 
     function edgeStrokeColor(kind) {
       if (kind === 'clashes') return 'var(--dsw-alias-state-warn-primary)';
-      if (kind === 'shifts') return 'var(--dsw-alias-state-done-primary)';
+      if (kind === 'shifts') return 'var(--dsw-alias-state-done-primary,var(--dsw-alias-state-success-primary))';
       if (kind === 'supports') return 'var(--dsw-alias-state-success-primary)';
       return 'color-mix(in srgb, var(--dsw-alias-label-secondary) 72%, transparent)';
     }

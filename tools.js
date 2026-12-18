@@ -7,11 +7,29 @@
  *   search-verified fact-checks, dialectical knowledge graphs, and stance trajectories.
  * - `roundtable_sidebar_report`: saves and confirms type-matched closing reports (`explore` vs `execute`).
  */
+import { reportContribution, reportContributorNotes } from './contributions.js'
 import { loadSkill } from './skill/load.js'
 import { clearReportProgress, clearRoundProgress, publishReportProgress, publishRoundProgress } from './live.js'
+import { evidencePackAnchorTokens, formatEvidencePackForSpeaker, normalizeEvidencePack } from './evidence-pack.js'
 import { addressesUserInput, extractSourceTokens, isLocatableFactSource, speakerNameTokens } from './metrics.js'
 import {
+  SCIENTIFIC_TEMPLATE_IDS,
+  formatEvidenceQualification,
+  evidenceLabel,
+  buildTemplateWorksheetMarkdown,
+  getScientificTemplate,
+  listScientificTemplates,
+  scenarioBrief,
+  targetGate,
+  templateFromPanel,
+  normalizeTemplateId,
+  resolveEffectiveTemplateId,
+  resolveSuppressCoAuthors,
+  resolveTemplateSpeakers,
+} from './templates.js'
+import {
   getLifecycleGates,
+  isRetrievalTool,
   getLocalFileReadsInCurrentRound,
   getObservedLocalFileSources,
   getObservedSearchSourcesInRound,
@@ -24,6 +42,7 @@ import {
 } from './round-lifecycle.js'
 import {
   BOARD_META_KIND,
+  CRUX_CATEGORIES,
   CRUX_STATUSES,
   DUPLICATE_SIMILARITY,
   EFFECT_KINDS,
@@ -58,12 +77,17 @@ const ROUND_TOOL_NAME = 'roundtable_sidebar_round'
 const BOARD_TOOL_NAME = 'roundtable_sidebar_board'
 const REPORT_TOOL_NAME = 'roundtable_sidebar_report'
 const WRITER_PROVIDER_NAME = 'roundtable-sidebar-writer'
-const DEFAULT_WRITER_TIMEOUT_MS = 75_000
+const DEFAULT_WRITER_TIMEOUT_MS = 300_000
+
+export function resolveWriterTimeout(_ctx, config) {
+  return config?.writerTimeoutMs ?? DEFAULT_WRITER_TIMEOUT_MS
+}
 const MAX_SPEAKERS = 5
 const FULL_ROUNDS = 3
 const DEFAULT_GUEST_TIMEOUT_MS = 180_000
 const MODES = {
   free: 'Open discussion. Respond directly to the question on the table and to what other participants have said.',
+  'blind-audit': 'Independent blind audit. Inspect the topic, question, and attached evidence anchors strictly on your own without relying on other panelists\' framing. Report concrete defects, contradictions, hidden trends, or missing baselines with exact anchor IDs; if you find no substantive objection backed by evidence, state that plainly instead of fabricating disagreement.',
   steelman: 'Counterpart restatement. First state the strongest case for your main opponent\'s view in a form they would endorse. Then, in a new paragraph, state clearly why you still disagree and what specific point remains unresolved.',
   assumptions: 'Unstated premise check. Point out one default premise that the positions at this table take for granted, and explain what changes if that premise does not hold.',
   stress: 'Extreme-case check. Test your position against the concrete scenario or boundary condition in the question, and state plainly where it holds and where it breaks down.',
@@ -72,6 +96,8 @@ const MODES = {
 
 const SHIFT_KINDS = ['new', 'unchanged', 'refined', 'shifted', 'conceded']
 const FACT_STATUSES = ['verified', 'disputed', 'unverified']
+const EVIDENCE_TIERS = ['guideline-label', 'rct-systematic-review', 'cohort-rwe', 'preclinical-case', 'preprint']
+const POPULATION_MATCHES = ['exact', 'subgroup-extrapolation', 'species-extrapolation', 'unverified']
 const NODE_KINDS = ['question', 'position', 'tension', 'synthesis', 'assumption']
 const NODE_STATUSES = ['steady', 'new', 'shifted']
 const EDGE_KINDS = ['clashes', 'supports', 'derives', 'shifts']
@@ -99,14 +125,16 @@ export function detectHostCapabilities(ctx, exec) {
   const override = exec?.agent?.capabilities ?? safeCtxGet(ctx, 'capabilities')
   const toolsSvc = safeCtxGet(exec?.agent?.ctx, 'tools') ?? ctx?.tools
   const canInspect = typeof toolsSvc?.get === 'function' || typeof toolsSvc?.getAll === 'function'
+  // An unscoped DSH root can be empty or have different permissions from this agent.
+  const scope = exec?.agent
   const allTools = canInspect && typeof toolsSvc?.getAll === 'function'
-    ? (() => { try { return toolsSvc.getAll() } catch { return [] } })()
+    ? (() => { try { return toolsSvc.getAll(scope) } catch { return [] } })()
     : null
   const hasTool = (name) => {
     if (!canInspect) return undefined
     if (typeof toolsSvc.get === 'function') {
       try {
-        if (toolsSvc.get(name) !== undefined) return true
+        if (toolsSvc.get(name, scope) !== undefined) return true
       } catch {}
     }
     if (Array.isArray(allTools)) {
@@ -241,8 +269,12 @@ function normalizeConfig(config) {
     }
     guestTimeoutMs = source.guestTimeoutMs
   }
+  const writerTimeoutMs = source.writerTimeoutMs === undefined ? DEFAULT_WRITER_TIMEOUT_MS : source.writerTimeoutMs
+  if (!Number.isInteger(writerTimeoutMs) || writerTimeoutMs < 50 || writerTimeoutMs > 3_600_000) {
+    throw new Error('roundtable-sidebar: writerTimeoutMs must be an integer between 50 and 3600000')
+  }
   const autoApproveOpening = source.autoApproveOpening === true
-  return { provider, guestPreset, guestModels, guestTimeoutMs, autoApproveOpening }
+  return { provider, guestPreset, guestModels, guestTimeoutMs, writerTimeoutMs, autoApproveOpening }
 }
 
 function isRecord(value) {
@@ -268,7 +300,7 @@ function failureMessage(error) {
 
 export function resolveModelPool(ctx, config) {
   if (config.guestModels.length > 0) return config.guestModels
-  const selection = typeof ctx?.get === 'function' ? ctx.get('subagentModelSelection') : ctx?.subagentModelSelection
+  const selection = safeCtxGet(ctx, 'subagentModelSelection')
   if (selection !== undefined && selection !== null) {
     try {
       const allowed = selection.allowedRoutes?.()
@@ -291,7 +323,36 @@ export function resolveModelPool(ctx, config) {
   return []
 }
 
-export function assignRoutes(speakers, history, pool) {
+// Brain exposes a per-account catalog. Do not enumerate external providers or
+// rotate guests onto paid routes merely because a model is visible.
+export async function guestModelOptions(ctx, config) {
+  if (!safeCtxGet(ctx, 'brainRuntime')) {
+    const pool = resolveModelPool(ctx, config)
+    return { pool, source: config.guestModels.length ? 'preset_config' : pool.length ? 'subagent_settings' : 'moderator_inherited' }
+  }
+  const inherited = { pool: [], source: 'moderator_inherited' }
+  try {
+    const catalog = await safeCtxGet(ctx, 'brainModelCatalog')?.()
+    const llm = safeCtxGet(ctx, 'llm')
+    const allowed = catalog?.get('scix')
+    if (!allowed || !llm?.listProviders().some(p => p.id === 'scix')) return inherited
+    const pool = (await llm.listModels('scix'))
+      .filter(m => typeof m.id === 'string' && m.id && allowed.has(m.id))
+      .map(m => ({ provider: 'scix', model: m.id }))
+    if (config.guestModels.length) {
+      const selected = config.guestModels.filter(r => pool.some(p => sameRoute(r, p)))
+      if (selected.length !== config.guestModels.length) throw new RangeError('Guest preset contains an unavailable model')
+      return { pool: selected, source: 'preset_config' }
+    }
+    return pool.length ? { pool, source: 'scix_catalog' } : inherited
+  } catch (error) {
+    if (error instanceof RangeError && config.guestModels.length) throw error
+    ctx.logger?.warn?.('roundtable-sidebar: SciX guest catalog unavailable, using session model')
+    return inherited
+  }
+}
+
+export function assignRoutes(speakers, history, pool, inheritByDefault = false) {
   const seats = new Map()
   const assigned = new Map()
   for (const round of history) {
@@ -315,7 +376,8 @@ export function assignRoutes(speakers, history, pool) {
     }
     const earlier = assigned.get(speaker.id)
     if (earlier !== undefined && pool.some(route => sameRoute(route, earlier))) return earlier
-    return pool.length === 0 ? undefined : pool[seats.get(speaker.id) % pool.length]
+    if (inheritByDefault && earlier) throw new Error('Previously selected guest model is unavailable. Ask the user to choose a replacement.')
+    return inheritByDefault || pool.length === 0 ? undefined : pool[seats.get(speaker.id) % pool.length]
   })
 }
 
@@ -687,25 +749,46 @@ export function enforceBodyLengthBudget(body, budget, args) {
 
 export function guestPrompt({ args, speaker, round, history = [], spoken = [] }) {
   const others = args.speakers.filter(s => s.id !== speaker.id)
+  const isBlindAudit = args.mode === 'blind-audit'
   const isVeryFirst = history.length === 0 && spoken.length === 0
-  const engagementRules = isVeryFirst
+  const tpl = getScientificTemplate(args.templateId)
+  const tplIsEn = /english|\ben\b/iu.test(String(args.language || ''))
+  const tplGuidance = tpl ? (tplIsEn ? tpl.en.auditGuidance : tpl.zh.auditGuidance) : ''
+  const engagementRules = isBlindAudit
     ? [
-        '- You open the entire discussion: skip background overview and polite throat-clearing. Put forward your sharpest, most falsifiable core thesis and underlying mechanism so later participants have a clear claim to clash with.',
-        '- If ## User contribution (verbatim) or moderator notes carry a contribution from the user (【你】/【You】) or source facts, engage them directly as concrete stakes rather than staying abstract.',
-        '- Never invent quotations, studies, or statistics for a real person. Do not speak for other participants or the moderator.',
+        '- BLIND INDEPENDENT AUDIT: You are auditing this independently without seeing other panelists\' Round ' + round + ' remarks. Do not guess or mirror what other seats might say.',
+        '- Ground every concrete defect, contradiction, hidden trend, or missing baseline in exact anchor IDs from ## Attached evidence pack (e.g. [DOC-S2.1], [REV2-Q3], [EXP-T1]) or documented sources. Distinguish confirmed facts, inferences, and missing information.',
+        '- Do NOT fabricate disagreement: if your independent check finds no substantive evidence-backed objection within your remit, state that plainly and explain what single piece of missing data would change your view.',
+        '- Never invent quotations, studies, or statistics. Do not speak for other participants or the moderator.',
       ]
-    : [
-        '- Engage directly with the others, never deliver a parallel monologue. Address them by name, quote their actual words rather than watering them down into generic summaries, and zoom in on the single most surprising or contestable claim instead of replying to everything.',
-        '- Use at least one concrete engagement move:',
-        '  1) Direct quote + expose premise: quote a specific claim and uncover the unexamined assumption beneath it.',
-        '  2) Agreement that advances: agree on a point for completely different underlying reasons, leading to a divergent next step.',
-        '  3) Precise mechanism split: agree on the phenomenon, pinpoint where your causal mechanisms diverge (A→B vs C→B), and name what evidence separates them.',
-        '  4) Build and extend: take another participant\'s insight through the door they left closed and expose its unexamined implications.',
-        '  5) Challenge with consequence: push an opponent\'s principle to its logical endpoint and ask whether they accept that extreme implication.',
-        '- Make the exact point of collision explicit: where you part ways and why you cannot both be right.',
-        '- If ## User contribution (verbatim) or moderator notes carry a contribution from the user (【你】/【You】), address it explicitly (referencing 【你】/【You】) and respond directly to its concrete claims or constraints.',
-        '- Strictly avoid anti-patterns: no empty politeness ("X makes an interesting/insightful point, but..."), no sidestepping ("While others made good points, I want to focus on..."), no continuing an earlier monologue while ignoring what just happened, and never invent quotations, studies, or statistics for a real person. No summary of the discussion and no speaking for others.',
+    : (isVeryFirst
+      ? [
+          '- You open the entire discussion: skip background overview and polite throat-clearing. Put forward your sharpest, most falsifiable core thesis and underlying mechanism so later participants have a clear claim to clash with.',
+          '- If ## User contribution (verbatim) or moderator notes carry a contribution from the user (【你】/【You】) or source facts, engage them directly as concrete stakes rather than staying abstract.',
+          '- Never invent quotations, studies, or statistics for a real person. Do not speak for other participants or the moderator.',
+        ]
+      : [
+          '- Engage directly with the others, never deliver a parallel monologue. Address them by name, quote their actual words rather than watering them down into generic summaries, and zoom in on the single most surprising or contestable claim instead of replying to everything.',
+          '- Use at least one concrete engagement move:',
+          '  1) Direct quote + expose premise: quote a specific claim and uncover the unexamined assumption beneath it.',
+          '  2) Agreement that advances: agree on a point for completely different underlying reasons, leading to a divergent next step.',
+          '  3) Precise mechanism split: agree on the phenomenon, pinpoint where your causal mechanisms diverge (A→B vs C→B), and name what evidence separates them.',
+          '  4) Build and extend: take another participant\'s insight through the door they left closed and expose its unexamined implications.',
+          '  5) Challenge with consequence: push an opponent\'s principle to its logical endpoint and ask whether they accept that extreme implication.',
+          '- Make the exact point of collision explicit: where you part ways and why you cannot both be right.',
+          '- If ## User contribution (verbatim) or moderator notes carry a contribution from the user (【你】/【You】), address it explicitly (referencing 【你】/【You】) and respond directly to its concrete claims or constraints.',
+          '- Strictly avoid anti-patterns: no empty politeness ("X makes an interesting/insightful point, but..."), no sidestepping ("While others made good points, I want to focus on..."), no continuing an earlier monologue while ignoring what just happened, and never invent quotations, studies, or statistics for a real person. No summary of the discussion and no speaking for others.',
+        ])
+
+  const evidenceBlockText = formatEvidencePackForSpeaker(args.evidencePack, speaker.id)
+  const evidenceBlock = evidenceBlockText !== ''
+    ? [
+        '',
+        '## Attached evidence pack',
+        'Cite the bracketed anchor IDs verbatim (e.g. [DOC-S2.1]) whenever referencing facts, tables, or excerpts below:',
+        evidenceBlockText,
       ]
+    : []
 
   const dossierBlock = typeof speaker.dossier === 'string' && speaker.dossier.trim() !== ''
     ? [
@@ -748,26 +831,37 @@ export function guestPrompt({ args, speaker, round, history = [], spoken = [] })
         'Output nothing else — no name header, no preamble.',
       ]
 
+  const positionPrompt = tpl
+    ? `## Your audit role\n${speaker.name} — ${speaker.stance}\nAudit strictly from this functional remit and grounding checklist. Concede or update your view explicitly when concrete evidence or another seat's audit warrants it.`
+    : `## Your position\n${speaker.name} — ${speaker.stance}\nArgue from what ${speaker.name} actually held and wrote. You may concede or shift when another participant makes a point ${speaker.name} would genuinely accept; say so explicitly when you do.`
+  const othersList = others.length === 0
+    ? '(none this round)'
+    : (isBlindAudit && tpl
+      ? others.map(s => `- ${s.name}`).join('\n')
+      : others.map(s => `- ${s.name} — ${s.stance}`).join('\n'))
+
   return [
     `You are voicing ${speaker.name} at a moderated roundtable discussion.`,
     `Write in: ${args.language}`,
     '',
     `## Topic\n${args.topic}`,
+    ...tplGuidance ? ['', `## Template audit guidelines\n${tplGuidance}`] : [],
     '',
-    `## Your position\n${speaker.name} — ${speaker.stance}\nArgue from what ${speaker.name} actually held and wrote. You may concede or shift when another participant makes a point ${speaker.name} would genuinely accept; say so explicitly when you do.`,
+    positionPrompt,
     ...dossierBlock,
     '',
-    `## Other participants\n${others.length === 0 ? '(none this round)' : others.map(s => `- ${s.name} — ${s.stance}`).join('\n')}`,
+    `## Other participants\n${othersList}`,
     '',
     `## Discussion so far\n${renderHistory(history)}`,
     ...sessionRules.length === 0 ? [] : ['', '## Round direction & session rules', ...sessionRules],
     ...args.context?.userInput ? ['', '## User contribution (verbatim)', args.context.userInput] : [],
     ...args.notes === undefined || args.notes.trim() === '' ? [] : ['', `## Moderator notes\n${args.notes.trim()}`],
+    ...evidenceBlock,
     '',
     `## Round ${round}\nModerator's question: ${args.question}`,
     `Mode: ${MODES[args.mode]}`,
     '',
-    `## Already said this round\n${spoken.length === 0 ? '(You speak first.)' : spoken.map(statementText).join('\n\n')}`,
+    `## Already said this round\n${isBlindAudit ? '(Hidden during blind audit — submit your independent assessment.)' : (spoken.length === 0 ? '(You speak first.)' : spoken.map(statementText).join('\n\n'))}`,
     '',
     '## How to respond',
     ...engagementRules,
@@ -779,10 +873,21 @@ export function guestPrompt({ args, speaker, round, history = [], spoken = [] })
 export function parseReply(text) {
   let body = text.trim()
   let action = ''
-  const tag = /^\s*(?:[*_]{0,2}【[^】\n]{1,40}】[*_]{0,2}\s*)?[*_]{0,2}【([^】\n]{1,16})】[*_]{0,2}\s*[:：]?\s*/u.exec(body)
-  if (tag !== null) {
-    action = tag[1].trim()
-    body = body.slice(tag[0].length)
+  // A speaker prefix is optional. A second bracketed word can also be the
+  // first word of a Markdown sentence, e.g. 【论证】 followed by **【你】的…**.
+  const header = /^([*_]{0,2})【([^】\n]{1,40})】\1[ \t]*[:：]?\s*/u
+  const first = header.exec(body)
+  if (first && !/^(?:你|You)$/iu.test(first[2].trim())) {
+    const rest = body.slice(first[0].length)
+    const second = header.exec(rest)
+    const isAction = token => /^(?:论证|质疑|补充|追问|让步|换位|回应|反驳|Argue|Challenge|Supplement|Probe|Concede|Restate|Respond|Rebut)$/iu.test(token.trim())
+    if (!isAction(first[2]) && second && isAction(second[2])) {
+      action = second[2].trim()
+      body = rest.slice(second[0].length)
+    } else if (first[2].length <= 16) {
+      action = first[2].trim()
+      body = rest
+    }
   }
   let tldr = ''
   const summary = /(?:^|\n)[ \t>*-]*[*_]*TL;?DR[*_]*\s*[:：][*_]*\s*([^\n]+?)\s*$/iu.exec(body)
@@ -886,15 +991,35 @@ function isTokenSubsequenceAlias(queryId, candidateId) {
   return true
 }
 
-function validateRoundArgs(rawInput) {
+function validateRoundArgs(rawInput, options = {}) {
   const raw = unwrapJsonObject(rawInput)
   if (!isRecord(raw)) throw new Error('invalid arguments: expected an object')
+  let templateId = ''
+  if (raw.templateId !== undefined && raw.templateId !== '') {
+    if (typeof raw.templateId !== 'string') {
+      throw new Error(`invalid arguments: "templateId" must be one of ${SCIENTIFIC_TEMPLATE_IDS.join(', ')}`)
+    }
+    const normTpl = normalizeTemplateId(raw.templateId)
+    if (!normTpl) {
+      throw new Error(`invalid arguments: unknown "templateId" "${raw.templateId}". Allowed: ${SCIENTIFIC_TEMPLATE_IDS.join(', ')}`)
+    }
+    templateId = normTpl
+  } else if (typeof options.priorTemplateId === 'string' && options.priorTemplateId !== '') {
+    templateId = normalizeTemplateId(options.priorTemplateId)
+  } else if (options.isFirstRound !== false) {
+    templateId = templateFromPanel(raw)
+  }
+  const tpl = getScientificTemplate(templateId)
+  const isFirstRound = options.isFirstRound !== false
   const rawMode = typeof raw.mode === 'string' ? raw.mode.trim().toLowerCase() : raw.mode
-  const mode = rawMode === undefined || rawMode === ''
-    ? 'free'
+  const modeExplicit = rawMode !== undefined && rawMode !== ''
+  const mode = !modeExplicit
+    ? (isFirstRound && tpl?.openingMode ? tpl.openingMode : 'free')
     : (rawMode === 'sowhat' || rawMode === 'so_what'
       ? 'so-what'
-      : (rawMode === 'assumption' ? 'assumptions' : rawMode))
+      : (rawMode === 'blind_audit' || rawMode === 'blindaudit'
+        ? 'blind-audit'
+        : (rawMode === 'assumption' ? 'assumptions' : rawMode)))
   if (typeof mode !== 'string' || !Object.hasOwn(MODES, mode)) {
     throw new Error(`invalid arguments: "mode" must be one of ${Object.keys(MODES).join(', ')}`)
   }
@@ -906,6 +1031,8 @@ function validateRoundArgs(rawInput) {
     }
     questionType = qt
   }
+  const language = boundedString(raw.language, 'language', 40)
+  const tplSeatById = new Map(resolveTemplateSpeakers(templateId, language).map(sp => [sp.id, sp]))
   const rawSpeakers = unwrapJsonArray(raw.speakers)
   if (!Array.isArray(rawSpeakers) || rawSpeakers.length === 0 || rawSpeakers.length > MAX_SPEAKERS) {
     throw new Error(`invalid arguments: "speakers" must list 1-${MAX_SPEAKERS} participants`)
@@ -920,19 +1047,28 @@ function validateRoundArgs(rawInput) {
     if (seen.has(id)) throw new Error(`invalid arguments: duplicate speaker id "${id}"`)
     seen.add(id)
     const hasProvider = speaker.provider !== undefined && speaker.provider !== ''
-    const hasModel = speaker.model !== undefined && speaker.model !== ''
+    const hasModel = speaker.model !== undefined && speaker.model !== '' &&
+      !(!hasProvider && options.inheritedModerator && speaker.model === options.inheritedModerator)
     if (hasProvider !== hasModel) throw new Error(`invalid arguments: "speakers.${index}" needs both provider and model, or neither`)
-    const name = boundedString(speaker.name, `speakers.${index}.name`, 80)
-    const intro = verbatim(speaker.introduction, `speakers.${index}.introduction`, 2000)
+    const tplSeat = tplSeatById.get(id)
+    const rawName = typeof speaker.name === 'string' && speaker.name.trim() !== '' ? speaker.name : (tplSeat?.name ?? speaker.name)
+    const name = boundedString(rawName, `speakers.${index}.name`, 80)
+    const rawIntro = typeof speaker.introduction === 'string' && speaker.introduction.trim() !== ''
+      ? speaker.introduction
+      : (tplSeat?.introduction ?? '')
+    const intro = verbatim(rawIntro, `speakers.${index}.introduction`, 2000)
     const stanceSource = typeof speaker.stance === 'string' && speaker.stance.trim() !== ''
       ? speaker.stance
-      : (intro || name)
+      : (tplSeat?.stance || intro || name)
+    const rawDossier = typeof speaker.dossier === 'string' && speaker.dossier.trim() !== ''
+      ? speaker.dossier
+      : (tplSeat?.dossier ?? '')
     return {
       id,
       name,
       stance: boundedString(stanceSource, `speakers.${index}.stance`, 600),
       introduction: intro.slice(0, 1000),
-      dossier: optionalString(speaker.dossier, `speakers.${index}.dossier`, 2400),
+      dossier: optionalString(rawDossier, `speakers.${index}.dossier`, 2400),
       ...hasProvider ? { route: {
         provider: requireString(speaker.provider, `speakers.${index}.provider`, 200),
         model: requireString(speaker.model, `speakers.${index}.model`, 200),
@@ -941,13 +1077,16 @@ function validateRoundArgs(rawInput) {
   })
   if (raw.notes !== undefined && typeof raw.notes !== 'string') throw new Error('invalid arguments: "notes" must be a string')
   const lengthGuidance = optionalString(raw.lengthGuidance, 'lengthGuidance', 200)
+  const evidencePack = normalizeEvidencePack(raw.evidencePack, seen)
   return {
     topic: boundedString(raw.topic, 'topic', 2000),
     question: boundedString(raw.question, 'question', 2000),
-    language: boundedString(raw.language, 'language', 40),
+    language,
     mode,
+    ...templateId === '' ? {} : { templateId },
     ...questionType === undefined ? {} : { questionType },
     ...lengthGuidance === '' ? {} : { lengthGuidance },
+    ...evidencePack.length === 0 ? {} : { evidencePack },
     speakers,
     context: {
       userInput: verbatim(raw.userInput, 'userInput', 24000),
@@ -1315,12 +1454,44 @@ export function validateBoardArgs(rawInput, priorBoards = [], options = {}) {
       }
       const rawFactId = optionalString(entry.id, `factChecks.${index}.id`, 64)
       const id = rawFactId === '' ? '' : (normalizeCheckId(rawFactId) || rawFactId)
+      const rawTier = typeof entry.evidenceTier === 'string' ? entry.evidenceTier.trim().toLowerCase() : ''
+      let evidenceTier
+      if (rawTier !== '') {
+        if (EVIDENCE_TIERS.includes(rawTier)) evidenceTier = rawTier
+        else if (healLive) warnings.push(`factChecks.${index}.evidenceTier ("${rawTier}") omitted because it is not a recognized tier.`)
+        else throw new Error(`invalid arguments: "factChecks.${index}.evidenceTier" must be one of ${EVIDENCE_TIERS.join(', ')}`)
+      }
+      const rawPop = typeof entry.populationMatch === 'string' ? entry.populationMatch.trim().toLowerCase() : ''
+      let populationMatch
+      if (rawPop !== '') {
+        if (POPULATION_MATCHES.includes(rawPop)) populationMatch = rawPop
+        else if (healLive) warnings.push(`factChecks.${index}.populationMatch ("${rawPop}") omitted because it is not a recognized match level.`)
+        else throw new Error(`invalid arguments: "factChecks.${index}.populationMatch" must be one of ${POPULATION_MATCHES.join(', ')}`)
+      }
+      if (/^anchor:(?:REV|PLAN|LOG)-/iu.test(source) && !entry.decisionDomain) {
+        evidenceTier = undefined
+        populationMatch = undefined
+      }
+      if (status === 'verified') {
+        const caveatTags = []
+        if (populationMatch === 'species-extrapolation') caveatTags.push('跨物种外推/species-extrapolation')
+        else if (populationMatch === 'subgroup-extrapolation') caveatTags.push('跨亚组外推/subgroup-extrapolation')
+        if (evidenceTier === 'preclinical-case') caveatTags.push('临床前或个案证据/preclinical-case')
+        if (caveatTags.length > 0 && !/(?:外推|extrapolation|临床前|preclinical|个案)/iu.test(note)) {
+          const suffix = `[${caveatTags.join(' · ')}]`
+          note = note ? `${note} ${suffix}`.slice(0, 600) : suffix
+        }
+      }
       const normalizedFact = {
         ...id === '' ? {} : { id },
         claim: strField(entry.claim, `factChecks.${index}.claim`, 500),
         status,
         note,
         source,
+        ...evidenceTier ? { evidenceTier } : {},
+        ...populationMatch ? { populationMatch } : {},
+        ...(['direction','population','safety'].includes(entry.decisionDomain) ? {decisionDomain:entry.decisionDomain} : {}),
+        ...(typeof entry.decisionCritical === 'boolean' ? { decisionCritical: entry.decisionCritical } : {}),
       }
       factChecks.push(normalizedFact)
       if (id !== '') {
@@ -1814,11 +1985,14 @@ function healAndValidateCruxPatch(rawArgs, board, state, matchedRound) {
         )
       }
 
+      const rawCategory = typeof obj.category === 'string' ? obj.category.trim().toLowerCase() : ''
+      const category = CRUX_CATEGORIES.includes(rawCategory) ? rawCategory : undefined
       const raisedByRaw = obj.raisedBy !== undefined ? resolveSpeaker(obj.raisedBy) : undefined
       const patch = {
         id,
         ...question !== undefined && (!prev || question !== prev.question) ? { question } : {},
         status,
+        ...category ? { category } : {},
         ...raisedByRaw ? { raisedBy: raisedByRaw } : (!prev ? { raisedBy: 'moderator' } : {}),
         ...distinctFrom.length > 0 && !prev ? { distinctFrom } : {},
         ...axis ? { axis } : {},
@@ -1932,7 +2106,7 @@ const modelsOutputSchema = {
   additionalProperties: false,
   required: ['source', 'moderatorModel', 'pool'],
   properties: {
-    source: { type: 'string', enum: ['preset_config', 'subagent_settings', 'moderator_inherited'] },
+    source: { type: 'string', enum: ['preset_config', 'subagent_settings', 'moderator_inherited', 'scix_catalog'] },
     moderatorModel: STRING,
     pool: {
       type: 'array',
@@ -2001,12 +2175,41 @@ const modelsOutputSchema = {
         persistsOnResultCommit: { type: 'boolean' },
       },
     },
+    templates: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['id', 'name', 'shortName', 'summary', 'defaultQuestionType', 'openingMode', 'suppressCoAuthors', 'lockSuppressCoAuthors', 'recommendedSources', 'worksheetTitle', 'speakers'],
+        properties: {
+          id: STRING,
+          name: STRING,
+          shortName: STRING,
+          summary: STRING,
+          defaultQuestionType: { type: 'string', enum: QUESTION_TYPES },
+          openingMode: STRING,
+          suppressCoAuthors: { type: 'boolean' },
+          lockSuppressCoAuthors: { type: 'boolean' },
+          recommendedSources: { type: 'array', items: STRING },
+          worksheetTitle: STRING,
+          speakers: {
+            type: 'array',
+            items: {
+              type: 'object',
+              additionalProperties: false,
+              required: ['id', 'name', 'introduction', 'stance', 'dossier'],
+              properties: { id: STRING, name: STRING, introduction: STRING, stance: STRING, dossier: STRING },
+            },
+          },
+        },
+      },
+    },
   },
 }
 
 const roundToolSchema = {
   name: ROUND_TOOL_NAME,
-  description: 'Run one roundtable round for the Right Sidebar workbench after confirming the roster or next direction. Each guest speaks in their own subagent; put verbatim user contributions in userInput (never in notes). Next: run at least one concise web_search/web_fetch (<= 90 chars) on empirical claims raised in this round BEFORE calling `roundtable_sidebar_board`.',
+  description: 'Run one roundtable round for the Right Sidebar workbench after confirming the roster or next direction. Each guest speaks in their own subagent; put verbatim user contributions in userInput (never in notes). Next: only when allowed by the user, check new empirical claims through permitted sources. For supplied-only tasks cite material anchors with no retrieval. Then call `roundtable_sidebar_board`.',
   parameters: {
     type: 'object',
     properties: {
@@ -2017,9 +2220,13 @@ const roundToolSchema = {
         type: 'string',
         description: 'Always pass on Round 1: "explore" (mechanism/theory inquiry) or "execute" (implementation/decision).',
       },
+      templateId: {
+        type: 'string',
+        description: `Optional built-in scientific template id (${SCIENTIFIC_TEMPLATE_IDS.join(' | ')}). Carried forward automatically across rounds; defaults Round 1 mode to blind-audit and backfills omitted preset seat fields.`,
+      },
       mode: {
         type: 'string',
-        description: 'Round format; defaults to free. Allowed: free / steelman / assumptions / stress / so-what.',
+        description: 'Round format; defaults to free. Allowed: free / blind-audit / steelman / assumptions / stress / so-what. Use blind-audit on Round 1 for independent parallel blind-spot scanning without peer anchoring.',
       },
       speakers: {
         type: 'array',
@@ -2033,7 +2240,7 @@ const roundToolSchema = {
             introduction: { type: 'string', description: 'Opening expertise and reason for inviting this simulated perspective. Repeat for new seats (avoid raw inner double quotes).' },
             dossier: { type: 'string', description: 'Grounding dossier: representative works, core claims or criteria, and 2-3 verifiable sources or boundaries. Supply on round 1 and new seats; carried forward when omitted. Use 「…」 or single quotes instead of inner ASCII double quotes.' },
             provider: { type: 'string', description: 'Explicit LLM provider id when requested by user; requires model.' },
-            model: { type: 'string', description: 'Explicit model id when requested by user; requires provider.' },
+            model: { type: 'string', description: 'Explicit model ID only, paired with provider from the catalog. Never copy the combined moderatorModel label. For inherited seats omit both keys.' },
           },
           required: ['id', 'name'],
         },
@@ -2045,6 +2252,21 @@ const roundToolSchema = {
       notes: {
         type: 'string',
         description: 'Other relevant context: core contradiction, blind spots, source excerpts, and verified facts. Never put verbatim user contributions here; use userInput.',
+      },
+      evidencePack: {
+        type: 'array',
+        description: 'Optional anchored evidence slices (up to 24 items, 24,000 total chars) for private manuscripts, reviewer comments, tables, or case records beyond the 2,000-char topic limit. Carried forward when omitted.',
+        items: {
+          type: 'object',
+          properties: {
+            id: { type: 'string', description: 'Short uppercase anchor coordinate (e.g. "DOC-S2.1", "REV2-Q3", "EXP-T1").' },
+            label: { type: 'string', description: 'Short human-readable section/table label (<= 120 chars).' },
+            text: { type: 'string', description: 'Exact excerpt or table slice (<= 2,400 chars).' },
+            source: { type: 'string', description: 'Optional file path or locator.' },
+            seats: { type: 'array', items: STRING, description: 'Only these valid speaker IDs may see this slice. Omit seats entirely for all seats. Empty or invalid lists are rejected.' },
+          },
+          required: ['text'],
+        },
       },
     },
     required: ['topic', 'question', 'language', 'speakers'],
@@ -2059,6 +2281,7 @@ const roundOutputSchema = {
     kind: { type: 'string', const: ROUND_META_KIND },
     round: { type: 'integer' },
     questionType: { type: 'string', enum: QUESTION_TYPES },
+    templateId: STRING,
     lengthGuidance: STRING,
     durationMs: { type: 'integer' },
     mode: STRING,
@@ -2078,6 +2301,21 @@ const roundOutputSchema = {
       additionalProperties: false,
       required: ['userInput', 'direction', 'rosterDecision'],
       properties: { userInput: STRING, direction: STRING, rosterDecision: STRING },
+    },
+    evidencePack: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['id', 'text'],
+        properties: {
+          id: STRING,
+          label: STRING,
+          text: STRING,
+          source: STRING,
+          seats: { type: 'array', items: STRING },
+        },
+      },
     },
     statements: {
       type: 'array',
@@ -2107,7 +2345,7 @@ const roundOutputSchema = {
 
 const boardToolSchema = {
   name: BOARD_TOOL_NAME,
-  description: 'After running at least one concise web_search/web_fetch for the completed round, sync the synthesis, tensions, relationship graph, stances, and search-verified fact-checks to the Right Sidebar.',
+  description: 'After checking permitted evidence for the completed round (no external calls if offline or prohibited), sync the synthesis, tensions, relationship graph, stances, and search-verified fact-checks to the Right Sidebar.',
   parameters: {
     type: 'object',
     properties: {
@@ -2176,7 +2414,7 @@ const boardToolSchema = {
       },
       factChecks: {
         type: 'array',
-        description: 'Checkable empirical claims raised during discussion (0-32 items). Use a stable id across rounds WITHOUT adding fc-r<N>- round prefixes (e.g. "endmotif-mds"). Status "verified" REQUIRES an exact URL/DOI/PMID/arXiv ID/citation observed via search/fetch/read in `source`. Use "unverified" otherwise.',
+        description: 'Checkable empirical claims raised during discussion (0-32 items). Use a stable id across rounds WITHOUT adding fc-r<N>- round prefixes (e.g. "endmotif-mds"). Status "verified" REQUIRES an exact URL/DOI/PMID/arXiv/ChEMBL/ClinVar ID, anchor:<ID>, or citation observed via search/fetch/read in `source`. Use "unverified" otherwise.',
         items: {
           type: 'object',
           properties: {
@@ -2185,6 +2423,10 @@ const boardToolSchema = {
             status: { type: 'string', description: `One of: ${FACT_STATUSES.join(', ')}.` },
             note: STRING,
             source: STRING,
+            evidenceTier: { type: 'string', description: `Only for applicable scientific evidence. Omit for editorial comments, plans, logs or project metadata. Optional evidence hierarchy tier: ${EVIDENCE_TIERS.join(', ')}.` },
+            decisionDomain: {type:'string',enum:['direction','population','safety'],description:'Only for project-specific pivotal evidence. Omit for background and generic principles.'},
+            decisionCritical: { type: 'boolean', description: 'True for each pivotal target decision claim. Only explicitly nonessential background can be false. Missing critical evidence must appear as unverified.' },
+            populationMatch: { type: 'string', description: `Optional applicability match: ${POPULATION_MATCHES.join(', ')}.` },
           },
           required: ['claim'],
         },
@@ -2198,6 +2440,7 @@ const boardToolSchema = {
             id: { type: 'string', description: 'Stable kebab-case crux id (e.g. "scale-vs-position"). Reuse existing id when updating.' },
             question: { type: 'string', description: 'Sharply framed crux question (4-60 chars; required for new crux).' },
             status: { type: 'string', description: `One of: ${CRUX_STATUSES.join(', ')}.` },
+            category: { type: 'string', description: `Optional focus category: ${CRUX_CATEGORIES.join(', ')}.` },
             raisedBy: { type: 'string', description: 'Speaker id, "user", or "moderator".' },
             distinctFrom: { type: 'array', items: STRING, description: 'Existing crux ids this new crux is genuinely distinct from.' },
             axis: {
@@ -2254,6 +2497,7 @@ const boardOutputSchema = {
     round: { type: 'integer' },
     topic: STRING,
     goalHint: STRING,
+    scixPlan: { type: 'boolean' },
     synthesis: STRING,
     coreContradiction: STRING,
     tensionAxis: {
@@ -2327,6 +2571,10 @@ const boardOutputSchema = {
           status: STRING,
           note: STRING,
           source: STRING,
+          evidenceTier: STRING,
+          populationMatch: STRING,
+          decisionDomain: STRING,
+          decisionCritical: { type: 'boolean' },
         },
       },
     },
@@ -2340,6 +2588,7 @@ const boardOutputSchema = {
           id: STRING,
           question: STRING,
           status: STRING,
+          category: STRING,
           raisedBy: STRING,
           distinctFrom: { type: 'array', items: STRING },
           axis: {
@@ -2421,7 +2670,7 @@ const boardOutputSchema = {
 const REPORT_ITEM = {
   type: 'object',
   additionalProperties: false,
-  properties: { text: STRING, refs: { type: 'array', items: STRING } },
+  properties: { text: STRING, refs: { type: 'array', items: STRING }, revised: { type: 'boolean' }, userWording: { type: 'boolean' } },
   required: ['text', 'refs'],
 }
 const REPORT_ITEM_INPUT = {
@@ -2454,6 +2703,8 @@ const AUTHOR_ITEM = {
 const reportFields = {
   status: { type: 'string', enum: ['draft', 'confirmed'] },
   questionType: { type: 'string', enum: QUESTION_TYPES },
+  templateId: STRING,
+  suppressCoAuthors: { type: 'boolean' },
   sections: reportSectionsSchema,
   graphNodeIds: { type: 'array', items: STRING, description: '0-5 node IDs from the final board graphNodes (at most 5).' },
   userInput: STRING,
@@ -2462,6 +2713,9 @@ const reportFields = {
   autonomousGoalDraft: { type: 'boolean' },
   synthesisMode: { type: 'string', enum: ['writer', 'deterministic_fallback'] },
   fallbackReason: STRING,
+  reviewVersion: { type: 'integer' },
+  reusedDraft: { type: 'boolean' },
+  writerTimeoutMs: { type: 'integer' },
 }
 const reportToolSchema = {
   name: REPORT_TOOL_NAME,
@@ -2475,7 +2729,8 @@ const reportToolSchema = {
         description: 'Report structure: "explore" (agreements, mechanisms, discriminators, openQuestions — auto-populated from the crux ledger when omitted) or "execute" (recommendation, actions, risks, conditions, agreements, disagreements, validation). Defaults to the session questionType.',
       },
       graphNodeIds: { type: 'array', items: STRING, description: '0-5 node IDs from the final board graphNodes (at most 5).' },
-      userInput: { type: 'string', description: 'Final substantive input from the user, quoted verbatim if present.' },
+      userInput: { type: 'string', description: 'Only a substantive closing observation, verbatim. Never copy a revision request, approval, or plan command here. Apply edits to sections. Omit when confirming.' },
+      suppressCoAuthors: { type: 'boolean', description: 'Hide co-author attribution blocks and render AI functional audit boundary notes instead. Enabled by default for built-in scientific templates (locked true on target-go-nogo).' },
       sections: {
         ...reportSectionsInputSchema,
         description: 'Prefer 2-3 concise one-sentence items per populated section (<= 140 chars each, avoid raw inner double quotes). For "explore", sections may be omitted or partially passed to auto-fill from the crux ledger. Cite r<round>-<speaker-id>, check-r<round>-<1-based-index>, or crux:<id>.',
@@ -2587,22 +2842,14 @@ function buildReportAuthors(state, userInput = '', moderatorModel = '', isEnglis
     dossier: seat.dossier || '',
     kind: 'panelist',
   }))
-  const userNotes = []
-  for (const r of rounds) {
-    const ui = typeof r?.context?.userInput === 'string' ? r.context.userInput.trim() : ''
-    if (ui !== '' && !userNotes.includes(ui)) userNotes.push(`R${r.round}: ${ui}`)
-  }
-  const closingUi = typeof userInput === 'string' ? userInput.trim() : ''
-  if (closingUi !== '' && !userNotes.some(u => u.includes(closingUi))) {
-    userNotes.push(closingUi)
-  }
-  if (userNotes.length > 0) {
+  const userNotes = reportContributorNotes(rounds, userInput)
+  if (userNotes) {
     authors.push({
       id: USER_ID,
       name: isEnglish ? 'You (Topic Lead)' : '你（议题发起人）',
       role: isEnglish ? 'Question framing, counterexamples & direction' : '提出问题、补充反例与把控讨论方向',
       model: '',
-      dossier: userNotes.join('\n'),
+      dossier: userNotes,
       kind: 'user',
     })
   }
@@ -2723,7 +2970,8 @@ function buildDeterministicDeepMarkdown(state, savedReport, authors, isEnglish) 
         const ev = evidence.find(item => item.id === normalizeCheckId(eid) || item.key === eid)
         if (!ev) return ''
         const st = ev.status === 'verified' ? (isEnglish ? 'Verified' : '已核实') : (ev.status === 'disputed' ? (isEnglish ? 'Disputed' : '存在争议') : (isEnglish ? 'Unverified' : '待核实'))
-        return `${tag ? `${tag} ` : ''}[${st}] ${ev.claim}${ev.source ? (isEnglish ? ` (${ev.source})` : `（${ev.source}）`) : ''}`
+        const qual = formatEvidenceQualification(ev, isEnglish)
+        return `${tag ? `${tag} ` : ''}[${st}${qual ? ` · ${qual}` : ''}] ${ev.claim}${ev.source ? (isEnglish ? ` (${ev.source})` : `（${ev.source}）`) : ''}`
       }).filter(Boolean)
       if (evNotes.length > 0) {
         lines.push('', isEnglish ? '**Grounding checks**:' : '**相关查证依据**：', ...evNotes.map(n => `- ${n}`))
@@ -2803,7 +3051,17 @@ function buildDeterministicDeepMarkdown(state, savedReport, authors, isEnglish) 
     }
   }
 
-  if (authors.length > 0) {
+  const suppressCoAuthors = resolveSuppressCoAuthors(state, savedReport)
+  if (suppressCoAuthors) {
+    const roleNames = authors.filter(a => a.kind === 'panelist').map(a => a.name).join(isEnglish ? ', ' : '、')
+    lines.push(
+      isEnglish ? '## 5. Audit Perspectives & Evidence Boundary' : '## 五、审计视角说明与公开证据边界',
+      '',
+      isEnglish
+        ? `This report synthesizes ${rounds.length} rounds of AI functional audit perspectives (${roleNames || 'audit seats'}), cross-checked against ${evidence.filter(e => e.status === 'verified').length} records checked against their listed sources. Supplied text does not independently verify a claim. These seats are simulated analytical perspectives — NOT human co-authors or external endorsements. Claims marked Unverified, Disputed, or carrying extrapolation warnings require primary experimental, clinical, or regulatory validation before decision sign-off.`
+        : `本报告基于 **${rounds.length}** 轮 AI 职能审计视角（${roleNames || '内置审计席位'}）与会话内 **${evidence.filter(e => e.status === 'verified').length}** 条已对照出处的记录整理而成。各审计席位均为模拟分析视角，**不构成真实人类专家联合署名或临床/投资背书**。文中标为「待核实」「存在争议」或带外推警示的论点均须结合一手实验与权威记录复核后方可作为决策依据。`,
+    )
+  } else if (authors.length > 0) {
     const panelNames = authors.filter(a => a.kind === 'panelist').map(a => a.name).join(isEnglish ? ', ' : '、')
     lines.push(
       isEnglish ? '## 5. Discussion Scope & Evidence Note' : '## 五、研究背景说明与证据边界',
@@ -2817,16 +3075,76 @@ function buildDeterministicDeepMarkdown(state, savedReport, authors, isEnglish) 
   return lines.join('\n').trim()
 }
 
-function buildWriterPrompt(state, savedReport, authors, fallbackMd, isEnglish) {
+export function readableWriterReferences(text, state, saved, en = false) {
+  if (!getScientificTemplate(saved?.templateId)) return text
+  const ledger = state?.ledger || {}
+  const labels = new Map()
+  for (const r of state?.rounds || []) for (const s of r.statements || []) {
+    if (s.id && s.name) labels.set('r' + r.round + '-' + s.id, (en ? 'Round ' + r.round : '第' + r.round + '轮') + ' · ' + s.name)
+  }
+  const active = (ledger.cruxes || []).filter(c => c.status !== 'dropped')
+  active.forEach((c,i) => { if (c.id) labels.set('crux:' + c.id, (en ? 'Issue ' : '问题 ') + (i+1)) })
+  for (const r of state?.rounds || []) for (const item of r.evidencePack || []) {
+    if (item.id) labels.set('anchor:' + item.id, '[' + item.id + ']')
+  }
+  // Preserve user-supplied lines and never rewrite URLs.
+  const exact = Object.values(saved.sections || {}).flat().filter(it => it.userWording).map(it => it.text)
+  return text.split('\n').map(line => exact.some(q => q && line.includes(q)) ? line :
+    line.replace(/https?:\/\/\S+|\b(?:r\d+-|crux:|anchor:)[a-z0-9_-]+/giu, key => labels.get(key) || key)).join('\n')
+}
+
+// The template owns the evidence threshold. A generated statement attributing it
+// to an individual must not enter the report without matching their recorded text.
+export function unsupportedDecisionAttribution(text, report) {
+  if (report?.templateId !== 'target-go-nogo') return false
+  let prose = String(text || '')
+  for (const item of Object.values(report.sections || {}).flat()) {
+    if (item.userWording && item.text) prose = prose.replaceAll(item.text, '')
+  }
+  // A disclaimer about the template's authority is not a directive.
+  // Remove only the negative attribution, keeping any later affirmative one.
+  prose = prose
+    .replace(/(?:不是|并非|不属于|不代表|并不代表|不表示|不意味着|不能视为|不等于|没有证据表明)(?:由)?(?:用户|发起人|提问者|委托人)/gu, '')
+    .replace(/(?:用户|发起人|提问者|委托人)(?:并未|并没有|没有|从未|未曾)(?=要求|决定|指定|设定|指示|作出决定)/gu, '')
+    .replace(/\b(?:is not|was not|not|does not represent|was not requested by)\s+(?:the )?(?:user|requester|client)\b/giu, '')
+    .replace(/\b(?:user|requester|client) (?:did not|never|has not) (?=require|request|instruct|decide|mandate)/giu, '')
+  const person = /用户|发起人|提问者|委托人|(?:the )?(?:user|requester|client)\b/iu
+  const decision = /(?:\b(?:hold|no[\s-]?go|go)\b|暂缓|放行|不予?推进|拒绝立项|批准立项|暂停推进|defer|put on hold|greenlight)/iu
+  const direction = /要求|决定|指定|设定|坚持|强制|指示|指令|预设|明确|约束|规定|require|insist|mandat|instruct|decid|stipulat|request|impos|constraint|directed/iu
+  return prose.split(/[。！？；\n.!?;]/u).some(sentence =>
+    person.test(sentence) && decision.test(sentence) && direction.test(sentence))
+}
+
+export function checkTemplateAttribution(state, saved, synthesis, isEnglish) {
+  if (saved.templateId !== 'target-go-nogo') return synthesis
+  if (!synthesis.markdown) return synthesis
+  const ledger = state?.ledger?.cruxes?.length ? state.ledger : deriveSessionLedger(state?.boards || [])
+  if (unsupportedDecisionAttribution(synthesis.markdown, saved)) {
+    // Keep the independently validated outline. Do not silently edit a purported quote.
+    synthesis = { markdown: buildTemplateWorksheetMarkdown({ ...state, report:saved }, saved.templateId, isEnglish),
+      synthesisMode:'deterministic_fallback', fallbackReason:'writer_attribution' }
+  }
+  if (!targetGate(ledger).hold) return synthesis
+  const source = isEnglish
+    ? '> Template evidence check · Hold pending review of unresolved evidence. This is a recommendation, not a recorded user decision.'
+    : '> 模板核查建议暂缓推进。仍有关键依据或争议待核对。这项建议由证据规则生成，不代表发起人已作决定。'
+  return { ...synthesis, markdown: source + '\n\n' + synthesis.markdown }
+}
+
+function buildWriterPrompt(state, savedReport, authors, isEnglish) {
   const rounds = Array.isArray(state?.rounds) ? state.rounds : []
   const boards = Array.isArray(state?.boards) ? state.boards : []
   const ledger = state?.ledger?.cruxes?.length > 0 ? state.ledger : deriveSessionLedger(boards)
   const evidence = Array.isArray(ledger?.evidence) ? ledger.evidence : []
   const isExplore = (savedReport?.questionType || state?.questionType) !== 'execute'
 
-  const sourceList = evidence.map((ev, idx) =>
-    `[S${idx + 1}] (${ev.status}) ${ev.claim}${ev.note ? ` | note: ${ev.note}` : ''}${ev.source ? ` | source: ${ev.source}` : ''}`
-  ).join('\n') || '(No external checks logged)'
+  const suppressCoAuthors = resolveSuppressCoAuthors(state, savedReport)
+  const scenarioId = resolveEffectiveTemplateId(state, savedReport)
+  const brief = scenarioBrief(scenarioId, isEnglish)
+  const sourceList = evidence.map((ev, idx) => {
+    const qual = formatEvidenceQualification(ev, isEnglish)
+    return `[S${idx + 1}] (${evidenceLabel(ev, isEnglish)}${qual ? ` | ${qual}` : ''}) ${ev.claim}${ev.note ? ` | note: ${ev.note}` : ''}${ev.source ? ` | source: ${ev.source}` : ''}`
+  }).join('\n') || '(No external checks logged)'
 
   const roundDigest = rounds.map((r) => {
     const ui = r?.context?.userInput ? `\n  User interjection before R${r.round}: ${r.context.userInput}` : ''
@@ -2845,24 +3163,36 @@ function buildWriterPrompt(state, savedReport, authors, fallbackMd, isEnglish) {
     '',
     `## Topic\n${state.topic}`,
     '',
-    `## Participating Contributors\n${authorLines}`,
+    suppressCoAuthors
+      ? `## Functional Audit Perspectives (Simulated Roles — NOT Co-Authors)\n${authorLines}`
+      : `## Participating Contributors\n${authorLines}`,
     '',
-    `## Moderator Structured Outline (must stay consistent)\n${JSON.stringify(savedReport.sections)}`,
+    ...(brief ? [
+      '## Required decision output before analysis',
+      brief.guidance,
+      ...(!rounds.some(r => r.evidencePack?.length) ? ['Do not imply materials were reviewed. Label missing inputs and limit conclusions to conditional advice.'] : []),
+      'Start with the specific decision and limits. Never print internal camelCase fields like decisionDomain, evidenceTier and populationMatch. Write plain-language labels. Distinguish supplied statements, independent support, and unknowns. Do not infer that a check or revision was performed. Use short separate copy-ready paragraphs. Never cite a database merely because the template suggests it.',
+      ...(scenarioId === 'target-go-nogo' && targetGate(ledger).hold ? ['Template evidence check: HOLD pending review. The software already displays the rule and its source. Only discuss the concrete evidence gaps in the narrative. Never describe it as the user’s requirement, constraint, preference, order or vote. Explain the independent gaps. Separate the simulated panel’s recommendation and minority arguments from the template check. Do not recommend approval.'] : []),
+    ] : []),
+    'Use the exact displayed evidence labels. Never upgrade material-only checks to verified facts or treat a registry entry as a study result. Preserve original study design, outcome and reading scope. Do not print machine reference IDs (such as crux:... or r1-...) or instruction text. Use names and round numbers. Keep citations outside copy-ready text.',
+    `## Software-generated moderator outline (never call this a user-provided outline or instruction)\n${JSON.stringify(savedReport.sections)}`,
     '',
     `## Fact-Checks & Verified Sources (cite as [S1], [S2]...)\n${sourceList}`,
     '',
     `## Detailed Roundtable Record\n${roundDigest}`,
     '',
-    '## Structured Reference Dossier (for factual completeness)\n' + fallbackMd.slice(0, 3600),
+    'Items marked userWording contain exact user-supplied wording. Credit only items marked userWording as user wording. This is wording, not evidence of a user decision. Do not infer a decision from a question or from template rules. Items marked revised are editorial decisions, not speaker endorsements or a vote. Retain dissent and never attribute the revised wording to a seat. Preserve verbatim any revised sentences from the structured outline in the corresponding body sections, with citations attached. Do not quote editing instructions, confirmation commands or plan approvals.',
     '',
     '## Output Requirements (strict)',
-    '- Output pure Markdown body ONLY. Do NOT include a top `# H1` title, contributor list, or final bibliography appendix (the UI and HTML/Markdown exporter render title, co-authors, and clickable bibliography automatically).',
+    suppressCoAuthors
+      ? '- Output pure Markdown body ONLY. Do NOT include a top `# H1` title, co-author list, or final bibliography appendix. STRICTLY FORBIDDEN: do NOT describe the simulated audit seats as human experts, co-authors, or joint signatories ("联合署名"/"专家联署"/"co-authors"). Always preserve evidenceTier and extrapolation warnings attached to [S1]..[Sn].'
+      : '- Output pure Markdown body ONLY. Do NOT include a top `# H1` title, contributor list, or final bibliography appendix (the UI and HTML/Markdown exporter render title, co-authors, and clickable bibliography automatically).',
     '- Organize into 4–5 analytical `##` chapters by research logic (never a chronological round-by-round transcript dump):',
-    '  1) Executive Verdict & Decision Boundary (what holds, under what conditions, and how user constraints shaped it)',
+    '  1) Executive Verdict & Decision Boundary (what holds, under what conditions, and how the recorded evidence limits it)',
     '  2) Deep Dive by Core Disagreements & Mechanisms (trace competing mechanisms/arguments with concrete citations like `[S1]` and `(Guest, R2)`)',
     '  3) Markdown Comparison Matrix Table (`| col | ... |`) comparing hypotheses, mechanisms/options, verified evidence, and falsifying tests / stop conditions',
     '  4) Concrete Next Steps / Experimental Design, Risks, and Explicit Unverified Claims',
-    '- Target 1,400–2,800 words/characters of dense, well-structured analysis. Never invent citations, URLs, or quantitative numbers not present in the record above.',
+    '- Target 1,400–2,000 Chinese characters or 1,400 English words. Use only citations and quantities present in the record.',
   ].join('\n')
 }
 
@@ -2883,7 +3213,7 @@ async function synthesizeDeepResearchMarkdown(ctx, config, parent, state, savedR
   if (!parent || typeof ctx?.subagents?.getProvider !== 'function' || ctx.subagents.getProvider(WRITER_PROVIDER_NAME) === undefined) {
     return { markdown: fallbackMd, synthesisMode: 'deterministic_fallback', fallbackReason: 'writer_unavailable' }
   }
-  const writerTimeoutMs = Math.min(config?.guestTimeoutMs ?? DEFAULT_GUEST_TIMEOUT_MS, DEFAULT_WRITER_TIMEOUT_MS)
+  const writerTimeoutMs = resolveWriterTimeout(ctx, config)
   const startedAt = Date.now()
   const sessionId = progressCtx?.sessionId || ''
   const callId = progressCtx?.callId || ''
@@ -2915,7 +3245,7 @@ async function synthesizeDeepResearchMarkdown(ctx, config, parent, state, savedR
     activation = await startActivationCompat(ctx, {
       provider: WRITER_PROVIDER_NAME,
       label: isEnglish ? 'DeepResearch Report' : '深度研究报告执笔',
-      prompt: [{ type: 'text', text: buildWriterPrompt(state, savedReport, authors, fallbackMd, isEnglish) }],
+      prompt: [{ type: 'text', text: buildWriterPrompt(state, savedReport, authors, isEnglish) }],
       parent,
       signal: attemptSignal,
       delivery: 'caller',
@@ -2936,7 +3266,7 @@ async function synthesizeDeepResearchMarkdown(ctx, config, parent, state, savedR
       })
     }
     if (result?.stopReason === 'completed' && cleaned.length >= 300 && /##\s+/u.test(cleaned)) {
-      return { markdown: cleaned, synthesisMode: 'writer' }
+      return { markdown: readableWriterReferences(cleaned, state, savedReport, isEnglish), synthesisMode: 'writer' }
     }
     return { markdown: fallbackMd, synthesisMode: 'deterministic_fallback', fallbackReason: 'writer_low_quality' }
   } catch (error) {
@@ -2964,12 +3294,14 @@ function saveReport(rawInput, state, options = {}) {
   if (raw.status === 'confirmed') {
     if (!state.report || state.report.round !== round) throw new Error('Save a draft before confirming the report.')
     const alreadyConfirmed = state.report.status === 'confirmed'
-    const userInput = alreadyConfirmed ? '' : verbatim(raw.userInput, 'userInput', 24000)
+    const userInput = alreadyConfirmed ? '' : reportContribution(verbatim(raw.userInput, 'userInput', 24000))
     const cleanSections = {}
     for (const secKey of ALL_REPORT_SECTIONS) {
       if (Array.isArray(state.report.sections?.[secKey])) {
         cleanSections[secKey] = state.report.sections[secKey].map(it => ({
           text: String(it?.text ?? ''),
+          ...(it?.revised === true ? { revised:true } : {}),
+          ...(it?.userWording === true ? { userWording:true } : {}),
           refs: Array.isArray(it?.refs) ? it.refs.map(r => String(r)) : [],
         }))
       }
@@ -2979,15 +3311,20 @@ function saveReport(rawInput, state, options = {}) {
       round: state.report.round,
       status: 'confirmed',
       ...(QUESTION_TYPES.includes(state.report.questionType) ? { questionType: state.report.questionType } : {}),
+      ...(typeof state.report.templateId === 'string' && state.report.templateId !== '' ? { templateId: state.report.templateId } : {}),
+      ...(typeof state.report.suppressCoAuthors === 'boolean' ? { suppressCoAuthors: state.report.suppressCoAuthors } : {}),
       sections: cleanSections,
       graphNodeIds: Array.isArray(state.report.graphNodeIds) ? state.report.graphNodeIds.map(id => String(id)) : [],
-      userInput: userInput || (typeof state.report.userInput === 'string' ? state.report.userInput : ''),
+      userInput: userInput || reportContribution(state.report.userInput),
+      reusedDraft: true,
       ...(Array.isArray(state.report.authors) ? { authors: state.report.authors.map(a => ({ id: String(a.id || ''), name: String(a.name || ''), role: String(a.role || ''), model: String(a.model || ''), dossier: String(a.dossier || ''), kind: a.kind })) } : {}),
       ...(typeof state.report.deepMarkdown === 'string' ? { deepMarkdown: state.report.deepMarkdown } : {}),
       ...(typeof state.report.autonomousGoalDraft === 'boolean' ? { autonomousGoalDraft: state.report.autonomousGoalDraft } : {}),
       ...(state.report.synthesisMode === 'writer' || state.report.synthesisMode === 'deterministic_fallback'
         ? { synthesisMode: state.report.synthesisMode }
         : {}),
+      ...(state.report.reviewVersion ? { reviewVersion: state.report.reviewVersion } : {}),
+      ...(state.report.writerTimeoutMs ? { writerTimeoutMs: state.report.writerTimeoutMs } : {}),
       ...(typeof state.report.fallbackReason === 'string' && state.report.fallbackReason !== ''
         ? { fallbackReason: state.report.fallbackReason }
         : {}),
@@ -3127,7 +3464,12 @@ function saveReport(rawInput, state, options = {}) {
         }
         resolvedRefs.push(match)
       }
-      return { text, refs: [...new Set(resolvedRefs)] }
+      const previous = state.report?.round === round ? state.report.sections?.[key] : null
+      const old = previous?.find(p => p.text === text)
+      const revised = previous && (!old || old.revised === true)
+      // Only exact human-provided replacements receive this attribution.
+      const userWording = old?.userWording || (revised && text.length >= 8 && state.gates?.reviewInstruction?.includes(text))
+      return { text, refs: [...new Set(resolvedRefs)], ...(revised ? {revised:true} : {}), ...(userWording ? {userWording:true} : {}) }
     })
   }
   const rawGraphNodeIds = unwrapJsonArray(raw.graphNodeIds ?? [])
@@ -3162,12 +3504,22 @@ function saveReport(rawInput, state, options = {}) {
     }
   }
   const graphNodeIds = [...new Set(resolvedFinalIds)].slice(0, 5)
-  const finalUserInput = verbatim(raw.userInput ?? state.report?.userInput, 'userInput', 24000)
+  const finalUserInput = reportContribution(verbatim(raw.userInput, 'userInput', 24000)) || reportContribution(state.report?.userInput)
+  const effectiveTemplateId = resolveEffectiveTemplateId(state)
+  if (Object.values(sections).flat().some(item => !item.userWording && unsupportedDecisionAttribution(item.text, {templateId:effectiveTemplateId}))) {
+    throw new Error('Separate the template evidence rule from the user’s words. Never assign the Go/Hold/No-Go decision to the user. Revise the report only.')
+  }
+  const effectiveSuppressCoAuthors = resolveSuppressCoAuthors(state, {
+    templateId: effectiveTemplateId,
+    suppressCoAuthors: typeof raw.suppressCoAuthors === 'boolean' ? raw.suppressCoAuthors : undefined,
+  })
   const draftMeta = {
     kind: REPORT_META_KIND,
     round,
     status: 'draft',
     questionType: reportType,
+    ...(effectiveTemplateId ? { templateId: effectiveTemplateId } : {}),
+    ...(effectiveSuppressCoAuthors || typeof raw.suppressCoAuthors === 'boolean' ? { suppressCoAuthors: effectiveSuppressCoAuthors } : {}),
     sections,
     graphNodeIds,
     userInput: finalUserInput,
@@ -3207,8 +3559,23 @@ async function awaitActivationResult(activation, attemptSignal) {
 
 export async function apply(ctx, rawConfig) {
   const config = normalizeConfig(rawConfig)
+  // Brain presets inherit global shell and file mutations even when tool-fs disables writes.
+  // Restrict only the preset, never the root. Preset tools and attached knowledge stay in scope.
+  if (safeCtxGet(ctx, 'brainRuntime') && typeof ctx.tools.restrict === 'function' && typeof ctx.tools.get === 'function') {
+    const deny = ['bash', 'pwsh', 'write', 'edit', 'apply_patch', 'subagent', 'generate_image', 'memory_write']
+      .filter(name => ctx.tools.get(name) != null)
+    if (deny.length) ctx.tools.restrict({ deny })
+  }
+  const scix = Boolean(safeCtxGet(ctx, 'brainRuntime'))
   const skill = loadSkill()
   const record = await ctx.sessionProjections.register(projectionDefinition)
+  // Preset-scoped, checked at dispatch, including after history replay.
+  if (typeof ctx.tools.guard === 'function') ctx.tools.guard(exec => {
+    const session = exec?.agent?.session
+    if (session && isRetrievalTool(exec.name) && record.stateOf(session)?.gates?.retrievalDisabled) {
+      return 'External retrieval is disabled by this user. Do not retry, delegate or use other tools to search. Use the provided material only. Mark unsupported claims unverified.'
+    }
+  })
 
   ctx.effect(() => ctx.systemPrompt.section({
     name: 'insightpaper-roundtable-sidebar',
@@ -3311,17 +3678,26 @@ export async function apply(ctx, rawConfig) {
         const modLine = value.moderatorModel === '' ? 'unknown (current session model)' : value.moderatorModel
         const caps = value.capabilities || { askUserQuestion: true, webSearch: true, fileRead: true, goal: true }
         const searchStep = caps.webSearch
-          ? 'run at least one concise `web_search` (<= 90 chars) on the topic to identify representative panelists and verify their key works/criteria for dossiers, '
+          ? 'only if user permits retrieval and a functional panel is not already provided, run at least one concise `web_search` (<= 90 chars) on the topic to identify representative panelists and verify their key works/criteria for dossiers, '
           : (caps.fileRead ? 'read any local reference files with `read`/`read_file` if needed, ' : '')
         const confirmStep = caps.askUserQuestion
           ? 'then call ask_user_question and wait for user confirmation before calling roundtable_sidebar_round'
           : 'then present the roster clearly and wait for an explicit human confirmation reply before calling roundtable_sidebar_round'
-        const goalNote = caps.goal ? '' : ' Note: Goal tools are unavailable in this host, so advance execute topics interactively round-by-round without create_goal.'
-        const gateNote = `Opening gate: ${searchStep}propose 3–5 seats with dossiers, planned model routes, and tentative questionType, ${confirmStep} (even when the prompt specifies round count, seat count, or length). Inside tool JSON string values, use 「…」 or single quotes instead of inner ASCII double quotes.${goalNote}`
+        const goalNote = scix && !caps.goal ? ' Execute topics support a bounded plan by explicit chat approval after Round 1.' : caps.goal ? '' : ' Note: Goal tools are unavailable in this host, so advance execute topics interactively round-by-round without create_goal.'
+        const gateNote = `Opening gate: ${searchStep}propose the requested number of seats (default 3–5) with dossiers, planned model routes, and tentative questionType, ${confirmStep} (even when the prompt specifies round count, seat count, or length). A model substitution alone never approves the roster. After changes, wait for a separate explicit 「确认阵容并开始」 answer before dispatch. Inside tool JSON string values, use 「…」 or single quotes instead of inner ASCII double quotes.${goalNote}`
+        const templatesList = Array.isArray(value.templates) && value.templates.length > 0
+          ? [
+              'Built-in scientific templates (pass templateId on roundtable_sidebar_round; Round 1 defaults to blind-audit):',
+              ...value.templates.map(tpl => `- ${tpl.id}: ${tpl.name} (${tpl.defaultQuestionType}, opening=${tpl.openingMode}, suggested databases only=${tpl.recommendedSources.join('/')}, seats=${tpl.speakers.map(s => s.id).join(', ')}) ${scenarioBrief(tpl.id, true)?.guidance || ''}`),
+            ].join('\n')
+          : ''
         if (value.pool.length === 0) {
           return [{
             type: 'text',
-            text: `Guest model pool is empty (source: ${value.source}). Moderator model: ${modLine}. All guest seats will inherit the moderator model unless routes are configured in DSH → 插件 → 子智能体 → 模型选择 (Plugins → Subagent → Model Selection). ${gateNote}`,
+            text: [
+              `Guest model pool is empty (source: ${value.source}). Moderator model: ${modLine}. Omit provider and model for every seat. Guests inherit the session model. Only offer explicit model choices when a route is listed. ${gateNote}`,
+              ...templatesList ? [templatesList] : [],
+            ].join('\n'),
           }]
         }
         return [{
@@ -3329,7 +3705,10 @@ export async function apply(ctx, rawConfig) {
           text: [
             `Available guest model routes (source: ${value.source}; moderator: ${modLine}):`,
             ...value.pool.map((entry, idx) => `- [${idx + 1}] ${entry.route} (provider: "${entry.provider}", model: "${entry.model}")`),
-            'Seats without explicit provider/model are assigned round-robin by seat index and stay sticky across rounds; to pin a seat, pass its exact provider and model pair.',
+            value.source === 'scix_catalog'
+              ? 'Unpinned seats inherit the moderator. Offer model choice during opening. Only pin a seat to a user-selected route using the exact provider and model above.'
+              : 'Seats without explicit provider/model are assigned round-robin by seat index and stay sticky across rounds; to pin a seat, pass its exact provider and model pair.',
+            ...templatesList ? [templatesList] : [],
             gateNote,
           ].join('\n'),
         }]
@@ -3337,24 +3716,14 @@ export async function apply(ctx, rawConfig) {
       presentationMeta: (_args, value) => value,
     },
     async execute(_args, exec) {
-      const pool = resolveModelPool(ctx, config)
-      const source = config.guestModels.length > 0
-        ? 'preset_config'
-        : (pool.length > 0 ? 'subagent_settings' : 'moderator_inherited')
-      const reqConfig = exec?.agent?.session?.requestHeader?.()?.config
-      const opts = exec?.agent?.options
-      const modProv = typeof reqConfig?.provider === 'string' && reqConfig.provider !== ''
-        ? reqConfig.provider
-        : (typeof opts?.provider === 'string' ? opts.provider : '')
-      const modModel = typeof reqConfig?.model === 'string' && reqConfig.model !== ''
-        ? reqConfig.model
-        : (typeof opts?.model === 'string' ? opts.model : '')
-      const moderatorModel = modProv !== '' && modModel !== '' ? `${modProv}/${modModel}` : ''
+      const { pool, source } = await guestModelOptions(ctx, config)
+      const moderatorModel = resolveModeratorModelLabel(exec)
       const capabilities = detectHostCapabilities(ctx, exec)
       const session = exec?.agent?.session
       const projState = session !== undefined ? record.stateOf(session) : undefined
+      if (projState?.gates?.retrievalDisabled) capabilities.webSearch = false
       const gates = session !== undefined ? getLifecycleGates(session, projState) : { modelsChecked: false, rosterConfirmed: false }
-      const writerTimeoutMs = Math.min(config.guestTimeoutMs, DEFAULT_WRITER_TIMEOUT_MS)
+      const writerTimeoutMs = resolveWriterTimeout(ctx, config)
       return {
         source,
         moderatorModel,
@@ -3385,6 +3754,7 @@ export async function apply(ctx, rawConfig) {
             : (capabilities.askUserQuestion ? 'ask_user_question (confirm roster)' : 'await explicit human confirmation'),
           persistsOnResultCommit: true,
         },
+        templates: listScientificTemplates('zh'),
       }
     },
   }
@@ -3398,7 +3768,7 @@ export async function apply(ctx, rawConfig) {
         return [{
           type: 'text',
           text: [
-            `【本轮核验 / ROUND ${value.round} VERIFICATION】Before calling ${BOARD_TOOL_NAME} for Round ${value.round}, verify any newly raised empirical claims via concise \`web_search\`/\`web_fetch\` (<= 90 chars) or \`read\`/\`read_file\` on user-provided files (do not mark new claims \`verified\` using only earlier rounds' unrelated URLs). Pure conceptual or offline discussions without external retrieval can still sync ${BOARD_TOOL_NAME} with \`unverified\` status.`,
+            `【本轮核验 / ROUND ${value.round} VERIFICATION】User restrictions take priority. For offline or supplied-material-only requests skip retrieval and use only supplied evidence. Otherwise, before calling ${BOARD_TOOL_NAME} for Round ${value.round}, verify any newly raised empirical claims via concise \`web_search\`/\`web_fetch\` (<= 90 chars), \`paper_search\`/\`knowledge_search\` when available, or \`read\`/\`read_file\` on user-provided files (do not mark new claims \`verified\` using only earlier rounds' unrelated URLs). Pure conceptual or offline discussions without external retrieval can still sync ${BOARD_TOOL_NAME} with \`unverified\` status.`,
             '',
             `Round ${value.round} (${value.mode}${value.questionType ? `, ${value.questionType}` : ''}) — full statements are rendered in the Right Sidebar workbench and summarized in the compact left anchor card; do not repeat full statements in chat.`,
             '',
@@ -3409,14 +3779,13 @@ export async function apply(ctx, rawConfig) {
                 : statement.model === '' && statement.status === 'ok' ? `moderator model (${statement.assignedProvider}/${statement.assignedModel} unavailable)`
                   : `${statement.assignedProvider}/${statement.assignedModel}`}`).join('; ')}.`] : [],
             '',
-            `Next (ROUND ${value.round} SYNC): verify new empirical claims if tools are available (via \`web_search\`/\`web_fetch\` or local \`read\`/\`read_file\`), then call ${BOARD_TOOL_NAME} for round ${value.round} with \`cruxes\` (changed/new cruxes only, reusing exact ids; keep <= ${MAX_ACTIVE_CRUXES} active), \`effects\`, \`graphNodes\` (2-12), \`graphEdges\` (0-16), \`tensionAxis\`, \`stances\`, and \`factChecks\` (use stable id without fc-r<N>- prefix). If ${BOARD_TOOL_NAME} rejects arguments, fix and retry ONLY ${BOARD_TOOL_NAME} — do not re-run ${ROUND_TOOL_NAME}.`,
+            `Next (ROUND ${value.round} SYNC): verify new empirical claims only if permitted and tools are available (via \`web_search\`/\`web_fetch\` or local \`read\`/\`read_file\`), then call ${BOARD_TOOL_NAME} for round ${value.round} with \`cruxes\` (changed/new cruxes only, reusing exact ids; keep <= ${MAX_ACTIVE_CRUXES} active), \`effects\`, \`graphNodes\` (2-12), \`graphEdges\` (0-16), \`tensionAxis\`, \`stances\`, and \`factChecks\` (use stable id without fc-r<N>- prefix). If ${BOARD_TOOL_NAME} rejects arguments, fix and retry ONLY ${BOARD_TOOL_NAME} — do not re-run ${ROUND_TOOL_NAME}.`,
           ].join('\n'),
         }]
       },
       presentationMeta: (_args, value) => value,
     },
     async execute(rawArgs, exec) {
-      const args = validateRoundArgs(rawArgs)
       const parent = exec.agent
       if (parent === undefined) throw new Error(`${ROUND_TOOL_NAME} requires a calling agent`)
       if (ctx.subagents.getProvider(config.provider) === undefined) {
@@ -3428,6 +3797,16 @@ export async function apply(ctx, rawConfig) {
       const sessionId = typeof session.id === 'string' ? session.id : ''
       const state = record.stateOf(session)
       const history = state.rounds
+      const priorTemplateId = resolveEffectiveTemplateId(state)
+      const inheritedModerator = !scix && history.length === 0 && resolveModelPool(ctx, config).length === 0
+        ? resolveModeratorModelLabel(exec) : ''
+      const args = validateRoundArgs(rawArgs, { priorTemplateId, isFirstRound: history.length === 0, inheritedModerator })
+      const effectiveTemplate = getScientificTemplate(args.templateId)
+      const resolvedOpeningQuestionType = args.questionType ?? (QUESTION_TYPES.includes(state.questionType) ? state.questionType : effectiveTemplate?.defaultQuestionType)
+      if (scix && history.length && state.boards.at(-1)?.scixPlan) {
+        if (history.at(-1).round !== state.boards.at(-1).round) throw new Error('Sync the previous round board before continuing.')
+        if (!(state.gates.scixThrough > history.at(-1).round)) throw new Error('Wait for a fresh human reply before another round. Do not exceed the approved plan.')
+      }
       const capabilities = detectHostCapabilities(ctx, exec)
       if (history.length === 0 && config.autoApproveOpening !== true) {
         const gates = getLifecycleGates(session, state)
@@ -3440,8 +3819,8 @@ export async function apply(ctx, rawConfig) {
             : 'an explicit user confirmation message after presenting the proposed roster'
           throw new Error(`${ROUND_TOOL_NAME}: opening gate blocked — wait for explicit user confirmation of the proposed panel roster and questionType via ${channel} before starting Round 1.`)
         }
-        if (gates.openingProposedQuestionType && args.questionType && args.questionType !== gates.openingProposedQuestionType && !gates.openingApprovedCustom) {
-          throw new Error(`${ROUND_TOOL_NAME}: opening gate blocked — approved questionType was "${gates.openingProposedQuestionType}", not "${args.questionType}". Re-confirm with the user before changing questionType.`)
+        if (gates.openingProposedQuestionType && resolvedOpeningQuestionType && resolvedOpeningQuestionType !== gates.openingProposedQuestionType && !gates.openingApprovedCustom) {
+          throw new Error(`${ROUND_TOOL_NAME}: opening gate blocked — approved questionType was "${gates.openingProposedQuestionType}", not "${resolvedOpeningQuestionType}". Re-confirm with the user before changing questionType.`)
         }
         if (gates.openingProposedText && !gates.openingApprovedCustom) {
           const proposedLower = gates.openingProposedText.toLowerCase()
@@ -3457,7 +3836,7 @@ export async function apply(ctx, rawConfig) {
           }
         }
       }
-      const questionType = args.questionType ?? (QUESTION_TYPES.includes(state.questionType) ? state.questionType : undefined)
+      const questionType = resolvedOpeningQuestionType
       const priorPanel = new Map()
       for (const prev of history) {
         for (const seat of prev.panel || []) {
@@ -3473,6 +3852,17 @@ export async function apply(ctx, rawConfig) {
         const dossier = speaker.dossier !== '' ? speaker.dossier : (priorPanel.get(speaker.id)?.dossier ?? '')
         return { ...speaker, dossier }
       })
+      const priorEvidencePack = (() => {
+        for (let i = history.length - 1; i >= 0; i -= 1) {
+          if (Array.isArray(history[i]?.evidencePack) && history[i].evidencePack.length > 0) {
+            return history[i].evidencePack
+          }
+        }
+        return []
+      })()
+      const effectiveEvidencePack = Array.isArray(args.evidencePack) && args.evidencePack.length > 0
+        ? args.evidencePack
+        : normalizeEvidencePack(priorEvidencePack, new Set(effectiveSpeakers.map(s => s.id)))
       const reservation = reserveRound(session, callId, history)
       const pendingInputs = peekPendingUserInputs(session, callId, state)
       let resolvedUserInput = args.context.userInput
@@ -3484,7 +3874,7 @@ export async function apply(ctx, rawConfig) {
             : `${resolvedUserInput}\n\n${missing.join('\n\n')}`
         }
       }
-      const effectiveContext = { ...args.context, userInput: resolvedUserInput }
+      const effectiveContext = { ...args.context, userInput: reportContribution(resolvedUserInput) }
       const roundStartMs = Date.now()
       const statements = []
       const sessionOpeningTexts = peekOpeningHumanTexts(session)
@@ -3492,82 +3882,165 @@ export async function apply(ctx, rawConfig) {
       const effectiveLengthGuidance = args.lengthGuidance || resolvedBudget?.raw || ''
       try {
         const round = history.reduce((max, item) => Math.max(max, Number.isInteger(item.round) ? item.round : 0), 0) + 1
-        const pool = resolveModelPool(ctx, config)
-        const routes = assignRoutes(effectiveSpeakers, history, pool)
+        const { pool, source } = await guestModelOptions(ctx, config)
+        const routes = assignRoutes(effectiveSpeakers, history, pool, scix && source !== 'preset_config')
         const liveRoster = effectiveSpeakers.map((s, idx) => ({ id: s.id, name: s.name, stance: s.stance, seatIndex: idx }))
         const speakerStates = Object.fromEntries(effectiveSpeakers.map(s => [
           s.id,
-          { phase: 'waiting', usedFallback: false, replyTo: [], interactionKind: '' },
+          { phase: args.mode === 'blind-audit' ? 'speaking' : 'waiting', usedFallback: false, replyTo: [], interactionKind: '' },
         ]))
-        for (const [index, speaker] of effectiveSpeakers.entries()) {
-          speakerStates[speaker.id] = { phase: 'speaking', usedFallback: false, replyTo: [], interactionKind: '' }
+        const effectiveRoundArgs = {
+          ...args,
+          context: effectiveContext,
+          ...effectiveLengthGuidance ? { lengthGuidance: effectiveLengthGuidance } : {},
+          ...effectiveEvidencePack.length > 0 ? { evidencePack: effectiveEvidencePack } : {},
+          speakers: effectiveSpeakers,
+        }
+        if (args.mode === 'blind-audit') {
           publishRoundProgress(sessionId, callId, {
             round,
             mode: args.mode,
             topic: args.topic,
             question: args.question,
-            activeSpeakerId: speaker.id,
-            activeSpeakerName: speaker.name,
+            activeSpeakerId: effectiveSpeakers[0]?.id ?? '',
+            activeSpeakerName: effectiveSpeakers[0]?.name ?? '',
             roster: liveRoster,
             speakerStates: { ...speakerStates },
-            statements: [...statements],
+            statements: [],
           })
-          const route = routes[index]
-          const speakStartMs = Date.now()
-          const spoken = await speak(
-            parent,
-            { ...args, context: effectiveContext, ...effectiveLengthGuidance ? { lengthGuidance: effectiveLengthGuidance } : {}, speakers: effectiveSpeakers },
-            speaker,
-            route,
-            round,
-            history,
-            statements,
-            exec.signal,
-            (phase) => {
-              if (phase === 'fallback') {
-                speakerStates[speaker.id] = { ...speakerStates[speaker.id], phase: 'fallback', usedFallback: true }
-                publishRoundProgress(sessionId, callId, {
-                  round,
-                  mode: args.mode,
-                  topic: args.topic,
-                  question: args.question,
-                  activeSpeakerId: speaker.id,
-                  activeSpeakerName: speaker.name,
-                  roster: liveRoster,
-                  speakerStates: { ...speakerStates },
-                  statements: [...statements],
-                })
-              }
-            },
-          )
-          const interactions = spoken.status === 'ok'
-            ? extractStatementInteractions(spoken.body, spoken.tldr, speaker.id, effectiveSpeakers)
-            : { replyTo: [], interactionKind: '' }
-          const usedFallback = Boolean(spoken.status === 'ok' && route && spoken.model === '')
-          speakerStates[speaker.id] = {
-            phase: spoken.status === 'ok' ? 'done' : 'error',
-            usedFallback,
-            replyTo: interactions.replyTo,
-            interactionKind: interactions.interactionKind,
+          const blindResults = await Promise.all(effectiveSpeakers.map(async (speaker, index) => {
+            const route = routes[index]
+            const speakStartMs = Date.now()
+            const spoken = await speak(
+              parent,
+              effectiveRoundArgs,
+              speaker,
+              route,
+              round,
+              history,
+              [],
+              exec.signal,
+              (phase) => {
+                if (phase === 'fallback') {
+                  speakerStates[speaker.id] = { ...speakerStates[speaker.id], phase: 'fallback', usedFallback: true }
+                  publishRoundProgress(sessionId, callId, {
+                    round,
+                    mode: args.mode,
+                    topic: args.topic,
+                    question: args.question,
+                    activeSpeakerId: speaker.id,
+                    activeSpeakerName: speaker.name,
+                    roster: liveRoster,
+                    speakerStates: { ...speakerStates },
+                    statements: [...statements],
+                  })
+                }
+              },
+            )
+            const usedFallback = Boolean(spoken.status === 'ok' && route && spoken.model === '')
+            speakerStates[speaker.id] = {
+              phase: spoken.status === 'ok' ? 'done' : 'error',
+              usedFallback,
+              replyTo: [],
+              interactionKind: '',
+            }
+            const entry = {
+              id: speaker.id,
+              name: speaker.name,
+              stance: speaker.stance,
+              ...spoken,
+              assignedProvider: route?.provider ?? '',
+              assignedModel: route?.model ?? '',
+              durationMs: Math.max(0, Date.now() - speakStartMs),
+            }
+            statements.push(entry)
+            const nextPending = effectiveSpeakers.find(s => speakerStates[s.id]?.phase === 'speaking' || speakerStates[s.id]?.phase === 'fallback')
+            publishRoundProgress(sessionId, callId, {
+              round,
+              mode: args.mode,
+              topic: args.topic,
+              question: args.question,
+              activeSpeakerId: nextPending?.id ?? '',
+              activeSpeakerName: nextPending?.name ?? '',
+              roster: liveRoster,
+              speakerStates: { ...speakerStates },
+              statements: [...statements],
+            })
+            return entry
+          }))
+          statements.length = 0
+          statements.push(...blindResults)
+        } else {
+          for (const [index, speaker] of effectiveSpeakers.entries()) {
+            speakerStates[speaker.id] = { phase: 'speaking', usedFallback: false, replyTo: [], interactionKind: '' }
+            publishRoundProgress(sessionId, callId, {
+              round,
+              mode: args.mode,
+              topic: args.topic,
+              question: args.question,
+              activeSpeakerId: speaker.id,
+              activeSpeakerName: speaker.name,
+              roster: liveRoster,
+              speakerStates: { ...speakerStates },
+              statements: [...statements],
+            })
+            const route = routes[index]
+            const speakStartMs = Date.now()
+            const spoken = await speak(
+              parent,
+              effectiveRoundArgs,
+              speaker,
+              route,
+              round,
+              history,
+              statements,
+              exec.signal,
+              (phase) => {
+                if (phase === 'fallback') {
+                  speakerStates[speaker.id] = { ...speakerStates[speaker.id], phase: 'fallback', usedFallback: true }
+                  publishRoundProgress(sessionId, callId, {
+                    round,
+                    mode: args.mode,
+                    topic: args.topic,
+                    question: args.question,
+                    activeSpeakerId: speaker.id,
+                    activeSpeakerName: speaker.name,
+                    roster: liveRoster,
+                    speakerStates: { ...speakerStates },
+                    statements: [...statements],
+                  })
+                }
+              },
+            )
+            const interactions = spoken.status === 'ok'
+              ? extractStatementInteractions(spoken.body, spoken.tldr, speaker.id, effectiveSpeakers)
+              : { replyTo: [], interactionKind: '' }
+            const usedFallback = Boolean(spoken.status === 'ok' && route && spoken.model === '')
+            speakerStates[speaker.id] = {
+              phase: spoken.status === 'ok' ? 'done' : 'error',
+              usedFallback,
+              replyTo: interactions.replyTo,
+              interactionKind: interactions.interactionKind,
+            }
+            statements.push({
+              id: speaker.id, name: speaker.name, stance: speaker.stance, ...spoken,
+              assignedProvider: route?.provider ?? '', assignedModel: route?.model ?? '',
+              durationMs: Math.max(0, Date.now() - speakStartMs),
+              ...interactions.replyTo.length > 0 ? { replyTo: interactions.replyTo } : {},
+              ...interactions.interactionKind ? { interactionKind: interactions.interactionKind } : {},
+            })
+            publishRoundProgress(sessionId, callId, {
+              round,
+              mode: args.mode,
+              topic: args.topic,
+              question: args.question,
+              activeSpeakerId: effectiveSpeakers[index + 1]?.id ?? '',
+              activeSpeakerName: effectiveSpeakers[index + 1]?.name ?? '',
+              roster: liveRoster,
+              speakerStates: { ...speakerStates },
+              statements: [...statements],
+            })
           }
-          statements.push({
-            id: speaker.id, name: speaker.name, stance: speaker.stance, ...spoken,
-            assignedProvider: route?.provider ?? '', assignedModel: route?.model ?? '',
-            durationMs: Math.max(0, Date.now() - speakStartMs),
-            ...interactions.replyTo.length > 0 ? { replyTo: interactions.replyTo } : {},
-            ...interactions.interactionKind ? { interactionKind: interactions.interactionKind } : {},
-          })
-          publishRoundProgress(sessionId, callId, {
-            round,
-            mode: args.mode,
-            topic: args.topic,
-            question: args.question,
-            activeSpeakerId: effectiveSpeakers[index + 1]?.id ?? '',
-            activeSpeakerName: effectiveSpeakers[index + 1]?.name ?? '',
-            roster: liveRoster,
-            speakerStates: { ...speakerStates },
-            statements: [...statements],
-          })
         }
         if (statements.every(statement => statement.status !== 'ok')) {
           throw new Error(`${ROUND_TOOL_NAME}: no participant could speak — ${statements[0].body}`)
@@ -3579,6 +4052,7 @@ export async function apply(ctx, rawConfig) {
           kind: ROUND_META_KIND,
           round,
           ...questionType === undefined ? {} : { questionType },
+          ...args.templateId ? { templateId: args.templateId } : {},
           ...effectiveLengthGuidance === '' ? {} : { lengthGuidance: effectiveLengthGuidance },
           durationMs: Math.max(0, Date.now() - roundStartMs),
           mode: args.mode,
@@ -3586,6 +4060,7 @@ export async function apply(ctx, rawConfig) {
           question: args.question,
           panel: effectiveSpeakers.map(({ id, name, stance, introduction, dossier }) => ({ id, name, stance, introduction, dossier })),
           context: effectiveContext,
+          ...effectiveEvidencePack.length > 0 ? { evidencePack: effectiveEvidencePack } : {},
           statements,
         }
       } finally {
@@ -3607,7 +4082,7 @@ export async function apply(ctx, rawConfig) {
             `Right Sidebar workbench synced for Round ${value.round} (projection "${PROJECTION_KEY}").`,
             'The user can inspect the relationship graph (SVG & text), stance trajectories, unexplored questions, and fact-checks directly in the Right Sidebar.',
             ...(value.zeroSearchWarning
-              ? [`Per-round search note: no new \`web_search\` was logged between Round ${value.round} and this board sync; remember to run at least 1 fresh \`web_search\` on subsequent rounds.`]
+              ? [`Per-round search note: no new \`web_search\` was logged between Round ${value.round} and this board sync; only if the user permits retrieval, run at least 1 fresh \`web_search\` on subsequent rounds.`]
               : []),
             ...(Array.isArray(value.warnings) && value.warnings.length > 0
               ? [`Board archived on first try with normalization note(s) (do NOT re-call ${BOARD_TOOL_NAME} for this round): ${value.warnings.join(' | ')}`]
@@ -3630,17 +4105,26 @@ export async function apply(ctx, rawConfig) {
       const defaultRound = session !== undefined
         ? inferDefaultBoardRound(rawArgs, sessionRounds, state?.boards ?? [])
         : undefined
+      const activeEvidencePack = (() => {
+        for (let i = sessionRounds.length - 1; i >= 0; i -= 1) {
+          if (Array.isArray(sessionRounds[i]?.evidencePack) && sessionRounds[i].evidencePack.length > 0) {
+            return sessionRounds[i].evidencePack
+          }
+        }
+        return []
+      })()
+      const attachedAnchorTokens = evidencePackAnchorTokens(activeEvidencePack)
       const observedSessionSources = session === undefined
         ? new Set()
-        : new Set([...(state?.telemetry?.observedSources ?? []), ...getObservedSessionSources(session)])
+        : new Set([...(state?.telemetry?.observedSources ?? []), ...getObservedSessionSources(session), ...attachedAnchorTokens])
       const searchCountInRound = session === undefined ? 0 : getSearchesInCurrentRound(session)
       const localReadCountInRound = session === undefined ? 0 : getLocalFileReadsInCurrentRound(session)
       const observedCurrentRoundSources = session === undefined
         ? null
-        : new Set([...getObservedSearchSourcesInRound(session), ...getObservedLocalFileSources(session)])
+        : new Set([...getObservedSearchSourcesInRound(session), ...getObservedLocalFileSources(session), ...attachedAnchorTokens])
       const hasSearchEvidence = session === undefined
         ? true
-        : (searchCountInRound > 0 || localReadCountInRound > 0 || observedSessionSources.size > 0)
+        : (searchCountInRound > 0 || localReadCountInRound > 0 || attachedAnchorTokens.length > 0 || observedSessionSources.size > 0)
       const board = validateBoardArgs(rawArgs, state?.boards ?? [], {
         preserveUnresolvedEdges: true,
         defaultRound,
@@ -3667,7 +4151,7 @@ export async function apply(ctx, rawConfig) {
         else if (localReadCountInRound > 0) verificationStatus = 'verified_local'
         else {
           verificationStatus = 'unsearched'
-          loggedZeroSearch = true
+          loggedZeroSearch = !state?.gates?.retrievalDisabled
         }
         const cruxPatch = healAndValidateCruxPatch(rawArgs, board, state, matchedRound)
         if (cruxPatch.cruxes !== undefined) board.cruxes = cruxPatch.cruxes
@@ -3719,7 +4203,17 @@ export async function apply(ctx, rawConfig) {
         const goalTurnRound = getOpenGoalTurnRound(session)
         const inferredExecuteTopic = !state?.questionType && !matchedRound?.questionType
           && /技术方案|实施方案|上线验收|验收标准|行动方案|工程方案|\bSOP\b|implementation\s+plan|rollout\s+plan/iu.test(`${board.topic} ${matchedRound?.topic || ''} ${matchedRound?.question || ''}`)
-        if (goalTurnRound > 0) {
+        if (scix && !capabilities.goal && (state.questionType === 'execute' || matchedRound?.questionType === 'execute')) {
+          board.scixPlan = true
+          const through = state.gates.scixThrough || 0
+          if (through > board.round) {
+            goalHint = 'Approved SciX plan through Round ' + through + '. Continue to the next round NOW in the same turn. Verify sources and save one board per round. No question card.'
+          } else if (through === board.round && state.gates.scixAuto) {
+            goalHint = 'Approved plan complete. Save a draft report now and STOP. Never auto-confirm or call ask_user_question.'
+          } else {
+            goalHint = 'STOP and wait for a human chat reply. No ask_user_question. Summarize, propose milestones, and offer 继续一轮, 结束讨论并生成报告 or the exact command 批准自动推进至第 ' + (board.round + 2) + ' 轮 (replace the number with the user-requested final round, 1 to 4 additional rounds).'
+          }
+        } else if (goalTurnRound > 0) {
           const maxGoalRounds = state?.goalProgress?.maxGoalRounds ?? 0
           const alreadyHadBoardThisRound = Array.isArray(state?.boards) && state.boards.some(b => b.round === board.round)
           goalHint = maxGoalRounds > 0 && goalTurnRound < maxGoalRounds
@@ -3757,11 +4251,18 @@ export async function apply(ctx, rawConfig) {
       render(_args, value) {
         const label = value.questionType === 'explore' ? 'Insight report' : 'Action report'
         const suffix = value.status === 'draft'
-          ? (value.autonomousGoalDraft
+          ? scix
+            ? 'The latest Report Card is the review control. Do NOT call ask_user_question or any more tools. Invite edits or explicit confirmation in plain text and END this turn. A new draft always needs fresh approval.'
+            : (value.autonomousGoalDraft
               ? 'Draft saved inside autonomous <goal_round>. Next, call get_goal() and update_goal(action: "complete"), then write a plain-text closing summary and END THE TURN (NEVER call ask_user_question).'
               : 'A Report Card is now shown in the left chat and openable in the Right Sidebar "报告" view; ask the user with ask_user_question whether to revise any item or confirm.')
           : 'The confirmed report is available for HTML export in the Right Sidebar.'
-        return [{ type: 'text', text: `${label} ${value.status} saved. ${suffix}` }]
+        const detail = value.reviewVersion ? ' (v' + value.reviewVersion + ', ' + value.synthesisMode +
+          (value.fallbackReason ? ', ' + value.fallbackReason : '') + ', limit ' + value.writerTimeoutMs + 'ms' +
+          (value.reusedDraft ? ', reused approved draft' : '') + ')' : ''
+        const recovery = value.status === 'draft' && value.synthesisMode === 'deterministic_fallback'
+          ? ' Explicitly disclose the fallback and reason. Offer retrying just the report from this board, without new rounds, searches or assumed approval. With a question card include a retry option.' : ''
+        return [{ type: 'text', text: `${label} ${value.status} saved${detail}. ${suffix}${recovery}` }]
       },
       presentationMeta: (_args, value) => value,
     },
@@ -3794,17 +4295,26 @@ export async function apply(ctx, rawConfig) {
       if (saved.status === 'draft') {
         const expectedRound = saved.round
         const expectedDraftVersion = gates.draftReportVersion
+        saved.reviewVersion = expectedDraftVersion + 1
+        saved.writerTimeoutMs = resolveWriterTimeout(ctx, config)
         if (exec?.agent) {
           const synth = await synthesizeDeepResearchMarkdown(
             ctx, config, exec.agent, state, saved, saved.authors || [], exec.signal,
             { sessionId, callId },
           )
-          saved.deepMarkdown = synth.markdown
-          saved.synthesisMode = synth.synthesisMode
+          Object.assign(saved, { deepMarkdown:synth.markdown, synthesisMode:synth.synthesisMode })
           if (synth.fallbackReason) saved.fallbackReason = synth.fallbackReason
         } else {
           saved.synthesisMode = 'deterministic_fallback'
           saved.fallbackReason = 'writer_unavailable'
+        }
+        if (saved.templateId === 'target-go-nogo') {
+          const checked = checkTemplateAttribution(state, saved, {
+            markdown:saved.deepMarkdown, synthesisMode:saved.synthesisMode, fallbackReason:saved.fallbackReason,
+          }, isEnglishReportContext(state))
+          saved.deepMarkdown = checked.markdown
+          saved.synthesisMode = checked.synthesisMode
+          if (checked.fallbackReason) saved.fallbackReason = checked.fallbackReason
         }
         const latestState = record.stateOf(session)
         const latestGates = getLifecycleGates(session, latestState)

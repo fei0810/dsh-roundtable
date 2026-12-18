@@ -6,7 +6,8 @@
  * folds runtime telemetry (`board` retries, Goal interruptions, search evidence),
  * and exposes computed quality metrics.
  */
-import { EMPTY_TELEMETRY, computeRoundtableMetrics, extractSourceTokens, extractStructuredFileSources, isFailedToolResult, sanitizeResultMetaForSources } from './metrics.js'
+import { EMPTY_TELEMETRY, computeRoundtableMetrics, extractSourceTokens, extractStructuredFileSources, isFailedToolResult, searchEvidencePayload } from './metrics.js'
+import { normalizeTemplateId, templateFromPanel } from './templates.js'
 
 export const PROJECTION_KEY = 'insightpaperRoundtableSidebar'
 export const ROUND_META_KIND = 'insightpaper-roundtable-sidebar/round'
@@ -18,6 +19,7 @@ export const REPORT_SECTIONS = EXECUTE_REPORT_SECTIONS
 export const BOARD_META_KIND = 'insightpaper-roundtable-sidebar/board'
 
 export const CRUX_STATUSES = Object.freeze(['open', 'converging', 'settled', 'dropped'])
+export const CRUX_CATEGORIES = Object.freeze(['route-conflict', 'data-contradiction', 'hidden-trend', 'missing-baseline'])
 export const POSITION_MOVES = Object.freeze(['new', 'held', 'shifted', 'conceded'])
 export const EFFECT_KINDS = Object.freeze(['raise', 'push', 'oppose', 'concede', 'settle', 'premise'])
 export const MAX_PATCH_CRUXES = 6
@@ -137,6 +139,12 @@ export function validateCruxPatch(raw, ctx) {
     else if (!prev) fail(`${at}.status is required for a new crux.`)
     if (prev && patch.status && !transitionAllowed(prev.status, patch.status, c.reopenReason)) {
       fail(`${at}: status cannot go from "${prev.status}" to "${patch.status}"${prev.status === 'settled' ? ' without reopenReason' : ''}.`)
+    }
+
+    if (c.category !== undefined && c.category !== '') {
+      if (typeof c.category !== 'string' || !CRUX_CATEGORIES.includes(c.category.trim())) {
+        fail(`${at}.category must be one of ${CRUX_CATEGORIES.join(', ')}.`)
+      } else patch.category = c.category.trim()
     }
 
     if (c.raisedBy !== undefined) {
@@ -309,6 +317,10 @@ export function deriveSessionLedger(boards) {
           status: fc.status || 'unverified',
           note: fc.note || '',
           source: fc.source || '',
+          ...fc.evidenceTier ? { evidenceTier: fc.evidenceTier } : {},
+          ...fc.decisionDomain ? { decisionDomain: fc.decisionDomain } : {},
+          ...fc.populationMatch ? { populationMatch: fc.populationMatch } : {},
+          ...(typeof fc.decisionCritical === 'boolean' ? { decisionCritical: fc.decisionCritical } : {}),
           firstRound: b.round,
           latestRound: b.round,
           rounds: [b.round],
@@ -334,8 +346,17 @@ export function deriveSessionLedger(boards) {
         existing.claim = fc.claim.trim() || existing.claim
         existing.status = fc.status || existing.status
         if (fc.note) existing.note = fc.note
+        if (fc.source && fc.source !== existing.source) {
+          delete existing.decisionDomain
+          delete existing.evidenceTier
+          delete existing.populationMatch
+        }
+        if (typeof fc.decisionCritical === 'boolean') existing.decisionCritical = fc.decisionCritical
         if (fc.source) existing.source = fc.source
         else if (fc.status === 'disputed') existing.source = ''
+        if (fc.decisionDomain) existing.decisionDomain = fc.decisionDomain
+        if (fc.evidenceTier) existing.evidenceTier = fc.evidenceTier
+        if (fc.populationMatch) existing.populationMatch = fc.populationMatch
         existing.latestRound = b.round
         existing.anchor = anchor
       }
@@ -536,12 +557,34 @@ function extractBlockTexts(content) {
   return hasTypedBlock ? [parts.join('\n\n').trim()] : parts
 }
 
+const PLAN_APPROVAL = /^批准自动推进至第\s*([1-9]\d{0,2})\s*轮[。！!]?$/u
+const PLAN_SINGLE = /^(?:继续(?:一轮|下一轮|讨论)?|按主持人建议继续|开始第\s*\d+\s*轮|continue|next round)[。！!.]?$/iu
+
+// Only a direct human reply after a saved execute board can open additional
+// rounds. The authorization is consumed by the turn, never a background job.
+export function scixReplyLimit(event, board, finishedRound) {
+  if (!board?.scixPlan) return undefined
+  if (event.type === 'agent/inbox/spliced' && extractRawHumanMessageTexts(event).length) {
+    return { scixThrough: 0, scixAuto: false }
+  }
+  if (event.type !== 'user/message') return undefined
+  const texts = extractRawHumanMessageTexts(event)
+  if (!texts.length) return undefined
+  const text = texts.join('\n')
+  const target = Number(PLAN_APPROVAL.exec(text)?.[1])
+  if (board.round === finishedRound && target > board.round && target <= board.round + 4) {
+    return { scixThrough: target, scixAuto: true }
+  }
+  const single = board.round === finishedRound && PLAN_SINGLE.test(text)
+  return { scixThrough: single ? board.round + 1 : 0, scixAuto: false }
+}
+
 function isSubstantiveHumanText(text) {
   if (typeof text !== 'string') return false
   const trimmed = text.trim()
   if (trimmed === '') return false
   if (/^(?:<goal_round>|<system-reminder>|Agent lead sent a message:)/iu.test(trimmed)) return false
-  if (CONTROL_ACK_RE.test(trimmed)) return false
+  if (CONTROL_ACK_RE.test(trimmed) || PLAN_APPROVAL.test(trimmed) || /^继续一轮[。！!]?$/u.test(trimmed) || (/【v\d+】$/u.test(trimmed) && REPORT_APPROVAL_CONTAINS_RE.test(trimmed))) return false
   return true
 }
 
@@ -558,6 +601,7 @@ export function extractRawHumanMessageTexts(event) {
   } else if (event.type === 'agent/inbox/spliced') {
     if (Array.isArray(data.inserted)) {
       for (const item of data.inserted) {
+        if (isQuestionReply(item)) continue
         if (typeof item === 'string') texts.push(item.trim())
         else if (isRecord(item)) texts.push(...extractBlockTexts(item.content ?? item.text ?? item.message?.content))
       }
@@ -565,25 +609,33 @@ export function extractRawHumanMessageTexts(event) {
     const direct = data.content ?? event.content
     if (direct !== undefined) texts.push(...extractBlockTexts(direct))
   }
-  return [...new Set(texts.map(t => t.trim()).filter(t => t !== '' && !/^(?:<goal_round>|<system-reminder>|Agent lead sent a message:)/iu.test(t)))]
+  return [...new Set(texts.map(t => t.trim()).filter(t => !/^\{[\s\S]*"answer_to_pending_question"/u.test(t) && t !== '' && !/^(?:<goal_round>|<system-reminder>|Agent lead sent a message:)/iu.test(t)))]
 }
 
-const APPROVAL_NEGATIVE_RE = /(?:调整|修改|删掉|删除|更换|换个|换一|切换|补充|重写|重选|去掉|不要|取消|跳过|暂停|反对|不同意|不确认|先不要|先别|暂不|先放着|稍后|暂缓|保留草稿|不过|但是|除了|revise|edit|change|adjust|switch|modify|remove|delete|cancel|skip|reject|decline|not\s+yet|hold|later|defer|keep\s+draft|instead|however|but\s+)/iu
-const OPENING_APPROVAL_RE = /^(?:确认阵容(?:并开始)?|确认并开始|确认开跑|同意阵容|同意开始|按此阵容(?:开始)?|同意开讨论|confirm\s*(?:the\s*)?(?:roster|panel|lineup)|approve\s*(?:the\s*)?(?:roster|panel|lineup)|start\s*(?:the\s*)?roundtable|确认|同意|开始|好的?|可以|行|没问题|ok|okay|yes|yep|sure|proceed|go\s+ahead|approved?)[。！!.\s]*$/iu
+export const APPROVAL_NEGATIVE_RE = /(?:等待|稍等|等一下|先不|不开始|别开始|不批准|不定稿|不通过|不能|无需|不想|不再|不必|不接受|不希望|\b(?:no|not|wait|later|pause|stop|don['’]t)\b|调整|修改|删掉|删除|更换|换个|换一|切换|补充|重写|重选|去掉|不要|取消|跳过|暂停|反对|不同意|不确认|先不要|先别|暂不|先放着|稍后|暂缓|保留草稿|不过|但是|除了|revise|edit|change|adjust|switch|modify|remove|delete|cancel|skip|reject|decline|not\s+yet|hold|later|defer|keep\s+draft|instead|however|but\s+)/iu
+const OPENING_APPROVAL_RE = /^(?:确认(?:(?:探索型|执行型)(?:与|及))?(?:上述|本次|这)?(?:四|4)席(?:阵容)?并开始(?:一轮)?(?:独立)?(?:盲审|讨论)?|确认阵容(?:并开始)?|确认并开始|确认开跑|同意阵容|同意开始|按此阵容(?:开始)?|同意开讨论|confirm\s*(?:the\s*)?(?:roster|panel|lineup)|approve\s*(?:the\s*)?(?:roster|panel|lineup)|start\s*(?:the\s*)?roundtable|确认|同意|开始|好的?|可以|行|没问题|ok|okay|yes|yep|sure|proceed|go\s+ahead|approved?)[。！!.\s]*$/iu
 const OPENING_APPROVAL_CONTAINS_RE = /(?:确认阵容|确认并开始|同意阵容|按此阵容|确认开始讨论|confirm\s*(?:the\s*)?(?:roster|panel|lineup)|approve\s*(?:the\s*)?(?:roster|panel|lineup)|start\s*(?:the\s*)?roundtable)/iu
 const REPORT_APPROVAL_CONTAINS_RE = /(?:确认(?:这份|该份|此份|当前|最终|本)?(?:报告|草稿|定稿|终版)|批准(?:这份|该份|此份|当前|最终|本)?(?:报告|草稿|定稿|终版)|同意(?:这份|该份|此份|当前|最终|本)?(?:定稿|报告|终版)|可以定稿|定稿吧|confirm(?:\s+(?:the|this))?\s+(?:report|draft)|approve(?:\s+(?:the|this))?\s+(?:report|draft)|finalize(?:\s+(?:the|this))?\s+(?:report|draft))/iu
 const REPORT_APPROVAL_SHORT_RE = /^(?:确认|同意|批准|定稿|确认定稿|确认报告|approved?|confirmed?|looks?\s+good)[。！!.\s]*$/iu
 
-export function classifyDirectHumanApproval(text, kind) {
+function stripNeutralDecisionTerms(text) {
+  return String(text || '')
+    .replace(/\bgo\s*\/\s*no[\s-]?go\b/giu, ' ')
+    .replace(/\btarget-go-nogo\b/giu, ' ')
+}
+
+export function classifyDirectHumanApproval(text, kind, draftVersion = 0) {
   if (typeof text !== 'string') return false
   const trimmed = text.trim()
   if (trimmed === '' || /[?？]\s*$/u.test(trimmed)) return false
-  if (APPROVAL_NEGATIVE_RE.test(trimmed)) return false
+  if (APPROVAL_NEGATIVE_RE.test(stripNeutralDecisionTerms(trimmed))) return false
   if (kind === 'opening') {
     return OPENING_APPROVAL_RE.test(trimmed) || OPENING_APPROVAL_CONTAINS_RE.test(trimmed)
   }
   if (kind === 'report') {
-    return REPORT_APPROVAL_CONTAINS_RE.test(trimmed) || REPORT_APPROVAL_SHORT_RE.test(trimmed)
+    const version = /【v(\d+)】/u.exec(trimmed)
+    if (version && Number(version[1]) !== draftVersion) return false
+    return trimmed === '报告草稿我已确认无误，请正式定稿。' || REPORT_APPROVAL_CONTAINS_RE.test(trimmed) || REPORT_APPROVAL_SHORT_RE.test(trimmed)
   }
   return false
 }
@@ -591,7 +643,8 @@ export function classifyDirectHumanApproval(text, kind) {
 function extractToolPayloadObject(event) {
   const data = isRecord(event?.data) ? event.data : event
   if (!isRecord(data)) return null
-  if (isRecord(data.meta)) return data.meta
+  if (isRecord(data.meta) && (Array.isArray(data.meta.answers) || data.meta.pending === true
+    || data.meta.status === 'pending' || data.meta.cancelled || data.meta.skipped || data.meta.timedOut)) return data.meta
   const content = data.message?.content ?? data.content
   if (isRecord(content) && Array.isArray(content.answers)) return content
   const texts = extractBlockTexts(content)
@@ -614,10 +667,80 @@ function normalizeQuestionList(rawArgs) {
   return Array.isArray(qs) ? qs.filter(isRecord) : []
 }
 
+// Keep only the latest question. Timed hosts commit a pending result before delivering the answer.
+export function beginQuestion(gates, callId, args, seq, beforeRound) {
+  const kind = gates.draftReportSeq > 0 ? 'report' : beforeRound && gates.modelsCheckedSeq > 0 ? 'opening' : ''
+  gates.currentQuestion = kind && callId ? { callId, args, seq, kind, pending: false } : null
+  if (kind) recordQuestionDecision(gates, kind, seq, { approved: false })
+}
+
+function recordQuestionDecision(gates, kind, seq, result) {
+  const approved = result.approved
+  if (kind === 'opening') {
+    gates.openingDecisionSeq = seq
+    gates.openingApprovedSeq = approved ? seq : 0
+    gates.openingApprovedKind = approved ? 'ask_user_question' : ''
+    gates.openingApprovedText = approved ? result.proposedText.slice(0, 2000) : ''
+    gates.openingApprovedQuestionType = approved ? result.proposedQuestionType : ''
+    gates.openingApprovedCustom = approved ? result.custom.slice(0, 1000) : ''
+    if (result.custom && retrievalChoice(result.custom) === false) gates.retrievalDisabled = true
+  } else {
+    gates.reportDecisionSeq = seq
+    gates.reportApprovedSeq = approved ? seq : 0
+    if (result.custom) gates.reviewInstruction = result.custom.slice(0, 12000)
+    gates.reportApprovedVersion = approved ? gates.draftReportVersion : 0
+    gates.reportApprovedKind = approved ? 'ask_user_question' : ''
+  }
+}
+
+export function finishQuestion(gates, callId, event, seq) {
+  const q = gates.currentQuestion
+  if (!q || q.callId !== callId) return
+  const payload = extractToolPayloadObject(event)
+  if (payload?.pending === true || payload?.status === 'pending') {
+    gates.currentQuestion = !payload.callId || payload.callId === callId ? { ...q, pending: true } : null
+    return
+  }
+  gates.currentQuestion = null
+  const baseline = q.kind === 'report' ? gates.draftReportSeq : gates.modelsCheckedSeq
+  if (!baseline || q.seq <= baseline) return
+  recordQuestionDecision(gates, q.kind, seq, classifyAskUserAnswer(q.args, event, q.kind))
+}
+
+function isQuestionReply(item) {
+  return (item?.source ?? item?.message?.source)?.kind === 'user-question-reply'
+}
+
+function questionReplyPayload(item) {
+  const source = item?.source ?? item?.message?.source
+  if (!isQuestionReply(item) || source.outcome !== 'answered') return null
+  for (const text of extractBlockTexts(item.content ?? item.message?.content)) {
+    try {
+      const data = JSON.parse(text)
+      if (data?.kind === 'answer_to_pending_question' && data.tool === 'ask_user_question' && data.callId === source.callId) return data
+    } catch {}
+  }
+  return null
+}
+
+export function consumeQuestionReply(gates, event, seq) {
+  const q = gates.currentQuestion
+  if (q?.pending !== true) return false
+  const data = event.data ?? event
+  const replies = event.type === 'user-questions/submitted' ? data.replies
+    : event.type === 'user/message' ? [questionReplyPayload(data)]
+    : Array.isArray(data.inserted) ? data.inserted.map(questionReplyPayload) : []
+  if (!Array.isArray(replies)) return false
+  const reply = replies.find(item => item?.callId === q.callId)
+  if (!reply) return false
+  finishQuestion(gates, q.callId, { meta: reply }, seq)
+  return true
+}
+
 export function classifyAskUserAnswer(callArgs, resultEvent, kind) {
   const payload = extractToolPayloadObject(resultEvent)
   if (!payload) return { approved: false, status: 'empty', custom: '', proposedText: '', proposedQuestionType: '' }
-  if (payload.status === 'pending' || payload.timedOut === true || payload.cancelled === true || payload.skipped === true) {
+  if (payload.pending === true || payload.status === 'pending' || payload.timedOut === true || payload.cancelled === true || payload.skipped === true) {
     return { approved: false, status: 'incomplete', custom: '', proposedText: '', proposedQuestionType: '' }
   }
   const answers = Array.isArray(payload.answers) ? payload.answers.filter(isRecord) : []
@@ -642,22 +765,32 @@ export function classifyAskUserAnswer(callArgs, resultEvent, kind) {
     return { approved: false, status: 'empty', custom: '', proposedText: questionTexts, proposedQuestionType: '' }
   }
   const customJoined = customAll.join('\n')
-  const hasExplicitNegativeSelected = selectedAll.some(s => APPROVAL_NEGATIVE_RE.test(s))
-  const hasExplicitNegativeCustom = customJoined !== '' && APPROVAL_NEGATIVE_RE.test(customJoined)
+  const hasExplicitNegativeSelected = selectedAll.some(s => APPROVAL_NEGATIVE_RE.test(stripNeutralDecisionTerms(s)))
+  const hasExplicitNegativeCustom = customJoined !== '' && APPROVAL_NEGATIVE_RE.test(stripNeutralDecisionTerms(customJoined))
   if (hasExplicitNegativeSelected || hasExplicitNegativeCustom) {
     return { approved: false, status: 'rejected_or_modify', custom: customJoined, proposedText: questionTexts, proposedQuestionType: '' }
   }
-  const combinedTexts = [...selectedAll, ...customAll]
-  let approved = false
-  if (kind === 'opening') {
-    const looksLikeRosterPrompt = /(?:确认|阵容|嘉宾|问题类型|explore|execute|roster|panel|lineup|moderator|seats?|confirm)/iu.test(questionTexts)
-    const hasAffirmative = combinedTexts.some(t => OPENING_APPROVAL_RE.test(t) || OPENING_APPROVAL_CONTAINS_RE.test(t))
-    approved = hasAffirmative || (looksLikeRosterPrompt && selectedAll.length > 0 && !selectedAll.some(t => /[?？]\s*$/u.test(t)))
-  } else if (kind === 'report') {
-    const looksLikeReportPrompt = /(?:报告|定稿|草稿|confirm|finalize|report|draft)/iu.test(questionTexts)
-    const hasAffirmative = combinedTexts.some(t => REPORT_APPROVAL_CONTAINS_RE.test(t) || REPORT_APPROVAL_SHORT_RE.test(t))
-    approved = hasAffirmative || (looksLikeReportPrompt && selectedAll.length > 0 && !selectedAll.some(t => /[?？]\s*$/u.test(t)))
-  }
+  const cleanLabel = value => value.trim().replace(/\s*[（(](?:推荐|recommended)[)）]$/iu, '').trim()
+  const approved = questions.length > 0 && answers.some(ans => {
+    const question = questions.find(q => typeof q.id === 'string' && q.id === ans.id)
+    if (!question) return false
+    const prompt = [question.id, question.header, question.question].join(' ')
+    const related = kind === 'opening' ? /阵容|嘉宾|开场|(?:四|4)席|roster|panel|lineup/iu : /报告|定稿|草稿|report|draft|finalize/iu
+    const options = Array.isArray(question.options) ? question.options : []
+    const selected = Array.isArray(ans.selected) ? ans.selected : []
+    const choices = selected.map(value => typeof value === 'string' ? cleanLabel(value) : '')
+    if (!choices.length && typeof ans.custom === 'string') choices.push(cleanLabel(ans.custom))
+    return choices.length > 0 && choices.every(value => {
+      if (selected.length && !options.some(o => typeof o?.label === 'string' && cleanLabel(o.label) === value)) return false
+      if (!related.test(prompt) && !related.test(value)) return false
+      // An explicit, single choice on the current review card only. Free text still uses the standard path.
+      if (kind === 'report' && value === '确认并定稿报告') {
+        return questions.length === 1 && answers.length === 1 && selected.length === 1
+          && !customJoined && related.test(prompt)
+      }
+      return classifyDirectHumanApproval(value, kind) || (kind === 'report' && /^(?:yes|是|可以|好的?)$/iu.test(value))
+    })
+  })
   const qTypeMatch = /\bquestionType\s*[:=：]?\s*["'`「]?(explore|execute)\b/iu.exec(questionTexts)
     || /(?:类型|模式)\s*[:：]\s*(explore|execute)/iu.exec(questionTexts)
   return {
@@ -678,25 +811,7 @@ export function openingRosterFingerprint(speakers = [], questionType = '') {
 
 /** Extract substantive human-authored text blocks from DSH user/message or inbox/spliced events. */
 export function extractHumanMessageTexts(event) {
-  if (!isRecord(event)) return []
-  const data = isRecord(event.data) ? event.data : event
-  const texts = []
-  if (event.type === 'user/message') {
-    const src = data.source ?? event.source
-    if (!isRecord(src) || src.kind !== 'user') return []
-    const payload = data.content ?? (isRecord(data.message) ? data.message.content : undefined) ?? event.content
-    texts.push(...extractBlockTexts(payload))
-  } else if (event.type === 'agent/inbox/spliced') {
-    if (Array.isArray(data.inserted)) {
-      for (const item of data.inserted) {
-        if (typeof item === 'string') texts.push(item.trim())
-        else if (isRecord(item)) texts.push(...extractBlockTexts(item.content ?? item.text ?? item.message?.content))
-      }
-    }
-    const direct = data.content ?? event.content
-    if (direct !== undefined) texts.push(...extractBlockTexts(direct))
-  }
-  return [...new Set(texts.map(t => t.trim()).filter(isSubstantiveHumanText))]
+  return extractRawHumanMessageTexts(event).filter(isSubstantiveHumanText)
 }
 
 export function isTextConsumedIn(text, usedText) {
@@ -726,6 +841,7 @@ export function isRoundMeta(meta) {
     && meta.kind === ROUND_META_KIND
     && Number.isInteger(meta.round) && meta.round >= 1
     && (meta.questionType === undefined || QUESTION_TYPES.includes(meta.questionType))
+    && (meta.templateId === undefined || typeof meta.templateId === 'string')
     && (meta.lengthGuidance === undefined || typeof meta.lengthGuidance === 'string')
     && (meta.durationMs === undefined || (typeof meta.durationMs === 'number' && Number.isFinite(meta.durationMs) && meta.durationMs >= 0))
     && typeof meta.mode === 'string'
@@ -767,6 +883,8 @@ export function isReportMeta(meta) {
   if (!Number.isInteger(meta.round) || meta.round < 1) return false
   if (!['draft', 'confirmed'].includes(meta.status)) return false
   if (meta.questionType !== undefined && !QUESTION_TYPES.includes(meta.questionType)) return false
+  if (meta.templateId !== undefined && typeof meta.templateId !== 'string') return false
+  if (meta.suppressCoAuthors !== undefined && typeof meta.suppressCoAuthors !== 'boolean') return false
   if (meta.autonomousGoalDraft !== undefined && typeof meta.autonomousGoalDraft !== 'boolean') return false
   if (meta.synthesisMode !== undefined && !['writer', 'deterministic_fallback'].includes(meta.synthesisMode)) return false
   if (meta.fallbackReason !== undefined && typeof meta.fallbackReason !== 'string') return false
@@ -853,8 +971,19 @@ export const EMPTY_GATES = Object.freeze({
   reportApprovedSeq: 0,
   reportApprovedVersion: 0,
   reportApprovedKind: '',
+  currentQuestion: null,
+  openingDecisionSeq: 0,
+  reportDecisionSeq: 0,
   pendingCalls: Object.freeze({}),
 })
+
+// Only direct user instructions set this session preference. Roster replies,
+// model text and automated Goal turns cannot silently reopen retrieval.
+function retrievalChoice(text) { // A restrictive instruction always wins within the same message.
+  if (/(?:不要|禁止|不准|不得|严禁|无需|不|关闭)(?:再|允许|使用|进行|调用|做|访问)?(?:任何)?(?:外部|网上|公开|网络|联网|在线|网页|文献|通用)?(?:检索|搜索|联网|上网|网搜|外查|查网|外发)|(?:仅|只)(?:依据|使用|根据|基于)(?:以下|所给|所附|提供的|我提供的|这些|上述|本地|文中|已有|当前|给定|材料)|(?:仅用附件|只用附件|离线讨论)|\b(?:(?:do not|don't|no|never|disable|without)\s+(?:use\s+|run\s+)?(?:any\s+)?(?:external\s+|online\s+|web\s+|internet\s+)?(?:search\w*|brows\w*|retrieval|internet access)|offline only|use only (?:the )?(?:provided|attached|supplied))\b/iu.test(text)) return false
+  if (/(?:^|\n)(?:可检索公开资料。|Allow public searches\.)/iu.test(text)) return true
+  if (/^(?:现在|从现在起|接下来|本轮)?(?:请)?(?:恢复|开启|允许)(?:外部|联网|网络|在线)?(?:检索|搜索|联网)(?:[。，！\s]|$)|^(?:allow|enable|resume) (?:web |external |online )?(?:search|retrieval)\b/iu.test(text.trim())) return true
+}
 
 export function normalizeGates(raw) {
   if (!isRecord(raw)) {
@@ -877,6 +1006,10 @@ export function normalizeGates(raw) {
   }
   return {
     lastSeq: int0(raw.lastSeq),
+    ...(raw.reviewInstruction ? {reviewInstruction:str(raw.reviewInstruction).slice(0,12000)} : {}),
+    ...(typeof raw.retrievalDisabled === 'boolean' ? { retrievalDisabled: raw.retrievalDisabled } : {}),
+    ...(Array.isArray(raw.scixModels) ? { scixModels: raw.scixModels.filter(m => typeof m === 'string' && m.startsWith('scix/')) } : {}),
+    ...(raw.scixThrough !== undefined ? { scixThrough: int0(raw.scixThrough), scixAuto: raw.scixAuto === true } : {}),
     modelsCheckedSeq: int0(raw.modelsCheckedSeq),
     openingProposedSeq: int0(raw.openingProposedSeq),
     openingProposedText: str(raw.openingProposedText).slice(0, 4000),
@@ -892,6 +1025,10 @@ export function normalizeGates(raw) {
     reportApprovedSeq: int0(raw.reportApprovedSeq),
     reportApprovedVersion: int0(raw.reportApprovedVersion),
     reportApprovedKind: str(raw.reportApprovedKind),
+    currentQuestion: isRecord(raw.currentQuestion) && typeof raw.currentQuestion.callId === 'string'
+      && ['report', 'opening'].includes(raw.currentQuestion.kind) && int0(raw.currentQuestion.seq) ? raw.currentQuestion : null,
+    openingDecisionSeq: int0(raw.openingDecisionSeq),
+    reportDecisionSeq: int0(raw.reportDecisionSeq),
     pendingCalls,
   }
 }
@@ -940,6 +1077,7 @@ export const EMPTY_LEDGER = Object.freeze({
 export const INITIAL_STATE = Object.freeze({
   topic: '',
   questionType: '',
+  templateId: '',
   roster: Object.freeze([]),
   rounds: Object.freeze([]),
   boards: Object.freeze([]),
@@ -956,6 +1094,16 @@ function upsertByRound(list, item) {
   next.push(item)
   next.sort((a, b) => Number(a.round) - Number(b.round))
   return next
+}
+
+function deriveTemplateId(rounds, report, fallback) {
+  for (let i = rounds.length - 1; i >= 0; i -= 1) {
+    const tid = normalizeTemplateId(rounds[i]?.templateId)
+    if (tid) return tid
+  }
+  const repTid = normalizeTemplateId(report?.templateId)
+  if (repTid) return repTid
+  return normalizeTemplateId(fallback) || templateFromPanel(rounds[0])
 }
 
 function deriveQuestionType(rounds, report, fallback) {
@@ -1021,6 +1169,7 @@ function normalizeState(raw) {
     return {
       topic: '',
       questionType: '',
+      templateId: '',
       roster: [],
       rounds: [],
       boards: [],
@@ -1037,6 +1186,12 @@ function normalizeState(raw) {
       statements: cloneList(r.statements),
       ...r.panel ? { panel: cloneList(r.panel) } : {},
       ...r.context ? { context: { ...r.context } } : {},
+      ...Array.isArray(r.evidencePack) && r.evidencePack.length > 0 ? {
+        evidencePack: r.evidencePack.map(item => ({
+          ...item,
+          ...Array.isArray(item.seats) ? { seats: [...item.seats] } : {},
+        })),
+      } : {},
     }))
     : []
   rounds.sort((a, b) => Number(a.round) - Number(b.round))
@@ -1095,12 +1250,14 @@ function normalizeState(raw) {
   const gates = normalizeGates(raw.gates)
   const goalProgress = normalizeGoalProgress(raw.goalProgress)
   const questionType = deriveQuestionType(rounds, validReport, raw.questionType)
+  const templateId = deriveTemplateId(rounds, validReport, raw.templateId)
   const metrics = computeRoundtableMetrics({ rounds, boards, report: validReport, telemetry })
   const ledger = deriveSessionLedger(boards)
 
   return {
     topic: typeof raw.topic === 'string' ? raw.topic : '',
     questionType,
+    ...templateId ? { templateId } : {},
     roster: deriveRoster(rounds),
     rounds,
     boards,
@@ -1120,6 +1277,9 @@ const stateSchema = {
     }
     if (value.questionType !== undefined && value.questionType !== '' && !QUESTION_TYPES.includes(value.questionType)) {
       throw new Error('roundtable-sidebar: invalid projection questionType')
+    }
+    if (value.templateId !== undefined && typeof value.templateId !== 'string') {
+      throw new Error('roundtable-sidebar: invalid projection templateId')
     }
     if (value.boards !== undefined && (!Array.isArray(value.boards) || !value.boards.every(isBoardMeta))) {
       throw new Error('roundtable-sidebar: invalid projection boards')
@@ -1145,11 +1305,14 @@ const stateSchema = {
 
 export const projectionDefinition = {
   key: PROJECTION_KEY,
-  stateVersion: 2,
+  stateVersion: 3,
   stateSchema,
   init: () => INITIAL_STATE,
   apply(state, event) {
     if (!event) return state
+    if (event.type === 'turn/end' && state.gates?.scixThrough) {
+      return { ...state, gates: { ...state.gates, scixThrough: 0, scixAuto: false } }
+    }
 
     const resolveNextSeq = (baseGates) => (
       Number.isInteger(event.seq) && event.seq > baseGates.lastSeq
@@ -1186,7 +1349,7 @@ export const projectionDefinition = {
       const args = event.data?.args ?? event.data?.arguments ?? event.data?.input
       const base = normalizeState(state)
       const seq = resolveNextSeq(base.gates)
-      const TRACKED = new Set(['roundtable_sidebar_models', 'ask_user_question', 'roundtable_sidebar_report', 'roundtable_sidebar_board', 'roundtable_sidebar_round'])
+      const TRACKED = new Set(['roundtable_sidebar_models', 'ask_user_question', 'roundtable_sidebar_report', 'roundtable_sidebar_board', 'roundtable_sidebar_round', 'paper_search', 'knowledge_search'])
       let gates = { ...base.gates, lastSeq: seq }
       let gatesChanged = false
       if (callId !== '' && typeof toolName === 'string' && TRACKED.has(toolName)) {
@@ -1198,6 +1361,10 @@ export const projectionDefinition = {
           ...args !== undefined ? { args } : {},
         }])
         gates.pendingCalls = Object.fromEntries(entries)
+        gatesChanged = true
+      }
+      if (toolName === 'ask_user_question') {
+        beginQuestion(gates, callId, args, seq, base.rounds.length === 0)
         gatesChanged = true
       }
       if (toolName === 'ask_user_question' && base.rounds.length === 0 && gates.modelsCheckedSeq > 0) {
@@ -1230,7 +1397,7 @@ export const projectionDefinition = {
       return gatesChanged ? { ...base, gates } : state
     }
 
-    if (event.type === 'user/message' || event.type === 'agent/inbox/spliced') {
+    if (event.type === 'user/message' || event.type === 'agent/inbox/spliced' || event.type === 'user-questions/submitted') {
       const base = normalizeState(state)
       const seq = resolveNextSeq(base.gates)
       const src = event.data?.source ?? event.source
@@ -1248,35 +1415,49 @@ export const projectionDefinition = {
           nextPendingInputs = [...nextPendingInputs, ...additions].slice(-20)
         }
       }
-      let gates = base.gates
+      const plan = scixReplyLimit(event, base.boards.at(-1), base.rounds.at(-1)?.round)
+      const updated = { ...base.gates, ...plan, lastSeq: seq }
+      let gates = consumeQuestionReply(updated, event, seq) || plan ? updated : base.gates
       const isGoalTurn = event.type === 'user/message' && isRecord(src) && src.kind === 'goal'
       if (!isGoalTurn) {
         const rawTexts = extractRawHumanMessageTexts(event)
         for (const txt of rawTexts) {
+          if (base.report?.status === 'draft') gates = { ...gates, reviewInstruction:txt.slice(0,12000), lastSeq:seq }
+          const allow = retrievalChoice(txt)
+          if (allow !== undefined) gates = { ...gates, lastSeq: seq, retrievalDisabled: !allow }
           if (base.rounds.length === 0 && gates.modelsCheckedSeq > 0 && gates.openingProposedSeq > gates.modelsCheckedSeq && seq > gates.openingProposedSeq) {
             if (classifyDirectHumanApproval(txt, 'opening')) {
               gates = {
                 ...gates,
                 lastSeq: seq,
+                currentQuestion: null,
+                openingDecisionSeq: seq,
                 openingApprovedSeq: seq,
                 openingApprovedKind: 'user_message',
                 openingApprovedText: txt.slice(0, 2000),
               }
+            } else if (APPROVAL_NEGATIVE_RE.test(txt)) {
+              gates = { ...gates, currentQuestion: null, lastSeq: seq }
+              recordQuestionDecision(gates, 'opening', seq, { approved: false })
             }
           }
           if (gates.draftReportSeq > 0 && seq > gates.draftReportSeq) {
-            if (classifyDirectHumanApproval(txt, 'report')) {
+            if (classifyDirectHumanApproval(txt, 'report', gates.draftReportVersion)) {
               gates = {
                 ...gates,
                 lastSeq: seq,
+                currentQuestion: null,
+                reportDecisionSeq: seq,
                 reportApprovedSeq: seq,
                 reportApprovedVersion: gates.draftReportVersion,
                 reportApprovedKind: 'user_message',
               }
-            } else if (APPROVAL_NEGATIVE_RE.test(txt)) {
+            } else if (APPROVAL_NEGATIVE_RE.test(txt) || /【v\d+】/u.test(txt)) {
               gates = {
                 ...gates,
                 lastSeq: seq,
+                currentQuestion: null,
+                reportDecisionSeq: seq,
                 reportApprovedSeq: 0,
                 reportApprovedVersion: 0,
                 reportApprovedKind: '',
@@ -1398,40 +1579,14 @@ export const projectionDefinition = {
 
     if (seqMatches && pairedCall.name === 'roundtable_sidebar_models') {
       gates.modelsCheckedSeq = seq
+      if (meta?.source === 'scix_catalog' && Array.isArray(meta.pool)) gates.scixModels = meta.pool.map(m => m.route)
+      else delete gates.scixModels
       gatesChanged = true
     }
 
     if (seqMatches && pairedCall.name === 'ask_user_question') {
-      if (base.rounds.length === 0 && gates.modelsCheckedSeq > 0 && pairedCall.seq >= gates.modelsCheckedSeq) {
-        const res = classifyAskUserAnswer(pairedCall.args, event, 'opening')
-        if (res.approved) {
-          gates.openingApprovedSeq = seq
-          gates.openingApprovedKind = 'ask_user_question'
-          gates.openingApprovedText = res.proposedText.slice(0, 2000)
-          gates.openingApprovedQuestionType = res.proposedQuestionType
-          gates.openingApprovedCustom = res.custom.slice(0, 1000)
-        } else {
-          gates.openingApprovedSeq = 0
-          gates.openingApprovedKind = ''
-          gates.openingApprovedText = ''
-          gates.openingApprovedQuestionType = ''
-          gates.openingApprovedCustom = ''
-        }
-        gatesChanged = true
-      }
-      if (gates.draftReportSeq > 0 && pairedCall.seq > gates.draftReportSeq) {
-        const res = classifyAskUserAnswer(pairedCall.args, event, 'report')
-        if (res.approved) {
-          gates.reportApprovedSeq = seq
-          gates.reportApprovedVersion = gates.draftReportVersion
-          gates.reportApprovedKind = 'ask_user_question'
-        } else {
-          gates.reportApprovedSeq = 0
-          gates.reportApprovedVersion = 0
-          gates.reportApprovedKind = ''
-        }
-        gatesChanged = true
-      }
+      finishQuestion(gates, callId, event, seq)
+      gatesChanged = true
     }
 
     if (isRoundMeta(meta)) {
@@ -1447,14 +1602,19 @@ export const projectionDefinition = {
         hasStartedRound: true,
         pendingUserInputs: nextPendingInputs,
       }
+      gates.currentQuestion = null
+      gates.reportDecisionSeq = seq
       gates.draftReportSeq = 0
       gates.draftBoardRound = 0
       gates.reportApprovedSeq = 0
       gates.reportApprovedVersion = 0
       gates.reportApprovedKind = ''
+      delete gates.reviewInstruction
+      const nextTemplateId = deriveTemplateId(nextRounds, undefined, base.templateId)
       return {
         topic: nextTopic,
         questionType,
+        ...nextTemplateId ? { templateId: nextTemplateId } : {},
         roster: deriveRoster(nextRounds),
         rounds: nextRounds,
         boards: base.boards,
@@ -1473,14 +1633,18 @@ export const projectionDefinition = {
       if (telemetry.boardCalls < minCalls) {
         telemetry = { ...telemetry, boardCalls: minCalls }
       }
+      gates.currentQuestion = null
+      gates.reportDecisionSeq = seq
       gates.draftReportSeq = 0
       gates.draftBoardRound = 0
       gates.reportApprovedSeq = 0
       gates.reportApprovedVersion = 0
       gates.reportApprovedKind = ''
+      const keptTemplateId = deriveTemplateId(base.rounds, undefined, base.templateId)
       return {
         topic: nextTopic,
         questionType: base.questionType,
+        ...keptTemplateId ? { templateId: keptTemplateId } : {},
         roster: base.roster,
         rounds: base.rounds,
         boards: nextBoards,
@@ -1495,17 +1659,23 @@ export const projectionDefinition = {
     if (isReportMeta(meta)) {
       if (base.rounds.at(-1)?.round === meta.round && base.boards.at(-1)?.round === meta.round) {
         const questionType = QUESTION_TYPES.includes(meta.questionType) ? meta.questionType : base.questionType
+        delete gates.reviewInstruction
         if (meta.status === 'draft') {
+          gates.currentQuestion = null
+          gates.reportDecisionSeq = seq
           gates.draftReportSeq = seq
+          if (gates.scixThrough) { gates.scixThrough = 0; gates.scixAuto = false }
           gates.draftReportVersion = base.gates.draftReportVersion + 1
           gates.draftBoardRound = meta.round
           gates.reportApprovedSeq = 0
           gates.reportApprovedVersion = 0
           gates.reportApprovedKind = ''
         }
+        const nextTemplateId = deriveTemplateId(base.rounds, meta, base.templateId)
         return {
           ...base,
           questionType,
+          ...nextTemplateId ? { templateId: nextTemplateId } : {},
           goalProgress: base.goalProgress,
           telemetry,
           gates,
@@ -1521,10 +1691,10 @@ export const projectionDefinition = {
     }
 
     if (!wasPendingBoard && !isFailedToolResult(event)) {
-      const cleanMeta = sanitizeResultMetaForSources(event.data?.meta)
+      const name = seqMatches ? pairedCall.name : event.data?.name
       const nextSources = appendObservedSources(
         telemetry.observedSources,
-        cleanMeta ? { content: event.data?.message?.content, meta: cleanMeta } : { content: event.data?.message?.content },
+        searchEvidencePayload(name, event.data),
       )
       if (nextSources !== null) {
         telemetry = { ...telemetry, observedSources: nextSources }

@@ -167,7 +167,7 @@
         return `<section class="round" id="r${r.round}"><h3>${reportEscape(t('round', { n: r.round }))} · ${reportEscape(r.question)}</h3>
           ${context.rosterDecision ? `<h4>${reportEscape(t('reportRosterDecision'))}</h4>${reportMarkdown(context.rosterDecision)}` : ''}
           ${context.direction ? `<h4>${reportEscape(t('reportDirection'))}</h4>${reportMarkdown(context.direction)}` : ''}
-          ${context.userInput ? `<aside><strong>${reportEscape(t('reportUserInput'))}</strong><blockquote>${reportEscape(context.userInput)}</blockquote></aside>` : ''}
+          ${reportContribution(context.userInput) ? `<aside><strong>${reportEscape(t('reportUserInput'))}</strong><blockquote>${reportEscape(reportContribution(context.userInput))}</blockquote></aside>` : ''}
           ${board ? `${reportMarkdown(board.synthesis)}${reportMarkdown(board.coreContradiction)}
             ${board.blindSpots?.length ? `<h4>${reportEscape(t('blindSpots'))}</h4>${board.blindSpots.map(reportMarkdown).join('')}` : ''}
             ${board.nextQuestion ? `<h4>${reportEscape(t('reportNextQuestion'))}</h4>${reportMarkdown(board.nextQuestion)}` : ''}
@@ -178,7 +178,7 @@
               <p class="meta">${reportEscape(model)}</p>${s.tldr ? `<strong>${reportEscape(s.tldr)}</strong>` : ''}${reportMarkdown(s.body)}
               ${s.body ? `<details><summary>${reportEscape(t('reportOriginal'))}</summary><pre>${reportEscape(s.body)}</pre></details>` : ''}</article>`;
           }).join('')}</section>`;
-      }).join('') + (projection.report?.userInput ? `<aside><strong>${reportEscape(t('reportClosingInput'))}</strong><blockquote>${reportEscape(projection.report.userInput)}</blockquote></aside>` : '');
+      }).join('') + (reportContribution(projection.report?.userInput) ? `<aside><strong>${reportEscape(t('reportClosingInput'))}</strong><blockquote>${reportEscape(reportContribution(projection.report.userInput))}</blockquote></aside>` : '');
       const graphs = heading('knowledgeGraph', 'graph') + (latest ? [latest, ...boards.slice(0, -1)].map(board => {
         const svg = reportGraphSvg(board, t);
         const byId = new Map((board.graphNodes || []).map(node => [node.id, node]));
@@ -200,10 +200,14 @@
       const checks = heading('factChecksTitle', 'checks') + ([...ledger.values()].map(({ nid, revisions }) => {
         const last = revisions.at(-1);
         const articleAttr = nid ? ` id="check-${reportEscape(nid)}"` : '';
-        return `<article${articleAttr}><h3>${reportEscape(last.claim)}</h3><p><strong>${reportEscape(t(`fact.${last.status}`))}</strong>
+        const lastQual = formatEvidenceQualification(last, t('reportLang') === 'en');
+        return `<article${articleAttr}><h3>${reportEscape(last.claim)}</h3><p><strong>${reportEscape(t(`fact.${last.status}`))}</strong>${lastQual ? ` · <span>${reportEscape(lastQual)}</span>` : ''}
           · ${reportLink(t('round', { n: last.round }), '#' + last.anchor)}</p>
-          ${revisions.map(fc => `<section id="${fc.anchor}"><h4>${reportEscape(t('round', { n: fc.round }))} · ${reportEscape(t(`fact.${fc.status}`))}</h4>
-            ${reportMarkdown(fc.claim)}${reportMarkdown(fc.note)}${reportMarkdown(fc.source)}</section>`).join('')}</article>`;
+          ${revisions.map((fc) => {
+            const fcQual = formatEvidenceQualification(fc, t('reportLang') === 'en');
+            return `<section id="${fc.anchor}"><h4>${reportEscape(t('round', { n: fc.round }))} · ${reportEscape(t(`fact.${fc.status}`))}${fcQual ? ` · ${reportEscape(fcQual)}` : ''}</h4>
+            ${reportMarkdown(fc.claim)}${reportMarkdown(fc.note)}${reportMarkdown(fc.source)}</section>`;
+          }).join('')}</article>`;
       }).join('') || `<p>${reportEscape(t('reportUnavailable'))}</p>`);
       const metricRows = [
         [t('metricClashRate'), formatMetricRate(metrics.clashRate, 'clashedStatements', 'eligibleStatements', t)],
@@ -212,6 +216,8 @@
         [t('metricBoardRetry'), formatMetricRate(metrics.boardRetryRate, 'failures', 'calls', t)],
         [t('metricGuestFallback'), formatMetricRate(metrics.guestFallbackRate, 'fallbackStatements', 'totalStatements', t)],
         [t('metricRoundDuration'), formatDurationMs(metrics.roundTiming?.avgRoundDurationMs) || t('metricNa')],
+        [t('metricVerifiedShare'), formatMetricRate({ ...metrics?.factCheckCoverage, rate: metrics?.factCheckCoverage?.verifiedRate }, 'verifiedClaims', 'totalClaims', t)],
+        [t('metricUniqueSources'), String(metrics?.factCheckCoverage?.uniqueSources ?? 0)],
         [t('metricFactCoverage'), formatMetricRate({ ...metrics.factCheckCoverage, rate: metrics.factCheckCoverage?.locatableRate ?? null }, 'locatableVerified', 'verifiedClaims', t)],
         [t('metricSearchGrounded'), formatMetricRate({ ...metrics.factCheckCoverage, rate: metrics.factCheckCoverage?.searchGroundedRate ?? null }, 'searchGroundedVerified', 'verifiedClaims', t)],
         [t('metricGoalInterrupt'), formatMetricRate(metrics.goalInterruptionRate, 'goalsInterrupted', 'goalsCreated', t)],
@@ -235,7 +241,11 @@
 
     function resolveReportAuthors(projection, report, t) {
       if (Array.isArray(report?.authors) && report.authors.length > 0) {
-        return report.authors;
+        return report.authors.flatMap(author => {
+          if (author.kind !== 'user') return [author];
+          const dossier = reportContributorNotes(projection?.rounds, report.userInput);
+          return dossier ? [{ ...author, dossier }] : [];
+        });
       }
       const rounds = Array.isArray(projection?.rounds) ? projection.rounds : [];
       const seats = new Map();
@@ -267,21 +277,14 @@
         }
       }
       const list = [...seats.values()];
-      const userNotes = [];
-      for (const r of rounds) {
-        const ui = typeof r?.context?.userInput === 'string' ? r.context.userInput.trim() : '';
-        if (ui !== '' && !userNotes.includes(ui)) userNotes.push(`${t('roundShort', { n: r.round })}: ${ui}`);
-      }
-      if (typeof report?.userInput === 'string' && report.userInput.trim() !== '') {
-        userNotes.push(report.userInput.trim());
-      }
-      if (userNotes.length > 0) {
+      const userNotes = reportContributorNotes(rounds, report?.userInput);
+      if (userNotes) {
         list.push({
           id: 'user',
           name: t('youLabel'),
           role: t('reportAuthorUserRole'),
           model: '',
-          dossier: userNotes.join('\n'),
+          dossier: userNotes,
           kind: 'user',
         });
       }
@@ -437,24 +440,29 @@
         usedDomIds.add(domId);
         refToDomId.set(ref, domId);
       }
-      const authorsHtml = authors.length > 0
-        ? `<section id="authors"><h2>${reportEscape(t('reportAuthorsTitle'))}</h2><div class="authors">${authors.map((a) => {
-            const cleanRole = String(a.role || '').replace(/[。.]+$/u, '');
-            const metaLine = [cleanRole, a.model ? shortModelName(a.model) : ''].filter(Boolean).join(' · ');
-            return `<article class="author-card"><h4>${reportEscape(a.name)}</h4>${metaLine ? `<small>${reportEscape(metaLine)}</small>` : ''}${a.dossier ? reportMarkdown(a.dossier) : ''}</article>`;
-          }).join('')}</div></section>`
-        : '';
+      const isEn = t('reportLang') === 'en';
+      const suppressCoAuthors = resolveSuppressCoAuthors(projection, report);
+      const authorsHtml = suppressCoAuthors
+        ? `<section id="audit-scope"><h2>${reportEscape(t('reportAuditScopeTitle'))}</h2><p class="meta">${reportEscape(t('reportAuditScopeDisclaimer'))}</p>${authors.length > 0 ? `<ul>${authors.map(a => `<li><strong>${reportEscape(a.name)}</strong>${a.role ? ` — ${reportEscape(String(a.role).replace(/[。.]+$/u, ''))}` : ''}${a.model ? ` <small>(${reportEscape(shortModelName(a.model))})</small>` : ''}</li>`).join('')}</ul>` : ''}</section>`
+        : (authors.length > 0
+          ? `<section id="authors"><h2>${reportEscape(t('reportAuthorsTitle'))}</h2><div class="authors">${authors.map((a) => {
+              const cleanRole = String(a.role || '').replace(/[。.]+$/u, '');
+              const metaLine = [cleanRole, a.model ? shortModelName(a.model) : ''].filter(Boolean).join(' · ');
+              return `<article class="author-card"><h4>${reportEscape(a.name)}</h4>${metaLine ? `<small>${reportEscape(metaLine)}</small>` : ''}${a.dossier ? reportMarkdown(a.dossier) : ''}</article>`;
+            }).join('')}</div></section>`
+          : '');
       const deepSectionHtml = deepMd
         ? `<section id="deep-research"><h2>${reportEscape(t('reportDeepHeading'))}</h2>${reportMarkdown(deepMd)}</section>`
         : '';
       const renderedSections = sections.map(([key, items]) =>
-        `<section><h2>${reportEscape(t(`reportSection.${key}`))}</h2><ol>${items.map(item => `<li>${reportMarkdown(item.text)}
+        `<section><h2>${reportEscape(t(`reportSection.${key}`))}</h2><ol>${items.map(item => `<li>${item.revised ? '<small>' + reportEscape(revisionLabel(item,isEn)) + '</small>' : ''}${reportMarkdown(item.text)}
           ${item.refs.length ? `<small>${item.refs.map(ref => reportLink(ref, '#' + refToDomId.get(ref))).join(' · ')}</small>` : ''}</li>`).join('')}</ol></section>`).join('');
       const bibItems = ledger.evidence || [];
       const bibHtml = bibItems.length > 0
-        ? `<section id="bibliography"><h2>${reportEscape(t('reportVerifiedBibHeading'))}</h2><ol>${bibItems.map((ev, idx) =>
-            `<li id="bib-s${idx + 1}"><strong>[S${idx + 1}] ${reportEscape(t(`fact.${ev.status}`))}</strong> — ${reportInline(ev.claim)}${ev.note ? `<br><small>${reportInline(ev.note)}</small>` : ''}${ev.source ? `<br><small>${reportInline(ev.source)}</small>` : ''}</li>`
-          ).join('')}</ol></section>`
+        ? `<section id="bibliography"><h2>${reportEscape(t('reportVerifiedBibHeading'))}</h2><ol>${bibItems.map((ev, idx) => {
+            const qual = formatEvidenceQualification(ev, isEn);
+            return `<li id="bib-s${idx + 1}"><strong>[S${idx + 1}] ${reportEscape(evidenceLabel(ev, isEn))}</strong>${qual ? ` <small>[${reportEscape(qual)}]</small>` : ''} — ${reportInline(ev.claim)}${ev.note ? `<br><small>${reportInline(ev.note)}</small>` : ''}${ev.source ? `<br><small>${reportInline(ev.source)}</small>` : ''}</li>`;
+          }).join('')}</ol></section>`
         : '';
       const citations = references.length ? `<h2 id="provenance">${reportEscape(t(isExplore ? 'reportEvidenceExplore' : 'reportEvidence'))}</h2>` + references.map(ref => {
         const entry = evidence.get(ref);
@@ -467,19 +475,23 @@
       const status = t(report.status === 'confirmed' ? 'reportConfirmed' : 'reportDraft');
       const titleLabel = t(isExplore ? 'reportInsight' : 'reportAction');
       const navLinks = [
-        authors.length ? reportLink(t('reportAuthorsTitle'), '#authors') : '',
+        suppressCoAuthors
+          ? reportLink(t('reportAuditScopeTitle'), '#audit-scope')
+          : (authors.length ? reportLink(t('reportAuthorsTitle'), '#authors') : ''),
         deepMd ? reportLink(t('reportDeepHeading'), '#deep-research') : '',
         reportLink(t('reportKeyPointsHeading'), '#keypoints'),
         bibItems.length ? reportLink(t('reportVerifiedBibHeading'), '#bibliography') : '',
         references.length ? reportLink(t(isExplore ? 'reportEvidenceExplore' : 'reportEvidence'), '#provenance') : '',
       ].filter(Boolean).join(' ');
-      const fallbackNoteHtml = report.synthesisMode === 'deterministic_fallback'
-        ? `<p class="meta">${reportEscape(t('reportFallbackNotice'))}</p>`
+      const decision = scenarioDecision(projection, report, t('reportLang') === 'en');
+      const fallbackNoteHtml = report.synthesisMode === 'deterministic_fallback' || report.reusedDraft
+        ? `<p class="meta">${reportEscape(reportNotice(report, t))}</p>`
         : '';
       return reportDocument(`${topic} · ${titleLabel}`,
         `<p class="meta">${reportEscape(status)} · ${reportEscape(t('round', { n: report.round }))} · ${reportLink(t('reportArchive'), encodeURIComponent(archiveName))}</p>` +
         fallbackNoteHtml +
         (navLinks ? `<nav>${navLinks}</nav>` : '') +
+        (decision ? '<section><h2>' + reportEscape(decision.title) + '</h2>' + reportMarkdown(decision.text) + '</section>' : '') +
         authorsHtml + deepSectionHtml +
         `<div id="keypoints"><h2>${reportEscape(t('reportKeyPointsHeading'))}</h2>${renderedSections}</div>` +
         (graph ? `<h2>${reportEscape(t('knowledgeGraph'))}</h2>${graph}` : '') + bibHtml + citations, t);
@@ -495,12 +507,22 @@
       const sectionOrder = isExplore
         ? ['agreements', 'mechanisms', 'discriminators', 'openQuestions']
         : ['recommendation', 'actions', 'risks', 'conditions', 'agreements', 'disagreements', 'validation'];
+      const isEn = t('reportLang') === 'en';
+      const suppressCoAuthors = resolveSuppressCoAuthors(projection, report);
       const lines = [`# ${topic}`, ''];
+      const decision = scenarioDecision(projection, report, isEn);
       lines.push(`> ${t(isExplore ? 'reportInsight' : 'reportAction')} · ${t(report.status === 'confirmed' ? 'reportConfirmed' : 'reportDraft')} · ${t('round', { n: report.round || projection?.rounds?.length || 1 })}`, '');
-      if (report.synthesisMode === 'deterministic_fallback') {
-        lines.push(`> ${t('reportFallbackNotice')}`, '');
+      if (report.synthesisMode === 'deterministic_fallback' || report.reusedDraft) {
+        lines.push(`> ${reportNotice(report, t)}`, '');
       }
-      if (authors.length > 0) {
+      if (decision) lines.push('## ' + decision.title, '', decision.text, '');
+      if (suppressCoAuthors) {
+        lines.push(`## ${t('reportAuditScopeTitle')}`, '', `> ${t('reportAuditScopeDisclaimer')}`, '');
+        for (const a of authors) {
+          lines.push(`- **${a.name}** — ${a.role}${a.model ? ` (${shortModelName(a.model)})` : ''}`);
+        }
+        lines.push('');
+      } else if (authors.length > 0) {
         lines.push(`## ${t('reportAuthorsTitle')}`, '');
         for (const a of authors) {
           lines.push(`- **${a.name}** — ${a.role}${a.model ? ` (${shortModelName(a.model)})` : ''}`);
@@ -517,7 +539,7 @@
         for (const k of populated) {
           lines.push(`### ${t(`reportSection.${k}`)}`, '');
           report.sections[k].forEach((item, i) => {
-            lines.push(`${i + 1}. ${item.text}${item.refs?.length ? ` \`[${item.refs.join(', ')}]\`` : ''}`);
+            lines.push(`${i + 1}. ${item.revised ? '[' + revisionLabel(item,isEn) + '] ' : ''}${item.text}${item.refs?.length ? ` \`[${item.refs.join(', ')}]\`` : ''}`);
           });
           lines.push('');
         }
@@ -525,11 +547,18 @@
       if (Array.isArray(ledger?.evidence) && ledger.evidence.length > 0) {
         lines.push(`## ${t('reportVerifiedBibHeading')}`, '');
         ledger.evidence.forEach((ev, idx) => {
-          lines.push(`[S${idx + 1}] [${t(`fact.${ev.status}`)}] ${ev.claim}${ev.note ? ` — ${ev.note}` : ''}${ev.source ? ` (${ev.source})` : ''}`);
+          const qual = formatEvidenceQualification(ev, isEn);
+          lines.push(`[S${idx + 1}] [${evidenceLabel(ev, isEn)}${qual ? ` · ${qual}` : ''}] ${ev.claim}${ev.note ? ` — ${ev.note}` : ''}${ev.source ? ` (${ev.source})` : ''}`);
         });
         lines.push('');
       }
       return lines.join('\n').trim() + '\n';
+    }
+
+    function templateWorksheetReport(projection, t) {
+      const tplId = resolveEffectiveTemplateId(projection, projection?.report);
+      if (!tplId) return '';
+      return buildTemplateWorksheetMarkdown(projection, tplId, t('reportLang') === 'en');
     }
 
     function downloadReport(filename, contents, type) {

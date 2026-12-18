@@ -2,20 +2,30 @@
 
 [简体中文](README.md) · **English** · [Official website](https://kaopubear.top/dsh-roundtable/)
 
-Search the web first to recruit the right panelists for your question, then run a moderated multi-round discussion in DeepSeek Harness (DSH). Keep the chat window concise for steering and counterexamples while the sidebar organizes active focuses, full transcripts, verified sources, and a publication-grade DeepResearch report crediting all contributors.
+Select the Roundtable preset in DeepSeek Harness or Bohrium. The sidebar offers four independent AI seats for manuscript revision, anomaly triage and target diligence. Supply material or a constraint. The form starts with external retrieval off. No-search requests still use the configured host model. Edit a draft before confirming its version and exporting the worksheet.
+
+Download the matching bundle from the [release page](https://github.com/fei0810/dsh-roundtable/releases/tag/v0.11.3). Install the local desktop package with `dsh plugin --profile desktop add ./roundtable-dsh-0.11.3.tgz`. For web use the web profile. The registry may offer a different version.
+
+## Bohrium (SciX)
+
+Import the supplied local `roundtable-bohrium-0.11.3.tgz` bundle into SciX and select the Roundtable preset in Agent Plaza for a regular local chat. This updates any installed bundle with the same name. The npm commands and subagent settings below apply to DSH.
+
+In the SciX 0.11.11 bundle, guests inherit the session model. To change a seat, choose a built-in model before the first round, send the proposed change and approve the roster. After the first execution board you may approve up to four further rounds in the current turn. Send the prefilled command to proceed. Interruption requires fresh approval. Exploratory discussions remain interactive. Drafts use a 300 second writer limit and show the reason for any fallback. Confirm the current version via the report view. DSH retains the native Goal components and question cards. Both hosts have independent `writerTimeoutMs` (300000) and `guestTimeoutMs` (180000) defaults. Only the latest draft can be approved.
+
+Scientific templates cover rebuttal review, anomaly triage and target diligence. Omit `seats` to distribute a source excerpt to the full panel. Otherwise specify a nonempty list of valid seat IDs. This controls raw prompt distribution only. Moderator context, local history and subsequent debate may contain related conclusions. Public worksheets hide local source paths. Mark pivotal evidence with `decisionCritical` and document missing evidence as unverified.
 
 ## What Makes This Different
 
 Typical "multi-agent roundtable" prompts run one model under a few generic titles, let personas invent background claims, agree politely in parallel monologues, and dump long summaries into chat. This plugin works differently across three stages:
 
 ### 1. Choosing the right panelists: web-search casting & multi-model seats
-- **Search first before casting**: Before proposing the opening panel, the moderator runs a live web search on your topic to find representative researchers, schools of thought, or practitioners and compiles their actual works and criteria into verifiable panelist dossiers.
+- **Choosing the panel**. Where permitted, search can guide panel selection. Scientific templates have four predefined review roles and can operate on the supplied material alone.
 - **Assign different models to different seats**: Different seats can run on different models (such as DeepSeek, Claude, or GPT) configured in DSH, surfacing genuine reasoning differences instead of one model talking to itself.
 
 ### 2. Running deep discussions: direct clashes, user steering & live source checks
 - **You steer the discussion at any point**: Confirm or swap panelists before Round 1; between rounds, lean toward a side, drop a counterexample, or redirect the next question from the sidebar. Even during multi-round auto-advance, any message you send in the chat window is passed verbatim to every panelist before the next round starts.
 - **No empty politeness; track who shifted where**: Panelists must engage specific claims and name where mechanisms diverge. The sidebar Overview plots per-panelist stance shifts across rounds.
-- **Live web verification every round**: Key empirical claims are searched each round before archiving. Only claims backed by retrieved URLs, DOIs, PMIDs, or arXiv IDs are marked Verified; unverified points stay explicitly labeled instead of leaning on model memory.
+- **Evidence scope**. When permitted, the moderator checks pivotal claims. The report distinguishes supplied material, abstracts and public sources. Trial registration alone cannot establish outcomes.
 
 ### 3. Reading outcomes: a clean chat window & a DeepResearch report
 - **Chat window for steering, sidebar for full depth**: The chat window stays uncluttered with compact progress and summary cards, while full speeches, relationship graphs, source checks, and closing reports live in the sidebar.
@@ -25,7 +35,7 @@ Typical "multi-agent roundtable" prompts run one model under a few generic title
 
 > Published on the public npm registry (`@insightpaper/dsh-roundtable-sidebar`). **You do not need to clone this repository or set up a local development environment just to use the plugin.** Compatible with DSH `0.2.3-alpha.2`, `0.3.0-rc.1`, and later.
 
-### Option A: Install from npm in one command (Recommended)
+### Option A: Install the npm registry version (may be older)
 
 For **DSH Desktop**:
 
@@ -48,7 +58,7 @@ dsh plugin --profile web add @insightpaper/dsh-roundtable-sidebar
 
 1. Make sure **圆桌讨论 @熊言熊语** is enabled in Plugins, then **restart DSH Desktop**.
 2. Start a new session and choose **圆桌讨论 @熊言熊语** from the mode selector above the input box.
-3. Enter your question in the chat window to begin. To upgrade later, run `dsh plugin --profile desktop add @insightpaper/dsh-roundtable-sidebar@latest` and restart.
+3. Enter your question in the chat window to begin. To upgrade, install the matching local bundle from the release page and restart.
 
 ## Exploratory vs. Execution Discussions
 
@@ -83,7 +93,7 @@ Guest model permissions are managed centrally in DSH's Subagent settings, while 
 
 ## Local Development (Contributors Only)
 
-Regular users can install directly from npm as shown above. If you are modifying the plugin itself, clone this repository and run build/tests from the repository root (`locale/` holds localized UI copy, and `src/client/` holds browser components):
+Regular users can install the release bundle as shown above. If you are modifying the plugin itself, clone this repository and run build/tests from the repository root (`locale/` holds localized UI copy, and `src/client/` holds browser components):
 
 ```sh
 npm run build

@@ -1,3 +1,43 @@
+    function ScenarioStarter({ inputActions, sessionId, en, t, onToast }) {
+      const [selected, select] = React.useState('');
+      const [drafts, setDrafts] = React.useState({});
+      const template = getScientificTemplate(selected);
+      const brief = scenarioBrief(selected, en);
+      const draft = drafts[selected] || {};
+      const edit = (key, value) => setDrafts(prev => ({ ...prev, [selected]: { ...prev[selected], [key]: value } }));
+      const field = (key, label, rows) => h('label', { className: 'iprs-scenario-field' }, label,
+        h('textarea', { rows, value: draft[key] || '', placeholder: en ? 'Unknown is OK' : '不确定的地方可以留空',
+          onChange: event => edit(key, event.target.value) }));
+      return h('div', { className: 'iprs-tpl-section' },
+        h('div', { className: 'iprs-tpl-heading' }, t('emptyTemplatesHeading')),
+        SCIENTIFIC_TEMPLATES.map(tpl => {
+          const pack = en ? tpl.en : tpl.zh;
+          return h('button', {
+            key: tpl.id, type: 'button', className: 'iprs-tpl-btn',
+            'aria-pressed': selected === tpl.id,
+            onClick: () => select(selected === tpl.id ? '' : tpl.id),
+          }, h('span', { className: 'iprs-tpl-btn-title' }, pack.name),
+          !selected || tpl.id === selected ? h('span', { className: 'iprs-tpl-btn-desc' }, pack.summary) : null);
+        }),
+        !template ? null : h('div', { className: 'iprs-scenario' },
+          field('material', brief.material, 3), field('limit', brief.limit, 2),
+          !draft.material?.trim() || !draft.limit?.trim() ? h('div', { className: 'iprs-tpl-btn-desc', role:'status' },
+            (en ? 'Still missing · ' : '尚未提供 · ') + [!draft.material?.trim() && brief.material, !draft.limit?.trim() && brief.limit].filter(Boolean).join(' / '),
+            en ? '. Supply at least one field.' : '。至少填写一项，其余按未知处理。') : null,
+          h('label', { className: 'iprs-tpl-btn-desc' },
+            h('input', { type: 'checkbox', checked: !!draft.search, onChange: e => edit('search', e.target.checked) }),
+            en ? 'Allow public searches' : '允许检索公开资料'),
+          h('div', { className: 'iprs-tpl-btn-desc' }, en ?
+            'Your host model will see this material. All four AI seats read it unless scoped. Shared conclusions can quote it. Review before sending.' :
+            '材料会交给宿主模型，默认四席都能看到。可以在发送前指定哪些席位看原文，讨论结论仍可能引用材料。'),
+          h('details', null, h('summary', null, en ? 'Preview four AI seats' : '查看默认接收材料的四个 AI 席位'),
+            (en ? template.en : template.zh).speakers.map(s => h('p', { key:s.id }, h('b', null, s.name), ' · ', s.stance))),
+          h('button', { className: 'iprs-foot-btn', type: 'button', disabled: !draft.material?.trim() && !draft.limit?.trim(), onClick: () =>
+            dispatchSteerText(inputActions, scenarioPrompt(selected, draft, en),
+              ({ prefilled, copied }) => onToast(prefilled ? t('toastPrefilled') : copied ? t('toastCopiedPrompt') : t('copyFailed'))) },
+            en ? 'Insert into chat for review' : '填入对话框，发送前可修改')));
+    }
+
     function WorkbenchTab(props) {
       const t = props.t;
       const projHook = typeof props.useProjection === 'function' ? props.useProjection : NOOP_HOOK;
@@ -178,11 +218,28 @@
       const topicTitle = projection.topic || effectiveLive?.topic || t('tabTitle');
       const style = h('style', null, CSS);
 
+      const [guestSeat, setGuestSeat] = React.useState(1);
+      const [guestRoute, setGuestRoute] = React.useState('');
+      const choices = projection.gates?.scixModels || [];
+      const isEnUi = t('reportLang') === 'en';
       if (rounds.length === 0 && !isLiveActive) {
         return h('aside', { className: 'iprs-wb' }, style,
           h('div', { className: 'iprs-empty' },
             h('div', { className: 'iprs-empty-title' }, t('emptyTitle')),
-            h('div', { className: 'iprs-empty-desc' }, t('emptyDesc'))));
+            h('div', { className: 'iprs-empty-desc' }, t('emptyDesc')),
+            h(ScenarioStarter, { key: sessionId, sessionId, inputActions: props.inputActions, en: isEnUi, t, onToast: showToast }),
+            choices.length ? h('div', { className: 'iprs-report-confirm-bar' },
+              h('select', { value: guestSeat, onChange: e => setGuestSeat(Number(e.target.value)), 'aria-label': t('chooseSeat', { n: guestSeat }) },
+                [1, 2, 3, 4, 5].map(n => h('option', { key: n, value: n }, t('chooseSeat', { n })))),
+              h('select', { value: choices.includes(guestRoute) ? guestRoute : '', onChange: e => setGuestRoute(e.target.value), 'aria-label': t('chooseModel'), style: { maxWidth: '100%' } },
+                h('option', { value: '' }, t('chooseModel')),
+                choices.map(m => h('option', { key: m, value: m }, m))),
+              h('button', { type: 'button', className: 'iprs-foot-btn', disabled: !choices.includes(guestRoute),
+                onClick: () => dispatchSteerText(props.inputActions, t('pinSeat', { n: guestSeat, model: guestRoute }),
+                  ({ prefilled, copied }) => showToast(prefilled ? t('toastPrefilled') : copied ? t('toastCopiedPrompt') : t('copyFailed')))
+              }, t('chooseModel')),
+              h('div', { className: 'iprs-empty-desc' }, t('pinHint'))) : null),
+          toastMsg ? h('div', { className: 'iprs-toast', role: 'status' }, toastMsg) : null);
       }
 
       const metrics = resolveMetrics({ ...projection, topic: topicTitle, rounds, boards });
@@ -199,13 +256,26 @@
       const closeMoreMenu = () => {
         if (moreMenuRef.current) moreMenuRef.current.open = false;
       };
-      const doExport = (filename, contents, type) => {
+      const doExport = (filename, contentsOrBuilder, type) => {
         closeMoreMenu();
         try {
+          const contents = typeof contentsOrBuilder === 'function' ? contentsOrBuilder() : contentsOrBuilder;
           downloadReport(filename, contents, type);
         } catch {
           showToast(t('reportDownloadFailed'));
         }
+      };
+      const activeTemplateId = resolveEffectiveTemplateId(reportProjection, projection.report);
+      const activeTemplate = getScientificTemplate(activeTemplateId);
+      const activeTemplatePack = activeTemplate ? (isEnUi ? activeTemplate.en : activeTemplate.zh) : null;
+      const canExportWorksheet = Boolean(activeTemplate && hasTemplateWorksheetData(reportProjection, projection.report));
+      const handleExportWorksheet = () => {
+        if (!activeTemplate || !canExportWorksheet) return;
+        doExport(
+          `${fileBase}-${activeTemplate.worksheetSuffix}.md`,
+          () => templateWorksheetReport(reportProjection, t),
+          'text/markdown;charset=utf-8',
+        );
       };
 
       const switchManualView = (view) => {
@@ -227,7 +297,7 @@
         : null;
       const latestRoundNum = rounds.at(-1)?.round || 0;
       const liveDone = Array.isArray(effectiveLive?.statements) ? effectiveLive.statements.length : 0;
-      const liveTotal = roster.length || Math.max(liveDone + (effectiveLive?.activeSpeakerId ? 1 : 0), 3);
+      const liveTotal = effectiveLive?.roster?.length || roster.length || Math.max(liveDone + (effectiveLive?.activeSpeakerId ? 1 : 0), 3);
 
       const handleOpenSpeech = (roundNum, speakerId, cruxId = '') => {
         setSpeechTarget({ round: roundNum, speakerId, cruxId });
@@ -296,6 +366,14 @@
               }, null, 2), 'application/json'),
             }, t('reportJsonDownload'))
           : null,
+        canExportWorksheet && activeTemplatePack
+          ? h('button', {
+              key: 'exp-worksheet',
+              type: 'button',
+              className: 'iprs-menu-item',
+              onClick: handleExportWorksheet,
+            }, activeTemplatePack.exportLabel)
+          : null,
       ];
 
       return h('aside', { className: 'iprs-wb' }, style,
@@ -317,7 +395,7 @@
                       : (boards.length > 0
                           ? t('phaseBetween', { n: latestRoundNum })
                           : t('round', { n: latestRoundNum }))),
-                  phaseInfo.phase === 'between' && boards.length > 0 && !goalProgress
+                  phaseInfo.phase === 'between' && boards.length > 0 && !goalProgress && boards.at(-1)?.round === latestRoundNum && !(projection.gates?.scixThrough > latestRoundNum)
                     ? h('span', { className: 'iprs-phase-att' }, `· ${t('waitingDecision')}`)
                     : null),
             projection.questionType === 'explore' || projection.questionType === 'execute'
@@ -381,6 +459,7 @@
                 exportMenuItems)))),
 
         h(RoundtableStage, {
+          inputActions: props.inputActions,
           projection,
           ledger,
           roster,
@@ -399,6 +478,7 @@
 
         activeView === 'ledger'
           ? h(LedgerView, {
+              inputActions: props.inputActions,
               sessionId,
               projection,
               ledger,
@@ -433,6 +513,7 @@
                 t,
               })
             : h(ReportView, {
+                inputActions: props.inputActions,
                 projection,
                 ledger,
                 accentMap,
@@ -448,8 +529,10 @@
                   }
                 },
                 onExportMarkdown: () => {
-                  doExport(`${fileBase}-research.md`, researchMarkdownReport(reportProjection, t), 'text/markdown;charset=utf-8');
+                  doExport(`${fileBase}-research.md`, () => researchMarkdownReport(reportProjection, t), 'text/markdown;charset=utf-8');
                 },
+                onExportWorksheet: canExportWorksheet ? handleExportWorksheet : undefined,
+                worksheetExportLabel: activeTemplatePack?.exportShortLabel || t('exportWorksheetShort'),
                 onToast: showToast,
                 t,
               }),
@@ -497,7 +580,7 @@
     return {
       inject: ['slots', 'locale', 'sidebarRightTabs', 'sidebarRight'],
       apply(ctx) {
-        const getConnection = () => (typeof ctx.get === 'function' ? ctx.get('connection') : ctx.connection);
+        const getConnection = () => progressConnection(ctx);
         const getSidebarRight = () => (typeof ctx.get === 'function' ? ctx.get('sidebarRight') : ctx.sidebarRight);
         const t = typeof ctx.locale?.bind === 'function'
           ? ctx.locale.bind(NS)

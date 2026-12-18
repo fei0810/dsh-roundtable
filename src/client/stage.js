@@ -322,6 +322,7 @@
     }
 
     function RoundtableStage({
+      inputActions,
       projection,
       ledger,
       roster,
@@ -497,7 +498,7 @@
 
       const dispatchStagePrompt = (text) => {
         if (!text || !text.trim()) return;
-        dispatchSteerText(text.trim(), ({ prefilled, copied }) => {
+        dispatchSteerText(inputActions, text.trim(), ({ prefilled, copied }) => {
           setFilledNotice({
             text: prefilled
               ? t('stageFilledNotice')
@@ -981,7 +982,7 @@
                       fallbackActiveSeat
                         ? t('stageCapFallback', { who: fallbackActiveSeat.name })
                         : (activeSpeakerId
-                            ? t('stageCapSpeaking', { who: speakerNameById.get(activeSpeakerId) || activeSpeakerId })
+                            ? t('stageCapSpeaking', { who: speakerNameById.get(activeSpeakerId) || effectiveLive?.activeSpeakerName || activeSpeakerId })
                             : t('stageCapEmpty')))),
 
         // 4. Bottom Console: Explicit Section Label + Single-Row 5-Equal-Key Rail + Target Tag + Input + Honest Preview

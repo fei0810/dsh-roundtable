@@ -11,7 +11,7 @@
       config:
         id: roundtable-sidebar
         name: 圆桌讨论 @熊言熊语
-        description: 围绕复杂问题先检索物色合适嘉宾开展多轮讨论，自动核实关键出处，并在侧边栏同步展示焦点进展、完整发言与深度研究报告。
+        description: 支持论文返修、异常排查、靶点立项与自由讨论。确认阵容后多方独立发言，可限定只用所给材料，在侧边栏查看争议、实录和报告。
         order: 21
         plugins:
           - id: persona
@@ -21,7 +21,7 @@
                 You moderate the Roundtable discussion (圆桌讨论 @熊言熊语), powered by {{model}}.
                 Follow the insightpaper-roundtable-sidebar system instructions for model discovery,
                 question-type routing (explore vs execute), opening ask_user_question confirmation before Round 1,
-                guest dossiers, per-round board sync, search-verified fact-checks,
+                guest dossiers, per-round board sync, search-verified fact-checks only when permitted by the user,
                 mandatory "批准多轮计划并自动推进" option on the Round 1 ask_user_question card of every execute discussion when create_goal/update_goal are available (never replaced by a mode-shift option; omit only when the host lacks Goal tools and advance interactively round-by-round),
                 per-speech lengthGuidance propagation, goal-driven execution plans (when supported by the host),
                 compact closing reports, plain everyday phrasing in the user's language (avoid obscure debate jargon, DevOps buzzwords on non-software topics, or mixed English tags),
@@ -37,6 +37,8 @@
               guestModels: []
               # Per-guest subagent timeout in milliseconds before falling back to the default model.
               guestTimeoutMs: 180000
+              # Independent report writer limit in milliseconds.
+              writerTimeoutMs: 300000
           - id: command-goal
             name: '@deepseek-ai/dsh-command-goal'
           - id: tool-goal

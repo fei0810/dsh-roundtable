@@ -22,6 +22,23 @@ function indentBlock(text, spaces = 4) {
   return text.split('\n').map(line => (line === '' ? '' : `${pad}${line}`)).join('\n')
 }
 
+function readSharedInlineModule(pkgDir, filename) {
+  const raw = readFileSync(join(pkgDir, filename), 'utf8')
+  if (/^\s*import\s/mu.test(raw)) {
+    throw new Error(`${filename} must not contain top-level import statements when inlined into client.js`)
+  }
+  const stripped = raw
+    .replace(/^export\s+(?=(?:const|function)\s)/gmu, '')
+    .trimEnd()
+  if (/^\s*export\s/mu.test(stripped)) {
+    throw new Error(`${filename} contains unsupported export syntax for client.js inline bundling`)
+  }
+  if (HEX_COLOR_RE.test(stripped)) {
+    throw new Error(`${filename} must not hardcode hex color literals`)
+  }
+  return stripped
+}
+
 export function buildClientBundle(pkgDir = DEFAULT_PKG_DIR) {
   const enLocale = JSON.parse(readFileSync(join(pkgDir, 'locale/en.json'), 'utf8'))
   const zhLocale = JSON.parse(readFileSync(join(pkgDir, 'locale/zh.json'), 'utf8'))
@@ -48,9 +65,9 @@ export function buildClientBundle(pkgDir = DEFAULT_PKG_DIR) {
     throw new Error('src/client/styles.css must not hardcode hex color literals')
   }
 
-  const metricsSource = readFileSync(join(pkgDir, 'metrics.js'), 'utf8')
-    .replace(/^export\s+(?=(?:const|function)\s)/gmu, '')
-    .trimEnd()
+  const metricsSource = readSharedInlineModule(pkgDir, 'metrics.js')
+  const templatesSource = readSharedInlineModule(pkgDir, 'templates.js')
+  const contributionsSource = readSharedInlineModule(pkgDir, 'contributions.js')
 
   const partContents = SOURCE_PARTS.map((name) => {
     const src = readFileSync(join(pkgDir, 'src/client', name), 'utf8').trimEnd()
@@ -74,6 +91,11 @@ export function buildClientBundle(pkgDir = DEFAULT_PKG_DIR) {
     '',
     '    // --- metrics.js ---',
     indentBlock(metricsSource, 4),
+    '',
+    '    // --- templates.js ---',
+    indentBlock(templatesSource, 4),
+    '',
+    indentBlock(contributionsSource, 4),
     '',
     ...partContents.flatMap(part => [part, '']),
     '  },',

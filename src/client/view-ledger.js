@@ -97,6 +97,7 @@
     }
 
     function LedgerView({
+      inputActions,
       sessionId,
       projection,
       ledger,
@@ -159,7 +160,7 @@
       }, [focusSnap?.ts, focusedCruxId, focusedCheckId]);
 
       const triggerSteer = (promptText) => {
-        dispatchSteerText(promptText, ({ prefilled, copied }) => {
+        dispatchSteerText(inputActions, promptText, ({ prefilled, copied }) => {
           onToast?.(prefilled ? t('toastPrefilled') : (copied ? t('toastCopiedPrompt') : t('copyFailed')));
         });
       };
@@ -234,7 +235,7 @@
             settled: settledCruxes.length,
             lead: leadCrux.question,
           })
-        : t('ledgerSummarySettled', { rounds: latestRound, settled: settledCruxes.length });
+        : !boards.length ? t('pendingBoard') : t('ledgerSummarySettled', { rounds: latestRound, settled: settledCruxes.length });
 
       const hasVisualGraph = boards.some(b => Array.isArray(b.graphNodes) && b.graphNodes.length >= 2);
 
@@ -242,6 +243,15 @@
         h('header', { className: 'iprs-ledger-head' },
           h('h1', { className: 'iprs-serif-h1' }, topicTitle),
           h('p', { className: 'iprs-ledger-summary' }, summaryLead),
+          boards.at(-1)?.scixPlan && boards.at(-1).round === latestRound && !projection.report
+            ? projection.gates?.scixAuto
+              ? h('span', { className: 'iprs-tag' }, t('planActive', { n: projection.gates.scixThrough }))
+              : h('div', { className: 'iprs-report-confirm-bar' },
+                  [1, 2, 3, 4].map(extra => h('button', {
+                    type: 'button', key: extra, className: 'iprs-foot-btn',
+                    onClick: () => triggerSteer(t('planApprove', { n: latestRound + extra })),
+                  }, t('planLabel', { n: latestRound + extra }))))
+            : null,
           cruxes.length > 0 || hasVisualGraph
             ? h('div', { className: 'iprs-overview-bar' },
                 cruxes.length > 0
@@ -284,7 +294,11 @@
                 },
                 h('div', { className: 'iprs-crux-top' },
                   h('span', { className: 'iprs-crux-code' }, t('cruxBadge', { code: crux.code || '?' })),
-                  h('span', null, [statusWord, heatWord].filter(Boolean).join(' · ')),
+                  h('span', null, [
+                    crux.category ? t(`cruxCategory.${crux.category}`) : '',
+                    statusWord,
+                    heatWord,
+                  ].filter(Boolean).join(' · ')),
                   isFocused ? h('span', { className: 'iprs-focus-pill' }, t('focusedFromLeft')) : null,
                   h('span', { className: 'iprs-flex-spacer' }),
                   crux.raisedBy === 'user'
@@ -324,9 +338,13 @@
                       h('div', { className: 'iprs-settle-text' }, crux.settleBy),
                       verifiedPremises.length > 0
                         ? h('div', { className: 'iprs-premise-list' },
-                            verifiedPremises.map(ev => h('div', { key: ev.key, className: 'iprs-premise-chip' },
-                              iconSvg('check', 12),
-                              h('span', null, `${t('verifiedPremisePrefix')}：${ev.claim}`))))
+                            verifiedPremises.map((ev) => {
+                              const hasExtrap = hasEvidenceExtrapolationWarning(ev);
+                              const qual = formatEvidenceQualification(ev, t('reportLang') === 'en');
+                              return h('div', { key: ev.key, className: `iprs-premise-chip${hasExtrap ? ' is-warn' : ''}` },
+                                iconSvg(hasExtrap ? 'warn' : 'check', 12),
+                                h('span', null, `${t('verifiedPremisePrefix')}：${ev.claim}${qual ? ` (${qual})` : ''}`));
+                            }))
                         : null)
                   : null,
 
@@ -447,17 +465,27 @@
                     otherEvidence.map((ev) => {
                       const chip = sourceChip(ev.source);
                       const isVerified = ev.status === 'verified';
+                      const hasExtrapolation = ev.populationMatch === 'species-extrapolation'
+                        || ev.populationMatch === 'subgroup-extrapolation'
+                        || ev.evidenceTier === 'preclinical-case';
                       const isFocused = isCheckFocused(ev);
-                      const cruxHint = Array.isArray(ev.cruxCodes) && ev.cruxCodes.length > 0
-                        ? `${t('supportsCrux')} ${ev.cruxCodes.map(c => t('cruxBadge', { code: c })).join('、')}`
-                        : t('roundShort', { n: ev.latestRound });
+                      const tierTags = [
+                        ev.evidenceTier ? t(`evidenceTier.${ev.evidenceTier}`) : '',
+                        ev.populationMatch ? t(`populationMatch.${ev.populationMatch}`) : '',
+                      ].filter(Boolean).join(' · ');
+                      const cruxHint = [
+                        Array.isArray(ev.cruxCodes) && ev.cruxCodes.length > 0
+                          ? `${t('supportsCrux')} ${ev.cruxCodes.map(c => t('cruxBadge', { code: c })).join('、')}`
+                          : t('roundShort', { n: ev.latestRound }),
+                        tierTags,
+                      ].filter(Boolean).join(' · ');
                       return h('div', {
                         key: ev.key,
                         className: 'iprs-ev-row',
                         'data-focused': isFocused ? 'true' : undefined,
                       },
-                      h('span', { className: `iprs-ev-dot ${isVerified ? 'is-ok' : 'is-warn'}` },
-                        isVerified ? iconSvg('check', 12) : iconSvg('warn', 12)),
+                      h('span', { className: `iprs-ev-dot ${isVerified && !hasExtrapolation ? 'is-ok' : 'is-warn'}` },
+                        isVerified && !hasExtrapolation ? iconSvg('check', 12) : iconSvg('warn', 12)),
                       h('div', { className: 'iprs-ev-body' },
                         h('div', { className: 'iprs-ev-claim' }, ev.claim),
                         h('div', { className: 'iprs-ev-meta' },

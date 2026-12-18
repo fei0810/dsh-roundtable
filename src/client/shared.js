@@ -1,5 +1,34 @@
     const React = require('react');
     const h = React.createElement;
+    function reportNotice(report, t) {
+      const reason = report?.fallbackReason;
+      const parts = [];
+      const sec = report?.writerTimeoutMs ? Math.ceil(report.writerTimeoutMs / 1000) : 0;
+      if (report?.synthesisMode === 'deterministic_fallback') {
+        if (reason === 'writer_timeout' && sec) parts.push(t('writerTimeout', { sec }));
+        else {
+          const label = { writer_attribution:'writerAttribution', writer_low_quality:'writerQuality', writer_unavailable:'writerUnavailable', writer_error:'writerError' }[reason];
+          parts.push(t(label || 'reportFallbackNotice'));
+          if (sec) parts.push(t('writerLimit', { sec }));
+        }
+      }
+      if (report?.reusedDraft) parts.push(t('reusedDraft'));
+      return parts.join(' ');
+    }
+
+    function retryWriterControl(report, inputActions, toast, t) {
+      if (report?.status !== 'draft' || report.synthesisMode !== 'deterministic_fallback') return null;
+      return h('button', {
+        type:'button', className:'iprs-foot-btn',
+        onClick: () => dispatchSteerText(inputActions, t('retryWriterPrompt', { n: report.reviewVersion || 1 }),
+          ({ prefilled, copied }) => toast?.(t(prefilled ? 'toastPrefilled' : copied ? 'toastCopiedPrompt' : 'copyFailed'))),
+      }, t('retryWriter'));
+    }
+
+    function confirmPrompt(report, t) {
+      return t('promptConfirmReport') + (report?.reviewVersion ? '【v' + report.reviewVersion + '】' : '');
+    }
+
     let ReactDOM = null;
     try {
       ReactDOM = require('react-dom');
@@ -28,6 +57,25 @@
     const EMPTY_LIST = Object.freeze([]);
     const SERIF_FONT = "'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, serif";
 
+    // SciX exposes the same watch response through its authenticated HTTP bridge.
+    function progressConnection(ctx) {
+      const service = name => {
+        try { return typeof ctx.get === 'function' ? ctx.get(name) : ctx[name]; } catch { return undefined; }
+      };
+      if (!service('scix') && !service('forge')) return service('connection');
+      return { rpc: {
+        async call(_path, _method, payload, signal) {
+          const params = new URLSearchParams();
+          for (const [key, value] of Object.entries(payload)) {
+            if (value !== undefined && value !== '') params.set(key, String(value));
+          }
+          const res = await fetch('/insightpaper-roundtable-sidebar/api/watch?' + params, { signal });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        },
+      } };
+    }
+
     function permanentWatchError(error) {
       return /\bHTTP 4(?!08\b|29\b)\d{2}\b/u.test(error?.message || '');
     }
@@ -37,7 +85,7 @@
       'color-mix(in srgb, var(--dsw-alias-state-business-primary) 72%, var(--dsw-alias-label-secondary))',
       'color-mix(in srgb, var(--dsw-alias-state-warn-primary) 72%, var(--dsw-alias-label-secondary))',
       'color-mix(in srgb, var(--dsw-alias-state-success-primary) 72%, var(--dsw-alias-label-secondary))',
-      'color-mix(in srgb, var(--dsw-alias-state-done-primary) 72%, var(--dsw-alias-label-secondary))',
+      'color-mix(in srgb, var(--dsw-alias-state-done-primary,var(--dsw-alias-state-success-primary)) 72%, var(--dsw-alias-label-secondary))',
       'color-mix(in srgb, var(--dsw-alias-state-error-primary) 68%, var(--dsw-alias-label-secondary))',
     ];
 
@@ -161,7 +209,7 @@
     }
 
     function resolveMetrics(projection) {
-      if (projection && projection.metrics && typeof projection.metrics === 'object') {
+      if (projection?.metrics?.factCheckCoverage?.uniqueSources !== undefined) {
         return projection.metrics;
       }
       return computeRoundtableMetrics({
@@ -330,7 +378,15 @@
           const hist = prev ? [...prev.history] : [];
           const anchor = `check-r${b.round}-${idx + 1}`;
           if (!prev || prev.status !== fc.status || prev.latestRound !== b.round) {
-            hist.push({ round: b.round, status: fc.status, note: fc.note || '', source: fc.source || '', anchor });
+            hist.push({
+              round: b.round,
+              status: fc.status,
+              note: fc.note || '',
+              source: fc.source || '',
+              ...(fc.evidenceTier ? { evidenceTier: fc.evidenceTier } : {}),
+              ...(fc.populationMatch ? { populationMatch: fc.populationMatch } : {}),
+              anchor,
+            });
           }
           evMap.set(key, {
             id: nid,
@@ -339,6 +395,8 @@
             status: fc.status,
             note: fc.note || prev?.note || '',
             source: fc.source || (fc.status === 'disputed' ? '' : prev?.source || ''),
+            ...(fc.evidenceTier ? { evidenceTier: fc.evidenceTier } : {}),
+            ...(fc.populationMatch ? { populationMatch: fc.populationMatch } : {}),
             firstRound: prev?.firstRound ?? b.round,
             latestRound: b.round,
             rounds: prev ? [...new Set([...prev.rounds, b.round])] : [b.round],
@@ -400,15 +458,23 @@
       const urlMatch = /https?:\/\/[^\s<>，；、。）\]]+/iu.exec(raw);
       const href = urlMatch && URL.canParse(sourceUrl(urlMatch[0])) ? sourceUrl(urlMatch[0]) : '';
       const pmid = /(?:pubmed\.ncbi\.nlm\.nih\.gov\/|cauthor_id=|pmid:\s*)(\d{5,9})/iu.exec(raw);
-      if (pmid) return { label: `PMID ${pmid[1]}`, href, title: raw };
+      if (pmid) return { label: `PMID ${pmid[1]}`, href: href || `https://pubmed.ncbi.nlm.nih.gov/${pmid[1]}/`, title: raw };
       const pmc = /\b(PMC\d{5,9})\b/iu.exec(raw);
-      if (pmc) return { label: pmc[1].toUpperCase(), href, title: raw };
+      if (pmc) return { label: pmc[1].toUpperCase(), href: href || `https://pmc.ncbi.nlm.nih.gov/articles/${pmc[1].toUpperCase()}/`, title: raw };
       const doi = /(?:doi\.org\/|doi:\s*)(10\.\d{4,9}\/[^\s,;，；]+)/iu.exec(raw);
       if (doi) return { label: `DOI ${doi[1].slice(0, 22)}${doi[1].length > 22 ? '…' : ''}`, href: href || `https://doi.org/${doi[1]}`, title: raw };
       const arxiv = /(?:arxiv\.org\/abs\/|arxiv:\s*)(\d{4}\.\d{4,5}(?:v\d+)?)/iu.exec(raw);
-      if (arxiv) return { label: `arXiv ${arxiv[1]}`, href, title: raw };
+      if (arxiv) return { label: `arXiv ${arxiv[1]}`, href: href || `https://arxiv.org/abs/${arxiv[1]}`, title: raw };
       const nct = /\b(NCT\d{8})\b/iu.exec(raw);
-      if (nct) return { label: nct[1].toUpperCase(), href, title: raw };
+      if (nct) return { label: nct[1].toUpperCase(), href: href || `https://clinicaltrials.gov/study/${nct[1].toUpperCase()}`, title: raw };
+      const chembl = /\b(CHEMBL\d{2,10})\b/iu.exec(raw);
+      if (chembl) return { label: chembl[1].toUpperCase(), href: href || `https://www.ebi.ac.uk/chembl/compound_report_card/${chembl[1].toUpperCase()}/`, title: raw };
+      const ensg = /\b(ENSG\d{11})\b/iu.exec(raw);
+      if (ensg) return { label: ensg[1].toUpperCase(), href: href || `https://platform.opentargets.org/target/${ensg[1].toUpperCase()}`, title: raw };
+      const clinvar = /\b((?:VCV|RCV)\d{6,12}(?:\.\d+)?)\b/iu.exec(raw);
+      if (clinvar) return { label: clinvar[1].toUpperCase(), href: href || `https://www.ncbi.nlm.nih.gov/clinvar/variation/${clinvar[1].toUpperCase()}/`, title: raw };
+      const anchor = /\banchor:\s*([A-Za-z][A-Za-z0-9._-]{1,31})\b/iu.exec(raw);
+      if (anchor) return { label: `[${anchor[1]}]`, href: '', title: raw };
       if (href) {
         try {
           const u = new URL(href);
@@ -478,7 +544,7 @@
       }
     }
 
-    function dispatchSteerText(text, onFeedback) {
+    function dispatchSteerText(inputActions, text, onFeedback) {
       const cleanText = String(text || '').trim();
       const normWs = value => String(value || '').replace(/\s+/gu, ' ').trim();
       const targetNormLines = cleanText.split(/\r?\n/u).map(normWs).filter(Boolean);
@@ -503,6 +569,17 @@
           onFeedback?.({ prefilled: Boolean(prefilled), copied });
         });
       };
+      // Prefer the session-bound composer. Never search the page if this session rejects insertion.
+      if (inputActions && cleanText) {
+        try {
+          const span = inputActions.captureInsertion();
+          const result = inputActions.insertText(cleanText, span);
+          Promise.resolve(result).then(ok => finish(ok !== false), () => finish(false));
+        } catch {
+          finish(false);
+        }
+        return;
+      }
       const isVisibleTarget = (el) => {
         if (!el || el.closest?.('.iprs-wb')) return false;
         const rect = el.getBoundingClientRect?.();

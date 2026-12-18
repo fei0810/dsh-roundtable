@@ -20,6 +20,13 @@ const ARXIV_RE = /\barxiv:\s*(\d{4}\.\d{4,5}(?:v\d+)?)\b/giu
 const PMID_RE = /\bpmid:\s*(\d{4,9})\b/giu
 const PMCID_RE = /\bpmcid:\s*(pmc\d+)\b/giu
 const NCT_RE = /\b(nct\d{8})\b/giu
+const CHEMBL_RE = /\b(chembl\d{2,10})\b/giu
+const CLINVAR_RE = /\b((?:vcv|rcv)\d{6,12}(?:\.\d+)?)\b/giu
+const ENSEMBL_RE = /\b(ensg\d{11}(?:\.\d+)?)\b/giu
+const ONTOLOGY_RE = /\b((?:efo|mondo|orpha|hp)_\d{4,9})\b/giu
+const DBSNP_RE = /\b(rs\d{3,12})\b/giu
+const UNIPROT_RE = /\buniprot:\s*([a-nr-z][0-9][a-z0-9]{3}[0-9](?:[a-z0-9]{4})?)\b/giu
+const ANCHOR_RE = /\banchor:\s*([a-z][a-z0-9._-]{1,31})\b/giu
 const FILE_EXT_GROUP = '(?:md|txt|json|jsonl|ya?ml|csv|tsv|pdf|html?|xml|js|mjs|cjs|ts|tsx|jsx|py|r|sh|sql|toml|ini|cfg|log|tex|bib)'
 const FILE_SEP = '(?:\\/|\\\\\\\\|\\\\)'
 const FILE_RE = new RegExp(
@@ -135,6 +142,45 @@ export function sanitizeResultMetaForSources(meta) {
     clean[k] = v
   }
   return Object.keys(clean).length > 0 ? clean : undefined
+}
+
+// SciX paper cards carry actual records in meta.sources. Avoid counting echoed search
+// inputs, favicon URLs, or unrelated citations embedded in a result snippet.
+export function searchEvidencePayload(name, data) {
+  const content = data?.message?.content
+  const meta = sanitizeResultMetaForSources(data?.meta)
+  const bear = /(?:^|[._-])bear_(?:read|search|review)$/iu.test(name)
+  const failed = obj => obj?.ok === false || obj?.success === false || Boolean(obj?.error) || /^(?:unavailable|not_found|failed|error|no_results|blocked)$/iu.test(obj?.status || '')
+  if (bear && (failed(data?.meta) || data?.message?.isError)) return {}
+  if (!bear && name !== 'paper_search' && name !== 'knowledge_search') return meta ? { content, meta } : { content }
+  const records = obj => [obj?.sources, obj?.results, obj?.hits, obj?.items].find(Array.isArray)
+  const select = rows => rows.map(row => {
+    if (typeof row === 'string') return row
+    const { url, doi, pmid, arxivId, path, filePath, uri } = row ?? {}
+    return { url, doi, pmid: pmid ? 'PMID: ' + pmid : undefined, arxivId: arxivId ? 'arXiv: ' + arxivId : undefined, path, filePath, uri }
+  })
+  const structured = records(data?.meta)
+  if (structured) return { sources: select(bear ? structured.filter(r => r && typeof r === 'object' && !failed(r)) : structured) }
+  const blocks = Array.isArray(content) ? content : [content]
+  const clean = blocks.map(block => {
+    const text = typeof block === 'string' ? block : block?.text
+    if (typeof text !== 'string') return block?.url
+    try {
+      const parsed = JSON.parse(text)
+      if (bear && failed(parsed)) return ''
+      const rows = Array.isArray(parsed) ? parsed : records(parsed)
+      if (bear && !rows) {
+        const item = parsed?.paper || parsed?.record || parsed
+        return !failed(item) && (item?.title || item?.abstract || item?.fulltext) ? select([item]) : ''
+      }
+      return rows ? select(bear ? rows.filter(r => r && typeof r === 'object' && !failed(r)) : rows) : sanitizeResultMetaForSources(parsed)
+    } catch {
+      if (bear) return ''
+      if (/^(?:no (?:matching )?(?:results|sources)|未找到|没有找到|无匹配)/iu.test(text.trim())) return ''
+      return text.replace(/^\s*(?:query|检索词|查询词)\s*[:：].*$/gimu, '')
+    }
+  })
+  return bear ? { content: clean } : { content: clean, meta }
 }
 
 const TRACKING_QUERY_PARAMS = new Set([
@@ -253,6 +299,27 @@ export function extractSourceTokens(text) {
   for (const match of text.matchAll(NCT_RE)) {
     tokens.add(match[1].toLowerCase())
   }
+  for (const match of text.matchAll(CHEMBL_RE)) {
+    tokens.add(`chembl:${match[1].toLowerCase()}`)
+  }
+  for (const match of text.matchAll(CLINVAR_RE)) {
+    tokens.add(`clinvar:${match[1].toLowerCase()}`)
+  }
+  for (const match of text.matchAll(ENSEMBL_RE)) {
+    tokens.add(`ensembl:${match[1].toLowerCase()}`)
+  }
+  for (const match of text.matchAll(ONTOLOGY_RE)) {
+    tokens.add(`ontology:${match[1].toLowerCase()}`)
+  }
+  for (const match of text.matchAll(DBSNP_RE)) {
+    tokens.add(`dbsnp:${match[1].toLowerCase()}`)
+  }
+  for (const match of text.matchAll(UNIPROT_RE)) {
+    tokens.add(`uniprot:${match[1].toLowerCase()}`)
+  }
+  for (const match of text.matchAll(ANCHOR_RE)) {
+    tokens.add(`anchor:${match[1].toLowerCase()}`)
+  }
   const withoutUrls = text.replace(URL_RE, ' ')
   for (const match of withoutUrls.matchAll(FILE_RE)) {
     const tok = normalizeFilePathToken(match[1] || match[2] || '')
@@ -363,6 +430,23 @@ function quotesPriorStatement(statement, priorStatements) {
 
 function roundRate(num, den) {
   return den > 0 ? Number((num / den).toFixed(4)) : null
+}
+
+// Prefer stable record identifiers to URL spellings. A URL and the DOI it embeds
+// identify one record. Two different DOI links in a single claim still count twice.
+export function distinctSourceCount(checks) {
+  const keys = new Set()
+  for (const fc of checks) {
+    if (!isLocatableSourceLocal(fc.source)) continue
+    const add = (tokens) => {
+      const ids = tokens.filter(t => !/^https?:/iu.test(t))
+      for (const key of ids) keys.add(key)
+      if (!ids.length && tokens.length) keys.add(tokens.at(-1))
+    }
+    for (const link of fc.source.matchAll(URL_RE)) add(extractSourceTokens(link[0]))
+    add(extractSourceTokens(fc.source.replace(URL_RE, ' ')))
+  }
+  return keys.size
 }
 
 function foldLatestFactChecks(boards) {
@@ -512,6 +596,8 @@ export function computeRoundtableMetrics({ rounds = [], boards = [], report = un
     factCheckCoverage: {
       verifiedClaims: verifiedList.length,
       totalClaims: foldedChecks.length,
+      verifiedRate: roundRate(verifiedList.length, foldedChecks.length),
+      uniqueSources: distinctSourceCount(verifiedList),
       locatableVerified,
       searchGroundedVerified,
       hasSearchEvidenceLog,

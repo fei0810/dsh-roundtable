@@ -216,6 +216,8 @@
         [t('metricBoardRetry'), formatMetricRate(metrics?.boardRetryRate, 'failures', 'calls', t)],
         [t('metricGuestFallback'), formatMetricRate(metrics?.guestFallbackRate, 'fallbackStatements', 'totalStatements', t)],
         [t('metricRoundDuration'), avgRound],
+        [t('metricVerifiedShare'), formatMetricRate({ ...metrics?.factCheckCoverage, rate: metrics?.factCheckCoverage?.verifiedRate }, 'verifiedClaims', 'totalClaims', t)],
+        [t('metricUniqueSources'), String(metrics?.factCheckCoverage?.uniqueSources ?? 0)],
         [t('metricFactCoverage'), formatMetricRate({
           ...metrics?.factCheckCoverage,
           rate: metrics?.factCheckCoverage?.locatableRate ?? null,

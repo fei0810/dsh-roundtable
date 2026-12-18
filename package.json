@@ -1,7 +1,7 @@
 {
   "name": "@insightpaper/dsh-roundtable-sidebar",
-  "version": "0.10.0",
-  "description": "Moderated multi-model roundtable discussions for DeepSeek Harness, with side-by-side focus overview, full transcripts, source checks, and exportable reports.",
+  "version": "0.11.3",
+  "description": "Roundtable for DeepSeek Harness and Bohrium, with scientific review, anomaly triage, evidence checks and exportable reports.",
   "author": "熊言熊语",
   "license": "MIT",
   "type": "module",
@@ -25,6 +25,7 @@
   "exports": {
     ".": "./index.js",
     "./metrics": "./metrics.js",
+    "./templates": "./templates.js",
     "./tools": "./tools.js",
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
@@ -35,7 +36,10 @@
   },
   "files": [
     "index.js",
+    "evidence-pack.js",
+    "contributions.js",
     "metrics.js",
+    "templates.js",
     "projection.js",
     "live.js",
     "round-lifecycle.js",

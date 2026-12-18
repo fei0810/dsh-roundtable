@@ -47,7 +47,7 @@ function cloneSnapshot(snapshot, callId) {
       callId: resolvedCallId,
       stage: typeof snapshot.stage === 'string' ? snapshot.stage : 'synthesizing',
       startedAt: typeof snapshot.startedAt === 'number' && Number.isFinite(snapshot.startedAt) ? snapshot.startedAt : Date.now(),
-      timeoutMs: typeof snapshot.timeoutMs === 'number' && Number.isFinite(snapshot.timeoutMs) ? snapshot.timeoutMs : 75_000,
+      timeoutMs: typeof snapshot.timeoutMs === 'number' && Number.isFinite(snapshot.timeoutMs) ? snapshot.timeoutMs : 300_000,
       round: snapshot.round,
       questionType: typeof snapshot.questionType === 'string' ? snapshot.questionType : '',
       topic: typeof snapshot.topic === 'string' ? snapshot.topic : '',

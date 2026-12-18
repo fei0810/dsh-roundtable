@@ -333,11 +333,11 @@
 .iprs-tag[data-tone="business"]{background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 12%,transparent)}
 .iprs-tag[data-tone="error"]{background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 12%,transparent)}
 .iprs-tag[data-tone="success"]{background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 12%,transparent)}
-.iprs-tag[data-tone="done"]{background:color-mix(in srgb,var(--dsw-alias-state-done-primary) 12%,transparent)}
+.iprs-tag[data-tone="done"]{background:color-mix(in srgb,var(--dsw-alias-state-done-primary,var(--dsw-alias-state-success-primary)) 12%,transparent)}
 .iprs-tag[data-tone="warn"]{background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 12%,transparent)}
 .iprs-tag[data-tone="neutral"]{color:var(--dsw-alias-label-secondary);background:color-mix(in srgb,var(--dsw-alias-label-primary) 7%,transparent)}
 
-.iprs-board-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px 12px;border-radius:8px;border:0.5px solid var(--dsw-alias-border-l2);border-left:2px solid var(--dsw-alias-state-done-primary);background:var(--dsw-alias-bg-layer-2);margin:2px 0}
+.iprs-board-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px 12px;border-radius:8px;border:0.5px solid var(--dsw-alias-border-l2);border-left:2px solid var(--dsw-alias-state-done-primary,var(--dsw-alias-state-success-primary));background:var(--dsw-alias-bg-layer-2);margin:2px 0}
 .iprs-board-strip[data-tone="error"]{border-left-color:var(--dsw-alias-state-error-primary)}
 .iprs-board-strip-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
 .iprs-board-strip-title{font-size:12.5px;font-weight:600;color:var(--dsw-alias-label-primary)}
@@ -362,7 +362,7 @@
 .iprs-stepper{display:flex;align-items:center;flex-wrap:wrap}
 .iprs-step-item{display:inline-flex;align-items:center}
 .iprs-step-btn{appearance:none;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
-.iprs-step-btn[aria-current="step"]{border-color:color-mix(in srgb,var(--dsw-alias-state-done-primary) 55%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-done-primary) 11%,transparent);color:var(--dsw-alias-label-primary)}
+.iprs-step-btn[aria-current="step"]{border-color:color-mix(in srgb,var(--dsw-alias-state-done-primary,var(--dsw-alias-state-success-primary)) 55%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-done-primary,var(--dsw-alias-state-success-primary)) 11%,transparent);color:var(--dsw-alias-label-primary)}
 .iprs-step-line{width:14px;height:1px;background:var(--dsw-alias-border-l2)}
 
 .iprs-graph-sheet{display:flex;flex-direction:column;gap:12px}
@@ -376,7 +376,7 @@
 .iprs-gnode{appearance:none;pointer-events:auto;position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:7px 9px;border-radius:9px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);text-align:left;cursor:pointer;font-family:inherit}
 .iprs-gnode-top{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}
 .iprs-gnode-kind{font-size:10px;font-weight:600;color:var(--dsw-alias-label-secondary);white-space:nowrap}
-.iprs-gnode-status{font-size:9.5px;font-weight:650;padding:0 5px;border-radius:999px;color:var(--dsw-alias-label-primary);background:color-mix(in srgb,var(--dsw-alias-state-done-primary) 13%,transparent)}
+.iprs-gnode-status{font-size:9.5px;font-weight:650;padding:0 5px;border-radius:999px;color:var(--dsw-alias-label-primary);background:color-mix(in srgb,var(--dsw-alias-state-done-primary,var(--dsw-alias-state-success-primary)) 13%,transparent)}
 .iprs-gnode-label{font-size:12px;font-weight:650;line-height:1.32;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .iprs-gnode-foot{display:flex;align-items:center;justify-content:flex-end;gap:3px;min-height:14px}
 .iprs-gnode-avatar{width:15px;height:15px;border-radius:999px;font-size:8px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--iprs-accent) 14%,transparent)}
@@ -393,7 +393,7 @@
 .iprs-legend-line{width:15px;height:0;border-top:1.75px solid color-mix(in srgb,var(--dsw-alias-label-secondary) 72%,transparent)}
 .iprs-legend-line[data-kind="supports"]{border-color:var(--dsw-alias-state-success-primary)}
 .iprs-legend-line[data-kind="clashes"]{border-top-style:dashed;border-color:var(--dsw-alias-state-warn-primary)}
-.iprs-legend-line[data-kind="shifts"]{border-top-style:dashed;border-color:var(--dsw-alias-state-done-primary)}
+.iprs-legend-line[data-kind="shifts"]{border-top-style:dashed;border-color:var(--dsw-alias-state-done-primary,var(--dsw-alias-state-success-primary))}
 .iprs-graph-pre{margin:0;padding:12px;border-radius:9px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);font-family:var(--dsw-font-mono,ui-monospace,monospace);font-size:11.5px;line-height:1.5;overflow-x:auto;white-space:pre}
 
 .iprs-ledger{display:flex;flex-direction:column}
@@ -412,9 +412,23 @@
 .iprs-metric-value{font-size:13px;font-weight:650;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}
 
 .iprs-toast{position:sticky;bottom:10px;align-self:center;z-index:30;padding:6px 12px;border-radius:999px;background:var(--dsw-alias-label-primary);color:var(--dsw-alias-bg-layer-1,white);font-size:12px;font-weight:500;box-shadow:0 4px 12px color-mix(in srgb,var(--dsw-alias-label-primary) 18%,transparent)}
-.iprs-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:42px 20px;color:var(--dsw-alias-label-secondary)}
+.iprs-empty{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:10px;padding:28px 18px 24px;color:var(--dsw-alias-label-secondary)}
+.iprs-empty .iprs-report-confirm-bar{align-items:center;justify-content:center;max-width:100%}
+.iprs-empty select{min-width:0;max-width:100%;padding:6px 8px;border:1px solid var(--dsw-alias-border-primary);border-radius:6px;color:inherit;background:transparent;font:inherit;font-size:12px}
 .iprs-empty-title{font-size:14.5px;font-weight:650;color:var(--dsw-alias-label-primary)}
 .iprs-empty-desc{font-size:12.5px;line-height:1.55;max-width:290px}
+.iprs-tpl-section{width:100%;max-width:340px;display:flex;flex-direction:column;gap:6px;margin-top:6px;text-align:left}
+.iprs-tpl-heading{font-size:11.5px;font-weight:600;color:var(--dsw-alias-label-secondary);padding:0 2px}
+.iprs-tpl-btn{appearance:none;width:100%;display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2,transparent);color:var(--dsw-alias-label-primary);text-align:left;white-space:normal;cursor:pointer;font-family:inherit}
+.iprs-tpl-btn[aria-pressed="true"],.iprs-tpl-btn:hover{border-color:var(--dsw-alias-brand-primary)}
+.iprs-scenario,.iprs-scenario-field{display:flex;flex-direction:column;gap:7px;font-size:12px;line-height:1.5;color:var(--dsw-alias-label-primary)}
+.iprs-scenario{gap:12px;padding:8px 1px 14px;overflow-wrap:anywhere}
+.iprs-scenario-field textarea{box-sizing:border-box;width:100%;padding:8px;font:inherit;resize:vertical;background:var(--dsw-alias-bg-layer-2,transparent);color:inherit;border:1px solid var(--dsw-alias-border-l2);border-radius:8px}
+.iprs-scenario details summary{cursor:pointer}
+.iprs-scenario button{white-space:normal}
+.iprs-tpl-btn-title{font-size:12.5px;font-weight:600;line-height:1.35}
+.iprs-tpl-btn-desc{font-size:11.5px;line-height:1.4;color:var(--dsw-alias-label-secondary)}
+.iprs-audit-scope-note{font-size:12px;line-height:1.55;color:var(--dsw-alias-label-secondary);margin-top:4px}
 
 /* Interactive Circular Roundtable Stage (v0.9.1 Nameplate + Plan A Host Hub) */
 @keyframes iprs-beacon-ping{0%,100%{r:6;opacity:.6}50%{r:9.5;opacity:.12}}

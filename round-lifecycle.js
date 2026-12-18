@@ -4,12 +4,16 @@ import {
   hasNonEmptyToolContent,
   isFailedToolResult,
   sanitizeResultMetaForSources,
+  searchEvidencePayload,
 } from './metrics.js'
 import {
   BOARD_META_KIND,
   REPORT_META_KIND,
   ROUND_META_KIND,
-  classifyAskUserAnswer,
+  APPROVAL_NEGATIVE_RE,
+  beginQuestion,
+  consumeQuestionReply,
+  finishQuestion,
   classifyDirectHumanApproval,
   extractHumanMessageTexts,
   extractRawHumanMessageTexts,
@@ -22,9 +26,11 @@ const ASK_USER_TOOL_NAME = 'ask_user_question'
 const REPORT_TOOL_NAME = 'roundtable_sidebar_report'
 const BOARD_TOOL_NAME = 'roundtable_sidebar_board'
 const MODELS_META_KIND = 'insightpaper-roundtable-sidebar/models'
-const SEARCH_TOOL_RE = /(?:web_search|web_fetch)/iu
+const SEARCH_TOOL_RE = /(?:web_search|web_fetch|^paper_search$|^knowledge_search$|(?:^|[._-])bear_(?:search|read|review)$|pubmed|openalex|europepmc|arxiv|biorxiv|clinicaltrials|clinical_trials|clinvar|openfda|chembl|opentargets|open_targets|uniprot|gnomad|ensembl|pubchem|dbsnp|gtex|reactome|string|interpro|pdb|alphafold|ols|paperclip)/iu
+export function isRetrievalTool(name) {
+  return SEARCH_TOOL_RE.test(name) || /(?:^|[._-])(?:search|browse|fetch|web|jina|lookup)(?:[._-]|$)/iu.test(name)
+}
 const FILE_READ_TOOL_RE = /^(?:read|read_file|view_file|im_read_file|cat)$/iu
-const NEGATIVE_OR_REVISION_RE = /(?:调整|修改|删掉|删除|更换|换个|换一|切换|补充|重写|重选|去掉|不要|取消|跳过|暂停|反对|不同意|不确认|先不要|先别|暂不|revise|edit|change|adjust|switch|modify|remove|delete|cancel|skip|reject|decline|not\s+yet|hold)/iu
 
 const roundSessions = new WeakMap()
 
@@ -148,9 +154,10 @@ export function observeRoundSessionEvent(session, event) {
     return
   }
 
-  if (event.type === 'user/message' || event.type === 'agent/inbox/spliced') {
+  if (event.type === 'user/message' || event.type === 'agent/inbox/spliced' || event.type === 'user-questions/submitted') {
     const state = ensureSessionState(session)
     const evSeq = nextSeqFor(state)
+    consumeQuestionReply(state, event, evSeq)
     const src = data?.source ?? event.source
     const isGoalTurn = event.type === 'user/message' && src && typeof src === 'object' && src.kind === 'goal'
     if (isGoalTurn && Number.isInteger(src.round) && src.round >= 1) {
@@ -185,24 +192,28 @@ export function observeRoundSessionEvent(session, event) {
         if (!state.hasStartedRound && state.modelsCheckedSeq > 0 && state.openingProposedSeq > state.modelsCheckedSeq && evSeq > state.openingProposedSeq) {
           if (classifyDirectHumanApproval(rawText, 'opening')) {
             state.openingApprovedSeq = evSeq
+            state.currentQuestion = null
             state.openingDecisionSeq = evSeq
             state.openingApprovedKind = 'user_message'
             state.openingApprovedText = rawText.slice(0, 2000)
-          } else if (NEGATIVE_OR_REVISION_RE.test(rawText)) {
+          } else if (APPROVAL_NEGATIVE_RE.test(rawText)) {
             state.openingApprovedSeq = 0
+            state.currentQuestion = null
             state.openingDecisionSeq = evSeq
             state.openingApprovedKind = ''
             state.openingApprovedText = ''
           }
         }
         if (state.draftReportSeq > 0 && evSeq > state.draftReportSeq) {
-          if (classifyDirectHumanApproval(rawText, 'report')) {
+          if (classifyDirectHumanApproval(rawText, 'report', state.draftReportVersion)) {
             state.reportApprovedSeq = evSeq
+            state.currentQuestion = null
             state.reportDecisionSeq = evSeq
             state.reportApprovedVersion = state.draftReportVersion
             state.reportApprovedKind = 'user_message'
-          } else if (NEGATIVE_OR_REVISION_RE.test(rawText)) {
+          } else if (APPROVAL_NEGATIVE_RE.test(rawText) || /【v\d+】/u.test(rawText)) {
             state.reportApprovedSeq = 0
+            state.currentQuestion = null
             state.reportDecisionSeq = evSeq
             state.reportApprovedVersion = 0
             state.reportApprovedKind = ''
@@ -234,6 +245,9 @@ export function observeRoundSessionEvent(session, event) {
     }
     if (toolName === MODELS_TOOL_NAME || toolName === ASK_USER_TOOL_NAME || toolName === REPORT_TOOL_NAME || toolName === BOARD_TOOL_NAME) {
       state.gateCalls.set(wrapped.seq, wrapped)
+      if (toolName === ASK_USER_TOOL_NAME) {
+        beginQuestion(state, data.callId, data.args ?? data.arguments ?? data.input, evSeq, !state.hasStartedRound)
+      }
       if (toolName === ASK_USER_TOOL_NAME && !state.hasStartedRound && state.modelsCheckedSeq > 0) {
         const meta = extractQuestionPromptMeta(data.args ?? data.arguments ?? data.input)
         if (meta.text !== '') {
@@ -265,8 +279,7 @@ export function observeRoundSessionEvent(session, event) {
           const hasFetchBody = /web_fetch/iu.test(toolName) && (hasNonEmptyToolContent(data?.message?.content) || Boolean(cleanMeta))
           const payload = {
             ...hasFetchBody ? { args: sCall.data?.args ?? sCall.data?.arguments ?? sCall.data?.input } : {},
-            content: data?.message?.content,
-            ...cleanMeta ? { meta: cleanMeta } : {},
+            ...searchEvidencePayload(toolName, data),
           }
           const serialized = JSON.stringify(payload)
           const tokens = [...new Set([
@@ -323,40 +336,7 @@ export function observeRoundSessionEvent(session, event) {
         if (gName === MODELS_TOOL_NAME) {
           state.modelsCheckedSeq = evSeq
         } else if (gName === ASK_USER_TOOL_NAME) {
-          const callArgs = gCall.data?.args ?? gCall.data?.arguments ?? gCall.data?.input
-          const callGateSeq = Number.isInteger(gCall.gateSeq) ? gCall.gateSeq : gCall.seq
-          if (!state.hasStartedRound && state.modelsCheckedSeq > 0 && callGateSeq >= state.modelsCheckedSeq) {
-            const res = classifyAskUserAnswer(callArgs, event, 'opening')
-            if (res.approved) {
-              state.openingApprovedSeq = evSeq
-              state.openingDecisionSeq = evSeq
-              state.openingApprovedKind = 'ask_user_question'
-              state.openingApprovedText = res.proposedText.slice(0, 2000)
-              state.openingApprovedQuestionType = res.proposedQuestionType
-              state.openingApprovedCustom = res.custom.slice(0, 1000)
-            } else {
-              state.openingApprovedSeq = 0
-              state.openingDecisionSeq = evSeq
-              state.openingApprovedKind = ''
-              state.openingApprovedText = ''
-              state.openingApprovedQuestionType = ''
-              state.openingApprovedCustom = ''
-            }
-          }
-          if (state.draftReportSeq > 0 && callGateSeq > state.draftReportSeq) {
-            const res = classifyAskUserAnswer(callArgs, event, 'report')
-            if (res.approved) {
-              state.reportApprovedSeq = evSeq
-              state.reportDecisionSeq = evSeq
-              state.reportApprovedVersion = state.draftReportVersion
-              state.reportApprovedKind = 'ask_user_question'
-            } else {
-              state.reportApprovedSeq = 0
-              state.reportDecisionSeq = evSeq
-              state.reportApprovedVersion = 0
-              state.reportApprovedKind = ''
-            }
-          }
+          finishQuestion(state, gCall.data.callId, event, evSeq)
         }
       }
     }
@@ -364,10 +344,9 @@ export function observeRoundSessionEvent(session, event) {
 
   if (event.type === 'tool/result' && !isFailedToolResult(event) && typeof data?.name === 'string' && !data.name.startsWith('roundtable_sidebar_')) {
     try {
-      const cleanMeta = sanitizeResultMetaForSources(data?.meta)
-      const payload = cleanMeta ? { content: data?.message?.content, meta: cleanMeta } : { content: data?.message?.content }
+      const payload = searchEvidencePayload(data.name, data)
       const serialized = JSON.stringify(payload)
-      for (const tok of extractStructuredFileSources(cleanMeta)) state.observedSources.add(tok)
+      for (const tok of extractStructuredFileSources(payload)) state.observedSources.add(tok)
       for (const tok of extractSourceTokens(serialized)) state.observedSources.add(tok)
     } catch {}
   }
@@ -387,6 +366,7 @@ export function observeRoundSessionEvent(session, event) {
     state.localFileReadsInCurrentRound = 0
     state.observedSearchSourcesInRound.clear()
     state.observedLocalFileSources.clear()
+    state.currentQuestion = null
     state.draftReportSeq = 0
     state.draftBoardRound = 0
     state.reportApprovedSeq = 0
@@ -401,6 +381,7 @@ export function observeRoundSessionEvent(session, event) {
   }
 
   if (event.type === 'tool/result' && data?.meta?.kind === BOARD_META_KIND && !data?.message?.isError) {
+    state.currentQuestion = null
     state.draftReportSeq = 0
     state.draftBoardRound = 0
     state.reportApprovedSeq = 0
@@ -411,6 +392,7 @@ export function observeRoundSessionEvent(session, event) {
 
   if (event.type === 'tool/result' && data?.meta?.kind === REPORT_META_KIND && !data?.message?.isError) {
     if (data.meta.status === 'draft') {
+      state.currentQuestion = null
       state.draftReportSeq = evSeq
       state.draftReportVersion += 1
       state.draftBoardRound = Number.isInteger(data.meta.round) ? data.meta.round : 0
@@ -489,7 +471,7 @@ export function getLifecycleGates(session, projectionState = undefined) {
 
   const liveOpenDecisionSeq = n(live?.openingDecisionSeq)
   const persOpenSeq = n(pers?.openingApprovedSeq)
-  const useLiveOpen = liveOpenDecisionSeq >= persOpenSeq && liveOpenDecisionSeq > 0
+  const useLiveOpen = liveOpenDecisionSeq >= Math.max(persOpenSeq, n(pers?.openingDecisionSeq)) && liveOpenDecisionSeq > 0
   const openingApprovedSeq = useLiveOpen ? n(live?.openingApprovedSeq) : persOpenSeq
   const openingApprovedKind = useLiveOpen ? (live?.openingApprovedKind || '') : (pers?.openingApprovedKind || '')
   const openingApprovedText = useLiveOpen ? (live?.openingApprovedText || '') : (pers?.openingApprovedText || '')
@@ -497,7 +479,7 @@ export function getLifecycleGates(session, projectionState = undefined) {
   const openingApprovedCustom = useLiveOpen ? (live?.openingApprovedCustom || '') : (pers?.openingApprovedCustom || '')
 
   const liveRepDecisionSeq = Math.max(n(live?.draftReportSeq), n(live?.reportDecisionSeq))
-  const persRepDecisionSeq = Math.max(n(pers?.draftReportSeq), n(pers?.reportApprovedSeq))
+  const persRepDecisionSeq = Math.max(n(pers?.draftReportSeq), n(pers?.reportApprovedSeq), n(pers?.reportDecisionSeq))
   const useLiveRep = liveRepDecisionSeq >= persRepDecisionSeq && liveRepDecisionSeq > 0
 
   const draftReportSeq = useLiveRep ? n(live?.draftReportSeq) : n(pers?.draftReportSeq)

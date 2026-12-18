@@ -408,6 +408,8 @@
       const risksCount = Array.isArray(meta.sections?.risks) ? meta.sections.risks.length : 0;
       const recCount = Array.isArray(meta.sections?.recommendation) ? meta.sections.recommendation.length : 0;
       const isConfirmed = meta.status === 'confirmed';
+      const historical = !isConfirmed && (meta.reviewVersion || projection?.report?.reviewVersion) &&
+        (projection?.report?.status !== 'draft' || projection.report.reviewVersion !== meta.reviewVersion || projection.report.round !== meta.round);
 
       const openReportInSidebar = () => {
         publishFocus({
@@ -443,7 +445,7 @@
           h('span', null, `${t(isExplore ? 'reportInsight' : 'reportAction')} · ${t('generatedFromLedger')}`),
           h('span', { className: 'iprs-flex-spacer' }),
           h('span', { className: `iprs-report-status ${isConfirmed ? 'is-ok' : 'is-warn'}` },
-            t(isConfirmed ? 'reportConfirmed' : 'pendingConfirm'))),
+            t(isConfirmed ? 'reportConfirmed' : historical ? 'oldDraft' : 'pendingConfirm'))),
         h('div', { className: 'iprs-serif-h2' }, projection?.topic || t('tabTitle')),
         isExplore
           ? h('div', { className: 'iprs-report-stats' },
@@ -454,9 +456,9 @@
               h('div', { className: 'iprs-stat-cell' }, h('b', null, String(recCount)), h('span', null, t('reportSection.recommendation'))),
               h('div', { className: 'iprs-stat-cell' }, h('b', null, String(actionsCount)), h('span', null, t('reportSection.actions'))),
               h('div', { className: 'iprs-stat-cell' }, h('b', null, String(risksCount)), h('span', null, t('reportSection.risks')))),
-        h('div', { className: 'iprs-report-card-sub' }, t('reportCardSyncHint')),
-        meta.synthesisMode === 'deterministic_fallback'
-          ? h('div', { className: 'iprs-report-card-sub' }, t('reportFallbackNotice'))
+        h('div', { className: 'iprs-report-card-sub' }, t(historical ? 'reportHistory' : 'reportCardSyncHint')),
+        meta.synthesisMode === 'deterministic_fallback' || meta.reusedDraft
+          ? h('div', { className: 'iprs-report-card-sub' }, reportNotice(meta, t))
           : null,
         h('div', { className: 'iprs-report-card-btns' },
           h('button', {
@@ -464,11 +466,15 @@
             className: 'iprs-foot-btn is-primary',
             onClick: openReportInSidebar,
           }, t('readReportSidebar')),
-          !isConfirmed
+          historical ? null : retryWriterControl(meta, props.inputActions, msg => {
+            setToastMsg(msg);
+            setTimeout(() => setToastMsg(''), 2000);
+          }, t),
+          historical ? null : !isConfirmed
             ? h('button', {
                 type: 'button',
                 className: 'iprs-foot-btn',
-                onClick: () => dispatchSteerText(t('promptConfirmReport'), ({ prefilled, copied }) => {
+                onClick: () => dispatchSteerText(props.inputActions, confirmPrompt(meta, t), ({ prefilled, copied }) => {
                   setToastMsg(prefilled ? t('toastPrefilledConfirm') : (copied ? t('toastCopiedConfirm') : t('copyFailed')));
                   setTimeout(() => setToastMsg(''), 2000);
                 }),

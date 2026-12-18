@@ -66,6 +66,7 @@
     }
 
     function ReportView({
+      inputActions,
       projection,
       ledger,
       accentMap,
@@ -75,6 +76,8 @@
       onJumpToCrux,
       onExportAction,
       onExportMarkdown,
+      onExportWorksheet,
+      worksheetExportLabel,
       onToast,
       t,
     }) {
@@ -90,8 +93,11 @@
       const boards = Array.isArray(projection?.boards) ? projection.boards : [];
       const speechCount = rounds.reduce((n, r) => n + (r.statements || []).filter(s => s.status === 'ok').length, 0);
       const evidenceList = Array.isArray(ledger?.evidence) ? ledger.evidence : [];
-      const verifiedCount = evidenceList.filter(e => e.status === 'verified').length;
+      const coverage = resolveMetrics(projection).factCheckCoverage;
       const authors = resolveReportAuthors(projection, report, t);
+      const suppressCoAuthors = resolveSuppressCoAuthors(projection, report);
+      const isEnReport = t('reportLang') === 'en';
+      const decision = saved && scenarioDecision({ ...projection, ledger }, saved, isEnReport);
       const deepMd = resolveDeepReportMarkdown(projection, report, authors, t);
       const cruxById = new Map((ledger?.cruxes || []).map(c => [c.id, c]));
       const checkByRef = new Map();
@@ -136,19 +142,21 @@
         const fc = checkByRef.get(ref) || checkByRef.get(normalizeClientCheckId(ref.replace(/^check:/u, '')));
         if (fc) {
           const chip = sourceChip(fc.source);
+          const hasExtrap = hasEvidenceExtrapolationWarning(fc);
+          const prefix = fc.status === 'verified' ? (hasExtrap ? '⚠ ' : '✓ ') : '';
           return h('button', {
             key: `ref-${idx}`,
             type: 'button',
-            className: `iprs-ref-chip ${fc.status === 'verified' ? 'is-ok' : ''}`,
+            className: `iprs-ref-chip ${fc.status === 'verified' && !hasExtrap ? 'is-ok' : ''}`,
             onClick: () => onJumpToCrux?.('', normalizeClientCheckId(fc.id || '') || fc.anchor || ref),
-          }, `${fc.status === 'verified' ? '✓ ' : ''}${chip.label || ref}`);
+          }, `${prefix}${chip.label || ref}`);
         }
         return h('span', { key: `ref-${idx}`, className: 'iprs-ref-chip' }, ref);
       };
 
       const requestEditItem = (sectionTitle, itemNum, text) => {
         const prompt = t('promptEditReportItem', { section: sectionTitle, n: itemNum, excerpt: text.slice(0, 48) });
-        dispatchSteerText(prompt, ({ prefilled, copied }) => {
+        dispatchSteerText(inputActions, prompt, ({ prefilled, copied }) => {
           onToast?.(prefilled ? t('toastPrefilledEdit') : (copied ? t('toastCopiedEdit') : t('copyFailed')));
         });
       };
@@ -158,15 +166,15 @@
           saved?.status === 'confirmed'
             ? t('reportBannerConfirmed')
             : (saved?.status === 'draft' ? t('reportBannerDraft') : t('reportBannerPreview'))),
-        report?.synthesisMode === 'deterministic_fallback'
-          ? h('div', { className: 'iprs-report-banner is-draft' }, t('reportFallbackNotice'))
+        report?.synthesisMode === 'deterministic_fallback' || report?.reusedDraft
+          ? h('div', { className: 'iprs-report-banner is-draft' }, reportNotice(report, t))
           : null,
 
         h('div', { className: 'iprs-wb-body iprs-report-body' },
           h('header', { className: 'iprs-report-head' },
             h('div', { className: 'iprs-report-kicker-row' },
               h('div', { className: 'iprs-report-kicker' },
-                `${t(isExplore ? 'reportInsight' : 'reportAction')} · ${t(saved?.status === 'confirmed' ? 'reportConfirmed' : 'reportDraft')}`),
+                `${t(isExplore ? 'reportInsight' : 'reportAction')} · ${t(!saved ? 'reportPreview' : saved.status === 'confirmed' ? 'reportConfirmed' : 'reportDraft')}`),
               h('div', { className: 'iprs-seg', role: 'group' },
                 h('button', {
                   type: 'button',
@@ -182,23 +190,30 @@
                 }, t('reportModeBrief')))),
             h('h1', { className: 'iprs-serif-h1' }, projection?.topic || t('tabTitle')),
             h('div', { className: 'iprs-report-sub' },
-              t('reportMetaLine', { rounds: rounds.length, speeches: speechCount, verified: verifiedCount }))),
+              t('reportMetaLine', { rounds: rounds.length, speeches: speechCount, verified: coverage.verifiedClaims, total: coverage.totalClaims, locatable: coverage.locatableVerified, sources: coverage.uniqueSources }))),
 
-          authors.length > 0
+          decision ? h('section', { className: 'iprs-report-sec' },
+            h('div', { className: 'iprs-sec-label' }, decision.title),
+            h('div', { className: 'iprs-audit-scope-note' }, decision.text)) : null,
+          suppressCoAuthors
             ? h('section', { className: 'iprs-authors-card' },
-                h('div', { className: 'iprs-sec-label' }, t('reportAuthorsTitle')),
-                h('div', { className: 'iprs-authors-grid' },
-                  authors.map((a, aIdx) => {
-                    const acc = seatAccentFor(accentMap, a.id, aIdx);
-                    return h('div', { key: `auth-${a.id}-${aIdx}`, className: 'iprs-author-chip', style: { '--iprs-accent': acc } },
-                      h('span', { className: 'iprs-mini-badge' }, a.kind === 'user' ? t('youLabel') : monogramOf(a.name)),
-                      h('div', { className: 'iprs-author-meta' },
-                        h('div', { className: 'iprs-author-name' },
-                          h('b', null, a.name),
-                          a.model ? h('span', { className: 'iprs-model-txt' }, shortModelName(a.model)) : null),
-                        a.role ? h('div', { className: 'iprs-author-role' }, a.role) : null));
-                  })))
-            : null,
+                h('div', { className: 'iprs-sec-label' }, t('reportAuditScopeTitle')),
+                h('div', { className: 'iprs-audit-scope-note' }, t('reportAuditScopeDisclaimer')))
+            : (authors.length > 0
+              ? h('section', { className: 'iprs-authors-card' },
+                  h('div', { className: 'iprs-sec-label' }, t('reportAuthorsTitle')),
+                  h('div', { className: 'iprs-authors-grid' },
+                    authors.map((a, aIdx) => {
+                      const acc = seatAccentFor(accentMap, a.id, aIdx);
+                      return h('div', { key: `auth-${a.id}-${aIdx}`, className: 'iprs-author-chip', style: { '--iprs-accent': acc } },
+                        h('span', { className: 'iprs-mini-badge' }, a.kind === 'user' ? t('youLabel') : monogramOf(a.name)),
+                        h('div', { className: 'iprs-author-meta' },
+                          h('div', { className: 'iprs-author-name' },
+                            h('b', null, a.name),
+                            a.model ? h('span', { className: 'iprs-model-txt' }, shortModelName(a.model)) : null),
+                          a.role ? h('div', { className: 'iprs-author-role' }, a.role) : null));
+                    })))
+              : null),
 
           reportMode === 'deep' && deepMd
             ? h('section', { className: 'iprs-report-sec iprs-deep-wrap' },
@@ -221,6 +236,7 @@
                 items.map((item, idx) => h('div', { key: `${secKey}-${idx}`, className: 'iprs-report-item' },
                   h('div', { className: 'iprs-report-num' }, String(idx + 1).padStart(2, '0')),
                   h('div', { className: 'iprs-report-item-main' },
+                    item.revised ? h('small', null, revisionLabel(item,isEnReport)) : null,
                     h('div', { className: 'iprs-report-item-text' }, item.text),
                     h('div', { className: 'iprs-report-item-foot' },
                       h('div', { className: 'iprs-report-refs' },
@@ -241,11 +257,14 @@
                   ? h('div', { className: 'iprs-bib-list' },
                       evidenceList.map((ev, evIdx) => {
                         const chip = sourceChip(ev.source);
+                        const hasExtrap = hasEvidenceExtrapolationWarning(ev);
+                        const qual = formatEvidenceQualification(ev, isEnReport);
                         return h('div', { key: ev.key || `bib-${evIdx}`, className: 'iprs-bib-row' },
                           h('span', { className: 'iprs-bib-idx' }, `[S${evIdx + 1}]`),
                           h('div', { className: 'iprs-bib-main' },
                             h('div', { className: 'iprs-bib-head' },
-                              h('span', { className: 'iprs-tag', 'data-tone': factToneOf(ev.status) }, t(`fact.${ev.status}`)),
+                              h('span', { className: 'iprs-tag', 'data-tone': hasExtrap && ev.status === 'verified' ? 'warn' : factToneOf(ev.status) }, evidenceLabel(ev, isEnReport)),
+                              qual ? h('span', { className: 'iprs-tag', 'data-tone': hasExtrap ? 'warn' : 'muted' }, qual) : null,
                               h('span', { className: 'iprs-bib-claim' }, ev.claim)),
                             ev.note ? h('div', { className: 'iprs-bib-note' }, ev.note) : null,
                             ev.source
@@ -257,7 +276,7 @@
                   : null,
                 authors.some(a => a.kind === 'panelist' && a.dossier)
                   ? h('details', { className: 'iprs-ledger-meta-details' },
-                      h('summary', null, t('reportDossierBibHeading')),
+                      h('summary', null, t(suppressCoAuthors ? 'reportAuditDossierHeading' : 'reportDossierBibHeading')),
                       h('div', { className: 'iprs-ledger' },
                         authors.filter(a => a.kind === 'panelist' && a.dossier).map((a, dIdx) =>
                           h('div', { key: `dos-${a.id}-${dIdx}`, className: 'iprs-ledger-row' },
@@ -268,11 +287,12 @@
 
           saved?.status === 'draft'
             ? h('div', { className: 'iprs-report-confirm-bar' },
+                retryWriterControl(saved, inputActions, onToast, t),
                 h('button', {
                   type: 'button',
                   className: 'iprs-foot-btn is-primary',
                   onClick: () => {
-                    dispatchSteerText(t('promptConfirmReport'), ({ prefilled, copied }) => {
+                    dispatchSteerText(inputActions, confirmPrompt(saved, t), ({ prefilled, copied }) => {
                       onToast?.(prefilled ? t('toastPrefilledConfirm') : (copied ? t('toastCopiedConfirm') : t('copyFailed')));
                     });
                   },
@@ -288,8 +308,15 @@
                       className: 'iprs-foot-btn',
                       onClick: () => onExportMarkdown(),
                     }, t('exportReportMd'))
+                  : null,
+                onExportWorksheet
+                  ? h('button', {
+                      type: 'button',
+                      className: 'iprs-foot-btn',
+                      onClick: () => onExportWorksheet(),
+                    }, worksheetExportLabel || t('exportWorksheetShort'))
                   : null)
-            : (onExportAction || onExportMarkdown
+            : (onExportAction || onExportMarkdown || onExportWorksheet
                 ? h('div', { className: 'iprs-report-confirm-bar' },
                     onExportAction
                       ? h('button', {
@@ -304,6 +331,13 @@
                           className: 'iprs-foot-btn',
                           onClick: () => onExportMarkdown(),
                         }, t('exportReportMd'))
+                      : null,
+                    onExportWorksheet
+                      ? h('button', {
+                          type: 'button',
+                          className: 'iprs-foot-btn',
+                          onClick: () => onExportWorksheet(),
+                        }, worksheetExportLabel || t('exportWorksheetShort'))
                       : null)
                 : null)));
     }
