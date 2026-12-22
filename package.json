@@ -1,6 +1,6 @@
 {
   "name": "@insightpaper/dsh-roundtable-sidebar",
-  "version": "0.11.3",
+  "version": "0.12.1",
   "description": "Roundtable for DeepSeek Harness and Bohrium, with scientific review, anomaly triage, evidence checks and exportable reports.",
   "author": "熊言熊语",
   "license": "MIT",

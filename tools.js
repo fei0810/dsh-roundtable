@@ -48,6 +48,7 @@ import {
   EFFECT_KINDS,
   EXECUTE_REPORT_SECTIONS,
   EXPLORE_REPORT_SECTIONS,
+  LEAN_POSITIONS,
   MAX_ACTIVE_CRUXES,
   MAX_PATCH_CRUXES,
   POSITION_MOVES,
@@ -57,12 +58,14 @@ import {
   ROUND_META_KIND,
   SIMILAR_SIMILARITY,
   USER_ID,
+  computeConvergenceHint,
   deriveRoster,
   deriveSessionLedger,
   foldLedger,
   ledgerMap,
   isTextConsumedIn,
   normalizeCheckId,
+  projectGraphFromLedger,
   projectionDefinition,
   renderAsciiGraph,
   textSimilarity,
@@ -274,7 +277,8 @@ function normalizeConfig(config) {
     throw new Error('roundtable-sidebar: writerTimeoutMs must be an integer between 50 and 3600000')
   }
   const autoApproveOpening = source.autoApproveOpening === true
-  return { provider, guestPreset, guestModels, guestTimeoutMs, writerTimeoutMs, autoApproveOpening }
+  const parallelRounds = source.parallelRounds === true
+  return { provider, guestPreset, guestModels, guestTimeoutMs, writerTimeoutMs, autoApproveOpening, parallelRounds }
 }
 
 function isRecord(value) {
@@ -789,6 +793,14 @@ export function guestPrompt({ args, speaker, round, history = [], spoken = [] })
         evidenceBlockText,
       ]
     : []
+  const verifiedSourcesBlock = (!isBlindAudit && !isVeryFirst && Array.isArray(args.verifiedSources) && args.verifiedSources.length > 0)
+    ? [
+        '',
+        '## Verified external sources so far',
+        'Read-only references verified in prior rounds (cite exact URL/DOI/PMID if used; do not assume beyond what is stated):',
+        ...args.verifiedSources.slice(0, 8).map(v => `- ${v.claim} [${v.source}]${v.note ? ` — ${v.note}` : ''}`),
+      ]
+    : []
 
   const dossierBlock = typeof speaker.dossier === 'string' && speaker.dossier.trim() !== ''
     ? [
@@ -857,6 +869,7 @@ export function guestPrompt({ args, speaker, round, history = [], spoken = [] })
     ...args.context?.userInput ? ['', '## User contribution (verbatim)', args.context.userInput] : [],
     ...args.notes === undefined || args.notes.trim() === '' ? [] : ['', `## Moderator notes\n${args.notes.trim()}`],
     ...evidenceBlock,
+    ...verifiedSourcesBlock,
     '',
     `## Round ${round}\nModerator's question: ${args.question}`,
     `Mode: ${MODES[args.mode]}`,
@@ -1170,6 +1183,33 @@ export function validateBoardArgs(rawInput, priorBoards = [], options = {}) {
     ? (val, path, max) => boundedString(val, path, max, warnings)
     : (val, path, max) => requireString(val, path, max)
   const warnings = []
+  const NOISY_SOURCE_QUERY_PARAMS = new Set([
+    '__cf_chl_tk', '__cf_chl_rt_tk', '__cf_chl_f_tk', 'cf_chl_seq_ni', 'cf_chl_prog',
+    'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content',
+    'cited-by', 'legid', 'fbclid', 'gclid', 'spm',
+  ])
+  const cleanFactSourceUrl = (input) => {
+    if (typeof input !== 'string' || !input.includes('http')) return input
+    return input.replace(/https?:\/\/[^\s<>"')\]，；。]+/gu, (rawUrl) => {
+      let parsed
+      try { parsed = new URL(rawUrl) } catch { return rawUrl }
+      let strippedCitationParams = false
+      let mutated = false
+      for (const key of [...parsed.searchParams.keys()]) {
+        const lower = key.toLowerCase()
+        if (NOISY_SOURCE_QUERY_PARAMS.has(lower)) {
+          if (lower === 'cited-by' || lower === 'legid') strippedCitationParams = true
+          parsed.searchParams.delete(key)
+          mutated = true
+        }
+      }
+      if (strippedCitationParams && /^#(?:1|top)$/iu.test(parsed.hash)) {
+        parsed.hash = ''
+        mutated = true
+      }
+      return mutated ? parsed.toString() : rawUrl
+    })
+  }
   const rawRoundMissing = raw.round === undefined
     || raw.round === null
     || (typeof raw.round === 'string' && raw.round.trim() === '')
@@ -1179,12 +1219,15 @@ export function validateBoardArgs(rawInput, priorBoards = [], options = {}) {
     for (const fc of Array.isArray(pb?.factChecks) ? pb.factChecks : []) {
       if (fc?.status === 'verified' && typeof fc.source === 'string' && fc.source.trim() !== '') {
         const trimmedSrc = fc.source.trim()
+        const cleanedSrc = cleanFactSourceUrl(trimmedSrc)
         const claimStr = typeof fc.claim === 'string' ? fc.claim.trim() : ''
-        if (!alreadyVerifiedBySource.has(trimmedSrc)) alreadyVerifiedBySource.set(trimmedSrc, [])
-        alreadyVerifiedBySource.get(trimmedSrc).push(claimStr)
-        for (const tok of extractSourceTokens(trimmedSrc)) {
-          if (!alreadyVerifiedByToken.has(tok)) alreadyVerifiedByToken.set(tok, [])
-          alreadyVerifiedByToken.get(tok).push(claimStr)
+        for (const srcKey of new Set([trimmedSrc, cleanedSrc].filter(Boolean))) {
+          if (!alreadyVerifiedBySource.has(srcKey)) alreadyVerifiedBySource.set(srcKey, [])
+          alreadyVerifiedBySource.get(srcKey).push(claimStr)
+          for (const tok of extractSourceTokens(srcKey)) {
+            if (!alreadyVerifiedByToken.has(tok)) alreadyVerifiedByToken.set(tok, [])
+            alreadyVerifiedByToken.get(tok).push(claimStr)
+          }
         }
       }
     }
@@ -1403,7 +1446,8 @@ export function validateBoardArgs(rawInput, priorBoards = [], options = {}) {
       const entry = unwrapJsonObject(rawEntry)
       if (!isRecord(entry)) throw new Error(`invalid arguments: "factChecks.${index}" must be an object`)
       let status = typeof entry.status === 'string' && FACT_STATUSES.includes(entry.status) ? entry.status : 'unverified'
-      const source = optionalString(entry.source, `factChecks.${index}.source`, 300)
+      const rawSource = optionalString(entry.source, `factChecks.${index}.source`, 300)
+      const source = cleanFactSourceUrl(rawSource)
       let note = optionalString(entry.note, `factChecks.${index}.note`, 600)
       if (status === 'verified') {
         if (source === '' || !isLocatableFactSource(source)) {
@@ -1419,16 +1463,18 @@ export function validateBoardArgs(rawInput, priorBoards = [], options = {}) {
             throw new Error(`invalid arguments: "factChecks.${index}.source" for a "verified" claim must contain a verifiable URL, DOI/PMID/arXiv ID, local file path, or dated citation (use "unverified" otherwise)`)
           }
         } else if (healLive) {
+          const rawTrimmed = rawSource.trim()
           const sourceTrimmed = source.trim()
-          const sourceTokens = extractSourceTokens(source)
+          const sourceTokens = [...new Set([...extractSourceTokens(rawSource), ...extractSourceTokens(source)])]
           const claimText = typeof entry.claim === 'string' ? entry.claim : ''
           const samePriorClaim = matchesPriorVerifiedClaim(alreadyVerifiedBySource.get(sourceTrimmed), claimText)
+            || matchesPriorVerifiedClaim(alreadyVerifiedBySource.get(rawTrimmed), claimText)
             || sourceTokens.some(tok => matchesPriorVerifiedClaim(alreadyVerifiedByToken.get(tok), claimText))
           if (!samePriorClaim) {
             const hasFreshRoundMatch = observedCurrentRoundSources !== null
               ? sourceTokens.some(tok => observedCurrentRoundSources.has(tok))
               : false
-            const reusedPriorUrlOnly = (alreadyVerifiedBySource.has(sourceTrimmed) || sourceTokens.some(tok => alreadyVerifiedByToken.has(tok)))
+            const reusedPriorUrlOnly = (alreadyVerifiedBySource.has(sourceTrimmed) || alreadyVerifiedBySource.has(rawTrimmed) || sourceTokens.some(tok => alreadyVerifiedByToken.has(tok)))
               && !hasFreshRoundMatch
             if (reusedPriorUrlOnly) {
               status = 'unverified'
@@ -1473,10 +1519,11 @@ export function validateBoardArgs(rawInput, priorBoards = [], options = {}) {
         populationMatch = undefined
       }
       if (status === 'verified') {
+        const isEnNote = !/[\u4e00-\u9fff]/u.test(`${entry.claim || ''} ${note || ''}`)
         const caveatTags = []
-        if (populationMatch === 'species-extrapolation') caveatTags.push('跨物种外推/species-extrapolation')
-        else if (populationMatch === 'subgroup-extrapolation') caveatTags.push('跨亚组外推/subgroup-extrapolation')
-        if (evidenceTier === 'preclinical-case') caveatTags.push('临床前或个案证据/preclinical-case')
+        if (populationMatch === 'species-extrapolation') caveatTags.push(isEnNote ? 'species extrapolation' : '跨物种外推')
+        else if (populationMatch === 'subgroup-extrapolation') caveatTags.push(isEnNote ? 'subgroup extrapolation' : '跨亚组外推')
+        if (evidenceTier === 'preclinical-case') caveatTags.push(isEnNote ? 'preclinical/case evidence' : '临床前或个案证据')
         if (caveatTags.length > 0 && !/(?:外推|extrapolation|临床前|preclinical|个案)/iu.test(note)) {
           const suffix = `[${caveatTags.join(' · ')}]`
           note = note ? `${note} ${suffix}`.slice(0, 600) : suffix
@@ -1674,7 +1721,7 @@ export function validateBoardArgs(rawInput, priorBoards = [], options = {}) {
   const coreContradiction = strField(raw.coreContradiction, 'coreContradiction', 800)
   const graph = graphNodes.length > 0
     ? renderAsciiGraph(graphNodes, graphEdges)
-    : strField(raw.graph, 'graph', 6000).trim()
+    : (raw.graph === undefined && raw.graphNodes === undefined ? '' : strField(raw.graph, 'graph', 6000).trim())
   return {
     round,
     topic: optionalString(raw.topic, 'topic', 2000),
@@ -1936,7 +1983,13 @@ function healAndValidateCruxPatch(rawArgs, board, state, matchedRound) {
             ? 'held'
             : (rawMove === 'refined' ? 'shifted' : (POSITION_MOVES.includes(rawMove) ? rawMove : 'new'))
           const posEntry = { speakerId: spId, text, move }
-          if (p.position !== undefined && p.position !== '') {
+          if (p.lean !== undefined && p.lean !== null && p.lean !== '') {
+            const leanNum = Number(p.lean)
+            if (Number.isInteger(leanNum) && leanNum >= -2 && leanNum <= 2) {
+              posEntry.lean = leanNum
+              posEntry.position = LEAN_POSITIONS[String(leanNum)]
+            }
+          } else if (p.position !== undefined && p.position !== '') {
             const num = Number(p.position)
             if (Number.isFinite(num)) posEntry.position = Math.max(0, Math.min(100, Math.round(num)))
           }
@@ -1949,7 +2002,7 @@ function healAndValidateCruxPatch(rawArgs, board, state, matchedRound) {
         if (board.tensionAxis?.left && board.tensionAxis?.right) {
           axis = { left: trimChars(board.tensionAxis.left, 24), right: trimChars(board.tensionAxis.right, 24) }
         } else {
-          for (const p of positions) delete p.position
+          for (const p of positions) { delete p.position; delete p.lean }
         }
       }
 
@@ -2345,7 +2398,7 @@ const roundOutputSchema = {
 
 const boardToolSchema = {
   name: BOARD_TOOL_NAME,
-  description: 'After checking permitted evidence for the completed round (no external calls if offline or prohibited), sync the synthesis, tensions, relationship graph, stances, and search-verified fact-checks to the Right Sidebar.',
+  description: 'Sync the Right Sidebar board after a round finishes. Provide concise synthesis, coreContradiction, incremental cruxes patch (with optional discrete lean -2..2 on bipolar axes), effects, blindSpots, nextQuestion, and verified factChecks. Do NOT hand-author graphNodes/graphEdges/stances/tensionAxis — the plugin deterministically projects the SVG & ASCII relationship graph from cruxes and evidence.',
   parameters: {
     type: 'object',
     properties: {
@@ -2355,63 +2408,6 @@ const boardToolSchema = {
       coreContradiction: { type: 'string', description: 'The fundamental assumption/mechanism contradiction surfaced this round (use 「…」 or single quotes instead of inner ASCII double quotes).' },
       blindSpots: { type: 'array', items: STRING, description: '1-3 meaningful blind spots shared across speakers.' },
       nextQuestion: { type: 'string', description: 'Deeper next guiding question stemming from the contradiction.' },
-      tensionAxis: {
-        type: 'object',
-        description: 'Two opposing poles defining the core tension spectrum (0 = left pole, 100 = right pole). Keep `id` stable across rounds on the same axis.',
-        properties: {
-          id: { type: 'string', description: 'Stable axis slug across rounds (e.g. "retrieval-vs-synthesis").' },
-          left: { type: 'string', description: 'Left pole label (short, max 80 chars).' },
-          right: { type: 'string', description: 'Right pole label (short, max 80 chars).' },
-        },
-        required: ['left', 'right'],
-      },
-      graph: { type: 'string', description: 'Legacy input for unstructured boards. Omit this field when submitting graphNodes and graphEdges; the plugin renders ASCII and SVG from those fields.' },
-      graphNodes: {
-        type: 'array',
-        description: 'Structured nodes (prefer 6-12 concise items, 0 or 2-32 unique ids) for both graph views. kind: question|position|tension|synthesis|assumption; status: steady|new|shifted. Supply data only; do not add diagram characters or line breaks in labels.',
-        items: {
-          type: 'object',
-          properties: {
-            id: STRING,
-            label: { type: 'string', description: 'Short headline (6-16 chars, max 80 chars).' },
-            detail: { type: 'string', description: 'One-sentence argument summary shown on selection (max 500 chars).' },
-            kind: { type: 'string', description: `One of: ${NODE_KINDS.join(', ')}.` },
-            status: { type: 'string', description: `One of: ${NODE_STATUSES.join(', ')}.` },
-            speakers: { type: 'array', items: STRING, description: `Associated speaker ids from completed rounds (up to ${MAX_SPEAKERS}).` },
-          },
-          required: ['id'],
-        },
-      },
-      graphEdges: {
-        type: 'array',
-        description: 'Directed/symmetric semantic relations between graphNodes (0-48 edges; every from/to must match a graphNodes[].id, not a factChecks[].id).',
-        items: {
-          type: 'object',
-          properties: {
-            from: STRING,
-            to: STRING,
-            label: STRING,
-            kind: { type: 'string', description: `One of: ${EDGE_KINDS.join(', ')}. Defaults to "derives".` },
-          },
-          required: ['from', 'to'],
-        },
-      },
-      stances: {
-        type: 'array',
-        description: `Per-speaker stance snapshot, shift vs previous rounds, and integer 0-100 coordinate on tensionAxis (up to ${MAX_SPEAKERS + 2}).`,
-        items: {
-          type: 'object',
-          properties: {
-            id: STRING,
-            name: STRING,
-            stance: STRING,
-            shift: { type: 'string', description: `One of: ${SHIFT_KINDS.join(', ')}.` },
-            delta: STRING,
-            position: { type: 'number', description: 'Integer 0-100 along tensionAxis.' },
-          },
-          required: ['name'],
-        },
-      },
       factChecks: {
         type: 'array',
         description: 'Checkable empirical claims raised during discussion (0-32 items). Use a stable id across rounds WITHOUT adding fc-r<N>- round prefixes (e.g. "endmotif-mds"). Status "verified" REQUIRES an exact URL/DOI/PMID/arXiv/ChEMBL/ClinVar ID, anchor:<ID>, or citation observed via search/fetch/read in `source`. Use "unverified" otherwise.',
@@ -2433,7 +2429,7 @@ const boardToolSchema = {
       },
       cruxes: {
         type: 'array',
-        description: `Optional crux ledger patch (0-${MAX_PATCH_CRUXES} changed or newly raised cruxes only; keep <= ${MAX_ACTIVE_CRUXES} open/converging cruxes active total; reuse exact kebab-case id across rounds).`,
+        description: `Incremental crux ledger patch (0-${MAX_PATCH_CRUXES} changed or newly raised cruxes only; keep <= ${MAX_ACTIVE_CRUXES} open/converging cruxes active total; reuse exact kebab-case id across rounds). The SVG & ASCII relationship graph is deterministically derived from cruxes and linked evidence.`,
         items: {
           type: 'object',
           properties: {
@@ -2458,7 +2454,7 @@ const boardToolSchema = {
                   speakerId: STRING,
                   text: { type: 'string', description: 'One-line position summary (<= 80 chars).' },
                   move: { type: 'string', description: `One of: ${POSITION_MOVES.join(', ')}.` },
-                  position: { type: 'number', description: 'Optional 0-100 coordinate when axis is set.' },
+                  lean: { type: 'integer', description: 'Optional discrete stance on axis: -2 (strong left), -1 (lean left), 0 (neutral), 1 (lean right), 2 (strong right). Omit if unpositioned.' },
                 },
               },
             },
@@ -2484,7 +2480,7 @@ const boardToolSchema = {
         },
       },
     },
-    required: ['synthesis', 'coreContradiction', 'graphNodes', 'graphEdges'],
+    required: ['synthesis', 'coreContradiction'],
   },
 }
 
@@ -2498,6 +2494,15 @@ const boardOutputSchema = {
     topic: STRING,
     goalHint: STRING,
     scixPlan: { type: 'boolean' },
+    convergenceHint: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['converged', 'reasons'],
+      properties: {
+        converged: { type: 'boolean' },
+        reasons: { type: 'array', items: STRING },
+      },
+    },
     synthesis: STRING,
     coreContradiction: STRING,
     tensionAxis: {
@@ -2609,6 +2614,7 @@ const boardOutputSchema = {
                 move: STRING,
                 round: { type: 'integer' },
                 position: { type: 'integer' },
+                lean: { type: 'integer' },
               },
             },
           },
@@ -2711,7 +2717,7 @@ const reportFields = {
   authors: { type: 'array', items: AUTHOR_ITEM },
   deepMarkdown: STRING,
   autonomousGoalDraft: { type: 'boolean' },
-  synthesisMode: { type: 'string', enum: ['writer', 'deterministic_fallback'] },
+  synthesisMode: { type: 'string', enum: ['writer', 'moderator', 'deterministic_fallback'] },
   fallbackReason: STRING,
   reviewVersion: { type: 'integer' },
   reusedDraft: { type: 'boolean' },
@@ -2728,7 +2734,23 @@ const reportToolSchema = {
         type: 'string',
         description: 'Report structure: "explore" (agreements, mechanisms, discriminators, openQuestions — auto-populated from the crux ledger when omitted) or "execute" (recommendation, actions, risks, conditions, agreements, disagreements, validation). Defaults to the session questionType.',
       },
-      graphNodeIds: { type: 'array', items: STRING, description: '0-5 node IDs from the final board graphNodes (at most 5).' },
+      graphNodeIds: { type: 'array', items: STRING, description: 'Optional 0-5 node IDs from the final board graphNodes (auto-filled from the latest board when omitted).' },
+      narrativeParagraphs: {
+        type: 'array',
+        minItems: 2,
+        maxItems: 6,
+        description: 'Optional 2-6 grounded narrative paragraphs written directly by the moderator to synthesize the report without spawning a separate writer subagent. Every ref must exist in the session (r<round>-<speakerId>, check:<id>, check-r<round>-<idx>, crux:<id>, or anchor:<id>).',
+        items: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['text', 'refs'],
+          properties: {
+            text: { type: 'string', maxLength: 360 },
+            refs: { type: 'array', minItems: 1, maxItems: 8, items: { type: 'string', maxLength: 64 } },
+            kind: { type: 'string', maxLength: 32 },
+          },
+        },
+      },
       userInput: { type: 'string', description: 'Only a substantive closing observation, verbatim. Never copy a revision request, approval, or plan command here. Apply edits to sections. Omit when confirming.' },
       suppressCoAuthors: { type: 'boolean', description: 'Hide co-author attribution blocks and render AI functional audit boundary notes instead. Enabled by default for built-in scientific templates (locked true on target-go-nogo).' },
       sections: {
@@ -2997,7 +3019,11 @@ function buildDeterministicDeepMarkdown(state, savedReport, authors, isEnglish) 
         : '| 核心焦点 | 主要主张与立场 | 核实情况 | 检验条件与结论 |',
       '| --- | --- | --- | --- |',
     )
-    for (const c of cruxes.filter(x => x.status !== 'dropped').slice(0, 8)) {
+    cruxes.filter(x => x.status !== 'dropped').slice(0, 8).forEach((c, idx) => {
+      const code = c.code || (idx < 26 ? String.fromCharCode(65 + idx) : String(idx + 1))
+      const focusLabel = code
+        ? (isEnglish ? `Focus ${code} · ${c.question}` : `焦点 ${code} · ${c.question}`)
+        : c.question
       const posCell = (c.positions || []).slice(0, 3)
         .map(p => `${speakerNameById.get(p.speakerId) || p.speakerId}: ${p.text}`)
         .join(isEnglish ? '; ' : '；') || '—'
@@ -3006,8 +3032,8 @@ function buildDeterministicDeepMarkdown(state, savedReport, authors, isEnglish) 
         .filter(Boolean)
         .join(isEnglish ? ', ' : '、') || (isEnglish ? 'Needs check' : '待补充')
       const settleCell = c.resolution || c.settleBy || '—'
-      lines.push(`| ${compactCellText(c.question, 72)} | ${compactCellText(posCell, 120)} | ${compactCellText(evCell, 60)} | ${compactCellText(settleCell, 100)} |`)
-    }
+      lines.push(`| ${compactCellText(focusLabel, 84)} | ${compactCellText(posCell, 120)} | ${compactCellText(evCell, 60)} | ${compactCellText(settleCell, 100)} |`)
+    })
     lines.push('')
   } else {
     const fallbackRows = savedReport.sections?.actions || savedReport.sections?.mechanisms || []
@@ -3031,7 +3057,23 @@ function buildDeterministicDeepMarkdown(state, savedReport, authors, isEnglish) 
        ['risks', isEnglish ? 'Risks & Limitations' : '潜在风险与局限'],
        ['conditions', isEnglish ? 'Prerequisites & Stop Conditions' : '适用前提与中止条件'],
        ['validation', isEnglish ? 'Validation Plan' : '后续验证方案']]
-  const hasSecondary = remainingSections.some(([k]) => (savedReport.sections?.[k] || []).length > 0) || blindSpots.length > 0
+  const normDedupText = value => String(value || '').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '').trim()
+  const openQuestionTexts = (savedReport.sections?.openQuestions || [])
+    .map(item => normDedupText(item?.text))
+    .filter(Boolean)
+  const uncoveredBlindSpots = isExplore
+    ? blindSpots.filter((bs) => {
+        const normBs = normDedupText(bs?.text)
+        if (!normBs) return false
+        return !openQuestionTexts.some((normOq) => {
+          if ((normBs.length >= 8 && normOq.includes(normBs)) || (normOq.length >= 8 && normBs.includes(normOq))) {
+            return true
+          }
+          return textSimilarity(normBs, normOq) >= 0.45
+        })
+      })
+    : blindSpots
+  const hasSecondary = remainingSections.some(([k]) => (savedReport.sections?.[k] || []).length > 0) || uncoveredBlindSpots.length > 0
   if (hasSecondary) {
     lines.push(isEnglish ? '## 4. Validation, Risks & Remaining Boundaries' : '## 四、检验方案、风险边界与遗留问题', '')
     for (const [key, title] of remainingSections) {
@@ -3044,9 +3086,9 @@ function buildDeterministicDeepMarkdown(state, savedReport, authors, isEnglish) 
       }
       lines.push('')
     }
-    if (blindSpots.length > 0) {
+    if (uncoveredBlindSpots.length > 0) {
       lines.push(isEnglish ? '### Unexplored Blind Spots' : '### 尚未展开的空白问题', '')
-      for (const bs of blindSpots) lines.push(`- ${bs.text}`)
+      for (const bs of uncoveredBlindSpots) lines.push(`- ${bs.text}`)
       lines.push('')
     }
   }
@@ -3106,23 +3148,36 @@ export function unsupportedDecisionAttribution(text, report) {
   prose = prose
     .replace(/(?:不是|并非|不属于|不代表|并不代表|不表示|不意味着|不能视为|不等于|没有证据表明)(?:由)?(?:用户|发起人|提问者|委托人)/gu, '')
     .replace(/(?:用户|发起人|提问者|委托人)(?:并未|并没有|没有|从未|未曾)(?=要求|决定|指定|设定|指示|作出决定)/gu, '')
+    .replace(/(?:仍需|需要|尚需|待|须由)\s*(?:用户|发起人|提问者|委托人)\s*(?:最终)?(?:确认|决定|批准|拍板)/gu, '')
+    .replace(/(?:决定|裁决|结论|拍板)(?:仍需|需要|尚需|待)(?:由)?(?:用户|发起人|提问者|委托人)(?:最终)?(?:确认|批准|决定)/gu, '')
     .replace(/\b(?:is not|was not|not|does not represent|was not requested by)\s+(?:the )?(?:user|requester|client)\b/giu, '')
     .replace(/\b(?:user|requester|client) (?:did not|never|has not) (?=require|request|instruct|decide|mandate)/giu, '')
   const person = /用户|发起人|提问者|委托人|(?:the )?(?:user|requester|client)\b/iu
   const decision = /(?:\b(?:hold|no[\s-]?go|go)\b|暂缓|放行|不予?推进|拒绝立项|批准立项|暂停推进|defer|put on hold|greenlight)/iu
   const direction = /要求|决定|指定|设定|坚持|强制|指示|指令|预设|明确|约束|规定|require|insist|mandat|instruct|decid|stipulat|request|impos|constraint|directed/iu
-  return prose.split(/[。！？；\n.!?;]/u).some(sentence =>
-    person.test(sentence) && decision.test(sentence) && direction.test(sentence))
+  if (prose.split(/[。！？；\n.!?;]/u).some(sentence =>
+    person.test(sentence) && decision.test(sentence) && direction.test(sentence))) {
+    return true
+  }
+  const userFinalDecision = /(?:(?:用户|发起人|提问者|委托人).{0,12}(?:作出|做出|拍板|选定|敲定|决定).{0,10}(?:最终)?(?:决定|结论|裁决)|\b(?:user|requester|client)\b[^.!?]{0,40}\b(?:made|took|decided|chose)\b[^.!?]{0,25}\b(?:final\s+)?(?:decision|verdict|call)\b)/iu
+  const verdictClause = /(?:\b(?:hold|no[\s-]?go|go)\b|(?:结论|决定|裁决)\s*(?:是|为|:|：)\s*(?:推进|暂缓|终止|放行|不予?推进|Go|Hold|No[\s-]?Go))/iu
+  for (const para of prose.split(/\n{2,}/u)) {
+    const sentences = para.split(/[。！？；.!?;]/u).map(s => s.trim()).filter(Boolean)
+    for (let i = 0; i < sentences.length - 1; i += 1) {
+      if (userFinalDecision.test(sentences[i]) && verdictClause.test(sentences[i + 1])) return true
+    }
+  }
+  return false
 }
 
-export function checkTemplateAttribution(state, saved, synthesis, isEnglish) {
+export function checkTemplateAttribution(state, saved, synthesis, isEnglish, attributionFallbackReason = 'writer_attribution') {
   if (saved.templateId !== 'target-go-nogo') return synthesis
   if (!synthesis.markdown) return synthesis
   const ledger = state?.ledger?.cruxes?.length ? state.ledger : deriveSessionLedger(state?.boards || [])
   if (unsupportedDecisionAttribution(synthesis.markdown, saved)) {
     // Keep the independently validated outline. Do not silently edit a purported quote.
     synthesis = { markdown: buildTemplateWorksheetMarkdown({ ...state, report:saved }, saved.templateId, isEnglish),
-      synthesisMode:'deterministic_fallback', fallbackReason:'writer_attribution' }
+      synthesisMode:'deterministic_fallback', fallbackReason: attributionFallbackReason }
   }
   if (!targetGate(ledger).hold) return synthesis
   const source = isEnglish
@@ -3209,7 +3264,9 @@ async function synthesizeDeepResearchMarkdown(ctx, config, parent, state, savedR
       ...state.report.fallbackReason ? { fallbackReason: state.report.fallbackReason } : {},
     }
   }
-  const fallbackMd = buildDeterministicDeepMarkdown(state, savedReport, authors, isEnglish)
+  const fallbackMd = typeof savedReport.deepMarkdown === 'string' && savedReport.deepMarkdown.trim() !== ''
+    ? savedReport.deepMarkdown
+    : buildDeterministicDeepMarkdown(state, savedReport, authors, isEnglish)
   if (!parent || typeof ctx?.subagents?.getProvider !== 'function' || ctx.subagents.getProvider(WRITER_PROVIDER_NAME) === undefined) {
     return { markdown: fallbackMd, synthesisMode: 'deterministic_fallback', fallbackReason: 'writer_unavailable' }
   }
@@ -3320,7 +3377,7 @@ function saveReport(rawInput, state, options = {}) {
       ...(Array.isArray(state.report.authors) ? { authors: state.report.authors.map(a => ({ id: String(a.id || ''), name: String(a.name || ''), role: String(a.role || ''), model: String(a.model || ''), dossier: String(a.dossier || ''), kind: a.kind })) } : {}),
       ...(typeof state.report.deepMarkdown === 'string' ? { deepMarkdown: state.report.deepMarkdown } : {}),
       ...(typeof state.report.autonomousGoalDraft === 'boolean' ? { autonomousGoalDraft: state.report.autonomousGoalDraft } : {}),
-      ...(state.report.synthesisMode === 'writer' || state.report.synthesisMode === 'deterministic_fallback'
+      ...(state.report.synthesisMode === 'writer' || state.report.synthesisMode === 'moderator' || state.report.synthesisMode === 'deterministic_fallback'
         ? { synthesisMode: state.report.synthesisMode }
         : {}),
       ...(state.report.reviewVersion ? { reviewVersion: state.report.reviewVersion } : {}),
@@ -3503,7 +3560,75 @@ function saveReport(rawInput, state, options = {}) {
       if (node?.id) resolvedFinalIds.push(node.id)
     }
   }
-  const graphNodeIds = [...new Set(resolvedFinalIds)].slice(0, 5)
+  const graphNodeIds = (() => {
+    const picked = [...new Set(resolvedFinalIds)].slice(0, 5)
+    if (picked.length > 0 || rawGraphNodeIds.length > 0) return picked
+    const kindRank = { synthesis: 0, tension: 1, question: 2, position: 3, assumption: 4 }
+    const candidates = Array.isArray(board.graphNodes)
+      ? [...board.graphNodes].filter(n => n?.id).sort((a, b) => (kindRank[a.kind] ?? 9) - (kindRank[b.kind] ?? 9))
+      : []
+    return [...new Set(candidates.map(n => n.id))].slice(0, 5)
+  })()
+  const validAnchorRefs = new Set(
+    (state.rounds || []).flatMap(r => (r.evidencePack || []).map(item => item?.id).filter(Boolean).map(id => `anchor:${id}`)),
+  )
+  const evidenceList = Array.isArray(ledgerForExplore?.evidence) ? ledgerForExplore.evidence : []
+  const evidenceTagByRef = new Map()
+  evidenceList.forEach((ev, idx) => {
+    const tag = `[S${idx + 1}]`
+    if (ev.id) {
+      const nid = normalizeCheckId(ev.id)
+      if (nid) {
+        evidenceTagByRef.set(nid, tag)
+        evidenceTagByRef.set(`check:${nid}`, tag)
+      }
+    }
+    if (ev.anchor) evidenceTagByRef.set(ev.anchor, tag)
+    for (const hStep of ev.history || []) {
+      if (hStep?.anchor) evidenceTagByRef.set(hStep.anchor, tag)
+    }
+  })
+  let validatedParagraphs = null
+  if (raw.narrativeParagraphs !== undefined) {
+    const rawParas = unwrapJsonArray(raw.narrativeParagraphs)
+    if (!Array.isArray(rawParas) || rawParas.length < 2 || rawParas.length > 6) {
+      throw new Error('narrativeParagraphs must contain 2 to 6 grounded objects with { text, refs }.')
+    }
+    validatedParagraphs = rawParas.map((rawPara, idx) => {
+      const para = unwrapJsonObject(rawPara)
+      if (!isRecord(para)) throw new Error(`narrativeParagraphs.${idx} must be an object with { text, refs }.`)
+      const text = boundedString(para.text, `narrativeParagraphs.${idx}.text`, 360)
+      if (/^\s*\|/mu.test(text)) {
+        throw new Error(`narrativeParagraphs.${idx}.text must be prose only (Markdown tables are generated deterministically).`)
+      }
+      for (const sMatch of text.matchAll(/\[S(\d+)\]/gu)) {
+        const sIdx = Number(sMatch[1])
+        if (!Number.isInteger(sIdx) || sIdx < 1 || sIdx > evidenceList.length) {
+          throw new Error(`Ungrounded source tag ${sMatch[0]} in narrativeParagraphs.${idx}.text (available: [S1]..[S${evidenceList.length}]).`)
+        }
+      }
+      const rawRefs = unwrapJsonArray(para.refs)
+      if (!Array.isArray(rawRefs) || rawRefs.length < 1 || rawRefs.length > 8) {
+        throw new Error(`narrativeParagraphs.${idx}.refs must contain 1 to 8 valid session references.`)
+      }
+      const resolvedRefs = []
+      for (const rawRef of rawRefs) {
+        const trimmed = typeof rawRef === 'string' ? rawRef.trim() : ''
+        if (!trimmed) throw new Error(`Invalid empty reference in narrativeParagraphs.${idx}.refs.`)
+        if (validAnchorRefs.has(trimmed)) {
+          resolvedRefs.push(trimmed)
+          continue
+        }
+        const match = resolveRef(trimmed)
+        if (!match) {
+          throw new Error(`Invalid reference "${trimmed}" in narrativeParagraphs.${idx}.refs. Use a saved speech, fact-check, crux, or evidence anchor reference.`)
+        }
+        resolvedRefs.push(match)
+      }
+      const kind = typeof para.kind === 'string' ? para.kind.trim().slice(0, 32) : ''
+      return { text, refs: [...new Set(resolvedRefs)], ...(kind ? { kind } : {}) }
+    })
+  }
   const finalUserInput = reportContribution(verbatim(raw.userInput, 'userInput', 24000)) || reportContribution(state.report?.userInput)
   const effectiveTemplateId = resolveEffectiveTemplateId(state)
   if (Object.values(sections).flat().some(item => !item.userWording && unsupportedDecisionAttribution(item.text, {templateId:effectiveTemplateId}))) {
@@ -3526,11 +3651,56 @@ function saveReport(rawInput, state, options = {}) {
   }
   const isEnglish = isEnglishReportContext(state)
   const authors = buildReportAuthors(state, finalUserInput, options.moderatorModel || '', isEnglish)
-  const deepMarkdown = buildDeterministicDeepMarkdown(state, draftMeta, authors, isEnglish)
+  const baseDeepMarkdown = buildDeterministicDeepMarkdown(state, draftMeta, authors, isEnglish)
+  if (validatedParagraphs) {
+    const speakerNameById = new Map(authors.map(a => [a.id, a.name]))
+    const formatRefBadge = (ref) => {
+      if (evidenceTagByRef.has(ref)) return evidenceTagByRef.get(ref)
+      const sp = /^r(\d+)-([a-z0-9_-]+)$/iu.exec(ref || '')
+      if (sp) return `${speakerNameById.get(sp[2]) || sp[2]} · R${sp[1]}`
+      if (ref.startsWith('anchor:')) return `[${ref.slice(7)}]`
+      if (ref.startsWith('crux:')) {
+        const c = (ledgerForExplore?.cruxes || []).find(item => item.id === ref.slice(5))
+        return c ? (isEnglish ? `Focus ${c.code || '?'}` : `焦点 ${c.code || '?'}`) : ref
+      }
+      return ref
+    }
+    const narrativeLines = [
+      isEnglish ? '## 1. Executive Synthesis' : '## 一、核心结论与总体研判',
+      '',
+      ...validatedParagraphs.flatMap((para) => {
+        const cleanText = readableWriterReferences(para.text, state, draftMeta, isEnglish)
+        const badges = [...new Set(para.refs.map(formatRefBadge).filter(Boolean))]
+        const citeSuffix = badges.length > 0 ? (isEnglish ? ` (${badges.join(', ')})` : `（${badges.join('，')}）`) : ''
+        return [`${cleanText}${citeSuffix}`, '']
+      }),
+    ]
+    const splitMarker = isEnglish ? '\n## 3. ' : '\n## 三、'
+    const tailIdx = baseDeepMarkdown.indexOf(splitMarker)
+    let deterministicTail = tailIdx >= 0 ? baseDeepMarkdown.slice(tailIdx + 1) : ''
+    if (deterministicTail) {
+      deterministicTail = isEnglish
+        ? deterministicTail
+          .replace(/^## 3\. /gmu, '## 2. ')
+          .replace(/^## 4\. /gmu, '## 3. ')
+          .replace(/^## 5\. /gmu, '## 4. ')
+        : deterministicTail
+          .replace(/^## 三、/gmu, '## 二、')
+          .replace(/^## 四、/gmu, '## 三、')
+          .replace(/^## 五、/gmu, '## 四、')
+    }
+    const compiledMarkdown = [narrativeLines.join('\n').trim(), deterministicTail].filter(Boolean).join('\n\n')
+    return {
+      ...draftMeta,
+      authors,
+      deepMarkdown: compiledMarkdown,
+      synthesisMode: 'moderator',
+    }
+  }
   return {
     ...draftMeta,
     authors,
-    deepMarkdown,
+    deepMarkdown: baseDeepMarkdown,
   }
 }
 
@@ -3572,6 +3742,9 @@ export async function apply(ctx, rawConfig) {
   // Preset-scoped, checked at dispatch, including after history replay.
   if (typeof ctx.tools.guard === 'function') ctx.tools.guard(exec => {
     const session = exec?.agent?.session
+    if (session && exec.name === 'ask_user_question' && getOpenGoalTurnRound(session) > 0) {
+      return 'Inside autonomous <goal_round>: do not call ask_user_question. End this turn to advance, or call update_goal(action: "blocked" | "complete").'
+    }
     if (session && isRetrievalTool(exec.name) && record.stateOf(session)?.gates?.retrievalDisabled) {
       return 'External retrieval is disabled by this user. Do not retry, delegate or use other tools to search. Use the provided material only. Mark unsupported claims unverified.'
     }
@@ -3662,10 +3835,10 @@ export async function apply(ctx, rawConfig) {
         clearTimeout(timer)
         if (onParentAbort !== undefined) signal.removeEventListener('abort', onParentAbort)
         await activation?.dispose().catch((error) => {
-          ctx.logger.warn(`roundtable-sidebar: guest disposal failed: ${failureMessage(error)}`)
+          ctx?.logger?.warn?.(`roundtable-sidebar: guest disposal failed: ${failureMessage(error)}`)
         })
       }
-      ctx.logger.warn(`roundtable-sidebar: ${speaker.id} did not speak${attempt === undefined ? '' : ` on ${attempt.provider}/${attempt.model}`}: ${failure}`)
+      ctx?.logger?.warn?.(`roundtable-sidebar: ${speaker.id} did not speak${attempt === undefined ? '' : ` on ${attempt.provider}/${attempt.model}`}: ${failure}`)
     }
     return { status: 'failed', action: '', body: failure.slice(0, 500), tldr: '', model: '' }
   }
@@ -3889,14 +4062,27 @@ export async function apply(ctx, rawConfig) {
           s.id,
           { phase: args.mode === 'blind-audit' ? 'speaking' : 'waiting', usedFallback: false, replyTo: [], interactionKind: '' },
         ]))
+        const verifiedSources = []
+        const seenVerifiedSrc = new Set()
+        for (const pb of state?.boards || []) {
+          for (const fc of pb?.factChecks || []) {
+            if (fc?.status !== 'verified' || typeof fc.source !== 'string') continue
+            const src = fc.source.trim()
+            if (src === '' || /^anchor:/iu.test(src) || !isLocatableFactSource(src) || seenVerifiedSrc.has(src)) continue
+            seenVerifiedSrc.add(src)
+            verifiedSources.push({ claim: String(fc.claim || '').trim(), source: src, note: String(fc.note || '').trim() })
+          }
+        }
         const effectiveRoundArgs = {
           ...args,
           context: effectiveContext,
           ...effectiveLengthGuidance ? { lengthGuidance: effectiveLengthGuidance } : {},
           ...effectiveEvidencePack.length > 0 ? { evidencePack: effectiveEvidencePack } : {},
+          ...verifiedSources.length > 0 ? { verifiedSources } : {},
           speakers: effectiveSpeakers,
         }
-        if (args.mode === 'blind-audit') {
+        const runParallelWave = args.mode === 'blind-audit' || (config.parallelRounds && round >= 2)
+        if (runParallelWave) {
           publishRoundProgress(sessionId, callId, {
             round,
             mode: args.mode,
@@ -4087,6 +4273,9 @@ export async function apply(ctx, rawConfig) {
             ...(Array.isArray(value.warnings) && value.warnings.length > 0
               ? [`Board archived on first try with normalization note(s) (do NOT re-call ${BOARD_TOOL_NAME} for this round): ${value.warnings.join(' | ')}`]
               : []),
+            ...(value.convergenceHint?.converged
+              ? ['Convergence note (advisory only): all active cruxes are settled with no failed seats, disputed evidence, or pending user input. Consider offering "结束讨论并生成报告" as the recommended option (never auto-stop without user confirmation or goal plan completion).']
+              : []),
             ...(value.goalHint
               ? []
               : [
@@ -4181,6 +4370,22 @@ export async function apply(ctx, rawConfig) {
           filteredStances.push(s)
         }
         board.stances = filteredStances
+        const parsedRawBoard = unwrapJsonObject(rawArgs)
+        if (board.graphNodes.length === 0 && (!isRecord(parsedRawBoard) || parsedRawBoard.graphNodes === undefined)) {
+          const priorBoardsPrefix = (state?.boards ?? []).filter(b => b.round < board.round)
+          const projected = projectGraphFromLedger([...priorBoardsPrefix, board], board, rounds)
+          board.graphNodes = projected.graphNodes
+          board.graphEdges = projected.graphEdges
+          if (board.graphNodes.length > 0) {
+            board.graph = renderAsciiGraph(board.graphNodes, board.graphEdges)
+          }
+        }
+        const priorBoardsForConv = (state?.boards ?? []).filter(b => b.round < board.round)
+        const convergenceHint = computeConvergenceHint(
+          { ...state, boards: [...priorBoardsForConv, board] },
+          board,
+          matchedRound,
+        )
         for (const [idx, node] of board.graphNodes.entries()) {
           const nextSpeakers = []
           for (const spId of node.speakers) {
@@ -4232,6 +4437,7 @@ export async function apply(ctx, rawConfig) {
       return {
         kind: BOARD_META_KIND,
         ...board,
+        ...(typeof convergenceHint !== 'undefined' && convergenceHint.converged ? { convergenceHint } : {}),
         ...(goalHint ? { goalHint } : {}),
         ...(loggedZeroSearch ? { zeroSearchWarning: true } : {}),
         verificationStatus,
@@ -4297,7 +4503,9 @@ export async function apply(ctx, rawConfig) {
         const expectedDraftVersion = gates.draftReportVersion
         saved.reviewVersion = expectedDraftVersion + 1
         saved.writerTimeoutMs = resolveWriterTimeout(ctx, config)
-        if (exec?.agent) {
+        if (saved.synthesisMode === 'moderator') {
+          // Grounded narrativeParagraphs already compiled deterministically in saveReport (0 writer subagent calls).
+        } else if (exec?.agent) {
           const synth = await synthesizeDeepResearchMarkdown(
             ctx, config, exec.agent, state, saved, saved.authors || [], exec.signal,
             { sessionId, callId },
@@ -4309,9 +4517,10 @@ export async function apply(ctx, rawConfig) {
           saved.fallbackReason = 'writer_unavailable'
         }
         if (saved.templateId === 'target-go-nogo') {
+          const attrReason = saved.synthesisMode === 'moderator' ? 'moderator_attribution' : 'writer_attribution'
           const checked = checkTemplateAttribution(state, saved, {
             markdown:saved.deepMarkdown, synthesisMode:saved.synthesisMode, fallbackReason:saved.fallbackReason,
-          }, isEnglishReportContext(state))
+          }, isEnglishReportContext(state), attrReason)
           saved.deepMarkdown = checked.markdown
           saved.synthesisMode = checked.synthesisMode
           if (checked.fallbackReason) saved.fallbackReason = checked.fallbackReason

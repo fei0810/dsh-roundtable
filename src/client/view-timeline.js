@@ -12,6 +12,7 @@
       onOpenSpeech,
       onJumpToCrux,
       onOpenDossiers,
+      onUserScrollCollapse,
       t,
     }) {
       const [speakerFilter, setSpeakerFilter] = React.useState('all');
@@ -19,6 +20,7 @@
       const [expandPriorInLive, setExpandPriorInLive] = React.useState(false);
       const [pinnedFollow, setPinnedFollow] = React.useState(true);
       const bodyRef = React.useRef(null);
+      const userScrolledRef = React.useRef(false);
       const turnRefs = React.useRef(new Map());
 
       const rounds = Array.isArray(projection?.rounds) ? projection.rounds : [];
@@ -41,14 +43,13 @@
         ? roster
         : (rounds[0]?.statements || []).map(s => ({ id: s.id, name: s.name }));
 
-      const liveSec = useElapsedSeconds(Boolean(isLiveActive && effectiveLive?.activeSpeakerId));
-
       const sameFocusSession = !focusSnap?.sessionId || !sessionId || focusSnap.sessionId === sessionId;
 
       React.useEffect(() => {
         if (!sameFocusSession || (!focusSnap?.turnKey && !focusSnap?.round)) return;
         const targetKey = focusSnap.turnKey;
         if (targetKey && turnRefs.current.has(targetKey)) {
+          userScrolledRef.current = false;
           const el = turnRefs.current.get(targetKey);
           el?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
         }
@@ -56,13 +57,23 @@
 
       React.useEffect(() => {
         if (!isLiveActive || !pinnedFollow || !bodyRef.current) return;
+        userScrolledRef.current = false;
         const el = bodyRef.current;
         el.scrollTop = el.scrollHeight;
       }, [isLiveActive, pinnedFollow, effectiveLive?.statements?.length, effectiveLive?.activeSpeakerId]);
 
+      const markUserScroll = () => {
+        userScrolledRef.current = true;
+      };
+
       const onScrollContainer = () => {
-        if (!isLiveActive || !bodyRef.current) return;
         const el = bodyRef.current;
+        if (!el) return;
+        if (userScrolledRef.current && typeof onUserScrollCollapse === 'function') {
+          if (el.scrollTop > 72) onUserScrollCollapse(true);
+          else if (el.scrollTop < 16) onUserScrollCollapse(false);
+        }
+        if (!isLiveActive) return;
         const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
         if (distanceFromBottom > 52 && pinnedFollow) setPinnedFollow(false);
         else if (distanceFromBottom <= 24 && !pinnedFollow) setPinnedFollow(true);
@@ -187,7 +198,13 @@
             onClick: () => setConclusionsOnly(v => !v),
           }, t('conclusionsOnly'))),
 
-        h('div', { ref: bodyRef, className: 'iprs-wb-body iprs-tl-body', onScroll: onScrollContainer },
+        h('div', {
+          ref: bodyRef,
+          className: 'iprs-wb-body iprs-tl-body',
+          onWheel: markUserScroll,
+          onTouchMove: markUserScroll,
+          onScroll: onScrollContainer,
+        },
           showCollapsedPrior
             ? h('button', {
                 type: 'button',
@@ -367,7 +384,10 @@
                     h('div', { className: 'iprs-tl-main' },
                       h('div', { className: 'iprs-tl-shead' },
                         h('span', { className: 'iprs-tl-sname' }, effectiveLive.activeSpeakerName || effectiveLive.activeSpeakerId),
-                        h('span', { className: 'iprs-speaking-sec' }, h(ShimmerLabel, { text: `${t('speakingNow')} · ${liveSec}s` }))),
+                        h(ElapsedBadge, {
+                          active: Boolean(isLiveActive && effectiveLive?.activeSpeakerId),
+                          format: sec => h('span', { className: 'iprs-speaking-sec' }, h(ShimmerLabel, { text: `${t('speakingNow')} · ${sec}s` })),
+                        })),
                       h('div', { className: 'iprs-skel-stack' },
                         h('span', { className: 'iprs-skel-line' }),
                         h('span', { className: 'iprs-skel-line', style: { width: '74%' } }))))
@@ -380,6 +400,7 @@
               className: 'iprs-follow-float',
               onClick: () => {
                 setPinnedFollow(true);
+                userScrolledRef.current = false;
                 if (bodyRef.current) bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
               },
             }, t('followLiveBtn'))

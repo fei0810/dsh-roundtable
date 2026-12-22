@@ -82,8 +82,13 @@
       t,
     }) {
       const [reportMode, setReportMode] = React.useState('deep');
+      const [showPreview, setShowPreview] = React.useState(false);
       const saved = projection?.report;
       const report = saved || synthesizeReportPreview(projection, ledger);
+      const previewHtml = React.useMemo(
+        () => (showPreview ? combinedHtmlReport({ ...projection, report: saved || report }, t) : ''),
+        [showPreview, projection, saved, report, t],
+      );
       const isExplore = (report.questionType || projection?.questionType) !== 'execute';
       const sectionOrder = isExplore
         ? ['agreements', 'mechanisms', 'discriminators', 'openQuestions']
@@ -300,44 +305,58 @@
                 h('button', {
                   type: 'button',
                   className: 'iprs-foot-btn',
+                  'aria-pressed': String(showPreview),
+                  onClick: () => setShowPreview(v => !v),
+                }, t(showPreview ? 'reportPreviewCloseBtn' : 'reportPreviewHtmlBtn')),
+                h('button', {
+                  type: 'button',
+                  className: 'iprs-foot-btn',
                   onClick: () => onExportAction?.(),
-                }, t('exportReportHtml')),
+                }, t('reportCombinedDownload')),
                 onExportMarkdown
                   ? h('button', {
                       type: 'button',
                       className: 'iprs-foot-btn',
                       onClick: () => onExportMarkdown(),
-                    }, t('exportReportMd'))
+                    }, t('reportCombinedMdDownload'))
+                  : null)
+            : h('div', { className: 'iprs-report-confirm-bar' },
+                h('button', {
+                  type: 'button',
+                  className: 'iprs-foot-btn',
+                  'aria-pressed': String(showPreview),
+                  onClick: () => setShowPreview(v => !v),
+                }, t(showPreview ? 'reportPreviewCloseBtn' : 'reportPreviewHtmlBtn')),
+                onExportAction
+                  ? h('button', {
+                      type: 'button',
+                      className: 'iprs-foot-btn',
+                      onClick: () => onExportAction(),
+                    }, t('reportCombinedDownload'))
                   : null,
-                onExportWorksheet
+                onExportMarkdown
+                  ? h('button', {
+                      type: 'button',
+                      className: 'iprs-foot-btn',
+                      onClick: () => onExportMarkdown(),
+                    }, t('reportCombinedMdDownload'))
+                  : null,
+                !saved && onExportWorksheet
                   ? h('button', {
                       type: 'button',
                       className: 'iprs-foot-btn',
                       onClick: () => onExportWorksheet(),
                     }, worksheetExportLabel || t('exportWorksheetShort'))
-                  : null)
-            : (onExportAction || onExportMarkdown || onExportWorksheet
-                ? h('div', { className: 'iprs-report-confirm-bar' },
-                    onExportAction
-                      ? h('button', {
-                          type: 'button',
-                          className: 'iprs-foot-btn',
-                          onClick: () => onExportAction(),
-                        }, t('exportReportHtml'))
-                      : null,
-                    onExportMarkdown
-                      ? h('button', {
-                          type: 'button',
-                          className: 'iprs-foot-btn',
-                          onClick: () => onExportMarkdown(),
-                        }, t('exportReportMd'))
-                      : null,
-                    onExportWorksheet
-                      ? h('button', {
-                          type: 'button',
-                          className: 'iprs-foot-btn',
-                          onClick: () => onExportWorksheet(),
-                        }, worksheetExportLabel || t('exportWorksheetShort'))
-                      : null)
-                : null)));
+                  : null),
+
+          showPreview && previewHtml
+            ? h('div', { className: 'iprs-preview-wrap' },
+                h('iframe', {
+                  className: 'iprs-preview-frame',
+                  sandbox: '',
+                  referrerPolicy: 'no-referrer',
+                  title: t('reportPreviewTitle'),
+                  srcDoc: previewHtml,
+                }))
+            : null));
     }

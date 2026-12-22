@@ -8,25 +8,25 @@ Select the Roundtable preset in DeepSeek Harness or Bohrium. The sidebar offers 
 
 ### DeepSeek Harness (DSH) via npm
 
-Run the command for your DSH client to install Roundtable 0.11.3 from [npm](https://www.npmjs.com/package/@insightpaper/dsh-roundtable-sidebar).
+Run the command for your DSH client to install Roundtable 0.12.1 from [npm](https://www.npmjs.com/package/@insightpaper/dsh-roundtable-sidebar).
 
 **DSH Desktop**. Open the app once to initialize its profile. Quit it completely, run the command in a terminal, then reopen the app.
 
 ```sh
-dsh plugin --profile desktop add @insightpaper/dsh-roundtable-sidebar@0.11.3
+dsh plugin --profile desktop add @insightpaper/dsh-roundtable-sidebar@0.12.1
 ```
 
 **DSH Web**. Run this command on the machine that hosts DSH, then restart the web service.
 
 ```sh
-dsh plugin --profile web add @insightpaper/dsh-roundtable-sidebar@0.11.3
+dsh plugin --profile web add @insightpaper/dsh-roundtable-sidebar@0.12.1
 ```
 
 Check that **圆桌讨论 @熊言熊语** is enabled in Plugins. Start a new session and select it from the mode menu.
 
 ### Bohrium (玻尔科学空间) via GitHub
 
-[Download Roundtable 0.11.3 for Bohrium](https://github.com/fei0810/dsh-roundtable/releases/download/v0.11.3/roundtable-bohrium-0.11.3.tgz)
+[Download Roundtable 0.12.1 for Bohrium](https://github.com/fei0810/dsh-roundtable/releases/download/v0.12.1/roundtable-bohrium-0.12.1.tgz)
 
 In Agent Plaza (智能体广场), open Plugins (插件), choose Add plugin (添加插件) and select Install local plugin (安装本地插件). Import the downloaded `.tgz` file and enable the plugin. To update an existing copy, choose 覆盖安装. If prompted, restart Brain when your tasks have finished. Select **圆桌讨论 @熊言熊语** in Agent Plaza to start a discussion.
 

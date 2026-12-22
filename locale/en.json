@@ -389,6 +389,15 @@
     "reportAuditScopeDisclaimer": "Synthesized from AI functional audit perspectives and session records. Not co-authored by human experts and not a substitute for primary experimental, clinical, or investment sign-off.",
     "reportAuditDossierHeading": "Functional audit checklists & boundaries",
     "exportWorksheetShort": "Export worksheet",
-    "emptyTemplatesHeading": "Choose a scenario, then enter evidence and constraints"
+    "emptyTemplatesHeading": "Choose a scenario, then enter evidence and constraints",
+    "reportCombinedDownload": "Export full report (.html)",
+    "reportCombinedMdDownload": "Export research dossier (.md)",
+    "reportPreviewHtmlBtn": "In-app preview",
+    "reportPreviewCloseBtn": "Close preview",
+    "reportPreviewTitle": "Roundtable full report preview",
+    "reportFullAppendixHeading": "Full Transcript & Audit Appendix",
+    "spectrumAxisChanged": "Axis updated this round",
+    "spectrumUnpositioned": "Unpositioned: ",
+    "stageParallelWave": "Parallel wave"
   }
 }

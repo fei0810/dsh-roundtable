@@ -7,7 +7,7 @@
       if (report?.synthesisMode === 'deterministic_fallback') {
         if (reason === 'writer_timeout' && sec) parts.push(t('writerTimeout', { sec }));
         else {
-          const label = { writer_attribution:'writerAttribution', writer_low_quality:'writerQuality', writer_unavailable:'writerUnavailable', writer_error:'writerError' }[reason];
+          const label = { writer_attribution:'writerAttribution', moderator_attribution:'writerAttribution', writer_low_quality:'writerQuality', writer_unavailable:'writerUnavailable', writer_error:'writerError' }[reason];
           parts.push(t(label || 'reportFallbackNotice'));
           if (sec) parts.push(t('writerLimit', { sec }));
         }
@@ -55,7 +55,123 @@
     const RPC_CHANNEL = '/insightpaper-roundtable-sidebar';
     const NOOP_HOOK = () => undefined;
     const EMPTY_LIST = Object.freeze([]);
-    const SERIF_FONT = "'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, serif";
+
+    const injectedStyleRoots = typeof WeakSet === 'function' ? new WeakSet() : null;
+
+    function ensureRootStyle(targetNode) {
+      if (typeof document === 'undefined' || typeof document.createElement !== 'function') return false;
+      const rootNode = typeof targetNode?.getRootNode === 'function' ? targetNode.getRootNode() : document;
+      const host = rootNode && rootNode.nodeType === 11 ? rootNode : document.head;
+      if (!host) return false;
+      if (injectedStyleRoots?.has(host)) return true;
+      if (typeof host.querySelector === 'function' && host.querySelector('style[data-iprs="1"]')) {
+        injectedStyleRoots?.add(host);
+        return true;
+      }
+      if (typeof host.appendChild !== 'function') return false;
+      const el = document.createElement('style');
+      el.setAttribute('data-iprs', '1');
+      el.textContent = CSS;
+      host.appendChild(el);
+      injectedStyleRoots?.add(host);
+      return true;
+    }
+
+    function useRootStyle(rootRef) {
+      const canInject = typeof document !== 'undefined' && typeof document.createElement === 'function' && Boolean(document.head);
+      if (canInject && !rootRef) {
+        ensureRootStyle(null);
+      }
+      React.useEffect(() => {
+        if (!canInject) return undefined;
+        ensureRootStyle(rootRef?.current || null);
+        return undefined;
+      }, [canInject, rootRef]);
+      return canInject ? null : h('style', null, CSS);
+    }
+
+    function useWatchPoller({
+      enabled,
+      rpcRef,
+      payload,
+      intervalMs = 900,
+      acceptSnapshot,
+      stopWhenSettled = false,
+      listenUnload = false,
+      deps = [],
+      onSnapshot,
+      onReset,
+    }) {
+      React.useEffect(() => {
+        if (typeof onReset === 'function') onReset();
+        if (!enabled) return undefined;
+        const controller = new AbortController();
+        let cancelled = false;
+        const abortNow = () => {
+          cancelled = true;
+          controller.abort();
+        };
+        if (listenUnload && typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+          window.addEventListener('pagehide', abortNow);
+          window.addEventListener('beforeunload', abortNow);
+        }
+        (async () => {
+          let revision = 0;
+          while (!cancelled && !controller.signal.aborted) {
+            if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+              await new Promise((resolve) => {
+                const onVis = () => {
+                  if (document.visibilityState !== 'hidden' || controller.signal.aborted) {
+                    document.removeEventListener('visibilitychange', onVis);
+                    controller.signal.removeEventListener('abort', onVis);
+                    resolve();
+                  }
+                };
+                document.addEventListener('visibilitychange', onVis);
+                controller.signal.addEventListener('abort', onVis, { once: true });
+              });
+              if (cancelled || controller.signal.aborted) break;
+            }
+            const rpc = rpcRef.current;
+            if (!rpc || typeof rpc.call !== 'function') break;
+            const prevRev = revision;
+            const startedAt = Date.now();
+            try {
+              const res = await rpc.call(RPC_CHANNEL, 'watch', { ...payload, revision }, controller.signal);
+              if (cancelled || controller.signal.aborted) break;
+              if (!res || res.ok !== true) {
+                if (res?.error?.code === 'roundtable-sidebar/forbidden'
+                    || res?.error?.code === 'roundtable-sidebar/invalid-request') break;
+                await new Promise(resolve => setTimeout(resolve, intervalMs));
+                continue;
+              }
+              const value = res.value;
+              if (value) {
+                const snap = value.snapshot;
+                const accepted = !snap || typeof acceptSnapshot !== 'function' || acceptSnapshot(snap);
+                if (accepted) onSnapshot?.(value);
+                if (typeof value.revision === 'number' && accepted) revision = value.revision;
+                if (stopWhenSettled && (value.state === 'settled' || (value.state === undefined && value.active === false))) break;
+              }
+              if (Date.now() - startedAt < 250 && revision <= prevRev) {
+                await new Promise(resolve => setTimeout(resolve, intervalMs));
+              }
+            } catch (error) {
+              if (cancelled || controller.signal.aborted || permanentWatchError(error)) break;
+              await new Promise(resolve => setTimeout(resolve, intervalMs));
+            }
+          }
+        })();
+        return () => {
+          cancelled = true;
+          controller.abort();
+          if (listenUnload && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+            window.removeEventListener('pagehide', abortNow);
+            window.removeEventListener('beforeunload', abortNow);
+          }
+        };
+      }, deps);
+    }
 
     // SciX exposes the same watch response through its authenticated HTTP bridge.
     function progressConnection(ctx) {
@@ -804,6 +920,11 @@
         return () => clearInterval(timer);
       }, [active, origin]);
       return sec;
+    }
+
+    function ElapsedBadge({ active, startedAt, format }) {
+      const sec = useElapsedSeconds(active, startedAt);
+      return format(sec);
     }
 
     function iconSvg(kind, size = 16) {

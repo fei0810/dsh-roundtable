@@ -331,6 +331,7 @@
       isLiveActive,
       effectiveLive,
       activeView,
+      autoCollapsed,
       accentMap,
       speakerNameById,
       onOpenSpeech,
@@ -357,7 +358,7 @@
       const svgUidRef = React.useRef(`iprs-svg-${Math.random().toString(36).slice(2, 8)}`);
       const svgUid = svgUidRef.current;
 
-      const isCollapsed = collapsedPref !== null ? collapsedPref : activeView === 'report';
+      const isCollapsed = collapsedPref !== null ? collapsedPref : (activeView === 'report' || Boolean(autoCollapsed));
 
       React.useEffect(() => {
         if (isCollapsed) return undefined;
@@ -394,7 +395,8 @@
             : (Array.isArray(roster) && roster.length > 0
                 ? roster
                 : stmtList));
-      const seats = rawSeats.slice(0, 5).map((item, idx) => {
+      const seatsKey = rawSeats.slice(0, 5).map(item => `${item.id}:${item.name || ''}:${item.model || item.actualModel || ''}`).join('|');
+      const seats = React.useMemo(() => rawSeats.slice(0, 5).map((item, idx) => {
         const stmt = stmtById.get(item.id);
         const resolvedModel = item.actualModel
           || item.model
@@ -408,9 +410,9 @@
           model: resolvedModel,
           seatIndex: typeof item.seatIndex === 'number' ? item.seatIndex : idx,
         };
-      });
+      }), [seatsKey, stmtList, speakerNameById]);
 
-      const chords = deriveStageChords({
+      const chords = React.useMemo(() => deriveStageChords({
         roundObj,
         liveObj: effectiveLive,
         isLiveTarget: isViewingLive,
@@ -418,7 +420,7 @@
         ledger,
         accentMap,
         t,
-      });
+      }), [roundObj, effectiveLive, isViewingLive, seats, ledger, accentMap, t]);
 
       const shiftedIds = new Set();
       for (const c of ledger?.cruxes || []) {
@@ -432,7 +434,7 @@
 
       const repliedToUserCount = chords.filter(c => c.toId === 'user').length;
       const userLine = `${t('youLabel')} · ${t('stageViewerRole')}`;
-      const layout = solveStageLayout(arenaWidth, seats, userLine);
+      const layout = React.useMemo(() => solveStageLayout(arenaWidth, seats, userLine), [arenaWidth, seats, userLine]);
 
       const chordList = spotlightId
         ? chords.filter(c => c.fromId === spotlightId || c.toId === spotlightId)
@@ -448,10 +450,21 @@
 
       const leadCrux = (ledger?.cruxes || []).find(c => c.status === 'open' || c.status === 'converging') || (ledger?.cruxes || [])[0] || null;
       const activeSpeakerId = isViewingLive ? (effectiveLive?.activeSpeakerId || '') : '';
-      const hostCoordinating = Boolean(isViewingLive && !activeSpeakerId);
+      const activeSpeakingSet = new Set();
+      if (isViewingLive) {
+        if (activeSpeakerId) activeSpeakingSet.add(activeSpeakerId);
+        const stObj = effectiveLive?.speakerStates;
+        if (stObj && typeof stObj === 'object') {
+          for (const [sid, info] of Object.entries(stObj)) {
+            if (info?.phase === 'speaking' || info?.phase === 'fallback') activeSpeakingSet.add(sid);
+          }
+        }
+      }
+      const isParallelWave = Boolean(isViewingLive && (activeSpeakingSet.size > 1 || (effectiveLive?.mode === 'blind-audit' && activeSpeakingSet.size >= 1)));
+      const hostCoordinating = Boolean(isViewingLive && activeSpeakingSet.size === 0);
 
       let liveArc = null;
-      if (isViewingLive && activeSpeakerId) {
+      if (isViewingLive && activeSpeakerId && activeSpeakingSet.size === 1 && effectiveLive?.mode !== 'blind-audit') {
         const doneList = Array.isArray(effectiveLive?.statements) ? effectiveLive.statements : [];
         const prevId = doneList.length > 0 ? doneList[doneList.length - 1].id : 'host';
         const fromPt = prevId === 'host' ? { x: layout.cx, y: layout.cy } : layout.beacons[prevId];
@@ -543,10 +556,12 @@
       };
 
       const miniStageSummary = isLiveActive
-        ? t('stageMiniLive', {
-            round: liveRoundNum,
-            who: effectiveLive?.activeSpeakerName || effectiveLive?.activeSpeakerId || t('stageHostLabel'),
-          })
+        ? (isParallelWave
+            ? `${t('roundShort', { n: liveRoundNum })} · ${t('stageParallelWave')} (${activeSpeakingSet.size})`
+            : t('stageMiniLive', {
+                round: liveRoundNum,
+                who: effectiveLive?.activeSpeakerName || effectiveLive?.activeSpeakerId || t('stageHostLabel'),
+              }))
         : t('stageMiniIdle', {
             seats: seats.length,
             round: displayRound,
@@ -559,7 +574,7 @@
             h('div', { className: 'iprs-stage-minidots', 'aria-hidden': 'true' },
               seats.map((seat, idx) => {
                 const acc = seatAccentFor(accentMap, seat.id, idx);
-                const isSpeak = activeSpeakerId === seat.id;
+                const isSpeak = activeSpeakingSet.has(seat.id);
                 const badgeChar = Array.from(shortSeatName(seat.name))[0] || '?';
                 return h('span', {
                   key: `md-${seat.id}`,
@@ -582,7 +597,7 @@
       // Compute compact seat subline & status class
       const describeSeatState = (seat) => {
         const liveSt = isViewingLive ? effectiveLive?.speakerStates?.[seat.id] : null;
-        const isSpeaking = activeSpeakerId === seat.id;
+        const isSpeaking = activeSpeakingSet.has(seat.id) || liveSt?.phase === 'speaking';
         const isFallbackLive = Boolean(liveSt?.phase === 'fallback');
         const usedFallback = Boolean(liveSt?.usedFallback || (roundObj?.statements || []).some(s => s.id === seat.id && s.usedFallback));
         const outChords = chords.filter(c => c.fromId === seat.id);
@@ -630,6 +645,9 @@
               isLiveTab ? `${t('roundShort', { n: rn })} · ${t('liveBadge')}` : t('roundShort', { n: rn }));
             })),
           h('div', { className: 'iprs-stage-head-acts' },
+            isParallelWave
+              ? h('span', { className: 'iprs-stage-wave-pill' }, t('stageParallelWave'))
+              : null,
             seats.length >= 2
               ? h('button', {
                   type: 'button',
@@ -788,7 +806,7 @@
           const b = layout.beacons[seat.id];
           if (!b) return null;
           const acc = seatAccentFor(accentMap, seat.id, card.idx);
-          const isSpeak = activeSpeakerId === seat.id;
+          const isSpeak = activeSpeakingSet.has(seat.id);
           const isSpot = spotlightId === seat.id;
           const isRel = activeChord && (activeChord.fromId === seat.id || activeChord.toId === seat.id);
           const ledFill = isSpeak
@@ -979,11 +997,13 @@
                           }, t('stageViewSpeech'))));
                     })()
                   : h('div', { className: 'iprs-apron-empty' },
-                      fallbackActiveSeat
-                        ? t('stageCapFallback', { who: fallbackActiveSeat.name })
-                        : (activeSpeakerId
-                            ? t('stageCapSpeaking', { who: speakerNameById.get(activeSpeakerId) || effectiveLive?.activeSpeakerName || activeSpeakerId })
-                            : t('stageCapEmpty')))),
+                      isParallelWave
+                        ? `${t('stageParallelWave')} (${activeSpeakingSet.size})`
+                        : (fallbackActiveSeat
+                            ? t('stageCapFallback', { who: fallbackActiveSeat.name })
+                            : (activeSpeakerId
+                                ? t('stageCapSpeaking', { who: speakerNameById.get(activeSpeakerId) || effectiveLive?.activeSpeakerName || activeSpeakerId })
+                                : t('stageCapEmpty'))))),
 
         // 4. Bottom Console: Explicit Section Label + Single-Row 5-Equal-Key Rail + Target Tag + Input + Honest Preview
         h('div', { className: `iprs-console${layout.isNarrow ? ' is-narrow' : ''}` },

@@ -5,4529 +5,7648 @@
 window.__ModuleLoader__.load({
   id: '@insightpaper/dsh-roundtable-sidebar',
   factory(require) {
-    const en = {
-      "tabTitle": "Roundtable",
-      "tabTitleRound": "Roundtable · R{n}",
-      "guideTitle": "Roundtable Discussion",
-      "guideDesc": "Track discussion focuses, full panelist speeches, relationship graphs, and closing reports side by side.",
-      "headerPill": "Roundtable · R{n}",
-      "round": "Round {n}",
-      "roundShort": "R{n}",
-      "roundPending": "In progress",
-      "speakersCount": "{n} panelists",
-      "progressCount": "{done}/{total} spoken",
-      "gathering": "Convening panelists…",
-      "thinking": "Formulating response…",
-      "preparing": "Preparing roundtable…",
-      "reportSynthesizing": "Preparing the research report…",
-      "reportSynthesizingElapsed": "Synthesizing research report · {sec}s elapsed",
-      "reportFinalizing": "Finalizing report layout and citations…",
-      "writerTimeout": "The writer timed out after {sec}s. Showing the structured report.",
-      "retryWriter": "Retry report only",
-      "retryWriterPrompt": "Retry only the deep report from draft v{n} and the existing record. Preserve materials, exact user wording and dissent. No new rounds, retrieval or automatic confirmation.",
-      "writerAttribution": "Decision attribution could not be verified. The worksheet is available. You can retry the report alone.",
-      "writerLimit": "Writer limit {sec}s.",
-      "reusedDraft": "Approved draft reused without another writing pass.",
-      "oldDraft": "Earlier draft",
-      "writerError": "The writer failed. Showing the structured report.",
-      "writerUnavailable": "The writer is unavailable. Showing the structured report.",
-      "writerQuality": "The writer returned incomplete or unstructured text. Showing the structured report.",
-      "reportHistory": "Earlier draft. Review the latest version in the report tab.",
-      "reportPreview": "Live preview",
-      "pendingBoard": "Speeches are complete. Preparing the board.",
-      "chooseModel": "Assign a guest model",
-      "chooseSeat": "Seat {n}",
-      "pinSeat": "Set seat {n} to {model} and show the updated roster for approval.",
-      "pinHint": "Other seats inherit the session model. Edit and send the selection to apply.",
-      "planLabel": "Run through round {n}",
-      "planApprove": "批准自动推进至第 {n} 轮",
-      "planActive": "Approved through round {n}",
-      "reportFallbackNotice": "Report writer timed out or was unavailable; showing the structured synthesis built directly from round records.",
-      "absent": "did not speak this round",
-      "failed": "The round did not complete",
-      "boardFailed": "Round overview not synced yet — waiting for retry",
-      "openSidebar": "Transcript ↗",
-      "openLiveSidebar": "View live ↗",
-      "openLedgerBtn": "View overview →",
-      "boardSynced": "Round {n} overview & graph updated",
-      "viewLedger": "Overview",
-      "viewTimeline": "Transcript",
-      "viewReport": "Report",
-      "viewGraphBtn": "Relationship graph",
-      "viewSwitchLabel": "Switch view",
-      "moreMenuLabel": "More actions",
-      "waitingDecision": "Your move",
-      "phaseBetween": "Round {n} complete",
-      "phaseReplay": "Completed · {n} rounds",
-      "liveHeaderStatus": "R{round} Live · {done}/{total}",
-      "liveBadge": "Live",
-      "allRounds": "All",
-      "youLabel": "You",
-      "moderatorLabel": "Moderator",
-      "ledgerLabel": "Overview",
-      "conclusionsOnly": "Key points only",
-      "expandTurn": "Expand",
-      "collapseTurn": "Collapse",
-      "copyGraph": "Copy text graph",
-      "copiedGraph": "Copied",
-      "copyFailed": "Copy failed",
-      "closeSheet": "Close",
-      "reportLang": "en",
-      "reportExport": "Export",
-      "reportArchive": "Complete archive",
-      "reportAction": "Action report",
-      "reportInsight": "Insight report",
-      "reportArchiveDownload": "Download complete archive (HTML)",
-      "reportActionDownload": "Download action report (HTML)",
-      "reportInsightDownload": "Download insight report (HTML)",
-      "reportSvgDownload": "Download relationship graph (SVG)",
-      "reportJsonDownload": "Download graph data (JSON)",
-      "reportDownloadFailed": "Download failed. Please retry.",
-      "reportDraft": "Draft · Review",
-      "reportConfirmed": "Confirmed",
-      "pendingConfirm": "Awaiting confirmation",
-      "generatedFromLedger": "Summarized from overview",
-      "reportBannerDraft": "Report draft ready. Review the items below, then click Confirm or request edits in chat.",
-      "reportBannerConfirmed": "Confirmed. Export standalone HTML reports or the complete archive from the top-right menu.",
-      "reportBannerPreview": "Live preview based on the discussion so far; the moderator drafts the final report at wrap-up.",
-      "reportReadTitle": "Report",
-      "openReportView": "View report",
-      "reportMetaLine": "{rounds} rounds · {speeches} speeches · {verified}/{total} claims verified · {locatable} with locators · {sources} distinct sources",
-      "confirmReportAction": "Confirm report",
-      "confirmReportDirect": "Confirm report",
-      "exportReportHtml": "Export HTML",
-      "exportReportMd": "Export Markdown",
-      "reportMdDownload": "Download research report (Markdown)",
-      "reportModeDeep": "Full research",
-      "reportModeBrief": "Key takeaways",
-      "reportAuthorsTitle": "Contributors & attribution",
-      "reportAuthorPanelRole": "Panelist",
-      "reportAuthorUserRole": "Topic lead & steering",
-      "reportAuthorModRole": "Moderator & synthesis",
-      "reportDeepHeading": "In-depth research synthesis",
-      "reportKeyPointsHeading": "Structured takeaways & provenance",
-      "reportSourcesHeading": "Verified sources & panelist references",
-      "reportVerifiedBibHeading": "Sources checked during discussion",
-      "reportDossierBibHeading": "Panelist works & background dossiers",
-      "editItemShort": "✎ Edit",
-      "readReportSidebar": "View full report",
-      "statSettled": "Agreed",
-      "statActiveDisc": "Open focuses",
-      "statBlindSpots": "Unexplored",
-      "reportCardSyncHint": "Click any citation tag to inspect the original speech or verified source, or request an edit on individual items.",
-      "reportEvidence": "Speeches and sources behind the recommendations",
-      "reportEvidenceExplore": "Speeches and sources behind the analysis",
-      "reportEvidenceArchive": "Open matching entry in the complete archive",
-      "reportOverview": "Discussion overview",
-      "questionType.explore": "Exploratory",
-      "questionType.execute": "Execution",
-      "speakerDossier": "Background & sources",
-      "reportCount": "{rounds} rounds · {speeches} guest statements",
-      "reportPanel": "Opening and guest roster",
-      "reportSimulated": "Guest remarks are AI simulations of the perspectives listed below.",
-      "reportOpeningStance": "Opening stance",
-      "reportStanceHistory": "How positions changed",
-      "reportUserInput": "Your contribution (verbatim)",
-      "reportClosingInput": "Your closing contribution (verbatim)",
-      "reportDirection": "Agreed direction",
-      "reportRosterDecision": "Roster decision",
-      "reportNextQuestion": "Proposed next question",
-      "reportOriginal": "Full speech text",
-      "reportUnavailable": "No record available.",
-      "reportBoardPending": "Round overview not synced yet.",
-      "reportModelUnknown": "Moderator model",
-      "reportLatestGraph": "Latest relationship graph",
-      "reportSection.recommendation": "Moderator recommendation",
-      "reportSection.actions": "Action steps",
-      "reportSection.risks": "Potential risks & limitations",
-      "reportSection.conditions": "Prerequisites & stop conditions",
-      "reportSection.agreements": "Shared agreements",
-      "reportSection.disagreements": "Disagreements that still matter",
-      "reportSection.validation": "What to validate next",
-      "reportSection.mechanisms": "Underlying reasons & assumptions",
-      "reportSection.discriminators": "Evidence or tests to decide",
-      "reportSection.openQuestions": "Unexplored questions",
-      "tabStream": "Round-by-round transcript",
-      "cruxBadge": "Focus {code}",
-      "cruxStatus.open": "Open",
-      "cruxStatus.converging": "Differences remain",
-      "cruxStatus.settled": "Agreed",
-      "cruxStatus.dropped": "Deferred",
-      "cruxCategory.route-conflict": "Route split",
-      "cruxCategory.data-contradiction": "Data conflict",
-      "cruxCategory.hidden-trend": "Hidden trend",
-      "cruxCategory.missing-baseline": "Missing baseline",
-      "cruxNewThisRound": "New this round",
-      "cruxMovedThisRound": "Moved this round",
-      "raisedByUser": "Raised by you",
-      "startedAtRound": "onwards",
-      "movedLeft": "moved left",
-      "movedRight": "moved right",
-      "priorPosition": "Prior position",
-      "spectrumMid": "Position spread",
-      "spectrumLeanToward": "R{from}→R{to}: leaned toward '{pole}'",
-      "spectrumHeld": "Held position",
-      "spectrumNewAt": "New in R{round}",
-      "readOriginalShort": "Full speech",
-      "howToSettle": "How to verify",
-      "verifiedPremisePrefix": "Verified source",
-      "userNotSpokenPrompt": "You haven't weighed in yet. Where do you stand?",
-      "actionTakeSideWith": "Lean {who}",
-      "actionCounterexample": "I have a counterexample",
-      "actionFocusNext": "Focus next round here",
-      "counterPlaceholder": "Add your counterexample, constraint, or cohort condition…",
-      "sendOrCopy": "Insert to chat",
-      "cancel": "Cancel",
-      "promptTakeSide": "On Focus {code} ('{question}'), I lean toward {who}: {stance}. Please press the opposing camp in the next round.",
-      "promptCounterFallback": "Here is a counterexample or edge constraint to test next",
-      "promptSubmitCounter": "On Focus {code}, here is my counterexample: {text}",
-      "promptFocusCrux": "In the next round, focus specifically on Focus {code}: '{question}' and ask what evidence would decide it.",
-      "promptPromoteBlindSpot": "Add '{text}' as a new discussion focus for the next round.",
-      "toastPrefilled": "Inserted into the chat input box",
-      "toastCopiedPrompt": "Prompt copied to clipboard — paste into chat to send",
-      "toastPrefilledEdit": "Revision note inserted into chat input",
-      "toastCopiedEdit": "Revision note copied — paste into chat and add your edit",
-      "toastPrefilledConfirm": "Confirmation message inserted into chat input",
-      "toastCopiedConfirm": "Confirmation message copied — paste into chat to send",
-      "promptEditReportItem": "Please revise item {n} under [{section}] ({excerpt}): ",
-      "promptConfirmReport": "I approve this report. Please finalize it.",
-      "cruxCountSettled": "Agreed",
-      "cruxCountConverging": "Differences remain",
-      "cruxCountOpen": "Open",
-      "ledgerSummaryActive": "After {rounds} rounds, {settled} of {total} focuses agreed. Current focus: {lead}",
-      "ledgerSummarySettled": "Completed {rounds} rounds; all {settled} core focuses agreed.",
-      "legacyLedgerNotice": "Legacy session — showing per-round core disagreements",
-      "ledgerStillDebating": "Active focuses",
-      "ledgerSettled": "Agreed points",
-      "ledgerBlindSpots": "Unexplored questions",
-      "ledgerEvidence": "Verified sources",
-      "ledgerFooterNote": "This overview updates automatically each round and forms the basis of the closing report.",
-      "promoteBlindSpot": "Discuss next",
-      "needsAttention": "Needs attention",
-      "supportsCrux": "Supports",
-      "focusedFromLeft": "Focused",
-      "posMove.new": "Opening position",
-      "posMove.held": "Held position",
-      "posMove.shifted": "Shifted this round",
-      "posMove.conceded": "Accepted revision",
-      "effectKind.raise": "Raised",
-      "effectKind.push": "Advanced",
-      "effectKind.oppose": "Challenged",
-      "effectKind.concede": "Conceded",
-      "effectKind.settle": "Agreed",
-      "effectKind.premise": "Added evidence",
-      "blindSpotTag": "Unexplored",
-      "exchangeReply": "Replied",
-      "exchangeOppose": "Challenged",
-      "exchangeConcede": "Conceded",
-      "exchangeSettle": "Agreed",
-      "respondingTo": "Responding to",
-      "priorSummary": "{speeches} speeches · {userInputs} user interjections",
-      "openingInvited": "Opening · {n} panelists seated (click to view backgrounds)",
-      "triggeredByUser": "Prompted by your interjection",
-      "userInterjectionRound": "Before Round {n}",
-      "raisedCruxShort": "Raised Focus {code}: {question}",
-      "readFullCount": "Read full · {n} paras",
-      "readFull": "Read full",
-      "moderatorSummary": "Moderator takeaway",
-      "speakingNow": "Speaking now",
-      "followLiveBtn": "↓ Follow live",
-      "diffCardTitle": "Round {n} progress ({count} updates)",
-      "sidebarWatching": "Viewing in sidebar",
-      "diffRaised": "New focus",
-      "diffMoved": "Shifted",
-      "diffConverged": "Converging",
-      "diffSettled": "Agreed",
-      "diffNewEvidence": "Verified",
-      "speechImpactTitle": "How this moved the discussion",
-      "speechRespondingTitle": "Responding to",
-      "prevSpeaker": "Prev",
-      "nextSpeaker": "Next",
-      "sheetRoundPos": "{idx} / {total} this round",
-      "viewModeGraph": "Graph",
-      "viewModeAscii": "Text",
-      "inspectorDefaultHint": "Click any node to inspect details, links & speeches",
-      "filterBySpeaker": "Jump to speech →",
-      "coreContradiction": "Core disagreement",
-      "blindSpots": "Unexplored questions",
-      "knowledgeGraph": "Relationship graph",
-      "stanceMatrix": "Position changes",
-      "factChecksTitle": "Source & fact checks",
-      "rosterTitle": "Panelists & models",
-      "rosterFailed": "did not speak this round",
-      "codeLabel": "Code",
-      "copyCode": "Copy code",
-      "copiedCode": "Copied",
-      "wrapCode": "Wrap lines",
-      "unwrapCode": "Unwrap lines",
-      "footnotes": "Footnotes",
-      "emptyTitle": "Ready to start",
-      "emptyDesc": "Enter your question in chat and confirm the panelists to view the overview, full speeches, and reports here.",
-      "noBoardYet": "Overview and relationship graph will update once this round finishes.",
-      "nodeKind.question": "Core question",
-      "nodeKind.assumption": "Default premise",
-      "nodeKind.position": "Position",
-      "nodeKind.tension": "Key disagreement",
-      "nodeKind.synthesis": "Synthesis",
-      "nodeStatus.new": "New",
-      "nodeStatus.shifted": "Shifted",
-      "nodeStatus.steady": "Steady",
-      "edgeKind.clashes": "Clashes",
-      "edgeKind.supports": "Supports",
-      "edgeKind.derives": "Leads to",
-      "edgeKind.shifts": "Shifts toward",
-      "shift.new": "New",
-      "shift.unchanged": "Steady",
-      "shift.refined": "Refined",
-      "shift.shifted": "Shifted",
-      "shift.conceded": "Conceded",
-      "fact.verified": "Verified",
-      "fact.disputed": "Disputed",
-      "fact.unverified": "Unverified",
-      "evidenceTier.guideline-label": "Guideline / label",
-      "evidenceTier.rct-systematic-review": "RCT / review",
-      "evidenceTier.cohort-rwe": "Cohort / RWE",
-      "evidenceTier.preclinical-case": "Preclinical / case",
-      "evidenceTier.preprint": "Preprint",
-      "populationMatch.exact": "Exact match",
-      "populationMatch.subgroup-extrapolation": "Subgroup extrapolation",
-      "populationMatch.species-extrapolation": "Species extrapolation",
-      "populationMatch.unverified": "Match unverified",
-      "mode.free": "Open discussion",
-      "mode.blind-audit": "Blind audit",
-      "mode.steelman": "Counterpart restatement",
-      "mode.assumptions": "Default premises",
-      "mode.stress": "Edge-case check",
-      "mode.so-what": "Practical takeaway",
-      "modelFallback": "moderator fallback",
-      "metricsTitle": "Quality & runtime metrics",
-      "rawSourceLabel": "Raw source",
-      "metricClashRate": "Direct clash rate",
-      "metricUserParticipation": "User participation",
-      "metricUserResponse": "User input addressed",
-      "metricBoardRetry": "Overview sync retry rate",
-      "metricGuestFallback": "Model fallback rate",
-      "metricRoundDuration": "Avg round duration",
-      "metricFactCoverage": "Verified claims with a locatable source",
-      "metricVerifiedShare": "Verified claims among all checks",
-      "metricUniqueSources": "Distinct locatable sources",
-      "metricSearchGrounded": "Session-searched sources",
-      "metricGoalInterrupt": "Plan interruption rate",
-      "goalProgress.active": "Plan {current}/{max}",
-      "goalProgress.paused": "Plan paused {current}/{max}",
-      "goalProgress.blocked": "Plan blocked {current}/{max}",
-      "goalProgress.complete": "Plan done {current}/{max}",
-      "metricNa": "—",
-      "stageLabel": "Roundtable stage",
-      "stageMiniLive": "Round {round} live · {who} speaking",
-      "stageMiniIdle": "{seats} panelists seated · Round {round}",
-      "stageExpand": "Show table",
-      "stageCollapse": "Minimize",
-      "stageReplayLabel": "Round replay",
-      "stageNextClash": "Cycle to another exchange this round",
-      "stageClashShort": "Clash",
-      "stageBubbleOppose": "Objection!",
-      "stageBubbleAgree": "Agreed",
-      "stageBubbleReplyUser": "Replied to you",
-      "stageBubbleReply": "Replied",
-      "stageShiftHint": "Position shifted this round",
-      "stageYouTitle": "Your seat (6 o'clock): weigh in below or click any panelist",
-      "stageViewSpeech": "Full speech & bio",
-      "stagePassMic": "Pass the mic",
-      "stagePullPair": "Debate another",
-      "stagePairBtn": "2-way debate",
-      "stagePairHeader": "Two-seat debate (pick 2 guests)",
-      "stagePairHint": "Select 2 seats around the table ({count}/2 picked)",
-      "stageModesLabel": "Next-round style",
-      "stageModeSuffix": " (angle: {mode})",
-      "stagePromptPassMic": "Next round, hand the mic first to {who} to explain their core thesis and boundary conditions{modeSuffix}.",
-      "stagePromptPassMicNote": "Next round, ask {who} to respond directly to this: {note}{modeSuffix}",
-      "stagePromptPair": "Next round, have {a} and {b} question each other directly on '{focus}' without skipping each other's premises{modeSuffix}.",
-      "stagePromptPairNote": "Next round, have {a} and {b} question each other directly on '{focus}' and my note '{note}'{modeSuffix}.",
-      "stagePromptModeOnly": "Next round, run the discussion using the '{mode}' angle.",
-      "stagePairInputReady": "Add a prompt for the two seats (optional)…",
-      "stagePairInputPick": "Click 2 panelists at the table first…",
-      "stageInputSpot": "Write a follow-up for {who} to fill into chat…",
-      "stageInputDefault": "Add a counterexample or follow-up for the next round…",
-      "stageInsertBtn": "Fill into chat",
-      "stageHostLabel": "Host",
-      "stageViewerRole": "Viewer",
-      "stageYouPrompt": "Tap to weigh in",
-      "stageYouReplied": "{n} replied",
-      "stageStatusSpeaking": "Speaking",
-      "stageStatusWaiting": "Waiting",
-      "stageStatusOppose": "Objects",
-      "stageStatusConcede": "Concedes",
-      "stageStatusReplyUser": "Replies to you",
-      "stageStatusDone": "Spoken",
-      "stageStatusFallback": "Backup",
-      "stageStatusUsedFallback": "Used backup",
-      "stageCapEmpty": "No direct cross-replies this round.",
-      "stageCapSpeaking": "{who} is speaking; cross-replies appear when done.",
-      "stageCapFallback": "{who}'s assigned model did not respond; using session default.",
-      "stageBackLive": "Live view",
-      "stageCancel": "Cancel",
-      "stagePreviewLead": "Will fill into chat: ",
-      "stageFilledNotice": "Filled into chat. Press Send to apply next round.",
-      "stageCopiedNotice": "Copied to clipboard. Paste into the chat box and send.",
-      "stageCopyFailedNotice": "Could not auto-fill or copy. Please copy the preview sentence above.",
-      "stageModeShortFree": "Open",
-      "stageModeShortSteelman": "Restate",
-      "stageModeShortAssumptions": "Premise",
-      "stageModeShortStress": "Stress",
-      "stageModeShortSoWhat": "Action",
-      "stageModeDescFree": "Open floor around the active focus",
-      "stageModeDescSteelman": "Restate the other side's strongest case before replying",
-      "stageModeDescAssumptions": "Surface and check each side's hidden assumptions",
-      "stageModeDescStress": "Test conclusions under extreme edge conditions",
-      "stageModeDescSoWhat": "Propose concrete next experiments or actions",
-      "stageTargetAll": "Everyone",
-      "graphZoom": "Zoom graph",
-      "zoomOut": "Zoom out",
-      "zoomReset": "Reset zoom",
-      "zoomIn": "Zoom in",
-      "reportAuditScopeTitle": "Audit perspectives & evidence boundary",
-      "reportAuditScopeDisclaimer": "Synthesized from AI functional audit perspectives and session records. Not co-authored by human experts and not a substitute for primary experimental, clinical, or investment sign-off.",
-      "reportAuditDossierHeading": "Functional audit checklists & boundaries",
-      "exportWorksheetShort": "Export worksheet",
-      "emptyTemplatesHeading": "Choose a scenario, then enter evidence and constraints"
-    };
-    const zh = {
-      "tabTitle": "圆桌讨论",
-      "tabTitleRound": "圆桌 · 第 {n} 轮",
-      "guideTitle": "圆桌讨论",
-      "guideDesc": "在侧边栏查看讨论概览、完整发言实录、观点关系图与深度研究报告。",
-      "headerPill": "圆桌 · 第 {n} 轮",
-      "round": "第 {n} 轮",
-      "roundShort": "第 {n} 轮",
-      "roundPending": "圆桌进行中",
-      "speakersCount": "{n} 位嘉宾",
-      "progressCount": "已发言 {done}/{total}",
-      "gathering": "嘉宾正在依次入席发言…",
-      "thinking": "正在回应并组织论点…",
-      "preparing": "正在准备本轮圆桌…",
-      "reportSynthesizing": "正在整理深度圆桌报告…",
-      "reportSynthesizingElapsed": "正在整理深度圆桌报告 · 已用 {sec} 秒",
-      "reportFinalizing": "正在完成报告排版与引用核对…",
-      "writerTimeout": "执笔超过 {sec} 秒，已改用结构化报告。",
-      "retryWriter": "仅重试深度报告",
-      "retryWriterPrompt": "请沿用第 {n} 版的已审阅内容和现有记录，重试生成深度报告草稿。保留原有材料、用户原话与异议，不重新讨论，不另行检索，不自动定稿。",
-      "writerAttribution": "无法确认由谁作出决定，已保留工作表。可以单独重写深度报告。",
-      "writerLimit": "执笔时限为 {sec} 秒。",
-      "reusedDraft": "已沿用审阅稿，未重新执笔。",
-      "oldDraft": "历史稿",
-      "writerError": "执笔调用失败，已改用结构化报告。",
-      "writerUnavailable": "执笔服务不可用，已改用结构化报告。",
-      "writerQuality": "执笔正文不完整或缺少章节，已改用结构化报告。",
-      "reportHistory": "这是历史稿，请在报告页审阅最新版。",
-      "reportPreview": "实时预览",
-      "pendingBoard": "发言已结束，正在整理本轮看板。",
-      "chooseModel": "指定嘉宾模型",
-      "chooseSeat": "第 {n} 席",
-      "pinSeat": "请将第 {n} 席的模型改为 {model}，重新展示阵容供确认。",
-      "pinHint": "未指定的嘉宾沿用会话模型。选择后可编辑并发送。",
-      "planLabel": "自动推进至第 {n} 轮",
-      "planApprove": "批准自动推进至第 {n} 轮",
-      "planActive": "已批准至第 {n} 轮",
-      "reportFallbackNotice": "执笔助手响应超时或暂不可用，当前展示基于各轮记录自动生成的结构化版本。",
-      "absent": "本轮未能发言",
-      "failed": "本轮讨论未能完成",
-      "boardFailed": "本轮讨论概览暂未同步，正在等待重试",
-      "openSidebar": "在侧边栏查看 ↗",
-      "openLiveSidebar": "查看实时发言 ↗",
-      "openLedgerBtn": "查看概览 →",
-      "boardSynced": "第 {n} 轮讨论概览与关系图已更新",
-      "viewLedger": "概览",
-      "viewTimeline": "实录",
-      "viewReport": "报告",
-      "viewGraphBtn": "观点关系图",
-      "viewSwitchLabel": "切换视图",
-      "moreMenuLabel": "更多操作",
-      "waitingDecision": "等你决定",
-      "phaseBetween": "已完成第 {n} 轮",
-      "phaseReplay": "已完结 · 共 {n} 轮",
-      "liveHeaderStatus": "第 {round} 轮发言中 · {done}/{total}",
-      "liveBadge": "讨论中",
-      "allRounds": "全部",
-      "youLabel": "你",
-      "moderatorLabel": "主持人",
-      "ledgerLabel": "概览",
-      "conclusionsOnly": "仅看结论",
-      "expandTurn": "展开",
-      "collapseTurn": "收起",
-      "copyGraph": "复制文本图",
-      "copiedGraph": "已复制",
-      "copyFailed": "复制失败",
-      "closeSheet": "关闭",
-      "reportLang": "zh",
-      "reportExport": "导出",
-      "reportArchive": "完整记录",
-      "reportAction": "行动报告",
-      "reportInsight": "洞察报告",
-      "reportArchiveDownload": "下载完整记录（HTML）",
-      "reportActionDownload": "下载行动报告（HTML）",
-      "reportInsightDownload": "下载洞察报告（HTML）",
-      "reportSvgDownload": "下载观点关系图（SVG）",
-      "reportJsonDownload": "下载关系图数据（JSON）",
-      "reportDownloadFailed": "下载失败，请重试。",
-      "reportDraft": "草稿 · 待确认",
-      "reportConfirmed": "已定稿",
-      "pendingConfirm": "待你定稿",
-      "generatedFromLedger": "基于讨论概览汇总",
-      "reportBannerDraft": "深度研究报告草稿已生成。核对下方内容后，可点击「确认定稿」或在对话窗口提出修改。",
-      "reportBannerConfirmed": "报告已定稿，可在右上角菜单导出 HTML 报告与完整记录。",
-      "reportBannerPreview": "以下为根据当前讨论实时整理的预览，讨论结束时将由主持人生成正式草稿。",
-      "reportReadTitle": "报告",
-      "openReportView": "查看报告",
-      "reportMetaLine": "共 {rounds} 轮讨论 · {speeches} 段发言 · 已核实主张 {verified}/{total} · 其中可定位 {locatable} 条 · 去重来源 {sources} 个",
-      "confirmReportAction": "确认定稿",
-      "confirmReportDirect": "确认定稿",
-      "exportReportHtml": "导出报告 HTML",
-      "exportReportMd": "导出 Markdown",
-      "reportMdDownload": "下载深度报告（Markdown）",
-      "reportModeDeep": "深度报告",
-      "reportModeBrief": "仅看要点",
-      "reportAuthorsTitle": "参与讨论与联合署名",
-      "reportAuthorPanelRole": "特邀讨论嘉宾",
-      "reportAuthorUserRole": "议题发起与方向把控",
-      "reportAuthorModRole": "综合整理与执笔",
-      "reportDeepHeading": "深度研究分析",
-      "reportKeyPointsHeading": "结构化要点与逐条溯源",
-      "reportSourcesHeading": "核实资料与嘉宾参考档案",
-      "reportVerifiedBibHeading": "讨论中联网核实的资料",
-      "reportDossierBibHeading": "参会嘉宾代表作与参考背景",
-      "editItemShort": "✎ 改",
-      "readReportSidebar": "查看完整报告",
-      "statSettled": "已达成共识",
-      "statActiveDisc": "待讨论焦点",
-      "statBlindSpots": "未展开问题",
-      "reportCardSyncHint": "点击每条结论下方的标签可回看原话与出处，也可针对单条提出修改。",
-      "reportEvidence": "建议所依据的发言与出处",
-      "reportEvidenceExplore": "结论所依据的发言与出处",
-      "reportEvidenceArchive": "在完整记录中查看对应内容",
-      "reportOverview": "讨论概览",
-      "questionType.explore": "探索型",
-      "questionType.execute": "执行型",
-      "speakerDossier": "嘉宾档案",
-      "reportCount": "{rounds} 轮 · {speeches} 次嘉宾发言",
-      "reportPanel": "开场与嘉宾阵容",
-      "reportSimulated": "以下嘉宾发言由 AI 模拟对应人物或角色的视角。",
-      "reportOpeningStance": "初始立场",
-      "reportStanceHistory": "各方观点变化",
-      "reportUserInput": "你的发言（原话）",
-      "reportClosingInput": "你的收官发言（原话）",
-      "reportDirection": "确认的讨论方向",
-      "reportRosterDecision": "嘉宾阵容确认",
-      "reportNextQuestion": "下一轮建议议题",
-      "reportOriginal": "完整发言内容",
-      "reportUnavailable": "暂无保存记录。",
-      "reportBoardPending": "本轮讨论概览尚未同步。",
-      "reportModelUnknown": "主持人模型",
-      "reportLatestGraph": "最新观点关系图",
-      "reportSection.recommendation": "主持人建议",
-      "reportSection.actions": "如何执行",
-      "reportSection.risks": "潜在风险与局限",
-      "reportSection.conditions": "适用前提与中止条件",
-      "reportSection.agreements": "已有共识",
-      "reportSection.disagreements": "仍需权衡的分歧",
-      "reportSection.validation": "后续验证方法",
-      "reportSection.mechanisms": "分歧所在的原因与假设",
-      "reportSection.discriminators": "用来检验分歧的证据或实验",
-      "reportSection.openQuestions": "尚未展开的问题",
-      "tabStream": "分轮发言实录",
-      "cruxBadge": "焦点 {code}",
-      "cruxStatus.open": "待讨论",
-      "cruxStatus.converging": "仍有分歧",
-      "cruxStatus.settled": "已达成共识",
-      "cruxStatus.dropped": "暂不展开",
-      "cruxCategory.route-conflict": "路线分歧",
-      "cruxCategory.data-contradiction": "数据矛盾",
-      "cruxCategory.hidden-trend": "隐性趋势",
-      "cruxCategory.missing-baseline": "缺失基线",
-      "cruxNewThisRound": "本轮新增",
-      "cruxMovedThisRound": "本轮有进展",
-      "raisedByUser": "你提出",
-      "startedAtRound": "提出",
-      "movedLeft": "向左移",
-      "movedRight": "向右移",
-      "priorPosition": "先前位置",
-      "spectrumMid": "立场分布",
-      "spectrumLeanToward": "第 {from}→{to} 轮：向「{pole}」靠拢",
-      "spectrumHeld": "维持观点",
-      "spectrumNewAt": "第 {round} 轮新表态",
-      "readOriginalShort": "查看原话",
-      "howToSettle": "关键验证方法",
-      "verifiedPremisePrefix": "已核实依据",
-      "userNotSpokenPrompt": "你还没表态，怎么看这一焦点？",
-      "actionTakeSideWith": "倾向 {who}",
-      "actionCounterexample": "我有反例",
-      "actionFocusNext": "下一轮重点讨论",
-      "counterPlaceholder": "写下你的反例、限制条件或适用场景…",
-      "sendOrCopy": "填入对话",
-      "cancel": "取消",
-      "promptTakeSide": "在焦点 {code}（「{question}」）上，我倾向 {who} 的判断：{stance}。请下一轮重点追问不同意见方如何回应。",
-      "promptCounterFallback": "我提供一个反例或限制条件，请各位从这里重新检验",
-      "promptSubmitCounter": "针对焦点 {code}，我补充一条反例或限制：{text}",
-      "promptFocusCrux": "下一轮请重点讨论焦点 {code}（「{question}」），请各方给出明确的验证条件。",
-      "promptPromoteBlindSpot": "请把「{text}」列为下一轮的新讨论焦点，请各位嘉宾正面回应。",
-      "toastPrefilled": "已填入对话窗口输入框，按发送即可",
-      "toastCopiedPrompt": "已复制到剪贴板，粘贴到对话窗口发送即可",
-      "toastPrefilledEdit": "已将修改说明填入对话窗口输入框，补充具体改法后发送即可",
-      "toastCopiedEdit": "已复制修改说明，粘贴到对话窗口补充具体改法即可",
-      "toastPrefilledConfirm": "已填入定稿确认语，在对话窗口按发送即可",
-      "toastCopiedConfirm": "已复制定稿确认语，粘贴到对话窗口发送即可",
-      "promptEditReportItem": "请修改【{section}】第 {n} 条（{excerpt}）：",
-      "promptConfirmReport": "确认这份报告，请正式定稿。",
-      "cruxCountSettled": "已达成共识",
-      "cruxCountConverging": "仍有分歧",
-      "cruxCountOpen": "待讨论",
-      "ledgerSummaryActive": "第 {rounds} 轮后，共 {total} 个讨论焦点，{settled} 个已达成共识。当前聚焦：{lead}",
-      "ledgerSummarySettled": "已完成 {rounds} 轮讨论，{settled} 个核心焦点均已达成共识。",
-      "legacyLedgerNotice": "早期会话记录，按轮显示核心分歧",
-      "ledgerStillDebating": "讨论中的焦点",
-      "ledgerSettled": "已达成的共识",
-      "ledgerBlindSpots": "尚未展开的问题",
-      "ledgerEvidence": "出处核实",
-      "ledgerFooterNote": "概览随每轮讨论自动更新，收官报告将基于以上内容生成。",
-      "promoteBlindSpot": "列为新焦点",
-      "needsAttention": "需要留意",
-      "supportsCrux": "支撑",
-      "focusedFromLeft": "当前定位",
-      "posMove.new": "首次表态",
-      "posMove.held": "维持观点",
-      "posMove.shifted": "观点有调整",
-      "posMove.conceded": "采纳修正",
-      "effectKind.raise": "提出",
-      "effectKind.push": "深化",
-      "effectKind.oppose": "质疑",
-      "effectKind.concede": "采纳",
-      "effectKind.settle": "促成共识",
-      "effectKind.premise": "补充依据",
-      "blindSpotTag": "遗漏问题",
-      "exchangeReply": "回应",
-      "exchangeOppose": "反驳",
-      "exchangeConcede": "让步",
-      "exchangeSettle": "达成共识",
-      "respondingTo": "回应",
-      "priorSummary": "{speeches} 段发言 · 你的 {userInputs} 次插话",
-      "openingInvited": "开场 · 主持人邀请 {n} 位嘉宾入座（点击查看档案）",
-      "triggeredByUser": "由你的插话引出",
-      "userInterjectionRound": "第 {n} 轮前插话",
-      "raisedCruxShort": "引出焦点 {code}：{question}",
-      "readFullCount": "读全文 · {n} 段",
-      "readFull": "读全文",
-      "moderatorSummary": "主持人小结",
-      "speakingNow": "正在发言",
-      "followLiveBtn": "↓ 跟随最新发言",
-      "diffCardTitle": "第 {n} 轮讨论进展（{count} 项更新）",
-      "sidebarWatching": "已在侧边栏打开",
-      "diffRaised": "新焦点",
-      "diffMoved": "观点调整",
-      "diffConverged": "分歧缩小",
-      "diffSettled": "达成共识",
-      "diffNewEvidence": "新增核实",
-      "speechImpactTitle": "这段发言带来的进展",
-      "speechRespondingTitle": "这段发言回应了",
-      "prevSpeaker": "上一位",
-      "nextSpeaker": "下一位",
-      "sheetRoundPos": "本轮 {idx} / {total}",
-      "viewModeGraph": "图谱",
-      "viewModeAscii": "文本",
-      "inspectorDefaultHint": "点击任意节点查看详情、关联关系与原话跳转",
-      "filterBySpeaker": "跳转原发言 →",
-      "coreContradiction": "本轮核心分歧",
-      "blindSpots": "尚未展开的问题",
-      "knowledgeGraph": "观点关系图",
-      "stanceMatrix": "各方观点变化",
-      "factChecksTitle": "事实与出处核实",
-      "rosterTitle": "嘉宾档案与使用模型",
-      "rosterFailed": "最近一轮未发言",
-      "codeLabel": "代码",
-      "copyCode": "复制代码",
-      "copiedCode": "已复制",
-      "wrapCode": "自动换行",
-      "unwrapCode": "取消换行",
-      "footnotes": "脚注",
-      "emptyTitle": "等待开始讨论",
-      "emptyDesc": "在对话窗口输入你想讨论的问题，确认嘉宾阵容后，侧边栏会同步展示讨论概览、完整发言与深度研究报告。",
-      "noBoardYet": "本轮嘉宾发言结束后，讨论概览与关系图将自动同步至此。",
-      "nodeKind.question": "核心问题",
-      "nodeKind.assumption": "默认前提",
-      "nodeKind.position": "各方观点",
-      "nodeKind.tension": "核心分歧",
-      "nodeKind.synthesis": "综合判断",
-      "nodeStatus.new": "新增",
-      "nodeStatus.shifted": "有调整",
-      "nodeStatus.steady": "未变",
-      "edgeKind.clashes": "冲突",
-      "edgeKind.supports": "支持",
-      "edgeKind.derives": "推出",
-      "edgeKind.shifts": "转向",
-      "shift.new": "首次表态",
-      "shift.unchanged": "维持观点",
-      "shift.refined": "补充细化",
-      "shift.shifted": "观点调整",
-      "shift.conceded": "采纳修正",
-      "fact.verified": "已核实",
-      "fact.disputed": "存在争议",
-      "fact.unverified": "待核实",
-      "evidenceTier.guideline-label": "指南/说明书",
-      "evidenceTier.rct-systematic-review": "随机对照/综述",
-      "evidenceTier.cohort-rwe": "队列/真实世界",
-      "evidenceTier.preclinical-case": "临床前/个案",
-      "evidenceTier.preprint": "预印本",
-      "populationMatch.exact": "人群匹配",
-      "populationMatch.subgroup-extrapolation": "跨亚组外推",
-      "populationMatch.species-extrapolation": "跨物种外推",
-      "populationMatch.unverified": "适用性待核实",
-      "mode.free": "自由讨论",
-      "mode.blind-audit": "独立盲扫",
-      "mode.steelman": "复述再驳",
-      "mode.assumptions": "追问前提",
-      "mode.stress": "极端考验",
-      "mode.so-what": "落地建议",
-      "modelFallback": "已改用主持人模型",
-      "metricsTitle": "讨论质量统计",
-      "rawSourceLabel": "原始出处",
-      "metricClashRate": "嘉宾正面交锋率",
-      "metricUserParticipation": "你的参与轮次占比",
-      "metricUserResponse": "插话获回应占比",
-      "metricBoardRetry": "数据同步重试率",
-      "metricGuestFallback": "备用模型切换率",
-      "metricRoundDuration": "平均单轮耗时",
-      "metricFactCoverage": "已核实项中有可定位出处",
-      "metricVerifiedShare": "已核实主张占全部核查项",
-      "metricUniqueSources": "可定位来源数（去重）",
-      "metricSearchGrounded": "会话内检索核实占比",
-      "metricGoalInterrupt": "自动推进中断率",
-      "goalProgress.active": "计划 {current}/{max}",
-      "goalProgress.paused": "计划已暂停 {current}/{max}",
-      "goalProgress.blocked": "计划受阻 {current}/{max}",
-      "goalProgress.complete": "计划已完成 {current}/{max}",
-      "metricNa": "—",
-      "stageLabel": "圆桌席位舞台",
-      "stageMiniLive": "第 {round} 轮直播 · {who} 正在发言",
-      "stageMiniIdle": "{seats} 位嘉宾在席 · 当前第 {round} 轮",
-      "stageExpand": "展开圆桌",
-      "stageCollapse": "收起圆桌",
-      "stageReplayLabel": "轮次回放",
-      "stageNextClash": "切换查看本轮另一处交锋",
-      "stageClashShort": "交锋",
-      "stageBubbleOppose": "异议！",
-      "stageBubbleAgree": "赞同",
-      "stageBubbleReplyUser": "回应你",
-      "stageBubbleReply": "回应",
-      "stageShiftHint": "本轮观点有调整",
-      "stageYouTitle": "你的席位（6 点钟方向）：可在下方输入看法或点击嘉宾点名追问",
-      "stageViewSpeech": "看全文与档案",
-      "stagePassMic": "递话筒追问",
-      "stagePullPair": "找人对辩",
-      "stagePairBtn": "双人对辩",
-      "stagePairHeader": "双人对辩（选 2 位嘉宾直接交锋）",
-      "stagePairHint": "请在桌上依次点选 2 位嘉宾（已选 {count}/2）",
-      "stageModesLabel": "下一轮讨论方式",
-      "stageModeSuffix": "（讨论方式：{mode}）",
-      "stagePromptPassMic": "下一轮请把话筒优先递给 {who}，请其直接说明核心判断与边界条件{modeSuffix}。",
-      "stagePromptPassMicNote": "下一轮请 {who} 先正面回应这一点：{note}{modeSuffix}",
-      "stagePromptPair": "下一轮请 {a} 与 {b} 围绕「{focus}」直接互相质询，不得绕开彼此的前提{modeSuffix}。",
-      "stagePromptPairNote": "下一轮请 {a} 与 {b} 围绕「{focus}」与我的补充「{note}」直接互相质询{modeSuffix}。",
-      "stagePromptModeOnly": "下一轮请按「{mode}」的方式继续追问各方。",
-      "stagePairInputReady": "补充想让两人直面的问题（可选）…",
-      "stagePairInputPick": "请先在圆桌上点选 2 位嘉宾…",
-      "stageInputSpot": "给 {who} 留一句追问，填入对话窗口…",
-      "stageInputDefault": "写一句插话或反例，下轮直接代入…",
-      "stageInsertBtn": "填入对话框",
-      "stageHostLabel": "主持",
-      "stageViewerRole": "围观席",
-      "stageYouPrompt": "点这里插话",
-      "stageYouReplied": "{n} 人回应你",
-      "stageStatusSpeaking": "发言中",
-      "stageStatusWaiting": "候场",
-      "stageStatusOppose": "异议",
-      "stageStatusConcede": "让一步",
-      "stageStatusReplyUser": "回应你",
-      "stageStatusDone": "已发言",
-      "stageStatusFallback": "换备用",
-      "stageStatusUsedFallback": "用了备用",
-      "stageCapEmpty": "本轮暂无点名交锋，各方独立陈述。",
-      "stageCapSpeaking": "{who} 正在发言，完成后显示点名回应关系。",
-      "stageCapFallback": "{who} 指定模型未响应，已改用会话默认模型接力。",
-      "stageBackLive": "返回实况",
-      "stageCancel": "取消",
-      "stagePreviewLead": "将填入左侧对话框：",
-      "stageFilledNotice": "已填入左侧对话框，按发送后下轮生效。",
-      "stageCopiedNotice": "已复制到剪贴板，粘贴到左侧对话框发送即可。",
-      "stageCopyFailedNotice": "无法自动填入或复制，请手动选择上方预览句子发送。",
-      "stageModeShortFree": "自由讨论",
-      "stageModeShortSteelman": "复述再驳",
-      "stageModeShortAssumptions": "追问前提",
-      "stageModeShortStress": "极端考验",
-      "stageModeShortSoWhat": "落地建议",
-      "stageModeDescFree": "不限方式，围绕当前焦点自由往下聊",
-      "stageModeDescSteelman": "先准确复述对方最强论点再反驳，避免各说各话",
-      "stageModeDescAssumptions": "把各方默认成立的前提摆出来，逐条检查靠不靠谱",
-      "stageModeDescStress": "把条件推到极端情况，检验现有结论还站不站得住",
-      "stageModeDescSoWhat": "不再只讲道理，直接给出下一步能做的实验或方案",
-      "stageTargetAll": "全桌",
-      "graphZoom": "缩放图谱",
-      "zoomOut": "缩小",
-      "zoomReset": "重置缩放",
-      "zoomIn": "放大",
-      "reportAuditScopeTitle": "审计视角与免责边界",
-      "reportAuditScopeDisclaimer": "以下为 AI 职能审计视角与本会话留痕证据整理，不构成真实人类专家联合署名，亦不替代一手实验、临床或投资决策签字。",
-      "reportAuditDossierHeading": "各审计席位核查清单与边界",
-      "exportWorksheetShort": "导出工作表",
-      "emptyTemplatesHeading": "选择场景，再填写材料与限制"
-    };
-    const CSS = "@keyframes iprs-enter{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}\n@keyframes iprs-ring{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--iprs-accent) 30%,transparent)}60%{box-shadow:0 0 0 5px color-mix(in srgb,var(--iprs-accent) 0%,transparent)}}\n@keyframes iprs-pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.85)}}\n@keyframes iprs-skel{0%,100%{opacity:.4}50%{opacity:.86}}\n@keyframes iprs-shimmer{0%{background-position:120% 0}100%{background-position:-120% 0}}\n@media(prefers-reduced-motion:reduce){\n  .iprs-tl-speech,.iprs-mini-badge,.iprs-tl-avatar,.iprs-live-dot,.iprs-skel-line,.iprs-shimmer-text{animation:none!important;transition:none!important}\n}\n\n.iprs-flex-spacer{flex:1;min-width:0}\n.iprs-serif-h1{margin:0;font-family:'Songti SC','STSong','Noto Serif CJK SC','Source Han Serif SC',Georgia,serif;font-size:20px;font-weight:700;line-height:1.48;letter-spacing:.01em;color:var(--dsw-alias-label-primary)}\n.iprs-serif-h2{margin:0;font-family:'Songti SC','STSong','Noto Serif CJK SC','Source Han Serif SC',Georgia,serif;font-size:17px;font-weight:700;line-height:1.5;color:var(--dsw-alias-label-primary)}\n\n/* Right Workbench Chrome */\n.iprs-wb{position:relative;display:flex;flex-direction:column;height:100%;min-height:0;box-sizing:border-box;color:var(--dsw-alias-label-primary);font-family:var(--dsw-font-family,-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Noto Sans SC',sans-serif);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base))}\n.iprs-wb *{box-sizing:border-box}\n.iprs-topbar{position:relative;flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 6px 6px 14px;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));flex-wrap:wrap}\n.iprs-topbar.is-report{justify-content:space-between;padding:6px 12px}\n.iprs-topbar-status{flex:1;min-width:0;display:flex;align-items:center;gap:7px;flex-wrap:wrap}\n.iprs-round-ticks{display:flex;gap:3px;flex:none}\n.iprs-round-tick{width:12px;height:4px;border-radius:2px;background:var(--dsw-alias-label-primary)}\n.iprs-phase-txt{font-size:12px;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.iprs-phase-txt.is-live{color:var(--dsw-alias-state-success-primary);font-weight:600}\n.iprs-phase-att{font-size:12px;font-weight:600;color:var(--dsw-alias-state-warn-primary);white-space:nowrap}\n.iprs-view-seg{display:inline-flex;padding:2px;border-radius:8px;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));flex:none}\n.iprs-view-btn{position:relative;appearance:none;border:0;background:transparent;height:26px;padding:0 10px;border-radius:6px;font-family:inherit;font-size:12px;font-weight:500;color:var(--dsw-alias-label-secondary);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}\n.iprs-view-btn[aria-selected=\"true\"]{background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);font-weight:600;box-shadow:0 1px 2px color-mix(in srgb,var(--dsw-alias-label-primary) 9%,transparent)}\n.iprs-tab-dot{width:6px;height:6px;border-radius:3px;background:var(--dsw-alias-state-warn-primary);flex:none}\n.iprs-topbar-more{position:relative;flex:none;margin-left:auto}\n.iprs-more-details{position:relative}\n.iprs-more-details>summary{list-style:none}\n.iprs-more-details>summary::-webkit-details-marker{display:none}\n.iprs-more-btn{appearance:none;border:0;background:transparent;width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--dsw-alias-label-secondary);cursor:pointer}\n@media(hover:hover){.iprs-more-btn:hover{background:var(--dsw-alias-bg-layer-2)}}\n.iprs-inline-md,.iprs-source-details,.iprs-ledger-meta-details{margin-top:4px;font-size:11.5px;color:var(--dsw-alias-label-secondary)}\n.iprs-inline-md>summary,.iprs-source-details>summary,.iprs-ledger-meta-details>summary{cursor:pointer;font-weight:550;width:fit-content}\n.iprs-fact-sources{font-size:11.5px;color:var(--dsw-alias-label-secondary);white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}\n.iprs-fact-src{color:var(--dsw-alias-label-primary);text-underline-offset:2px}\n.iprs-back-btn,.iprs-top-export-btn{appearance:none;border:0;background:transparent;display:inline-flex;align-items:center;gap:4px;font-family:inherit;font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary);padding:4px 8px;border-radius:7px;cursor:pointer;white-space:nowrap}\n@media(hover:hover){.iprs-back-btn:hover,.iprs-top-export-btn:hover{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-2)}}\n.iprs-topbar-center{font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary)}\n.iprs-topbar-right{position:relative}\n.iprs-popover-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:40;min-width:190px;max-width:min(220px,calc(100vw - 24px));padding:5px;border-radius:11px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));border:1px solid var(--dsw-alias-border-l2);box-shadow:0 8px 24px color-mix(in srgb,var(--dsw-alias-label-primary) 12%,transparent);display:flex;flex-direction:column;gap:2px}\n.iprs-menu-item{appearance:none;border:0;background:transparent;text-align:left;padding:7px 10px;border-radius:7px;font-family:inherit;font-size:12.5px;color:var(--dsw-alias-label-primary);cursor:pointer;white-space:normal}\n@media(hover:hover){.iprs-menu-item:hover{background:var(--dsw-alias-bg-layer-2)}}\n.iprs-menu-sep{height:1px;background:var(--dsw-alias-border-l1);margin:3px 6px}\n\n.iprs-wb-body{flex:1;min-height:0;overflow-y:auto;padding:20px 14px 36px;display:flex;flex-direction:column;gap:24px}\n\n/* Overview View (概览) */\n.iprs-ledger-head{display:flex;flex-direction:column;gap:10px}\n.iprs-ledger-summary{margin:0;font-size:13px;line-height:1.68;color:var(--dsw-alias-label-secondary)}\n.iprs-overview-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}\n.iprs-status-pills{display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n.iprs-stat-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:550;font-variant-numeric:tabular-nums;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary)}\n.iprs-stat-pill.is-settled{background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 11%,transparent);color:var(--dsw-alias-state-success-primary)}\n.iprs-stat-pill.is-converging{background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 10%,transparent);color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-graph-btn{appearance:none;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);height:26px;padding:0 10px;border-radius:999px;font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap}\n@media(hover:hover){.iprs-graph-btn:hover{background:var(--dsw-alias-bg-layer-2)}}\n.iprs-ledger-sec{display:flex;flex-direction:column;gap:12px}\n.iprs-sec-label{font-size:12px;font-weight:500;color:var(--dsw-alias-label-secondary)}\n\n.iprs-crux-card{display:flex;flex-direction:column;gap:14px;padding:14px;border-radius:14px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));box-shadow:0 0 0 1px var(--dsw-alias-border-l1);min-width:0}\n.iprs-crux-card.is-lead{box-shadow:0 0 0 1px var(--dsw-alias-border-l1),0 4px 14px color-mix(in srgb,var(--dsw-alias-label-primary) 5%,transparent)}\n.iprs-crux-card[data-focused=\"true\"],.iprs-settled-row[data-focused=\"true\"],.iprs-warn-card[data-focused=\"true\"],.iprs-ev-row[data-focused=\"true\"]{box-shadow:0 0 0 1.5px var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 4%,var(--dsw-alias-bg-layer-1,transparent))}\n.iprs-crux-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:11px;color:var(--dsw-alias-label-secondary)}\n.iprs-crux-code{font-weight:650;color:var(--dsw-alias-label-primary)}\n.iprs-crux-origin{font-size:11px;color:var(--dsw-alias-label-secondary)}\n.iprs-crux-summary{margin:0;font-size:13px;line-height:1.62;color:var(--dsw-alias-label-secondary)}\n.iprs-user-pill,.iprs-focus-pill{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:600;background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 10%,transparent);color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));white-space:nowrap}\n\n.iprs-crux-spectrum{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2,color-mix(in srgb,var(--dsw-alias-label-primary) 3%,transparent))}\n.iprs-spectrum-poles{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:11px;font-weight:600;color:var(--dsw-alias-label-secondary);padding-bottom:6px;border-bottom:1px solid var(--dsw-alias-border-l1)}\n.iprs-spectrum-pole{min-width:0;overflow-wrap:anywhere}\n.iprs-spectrum-pole.is-right{text-align:right}\n.iprs-spectrum-midlabel{flex:none;font-size:10.5px;font-weight:500;color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary))}\n.iprs-spectrum-lanes{display:flex;flex-direction:column;gap:8px}\n.iprs-spectrum-lane{display:flex;flex-direction:column;gap:3px}\n.iprs-spectrum-lane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.5px}\n.iprs-spectrum-speaker{display:inline-flex;align-items:center;gap:5px;min-width:0;font-weight:600;color:var(--dsw-alias-label-primary)}\n.iprs-spectrum-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.iprs-spectrum-dot-mini{width:7px;height:7px;border-radius:999px;background:var(--iprs-accent);flex:none}\n.iprs-spectrum-delta{font-size:11px;color:var(--dsw-alias-label-secondary);white-space:nowrap}\n.iprs-spectrum-delta.is-shifted{font-weight:600;color:var(--iprs-accent)}\n.iprs-spectrum-bar{position:relative;height:18px;margin:0 8px}\n.iprs-spectrum-rail{position:absolute;left:0;right:0;top:7px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 13%,transparent)}\n.iprs-spectrum-tick{position:absolute;left:50%;top:3px;width:1px;height:12px;background:var(--dsw-alias-border-l2)}\n.iprs-spectrum-connector{position:absolute;top:7px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--iprs-accent) 55%,transparent)}\n.iprs-spectrum-arrow{position:absolute;top:0;transform:translateX(-50%);font-size:11px;line-height:18px;font-weight:700;color:var(--iprs-accent);pointer-events:none}\n.iprs-spectrum-node{position:absolute;top:50%;transform:translate(-50%,-50%)}\n.iprs-spectrum-node.is-prev{width:8px;height:8px;border-radius:4px;border:1.5px dashed var(--iprs-accent);background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));z-index:1}\n.iprs-spectrum-node.is-cur{width:12px;height:12px;border-radius:6px;background:var(--iprs-accent);box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));z-index:2}\n.iprs-spectrum-node.is-cur.is-shifted{width:13px;height:13px;border-radius:7px;box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base)),0 0 0 3.5px color-mix(in srgb,var(--iprs-accent) 26%,transparent)}\n\n.iprs-pos-list{display:flex;flex-direction:column}\n.iprs-pos-row{appearance:none;border:0;border-top:1px solid var(--dsw-alias-border-l1);background:transparent;width:100%;display:flex;align-items:flex-start;gap:10px;padding:10px 4px;text-align:left;cursor:pointer;font-family:inherit;border-radius:6px;transition:background-color 140ms ease}\n@media(hover:hover){.iprs-pos-row:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 3.5%,transparent)}}\n.iprs-pos-mono{flex:none;width:16px;font-size:13px;font-weight:700;color:var(--iprs-accent);line-height:1.55;text-align:center}\n.iprs-pos-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}\n.iprs-pos-text{font-size:13px;line-height:1.58;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}\n.iprs-pos-meta{font-size:11px;color:var(--dsw-alias-label-secondary)}\n\n.iprs-settle-box{border-radius:10px;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));padding:11px 12px;display:flex;flex-direction:column;gap:6px}\n.iprs-settle-title{font-size:11px;font-weight:600;color:var(--dsw-alias-label-secondary)}\n.iprs-settle-text{font-size:13px;line-height:1.62;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}\n.iprs-premise-list{display:flex;flex-direction:column;gap:4px;padding-top:2px}\n.iprs-premise-chip{display:flex;align-items:flex-start;gap:5px;font-size:11.5px;line-height:1.45;color:var(--dsw-alias-state-success-primary)}\n.iprs-premise-chip svg{flex:none;margin-top:3px}\n\n.iprs-user-action-box{display:flex;flex-direction:column;gap:8px}\n.iprs-user-action-q{font-size:12px;color:var(--dsw-alias-label-secondary)}\n.iprs-user-action-btns{display:flex;gap:6px;flex-wrap:wrap}\n.iprs-pill-btn{appearance:none;border:0;height:29px;padding:0 11px;border-radius:15px;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);font-family:inherit;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background-color 140ms ease}\n.iprs-pill-btn.is-primary{background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 12%,transparent);color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));font-weight:600}\n.iprs-pill-btn:disabled{opacity:.45;cursor:default}\n@media(hover:hover){.iprs-pill-btn:not(:disabled):hover{filter:brightness(0.96)}}\n.iprs-inline-composer{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:10px;background:var(--dsw-alias-bg-layer-2)}\n.iprs-inline-ta{width:100%;resize:vertical;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;padding:7px 9px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);font-family:inherit;font-size:12.5px;line-height:1.5}\n.iprs-inline-actions{display:flex;gap:6px;justify-content:flex-end}\n\n.iprs-settled-list{display:flex;flex-direction:column}\n.iprs-settled-row{appearance:none;border:0;border-top:1px solid var(--dsw-alias-border-l1);background:transparent;width:100%;display:flex;align-items:flex-start;gap:9px;padding:10px 4px;text-align:left;cursor:pointer;font-family:inherit;border-radius:6px}\n.iprs-settled-row:last-child{border-bottom:1px solid var(--dsw-alias-border-l1)}\n.iprs-settled-ico{flex:none;margin-top:2px;color:var(--dsw-alias-label-primary)}\n.iprs-settled-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}\n.iprs-settled-q{font-size:13px;font-weight:600;line-height:1.5;color:var(--dsw-alias-label-primary);display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n.iprs-settled-res{font-size:12.5px;line-height:1.58;color:var(--dsw-alias-label-secondary)}\n\n.iprs-blind-list{display:flex;flex-direction:column;gap:8px}\n.iprs-blind-card{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;border:1px dashed var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base))}\n.iprs-blind-text{flex:1;min-width:160px;font-size:12.5px;line-height:1.55;color:var(--dsw-alias-label-primary)}\n\n.iprs-warn-card{padding:11px 12px;border-radius:10px;background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 10%,transparent);display:flex;flex-direction:column;gap:5px}\n.iprs-warn-head{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--dsw-alias-state-warn-primary);flex-wrap:wrap}\n.iprs-warn-hist{font-size:11px;font-weight:500;opacity:.88}\n.iprs-warn-claim{font-size:13px;font-weight:600;line-height:1.5;color:var(--dsw-alias-label-primary)}\n.iprs-warn-note{font-size:12px;line-height:1.55;color:var(--dsw-alias-label-secondary)}\n.iprs-ev-list{display:flex;flex-direction:column}\n.iprs-ev-row{display:flex;align-items:flex-start;gap:8px;padding:9px 2px;border-top:1px solid var(--dsw-alias-border-l1)}\n.iprs-ev-dot{flex:none;margin-top:3px;color:var(--dsw-alias-state-success-primary)}\n.iprs-ev-dot.is-warn{color:var(--dsw-alias-state-warn-primary)}\n.iprs-ev-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}\n.iprs-ev-claim{font-size:12.5px;line-height:1.55;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}\n.iprs-ev-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--dsw-alias-label-secondary)}\n.iprs-source-chip{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-size:11px;font-weight:550;text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n\n.iprs-ledger-foot{padding-top:16px;border-top:1px solid var(--dsw-alias-border-l1);display:flex;flex-direction:column;gap:10px}\n.iprs-ledger-foot-note{font-size:12px;line-height:1.6;color:var(--dsw-alias-label-secondary)}\n.iprs-foot-btn{appearance:none;border:0;height:34px;padding:0 14px;border-radius:9px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;width:fit-content;white-space:nowrap}\n.iprs-foot-btn.is-primary{background:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));color:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base,white))}\n\n/* Timeline View (实录) */\n.iprs-timeline-wrap{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}\n.iprs-live-banner{appearance:none;border:0;border-bottom:1px solid var(--dsw-alias-border-l1);background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 8%,var(--dsw-alias-bg-layer-1,transparent));display:flex;align-items:center;gap:8px;padding:8px 14px;font-family:inherit;font-size:12px;text-align:left;cursor:pointer;color:var(--dsw-alias-label-primary)}\n.iprs-live-banner-badge{font-weight:650;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));flex:none}\n.iprs-live-banner-text{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.iprs-tl-filterbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:6px 14px;border-bottom:1px solid var(--dsw-alias-border-l1);flex-wrap:wrap}\n.iprs-tl-chips{display:flex;align-items:center;gap:5px;flex-wrap:wrap}\n.iprs-filter-pill{appearance:none;border:0;height:24px;padding:0 9px;border-radius:999px;background:transparent;font-family:inherit;font-size:11.5px;color:var(--dsw-alias-label-secondary);cursor:pointer;white-space:nowrap}\n.iprs-filter-pill.is-active{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-weight:600}\n.iprs-filter-pill.is-user.is-active{background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 12%,transparent);color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-avatar-pill{appearance:none;width:24px;height:24px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--iprs-accent) 65%,transparent);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);font-size:10px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}\n.iprs-avatar-pill.is-active{background:color-mix(in srgb,var(--iprs-accent) 18%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--iprs-accent) 26%,transparent)}\n.iprs-toggle-btn{appearance:none;border:1px solid var(--dsw-alias-border-l2);background:transparent;height:24px;padding:0 9px;border-radius:999px;font-family:inherit;font-size:11px;color:var(--dsw-alias-label-secondary);cursor:pointer;white-space:nowrap}\n.iprs-toggle-btn.is-active{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-weight:600}\n\n.iprs-tl-body{gap:18px;padding-top:16px}\n.iprs-prior-collapse{appearance:none;border:0;width:100%;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:var(--dsw-alias-bg-layer-2);font-family:inherit;font-size:12px;color:var(--dsw-alias-label-primary);cursor:pointer;text-align:left}\n.iprs-prior-rounds{font-weight:650}\n.iprs-prior-meta{color:var(--dsw-alias-label-secondary)}\n.iprs-prior-act{color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));font-weight:600;flex:none}\n.iprs-opening-card{appearance:none;border:0;width:100%;text-align:left;padding:11px 12px;border-radius:10px;background:var(--dsw-alias-bg-layer-2);display:flex;flex-direction:column;gap:6px;cursor:pointer;font-family:inherit}\n.iprs-opening-head{font-size:12px;color:var(--dsw-alias-label-secondary)}\n.iprs-opening-roster{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px}\n.iprs-opening-seat{display:flex;align-items:baseline;gap:4px;min-width:0;width:100%}\n.iprs-opening-name{font-weight:650;color:var(--iprs-accent);white-space:nowrap;flex:none}\n.iprs-opening-stance{color:var(--dsw-alias-label-secondary);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n\n.iprs-tl-round{display:flex;flex-direction:column;gap:14px}\n.iprs-tl-round-divider{display:flex;align-items:center;gap:8px;padding-top:4px;font-size:11.5px;font-weight:600;color:var(--dsw-alias-label-secondary)}\n.iprs-tl-round-divider::after{content:\"\";flex:1;height:1px;background:var(--dsw-alias-border-l1)}\n.iprs-user-interjection{padding:11px 12px;border-radius:12px;background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 8%,var(--dsw-alias-bg-layer-1,transparent));display:flex;flex-direction:column;gap:6px}\n.iprs-user-int-head{display:flex;align-items:center;gap:7px;font-size:11.5px}\n.iprs-user-badge{font-weight:700;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-user-int-sub{color:var(--dsw-alias-label-secondary)}\n.iprs-user-int-text{font-size:13px;line-height:1.65;color:var(--dsw-alias-label-primary);white-space:pre-wrap;overflow-wrap:anywhere}\n.iprs-user-int-crux{appearance:none;border:0;background:transparent;padding:0;text-align:left;font-family:inherit;font-size:11.5px;font-weight:600;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));cursor:pointer}\n.iprs-tl-question{font-size:13px;font-weight:600;line-height:1.5;color:var(--dsw-alias-label-primary)}\n\n.iprs-tl-speech{display:grid;grid-template-columns:26px 1fr;column-gap:10px;padding:6px;border-radius:10px;animation:iprs-enter 180ms ease-out both}\n.iprs-tl-speech[data-focused=\"true\"]{box-shadow:inset 3px 0 0 var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 4.5%,transparent)}\n.iprs-tl-rail{display:flex;flex-direction:column;align-items:center;padding-top:2px}\n.iprs-tl-avatar{width:24px;height:24px;border-radius:12px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));box-shadow:inset 0 0 0 1.5px var(--iprs-accent);display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;color:var(--iprs-accent);flex:none}\n.iprs-tl-avatar.is-speaking{animation:iprs-ring 1.6s ease-out infinite}\n.iprs-tl-stem{width:1px;flex:1;margin-top:6px;min-height:10px;background:var(--dsw-alias-border-l1)}\n.iprs-tl-main{min-width:0;display:flex;flex-direction:column;gap:6px}\n.iprs-tl-shead{display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n.iprs-tl-sname{font-size:13px;font-weight:650;color:var(--iprs-accent)}\n.iprs-tl-replying{font-size:11px;color:var(--dsw-alias-label-secondary)}\n.iprs-speaking-sec{font-size:11.5px;font-weight:600;color:var(--dsw-alias-state-success-primary)}\n.iprs-tl-absent{font-size:12.5px;color:var(--dsw-alias-label-secondary)}\n.iprs-tl-thesis{font-size:14px;font-weight:600;line-height:1.55;color:var(--dsw-alias-label-primary)}\n.iprs-exchange-list{display:flex;flex-direction:column;gap:4px}\n.iprs-exchange-row{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:12px;line-height:1.5;color:var(--dsw-alias-label-secondary)}\n.iprs-exchange-tag{font-weight:600;color:var(--dsw-alias-label-primary);white-space:nowrap}\n.iprs-exchange-snip{min-width:0;overflow-wrap:anywhere}\n.iprs-tl-dossier{margin:0 0 2px}\n.iprs-tl-fullbody{font-size:13px;line-height:1.7;color:var(--dsw-alias-label-primary)}\n.iprs-tl-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:2px}\n.iprs-effect-chip{appearance:none;border:0;height:22px;padding:0 8px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-family:inherit;font-size:11px;font-weight:550;cursor:pointer;white-space:nowrap}\n.iprs-read-full-btn{appearance:none;border:0;background:transparent;font-family:inherit;font-size:11.5px;font-weight:600;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));cursor:pointer;padding:2px 4px;white-space:nowrap}\n.iprs-mod-summary{padding:10px 12px;border-radius:10px;background:var(--dsw-alias-bg-layer-2);display:flex;flex-direction:column;gap:4px}\n.iprs-mod-head{font-size:11px;font-weight:600;color:var(--dsw-alias-label-secondary)}\n.iprs-mod-text{font-size:12.5px;line-height:1.6;color:var(--dsw-alias-label-primary)}\n.iprs-mod-diff{font-size:11.5px;line-height:1.5;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-follow-float{position:absolute;right:14px;bottom:14px;z-index:20;appearance:none;border:1px solid var(--dsw-alias-border-l2);height:30px;padding:0 12px;border-radius:15px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-state-success-primary);font-family:inherit;font-size:12px;font-weight:600;box-shadow:0 4px 12px color-mix(in srgb,var(--dsw-alias-label-primary) 12%,transparent);cursor:pointer}\n\n/* Report View (按报告阅读) */\n.iprs-report-view{flex:1;min-height:0;display:flex;flex-direction:column}\n.iprs-report-banner{flex:none;padding:9px 14px;font-size:12px;line-height:1.5;border-bottom:1px solid var(--dsw-alias-border-l1)}\n.iprs-report-banner.is-draft{background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 10%,transparent);color:var(--dsw-alias-state-warn-primary)}\n.iprs-report-banner.is-confirmed{background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 10%,transparent);color:var(--dsw-alias-state-success-primary)}\n.iprs-report-head{display:flex;flex-direction:column;gap:8px}\n.iprs-report-kicker-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}\n.iprs-report-kicker{font-size:11.5px;font-weight:600;color:var(--dsw-alias-label-secondary)}\n.iprs-report-sub{font-size:12px;color:var(--dsw-alias-label-secondary)}\n.iprs-authors-card{display:flex;flex-direction:column;gap:9px;padding:12px;border-radius:12px;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));border:1px solid var(--dsw-alias-border-l1)}\n.iprs-authors-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}\n.iprs-author-chip{display:flex;align-items:flex-start;gap:8px;padding:7px 9px;border-radius:9px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));border:1px solid var(--dsw-alias-border-l1);min-width:0}\n.iprs-author-meta{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}\n.iprs-author-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--dsw-alias-label-primary)}\n.iprs-author-role{font-size:11.5px;line-height:1.45;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}\n.iprs-deep-wrap{gap:10px}\n.iprs-deep-md{display:flex;flex-direction:column;gap:10px;font-size:13px;line-height:1.72;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}\n.iprs-deep-md h2,.iprs-deep-md h3,.iprs-deep-md h4,.iprs-deep-md .iprs-deep-h{margin:10px 0 2px;font-family:'Songti SC','STSong','Noto Serif CJK SC','Source Han Serif SC',Georgia,serif;font-weight:700;line-height:1.42;color:var(--dsw-alias-label-primary)}\n.iprs-deep-md h2,.iprs-deep-md h3{font-size:15.5px}\n.iprs-deep-md h4,.iprs-deep-md h5{font-size:14px}\n.iprs-deep-md p{margin:0}\n.iprs-deep-md ul,.iprs-deep-md ol{margin:2px 0;padding-left:18px;display:flex;flex-direction:column;gap:5px}\n.iprs-deep-md blockquote{margin:2px 0;padding:6px 10px;border-left:2px solid var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 6%,transparent);border-radius:0 7px 7px 0;font-size:12.5px}\n.iprs-md-table-wrap,.iprs-deep-md table{display:block;max-width:100%;overflow-x:auto;border-radius:9px}\n.iprs-md-table,.iprs-deep-md table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.52;border:1px solid var(--dsw-alias-border-l2)}\n.iprs-md-table th,.iprs-md-table td,.iprs-deep-md th,.iprs-deep-md td{padding:7px 9px;border:1px solid var(--dsw-alias-border-l1);text-align:left;vertical-align:top;min-width:92px;overflow-wrap:anywhere}\n.iprs-md-table th,.iprs-deep-md th{background:var(--dsw-alias-bg-layer-2);font-weight:600;color:var(--dsw-alias-label-primary)}\n.iprs-report-divider-label{font-size:12px;font-weight:650;color:var(--dsw-alias-label-primary);padding-top:8px;border-top:1px dashed var(--dsw-alias-border-l2)}\n.iprs-bib-sec{padding-top:8px;border-top:1px solid var(--dsw-alias-border-l1)}\n.iprs-bib-list{display:flex;flex-direction:column;gap:8px}\n.iprs-bib-row{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;border-radius:9px;background:var(--dsw-alias-bg-layer-2);font-size:12px;line-height:1.55;min-width:0}\n.iprs-bib-idx{flex:none;font-weight:700;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));font-variant-numeric:tabular-nums}\n.iprs-bib-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}\n.iprs-bib-head{display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap}\n.iprs-bib-claim{font-weight:600;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}\n.iprs-bib-note{color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}\n.iprs-bib-link{width:fit-content;max-width:100%;overflow-wrap:anywhere}\n.iprs-report-sec{display:flex;flex-direction:column;gap:10px}\n.iprs-report-items{display:flex;flex-direction:column}\n.iprs-report-item{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-top:1px solid var(--dsw-alias-border-l1)}\n.iprs-report-num{flex:none;font-size:11.5px;font-weight:600;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;padding-top:2px}\n.iprs-report-item-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}\n.iprs-report-item-text{font-size:13px;line-height:1.68;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}\n.iprs-report-item-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}\n.iprs-report-refs{display:flex;align-items:center;gap:5px;flex-wrap:wrap}\n.iprs-ref-chip{appearance:none;border:0;height:22px;padding:0 8px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font-family:inherit;font-size:11px;cursor:pointer;white-space:nowrap}\n.iprs-ref-chip.is-ok{color:var(--dsw-alias-state-success-primary)}\n.iprs-edit-item-btn{appearance:none;border:0;background:transparent;font-family:inherit;font-size:11.5px;font-weight:600;color:var(--dsw-alias-label-secondary);cursor:pointer;padding:2px 6px;border-radius:6px}\n@media(hover:hover){.iprs-edit-item-btn:hover{color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));background:var(--dsw-alias-bg-layer-2)}}\n.iprs-report-confirm-bar{display:flex;gap:8px;flex-wrap:wrap;padding-top:8px}\n\n/* Bottom Sheets & Modals */\n.iprs-sheet-backdrop{position:fixed;inset:0;z-index:9999;background:color-mix(in srgb,var(--dsw-alias-bg-base) 65%,transparent);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:12px;font-family:var(--dsw-font-family,sans-serif)}\n.iprs-sheet-panel{width:min(96vw,520px);max-height:86dvh;display:flex;flex-direction:column;border-radius:16px 16px 12px 12px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));border:1px solid var(--dsw-alias-border-l2);box-shadow:0 20px 48px color-mix(in srgb,var(--dsw-alias-label-primary) 20%,transparent);color:var(--dsw-alias-label-primary);overflow:hidden}\n.iprs-sheet-panel.is-wide{width:min(94vw,900px);max-height:90dvh;margin:auto;border-radius:14px}\n.iprs-sheet-handle{width:36px;height:4px;border-radius:2px;background:var(--dsw-alias-border-l2);margin:8px auto 0;flex:none}\n.iprs-sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 16px 12px;border-bottom:1px solid var(--dsw-alias-border-l1);flex:none}\n.iprs-sheet-head-info{min-width:0;display:flex;flex-direction:column;gap:2px}\n.iprs-sheet-title{font-size:15px;font-weight:700;color:var(--dsw-alias-label-primary)}\n.iprs-sheet-sub{font-size:12px;color:var(--dsw-alias-label-secondary)}\n.iprs-sheet-close{appearance:none;border:0;width:28px;height:28px;border-radius:14px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font-size:16px;line-height:1;cursor:pointer;flex:none}\n.iprs-sheet-body{flex:1;min-height:0;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}\n.iprs-speech-sheet{display:flex;flex-direction:column;gap:14px}\n.iprs-impact-callout{padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 8%,transparent);display:flex;flex-direction:column;gap:4px}\n.iprs-impact-head{font-size:11px;font-weight:650;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-impact-line{font-size:12.5px;line-height:1.55;color:var(--dsw-alias-label-primary)}\n.iprs-replying-box{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--dsw-alias-border-l1)}\n.iprs-replying-chips{display:flex;gap:6px;flex-wrap:wrap}\n.iprs-sheet-pager{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px 12px;border-top:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base))}\n.iprs-pager-mid{font-size:12px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}\n\n/* Left Main Chat Cards */\n.iprs-diff-card,.iprs-report-card{display:flex;flex-direction:column;gap:11px;padding:14px 16px;border-radius:14px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));box-shadow:0 0 0 1px var(--dsw-alias-border-l1),0 2px 8px color-mix(in srgb,var(--dsw-alias-label-primary) 4%,transparent);color:var(--dsw-alias-label-primary);font-family:var(--dsw-font-family,inherit);margin:4px 0}\n.iprs-diff-card *,.iprs-report-card *{box-sizing:border-box}\n.iprs-diff-head,.iprs-report-card-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.iprs-diff-title{font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary)}\n.iprs-diff-watching{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-diff-watch-dot{width:6px;height:6px;border-radius:3px;background:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-diff-rows{display:flex;flex-direction:column}\n.iprs-diff-row{appearance:none;border:0;border-top:1px solid var(--dsw-alias-border-l1);background:transparent;width:100%;display:flex;align-items:flex-start;gap:10px;padding:9px 2px;text-align:left;cursor:pointer;font-family:inherit}\n@media(hover:hover){.iprs-diff-row:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 3%,transparent)}}\n.iprs-diff-kind{flex:none;width:46px;font-size:11px;font-weight:600;color:var(--dsw-alias-label-secondary);padding-top:2px}\n.iprs-diff-body{flex:1;min-width:0;font-size:13px;line-height:1.6;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}\n.iprs-diff-badge{font-weight:650}\n.iprs-diff-badge.is-ok{color:var(--dsw-alias-state-success-primary)}\n.iprs-diff-badge.is-warn{color:var(--dsw-alias-state-warn-primary)}\n.iprs-diff-legacy{font-size:12.5px;line-height:1.58;color:var(--dsw-alias-label-secondary)}\n\n.iprs-report-card-head{font-size:12px;color:var(--dsw-alias-label-secondary)}\n.iprs-report-status{font-weight:650}\n.iprs-report-status.is-warn{color:var(--dsw-alias-state-warn-primary)}\n.iprs-report-status.is-ok{color:var(--dsw-alias-state-success-primary)}\n.iprs-report-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}\n.iprs-stat-cell{display:flex;flex-direction:column;gap:2px}\n.iprs-stat-cell b{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}\n.iprs-stat-cell span{font-size:11.5px;color:var(--dsw-alias-label-secondary)}\n.iprs-report-card-sub{font-size:12px;line-height:1.58;color:var(--dsw-alias-label-secondary)}\n.iprs-report-card-btns{display:flex;gap:8px;flex-wrap:wrap}\n\n/* Shared Badges, Markdown, AnchorCard, Live, Graph */\n.iprs-anchor{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:12px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);font-family:var(--dsw-font-family,inherit);margin:4px 0}\n.iprs-anchor.is-compact{padding:9px 12px}\n.iprs-anchor-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}\n.iprs-meta-line{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:500;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}\n.iprs-live-dot{width:7px;height:7px;border-radius:999px;background:var(--dsw-alias-state-success-primary);animation:iprs-pulse-dot 1.5s ease-in-out infinite;flex:none}\n.iprs-question-sm{font-size:14px;font-weight:600;line-height:1.45;color:var(--dsw-alias-label-primary)}\n.iprs-link-btn{appearance:none;display:inline-flex;align-items:center;gap:4px;border:0.5px solid color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 28%,transparent);background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 6%,var(--dsw-alias-bg-layer-1,transparent));color:var(--dsw-alias-label-primary);border-radius:7px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}\n.iprs-tldr-list{display:flex;flex-direction:column;border-top:0.5px solid var(--dsw-alias-border-l1)}\n.iprs-tldr-row{appearance:none;border:none;border-bottom:0.5px solid var(--dsw-alias-border-l1);background:transparent;width:100%;text-align:left;font-family:inherit;display:flex;align-items:flex-start;gap:9px;padding:7px 6px;cursor:pointer}\n.iprs-tldr-row:last-child{border-bottom:none;padding-bottom:2px}\n.iprs-mini-badge{width:20px;height:20px;border-radius:999px;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--dsw-alias-label-primary);background:color-mix(in srgb,var(--iprs-accent) 12%,transparent);border:1px solid color-mix(in srgb,var(--iprs-accent) 42%,transparent);margin-top:1px}\n.iprs-mini-badge[data-speaking=\"true\"]{animation:iprs-ring 1.6s ease-out infinite}\n.iprs-tldr-text{flex:1;min-width:0;font-size:12.5px;line-height:1.52;color:var(--dsw-alias-label-secondary)}\n.iprs-tldr-name{font-weight:600;color:var(--dsw-alias-label-primary);margin-right:6px}\n.iprs-tag{display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;color:var(--dsw-alias-label-primary);font-size:10.5px;font-weight:600;line-height:1.4;white-space:nowrap}\n.iprs-tag[data-tone=\"business\"]{background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 12%,transparent)}\n.iprs-tag[data-tone=\"error\"]{background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 12%,transparent)}\n.iprs-tag[data-tone=\"success\"]{background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 12%,transparent)}\n.iprs-tag[data-tone=\"done\"]{background:color-mix(in srgb,var(--dsw-alias-state-done-primary,var(--dsw-alias-state-success-primary)) 12%,transparent)}\n.iprs-tag[data-tone=\"warn\"]{background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 12%,transparent)}\n.iprs-tag[data-tone=\"neutral\"]{color:var(--dsw-alias-label-secondary);background:color-mix(in srgb,var(--dsw-alias-label-primary) 7%,transparent)}\n\n.iprs-board-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px 12px;border-radius:8px;border:0.5px solid var(--dsw-alias-border-l2);border-left:2px solid var(--dsw-alias-state-done-primary,var(--dsw-alias-state-success-primary));background:var(--dsw-alias-bg-layer-2);margin:2px 0}\n.iprs-board-strip[data-tone=\"error\"]{border-left-color:var(--dsw-alias-state-error-primary)}\n.iprs-board-strip-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}\n.iprs-board-strip-title{font-size:12.5px;font-weight:600;color:var(--dsw-alias-label-primary)}\n.iprs-board-strip-sub{font-size:12px;color:var(--dsw-alias-label-secondary)}\n.iprs-header-pill{appearance:none;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2,transparent);color:var(--dsw-alias-label-primary);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}\n.iprs-icon-btn{appearance:none;border:none;background:transparent;color:var(--dsw-alias-label-secondary);font-size:11.5px;font-weight:550;padding:2px 7px;border-radius:6px;cursor:pointer;font-family:inherit;white-space:nowrap}\n.iprs-toolbar{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}\n.iprs-seg{display:inline-flex;align-items:center;padding:2px;border-radius:8px;background:var(--dsw-alias-bg-layer-2);border:0.5px solid var(--dsw-alias-border-l2);gap:2px}\n.iprs-seg-btn{appearance:none;border:0.5px solid transparent;background:transparent;color:var(--dsw-alias-label-secondary);font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:6px;cursor:pointer;font-family:inherit;white-space:nowrap}\n.iprs-seg-btn[aria-pressed=\"true\"]{background:var(--dsw-alias-bg-layer-1);border-color:var(--dsw-alias-border-l2);color:var(--dsw-alias-label-primary)}\n\n.iprs-speech{font-size:13.5px;line-height:1.7;color:var(--dsw-alias-label-primary);word-break:break-word}\n.iprs-speech p{margin:0 0 11px}\n.iprs-speech p:last-child{margin-bottom:0}\n.iprs-speech ul,.iprs-speech ol{margin:4px 0 11px;padding-left:18px}\n.iprs-speech blockquote{margin:6px 0;padding:4px 10px;border-left:2px solid var(--iprs-accent);background:color-mix(in srgb,var(--iprs-accent) 5%,transparent);border-radius:0 6px 6px 0}\n.iprs-skel-stack{display:flex;flex-direction:column;gap:6px;padding:4px 0}\n.iprs-skel-line{height:9px;border-radius:5px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 11%,transparent);animation:iprs-skel 1.4s ease-in-out infinite}\n.iprs-shimmer-text{display:inline-block;font-size:12.5px;font-weight:500;color:var(--dsw-alias-label-secondary);background:linear-gradient(90deg,var(--dsw-alias-label-secondary) 0%,var(--dsw-alias-label-primary) 50%,var(--dsw-alias-label-secondary) 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:iprs-shimmer 1.8s linear infinite}\n\n.iprs-stepper-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}\n.iprs-stepper{display:flex;align-items:center;flex-wrap:wrap}\n.iprs-step-item{display:inline-flex;align-items:center}\n.iprs-step-btn{appearance:none;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}\n.iprs-step-btn[aria-current=\"step\"]{border-color:color-mix(in srgb,var(--dsw-alias-state-done-primary,var(--dsw-alias-state-success-primary)) 55%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-done-primary,var(--dsw-alias-state-success-primary)) 11%,transparent);color:var(--dsw-alias-label-primary)}\n.iprs-step-line{width:14px;height:1px;background:var(--dsw-alias-border-l2)}\n\n.iprs-graph-sheet{display:flex;flex-direction:column;gap:12px}\n.iprs-graph-frame{position:relative;border-radius:10px;border:0.5px solid var(--dsw-alias-border-l2);background-color:var(--dsw-alias-bg-layer-2);background-image:radial-gradient(color-mix(in srgb,var(--dsw-alias-label-primary) 9%,transparent) 1px,transparent 1px);background-size:18px 18px;overflow:hidden}\n.iprs-zoom-controls{display:flex;justify-content:flex-end;gap:6px}\n.iprs-graph-viewport{max-height:min(62dvh,600px);overflow:auto;overscroll-behavior:contain;cursor:grab}\n.iprs-graph-stage{position:relative;overflow:hidden}\n.iprs-graph-stage .iprs-graph-frame{box-sizing:border-box;transform-origin:top left}\n.iprs-graph-svg{display:block;pointer-events:none}\n.iprs-graph-nodes{position:absolute;inset:0;pointer-events:none}\n.iprs-gnode{appearance:none;pointer-events:auto;position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:7px 9px;border-radius:9px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);text-align:left;cursor:pointer;font-family:inherit}\n.iprs-gnode-top{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}\n.iprs-gnode-kind{font-size:10px;font-weight:600;color:var(--dsw-alias-label-secondary);white-space:nowrap}\n.iprs-gnode-status{font-size:9.5px;font-weight:650;padding:0 5px;border-radius:999px;color:var(--dsw-alias-label-primary);background:color-mix(in srgb,var(--dsw-alias-state-done-primary,var(--dsw-alias-state-success-primary)) 13%,transparent)}\n.iprs-gnode-label{font-size:12px;font-weight:650;line-height:1.32;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}\n.iprs-gnode-foot{display:flex;align-items:center;justify-content:flex-end;gap:3px;min-height:14px}\n.iprs-gnode-avatar{width:15px;height:15px;border-radius:999px;font-size:8px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--iprs-accent) 14%,transparent)}\n.iprs-edge-pill{box-sizing:border-box;height:18px;line-height:15px;overflow:hidden;text-overflow:ellipsis;text-align:center;font-size:10px;font-weight:600;padding:1px 6px;border-radius:999px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);white-space:nowrap;transform:translate(-50%,-50%);position:absolute;pointer-events:none}\n.iprs-inspector{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:9px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2)}\n.iprs-inspector-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}\n.iprs-inspector-title{font-size:13px;font-weight:650}\n.iprs-inspector-detail{font-size:12.5px;line-height:1.55;color:var(--dsw-alias-label-secondary);margin:0}\n.iprs-inspector-rels{display:flex;flex-direction:column;gap:3px;padding-top:4px;border-top:0.5px solid var(--dsw-alias-border-l1);font-size:11.5px;color:var(--dsw-alias-label-secondary)}\n.iprs-inspector-links{display:flex;gap:6px;flex-wrap:wrap}\n.iprs-graph-legend{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--dsw-alias-label-secondary)}\n.iprs-legend-items{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}\n.iprs-legend-item{display:inline-flex;align-items:center;gap:4px}\n.iprs-legend-line{width:15px;height:0;border-top:1.75px solid color-mix(in srgb,var(--dsw-alias-label-secondary) 72%,transparent)}\n.iprs-legend-line[data-kind=\"supports\"]{border-color:var(--dsw-alias-state-success-primary)}\n.iprs-legend-line[data-kind=\"clashes\"]{border-top-style:dashed;border-color:var(--dsw-alias-state-warn-primary)}\n.iprs-legend-line[data-kind=\"shifts\"]{border-top-style:dashed;border-color:var(--dsw-alias-state-done-primary,var(--dsw-alias-state-success-primary))}\n.iprs-graph-pre{margin:0;padding:12px;border-radius:9px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);font-family:var(--dsw-font-mono,ui-monospace,monospace);font-size:11.5px;line-height:1.5;overflow-x:auto;white-space:pre}\n\n.iprs-ledger{display:flex;flex-direction:column}\n.iprs-ledger-row{display:flex;flex-direction:column;gap:5px;padding:10px 0;border-bottom:1px solid var(--dsw-alias-border-l1)}\n.iprs-ledger-row:last-child{border-bottom:none}\n.iprs-ledger-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}\n.iprs-turn-id{display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n.iprs-ledger-desc{font-size:12.5px;line-height:1.55;color:var(--dsw-alias-label-secondary)}\n.iprs-model-txt{font-size:11px;color:var(--dsw-alias-label-secondary);font-family:var(--dsw-font-mono,ui-monospace,monospace)}\n.iprs-roster-dossier{margin-top:2px;font-size:12px;line-height:1.52;color:var(--dsw-alias-label-secondary)}\n.iprs-roster-dossier>summary{cursor:pointer;font-weight:600;color:var(--dsw-alias-label-primary);width:fit-content}\n.iprs-roster-dossier-body{margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere}\n.iprs-metrics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}\n.iprs-metric-card{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:8px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2)}\n.iprs-metric-label{font-size:11px;color:var(--dsw-alias-label-secondary)}\n.iprs-metric-value{font-size:13px;font-weight:650;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}\n\n.iprs-toast{position:sticky;bottom:10px;align-self:center;z-index:30;padding:6px 12px;border-radius:999px;background:var(--dsw-alias-label-primary);color:var(--dsw-alias-bg-layer-1,white);font-size:12px;font-weight:500;box-shadow:0 4px 12px color-mix(in srgb,var(--dsw-alias-label-primary) 18%,transparent)}\n.iprs-empty{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:10px;padding:28px 18px 24px;color:var(--dsw-alias-label-secondary)}\n.iprs-empty .iprs-report-confirm-bar{align-items:center;justify-content:center;max-width:100%}\n.iprs-empty select{min-width:0;max-width:100%;padding:6px 8px;border:1px solid var(--dsw-alias-border-primary);border-radius:6px;color:inherit;background:transparent;font:inherit;font-size:12px}\n.iprs-empty-title{font-size:14.5px;font-weight:650;color:var(--dsw-alias-label-primary)}\n.iprs-empty-desc{font-size:12.5px;line-height:1.55;max-width:290px}\n.iprs-tpl-section{width:100%;max-width:340px;display:flex;flex-direction:column;gap:6px;margin-top:6px;text-align:left}\n.iprs-tpl-heading{font-size:11.5px;font-weight:600;color:var(--dsw-alias-label-secondary);padding:0 2px}\n.iprs-tpl-btn{appearance:none;width:100%;display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2,transparent);color:var(--dsw-alias-label-primary);text-align:left;white-space:normal;cursor:pointer;font-family:inherit}\n.iprs-tpl-btn[aria-pressed=\"true\"],.iprs-tpl-btn:hover{border-color:var(--dsw-alias-brand-primary)}\n.iprs-scenario,.iprs-scenario-field{display:flex;flex-direction:column;gap:7px;font-size:12px;line-height:1.5;color:var(--dsw-alias-label-primary)}\n.iprs-scenario{gap:12px;padding:8px 1px 14px;overflow-wrap:anywhere}\n.iprs-scenario-field textarea{box-sizing:border-box;width:100%;padding:8px;font:inherit;resize:vertical;background:var(--dsw-alias-bg-layer-2,transparent);color:inherit;border:1px solid var(--dsw-alias-border-l2);border-radius:8px}\n.iprs-scenario details summary{cursor:pointer}\n.iprs-scenario button{white-space:normal}\n.iprs-tpl-btn-title{font-size:12.5px;font-weight:600;line-height:1.35}\n.iprs-tpl-btn-desc{font-size:11.5px;line-height:1.4;color:var(--dsw-alias-label-secondary)}\n.iprs-audit-scope-note{font-size:12px;line-height:1.55;color:var(--dsw-alias-label-secondary);margin-top:4px}\n\n/* Interactive Circular Roundtable Stage (v0.9.1 Nameplate + Plan A Host Hub) */\n@keyframes iprs-beacon-ping{0%,100%{r:6;opacity:.6}50%{r:9.5;opacity:.12}}\n@keyframes iprs-eq-bar{0%,100%{height:3px}50%{height:10px}}\n@keyframes iprs-dash-flow{to{stroke-dashoffset:-17}}\n@keyframes iprs-host-pulse{0%,100%{stroke-opacity:.42}50%{stroke-opacity:.95}}\n\n.iprs-stage{flex:none;border-bottom:1px solid var(--dsw-alias-border-l1);background:color-mix(in srgb,var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base)) 64%,var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base)));padding:8px 10px 10px;display:flex;flex-direction:column;gap:7px;overflow:hidden}\n.iprs-stage.is-collapsed{padding:4px 10px;gap:0}\n.iprs-stage-minibar{display:flex;align-items:center;gap:8px;min-height:32px}\n.iprs-stage-minidots{display:inline-flex;align-items:center;flex:none}\n.iprs-mini-chip{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));background:color-mix(in srgb,var(--iprs-accent,var(--dsw-alias-label-secondary)) 18%,var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base)));color:var(--iprs-accent,var(--dsw-alias-label-primary));font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-left:-4px}\n.iprs-mini-chip:first-child{margin-left:0}\n.iprs-mini-chip.is-active{box-shadow:0 0 0 1.5px var(--iprs-accent,var(--dsw-alias-brand-primary));z-index:2}\n.iprs-stage-mini-txt{flex:1;min-width:0;font-size:12px;font-weight:550;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n\n.iprs-stage-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;min-height:26px}\n.iprs-stage-rounds{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:7px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));border:1px solid var(--dsw-alias-border-l1);flex-wrap:wrap;min-width:0}\n.iprs-stage-head-acts{display:inline-flex;align-items:center;gap:5px;flex:none}\n.iprs-stage-rbtn{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-secondary);height:22px;padding:0 7px;border-radius:5px;font-family:inherit;font-size:11px;font-weight:550;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}\n.iprs-stage-rbtn.is-active{background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);font-weight:650}\n.iprs-stage-rbtn.is-live:not(.is-active){color:var(--dsw-alias-state-success-primary)}\n.iprs-live-pip{width:6px;height:6px;border-radius:50%;background:var(--dsw-alias-state-success-primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--dsw-alias-state-success-primary) 24%,transparent)}\n.iprs-stage-pairbtn,.iprs-stage-toggle{appearance:none;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-secondary);height:24px;padding:0 8px;border-radius:6px;font-family:inherit;font-size:11px;font-weight:550;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}\n.iprs-stage-toggle{border-color:transparent;background:transparent;padding:0 5px}\n.iprs-stage-pairbtn.is-on{border-color:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 55%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 14%,var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base)));color:var(--dsw-alias-state-warn-primary);font-weight:650}\n.iprs-stage-ico{flex:none;display:inline-block}\n@media(hover:hover){.iprs-stage-rbtn:hover:not(.is-active),.iprs-stage-pairbtn:hover,.iprs-stage-toggle:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}}\n\n.iprs-stage-arena{width:100%;user-select:none}\n.iprs-stage-canvas{position:relative;margin:0 auto;user-select:none}\n.iprs-stage-svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;pointer-events:none}\n.iprs-tbl-shadow{fill:color-mix(in srgb,var(--dsw-alias-label-primary) 11%,transparent)}\n.iprs-tbl-bevel{fill:color-mix(in srgb,var(--dsw-alias-label-primary) 16%,var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base)));stroke:color-mix(in srgb,var(--dsw-alias-label-primary) 20%,var(--dsw-alias-border-l2));stroke-width:1}\n.iprs-tbl-top{stroke:color-mix(in srgb,var(--dsw-alias-label-primary) 18%,var(--dsw-alias-border-l2));stroke-width:1.2}\n.iprs-tbl-inlay{fill:none;stroke:color-mix(in srgb,var(--dsw-alias-label-primary) 12%,transparent);stroke-width:1;stroke-dasharray:2 5}\n\n.iprs-host-ring{fill:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));stroke:color-mix(in srgb,var(--dsw-alias-label-primary) 18%,transparent);stroke-width:1.1}\n.iprs-host-hub.is-host-active .iprs-host-ring{stroke:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));stroke-width:1.6;animation:iprs-host-pulse 1.8s ease-in-out infinite}\n.iprs-host-label{fill:var(--dsw-alias-label-secondary);font-size:9px;font-weight:600;text-anchor:middle;dominant-baseline:central}\n.iprs-host-round{fill:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary));font-size:8.5px;font-weight:700;letter-spacing:.04em;text-anchor:middle;dominant-baseline:central}\n\n.iprs-chord-path{transition:opacity .18s ease,stroke-width .18s ease}\n.iprs-chord-path.is-flowing{animation:iprs-dash-flow 1.2s linear infinite}\n.iprs-beacon-housing{fill:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));stroke:color-mix(in srgb,var(--dsw-alias-label-primary) 22%,var(--dsw-alias-border-l2));stroke-width:1}\n.iprs-beacon-pulse{fill:none;stroke-width:1.3;animation:iprs-beacon-ping 1.8s ease-in-out infinite}\n\n.iprs-seat-card{appearance:none;position:absolute;transform:translate(-50%,-50%);padding:3px 6px 3px 8px;border-radius:8px;border:1px solid color-mix(in srgb,var(--dsw-alias-label-primary) 15%,var(--dsw-alias-border-l2));border-bottom-width:2.5px;border-bottom-color:color-mix(in srgb,var(--dsw-alias-label-primary) 26%,var(--dsw-alias-border-l2));background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);font-family:inherit;text-align:left;cursor:pointer;display:flex;align-items:center;gap:0;box-shadow:0 2px 6px color-mix(in srgb,var(--dsw-alias-label-primary) 8%,transparent);transition:transform .16s ease,box-shadow .16s ease,opacity .16s ease,border-color .16s ease;z-index:4}\n.iprs-card-bar{position:absolute;left:3px;top:5px;bottom:5px;width:3px;border-radius:2px;background:var(--iprs-accent,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)))}\n.iprs-card-body{min-width:0;width:100%;display:flex;flex-direction:column;justify-content:center;gap:1px}\n.iprs-card-top{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0}\n.iprs-card-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;font-weight:650;line-height:1.2;color:var(--dsw-alias-label-primary)}\n.iprs-card-sub{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9.5px;font-weight:550;line-height:1.15;color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary))}\n.iprs-card-sub.is-speaking{color:var(--iprs-accent,var(--dsw-alias-state-success-primary));font-weight:650}\n.iprs-card-sub.is-oppose{color:var(--dsw-alias-state-error-primary);font-weight:650}\n.iprs-card-sub.is-concede{color:var(--dsw-alias-state-success-primary);font-weight:650}\n.iprs-card-sub.is-reply-user{color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));font-weight:650}\n.iprs-card-sub.is-fallback{color:var(--dsw-alias-state-warn-primary);font-weight:650}\n\n.iprs-eq{flex:none;display:inline-flex;align-items:flex-end;gap:1.5px;height:10px}\n.iprs-eq i{display:block;width:2px;border-radius:1px;background:var(--iprs-accent,var(--dsw-alias-state-success-primary));animation:iprs-eq-bar .85s ease-in-out infinite}\n.iprs-eq i:nth-child(1){height:5px}\n.iprs-eq i:nth-child(2){height:9px;animation-delay:.18s}\n.iprs-eq i:nth-child(3){height:6px;animation-delay:.34s}\n\n.iprs-seat-card.is-speaking{border-color:var(--iprs-accent);border-bottom-color:var(--iprs-accent);background:color-mix(in srgb,var(--iprs-accent) 9%,var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base)));box-shadow:0 0 0 2px color-mix(in srgb,var(--iprs-accent) 22%,transparent),0 4px 12px color-mix(in srgb,var(--iprs-accent) 18%,transparent);z-index:6}\n.iprs-seat-card.is-fallback{border-style:dashed;border-color:var(--dsw-alias-state-warn-primary)}\n.iprs-seat-card.is-spotlit{border-color:var(--dsw-alias-label-primary);border-bottom-color:var(--dsw-alias-label-primary);box-shadow:0 0 0 2.5px color-mix(in srgb,var(--iprs-accent) 34%,transparent),0 5px 14px color-mix(in srgb,var(--dsw-alias-label-primary) 16%,transparent);z-index:7}\n.iprs-seat-card.is-paired{border-color:var(--dsw-alias-state-warn-primary);border-bottom-color:var(--dsw-alias-state-warn-primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--dsw-alias-state-warn-primary) 26%,transparent);z-index:7}\n.iprs-seat-card.is-dim{opacity:.38;filter:saturate(.68)}\n@media(hover:hover){.iprs-seat-card:hover:not(.is-dim){border-color:color-mix(in srgb,var(--iprs-accent,var(--dsw-alias-brand-primary)) 58%,var(--dsw-alias-border-l2))}}\n\n.iprs-seat-card.is-user{padding:3px 9px 3px 8px;border-style:dashed;border-bottom-style:solid;border-color:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 36%,var(--dsw-alias-border-l2));background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 6%,var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base)));gap:6px;z-index:6}\n.iprs-seat-card.is-user.has-replies{border-style:solid;border-color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 11%,var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base)))}\n.iprs-user-led{flex:none;width:7px;height:7px;border-radius:50%;background:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));box-shadow:0 0 0 2.5px color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 22%,transparent)}\n.iprs-stage-arena.is-narrow .iprs-seat-card{padding:2px 5px 2px 7px}\n.iprs-stage-arena.is-narrow .iprs-card-name{font-size:11px}\n\n.iprs-seat-pin{position:absolute;top:-6px;right:-5px;min-width:14px;height:14px;padding:0 3px;border-radius:999px;font-size:9px;font-weight:700;line-height:13px;text-align:center;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));border:1px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-primary)}\n.iprs-seat-pin.is-shift{color:var(--dsw-alias-state-success-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-success-primary) 45%,transparent)}\n.iprs-seat-pin.is-fallback{color:var(--dsw-alias-state-warn-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 55%,transparent)}\n.iprs-seat-pin.is-pair{background:var(--dsw-alias-state-warn-primary);color:var(--dsw-alias-bg-layer-1,white);border-color:var(--dsw-alias-state-warn-primary)}\n\n.iprs-apron{border-radius:10px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));padding:7px 9px;display:flex;flex-direction:column;gap:6px;animation:iprs-enter .16s ease}\n.iprs-apron.is-spot{border-color:color-mix(in srgb,var(--iprs-accent,var(--dsw-alias-border-l2)) 38%,transparent)}\n.iprs-apron.is-pair{border-color:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 45%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 6%,var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base)))}\n.iprs-apron-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}\n.iprs-apron-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}\n.iprs-apron-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px}\n.iprs-spot-dot{width:7px;height:7px;border-radius:999px;background:var(--iprs-accent);flex:none}\n.iprs-rel-pill{display:inline-flex;align-items:center;gap:3px;height:18px;padding:0 6px;border-radius:999px;font-size:10px;font-weight:650}\n.iprs-rel-pill.is-error{background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 12%,transparent);color:var(--dsw-alias-state-error-primary)}\n.iprs-rel-pill.is-success{background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 12%,transparent);color:var(--dsw-alias-state-success-primary)}\n.iprs-rel-pill.is-business{background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 12%,transparent);color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-rel-pill.is-warn{background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 14%,transparent);color:var(--dsw-alias-state-warn-primary)}\n.iprs-apron-pair{font-size:12px;font-weight:650;color:var(--dsw-alias-label-primary)}\n.iprs-apron-model{font-size:10.5px;color:var(--dsw-alias-label-secondary);font-family:var(--dsw-font-mono,ui-monospace,monospace)}\n.iprs-apron-quote{margin:0;font-size:12px;line-height:1.45;color:var(--dsw-alias-label-secondary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}\n.iprs-apron-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}\n.iprs-apron-btn{appearance:none;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-secondary);height:22px;padding:0 7px;border-radius:6px;font-family:inherit;font-size:10.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}\n.iprs-apron-link{appearance:none;border:0;background:transparent;padding:0;font-family:inherit;font-size:11px;font-weight:600;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));cursor:pointer;white-space:nowrap}\n.iprs-apron-empty{font-size:11.5px;color:var(--dsw-alias-label-secondary);line-height:1.45}\n.iprs-spot-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:2px}\n.iprs-mini-btn{appearance:none;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);height:24px;padding:0 8px;border-radius:6px;font-family:inherit;font-size:11px;font-weight:550;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}\n.iprs-mini-btn.is-primary{border-color:color-mix(in srgb,var(--iprs-accent,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))) 46%,transparent);background:color-mix(in srgb,var(--iprs-accent,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))) 12%,var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base)));color:var(--iprs-accent,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)));font-weight:650}\n\n.iprs-console{border-radius:10px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));overflow:hidden;display:flex;flex-direction:column}\n.iprs-console-head{padding:5px 9px 4px;font-size:10.5px;font-weight:600;color:var(--dsw-alias-label-secondary);border-bottom:1px solid var(--dsw-alias-border-l1);background:color-mix(in srgb,var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base)) 44%,var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base)))}\n.iprs-mode-rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--dsw-alias-border-l1);background:color-mix(in srgb,var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base)) 60%,var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base)))}\n.iprs-mode-key{appearance:none;border:0;border-right:1px solid var(--dsw-alias-border-l1);background:transparent;height:28px;padding:0 3px;font-family:inherit;font-size:11px;font-weight:550;color:var(--dsw-alias-label-secondary);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 0 2px 0 transparent;transition:background .14s ease,color .14s ease}\n.iprs-console.is-narrow .iprs-mode-key{font-size:10.5px;padding:0 2px}\n.iprs-mode-key:last-child{border-right:0}\n.iprs-mode-key.is-active{background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));font-weight:650;box-shadow:inset 0 2.5px 0 var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-mode-desc{padding:5px 9px 2px;font-size:11px;color:var(--dsw-alias-label-secondary);line-height:1.4}\n.iprs-console-form{display:flex;align-items:center;gap:6px;padding:5px 6px 6px 9px;min-width:0}\n.iprs-target-chip{flex:none;font-size:10.5px;font-weight:650;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 10%,transparent);padding:2px 6px;border-radius:5px;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}\n.iprs-target-chip.is-pair{color:var(--dsw-alias-state-warn-primary);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 13%,transparent)}\n.iprs-console-input{flex:1;min-width:0;height:26px;border:0;outline:0;background:transparent;color:var(--dsw-alias-label-primary);font-family:inherit;font-size:12px}\n.iprs-console-input::placeholder{color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary))}\n.iprs-console-send{appearance:none;flex:none;height:26px;padding:0 10px;border-radius:7px;border:0;background:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));color:var(--dsw-alias-bg-layer-1,white);font-family:inherit;font-size:11px;font-weight:650;cursor:pointer;white-space:nowrap}\n.iprs-console-send:disabled{opacity:.4;cursor:not-allowed}\n.iprs-console-feedback{padding:4px 9px 6px;border-top:1px solid var(--dsw-alias-border-l1);font-size:10.5px;line-height:1.4;color:var(--dsw-alias-label-secondary);background:color-mix(in srgb,var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base)) 38%,transparent)}\n.iprs-console-feedback.is-ok{color:var(--dsw-alias-state-success-primary);font-weight:600}\n.iprs-console-feedback.is-info{color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));font-weight:600}\n.iprs-console-feedback.is-warn{color:var(--dsw-alias-state-warn-primary);font-weight:600}\n.iprs-preview-lead{color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary));font-weight:600}\n\n@media(prefers-reduced-motion:reduce){\n  .iprs-seat-card,.iprs-apron,.iprs-beacon-pulse,.iprs-eq i,.iprs-chord-path,.iprs-host-ring,.iprs-mode-key{animation:none!important;transition:none!important}\n}\n";
+    const en = {"tabTitle":"Roundtable","tabTitleRound":"Roundtable · R{n}","guideTitle":"Roundtable Discussion","guideDesc":"Track discussion focuses, full panelist speeches, relationship graphs, and closing reports side by side.","headerPill":"Roundtable · R{n}","round":"Round {n}","roundShort":"R{n}","roundPending":"In progress","speakersCount":"{n} panelists","progressCount":"{done}/{total} spoken","gathering":"Convening panelists…","thinking":"Formulating response…","preparing":"Preparing roundtable…","reportSynthesizing":"Preparing the research report…","reportSynthesizingElapsed":"Synthesizing research report · {sec}s elapsed","reportFinalizing":"Finalizing report layout and citations…","writerTimeout":"The writer timed out after {sec}s. Showing the structured report.","retryWriter":"Retry report only","retryWriterPrompt":"Retry only the deep report from draft v{n} and the existing record. Preserve materials, exact user wording and dissent. No new rounds, retrieval or automatic confirmation.","writerAttribution":"Decision attribution could not be verified. The worksheet is available. You can retry the report alone.","writerLimit":"Writer limit {sec}s.","reusedDraft":"Approved draft reused without another writing pass.","oldDraft":"Earlier draft","writerError":"The writer failed. Showing the structured report.","writerUnavailable":"The writer is unavailable. Showing the structured report.","writerQuality":"The writer returned incomplete or unstructured text. Showing the structured report.","reportHistory":"Earlier draft. Review the latest version in the report tab.","reportPreview":"Live preview","pendingBoard":"Speeches are complete. Preparing the board.","chooseModel":"Assign a guest model","chooseSeat":"Seat {n}","pinSeat":"Set seat {n} to {model} and show the updated roster for approval.","pinHint":"Other seats inherit the session model. Edit and send the selection to apply.","planLabel":"Run through round {n}","planApprove":"批准自动推进至第 {n} 轮","planActive":"Approved through round {n}","reportFallbackNotice":"Report writer timed out or was unavailable; showing the structured synthesis built directly from round records.","absent":"did not speak this round","failed":"The round did not complete","boardFailed":"Round overview not synced yet — waiting for retry","openSidebar":"Transcript ↗","openLiveSidebar":"View live ↗","openLedgerBtn":"View overview →","boardSynced":"Round {n} overview & graph updated","viewLedger":"Overview","viewTimeline":"Transcript","viewReport":"Report","viewGraphBtn":"Relationship graph","viewSwitchLabel":"Switch view","moreMenuLabel":"More actions","waitingDecision":"Your move","phaseBetween":"Round {n} complete","phaseReplay":"Completed · {n} rounds","liveHeaderStatus":"R{round} Live · {done}/{total}","liveBadge":"Live","allRounds":"All","youLabel":"You","moderatorLabel":"Moderator","ledgerLabel":"Overview","conclusionsOnly":"Key points only","expandTurn":"Expand","collapseTurn":"Collapse","copyGraph":"Copy text graph","copiedGraph":"Copied","copyFailed":"Copy failed","closeSheet":"Close","reportLang":"en","reportExport":"Export","reportArchive":"Complete archive","reportAction":"Action report","reportInsight":"Insight report","reportArchiveDownload":"Download complete archive (HTML)","reportActionDownload":"Download action report (HTML)","reportInsightDownload":"Download insight report (HTML)","reportSvgDownload":"Download relationship graph (SVG)","reportJsonDownload":"Download graph data (JSON)","reportDownloadFailed":"Download failed. Please retry.","reportDraft":"Draft · Review","reportConfirmed":"Confirmed","pendingConfirm":"Awaiting confirmation","generatedFromLedger":"Summarized from overview","reportBannerDraft":"Report draft ready. Review the items below, then click Confirm or request edits in chat.","reportBannerConfirmed":"Confirmed. Export standalone HTML reports or the complete archive from the top-right menu.","reportBannerPreview":"Live preview based on the discussion so far; the moderator drafts the final report at wrap-up.","reportReadTitle":"Report","openReportView":"View report","reportMetaLine":"{rounds} rounds · {speeches} speeches · {verified}/{total} claims verified · {locatable} with locators · {sources} distinct sources","confirmReportAction":"Confirm report","confirmReportDirect":"Confirm report","exportReportHtml":"Export HTML","exportReportMd":"Export Markdown","reportMdDownload":"Download research report (Markdown)","reportModeDeep":"Full research","reportModeBrief":"Key takeaways","reportAuthorsTitle":"Contributors & attribution","reportAuthorPanelRole":"Panelist","reportAuthorUserRole":"Topic lead & steering","reportAuthorModRole":"Moderator & synthesis","reportDeepHeading":"In-depth research synthesis","reportKeyPointsHeading":"Structured takeaways & provenance","reportSourcesHeading":"Verified sources & panelist references","reportVerifiedBibHeading":"Sources checked during discussion","reportDossierBibHeading":"Panelist works & background dossiers","editItemShort":"✎ Edit","readReportSidebar":"View full report","statSettled":"Agreed","statActiveDisc":"Open focuses","statBlindSpots":"Unexplored","reportCardSyncHint":"Click any citation tag to inspect the original speech or verified source, or request an edit on individual items.","reportEvidence":"Speeches and sources behind the recommendations","reportEvidenceExplore":"Speeches and sources behind the analysis","reportEvidenceArchive":"Open matching entry in the complete archive","reportOverview":"Discussion overview","questionType.explore":"Exploratory","questionType.execute":"Execution","speakerDossier":"Background & sources","reportCount":"{rounds} rounds · {speeches} guest statements","reportPanel":"Opening and guest roster","reportSimulated":"Guest remarks are AI simulations of the perspectives listed below.","reportOpeningStance":"Opening stance","reportStanceHistory":"How positions changed","reportUserInput":"Your contribution (verbatim)","reportClosingInput":"Your closing contribution (verbatim)","reportDirection":"Agreed direction","reportRosterDecision":"Roster decision","reportNextQuestion":"Proposed next question","reportOriginal":"Full speech text","reportUnavailable":"No record available.","reportBoardPending":"Round overview not synced yet.","reportModelUnknown":"Moderator model","reportLatestGraph":"Latest relationship graph","reportSection.recommendation":"Moderator recommendation","reportSection.actions":"Action steps","reportSection.risks":"Potential risks & limitations","reportSection.conditions":"Prerequisites & stop conditions","reportSection.agreements":"Shared agreements","reportSection.disagreements":"Disagreements that still matter","reportSection.validation":"What to validate next","reportSection.mechanisms":"Underlying reasons & assumptions","reportSection.discriminators":"Evidence or tests to decide","reportSection.openQuestions":"Unexplored questions","tabStream":"Round-by-round transcript","cruxBadge":"Focus {code}","cruxStatus.open":"Open","cruxStatus.converging":"Differences remain","cruxStatus.settled":"Agreed","cruxStatus.dropped":"Deferred","cruxCategory.route-conflict":"Route split","cruxCategory.data-contradiction":"Data conflict","cruxCategory.hidden-trend":"Hidden trend","cruxCategory.missing-baseline":"Missing baseline","cruxNewThisRound":"New this round","cruxMovedThisRound":"Moved this round","raisedByUser":"Raised by you","startedAtRound":"onwards","movedLeft":"moved left","movedRight":"moved right","priorPosition":"Prior position","spectrumMid":"Position spread","spectrumLeanToward":"R{from}→R{to}: leaned toward '{pole}'","spectrumHeld":"Held position","spectrumNewAt":"New in R{round}","readOriginalShort":"Full speech","howToSettle":"How to verify","verifiedPremisePrefix":"Verified source","userNotSpokenPrompt":"You haven't weighed in yet. Where do you stand?","actionTakeSideWith":"Lean {who}","actionCounterexample":"I have a counterexample","actionFocusNext":"Focus next round here","counterPlaceholder":"Add your counterexample, constraint, or cohort condition…","sendOrCopy":"Insert to chat","cancel":"Cancel","promptTakeSide":"On Focus {code} ('{question}'), I lean toward {who}: {stance}. Please press the opposing camp in the next round.","promptCounterFallback":"Here is a counterexample or edge constraint to test next","promptSubmitCounter":"On Focus {code}, here is my counterexample: {text}","promptFocusCrux":"In the next round, focus specifically on Focus {code}: '{question}' and ask what evidence would decide it.","promptPromoteBlindSpot":"Add '{text}' as a new discussion focus for the next round.","toastPrefilled":"Inserted into the chat input box","toastCopiedPrompt":"Prompt copied to clipboard — paste into chat to send","toastPrefilledEdit":"Revision note inserted into chat input","toastCopiedEdit":"Revision note copied — paste into chat and add your edit","toastPrefilledConfirm":"Confirmation message inserted into chat input","toastCopiedConfirm":"Confirmation message copied — paste into chat to send","promptEditReportItem":"Please revise item {n} under [{section}] ({excerpt}): ","promptConfirmReport":"I approve this report. Please finalize it.","cruxCountSettled":"Agreed","cruxCountConverging":"Differences remain","cruxCountOpen":"Open","ledgerSummaryActive":"After {rounds} rounds, {settled} of {total} focuses agreed. Current focus: {lead}","ledgerSummarySettled":"Completed {rounds} rounds; all {settled} core focuses agreed.","legacyLedgerNotice":"Legacy session — showing per-round core disagreements","ledgerStillDebating":"Active focuses","ledgerSettled":"Agreed points","ledgerBlindSpots":"Unexplored questions","ledgerEvidence":"Verified sources","ledgerFooterNote":"This overview updates automatically each round and forms the basis of the closing report.","promoteBlindSpot":"Discuss next","needsAttention":"Needs attention","supportsCrux":"Supports","focusedFromLeft":"Focused","posMove.new":"Opening position","posMove.held":"Held position","posMove.shifted":"Shifted this round","posMove.conceded":"Accepted revision","effectKind.raise":"Raised","effectKind.push":"Advanced","effectKind.oppose":"Challenged","effectKind.concede":"Conceded","effectKind.settle":"Agreed","effectKind.premise":"Added evidence","blindSpotTag":"Unexplored","exchangeReply":"Replied","exchangeOppose":"Challenged","exchangeConcede":"Conceded","exchangeSettle":"Agreed","respondingTo":"Responding to","priorSummary":"{speeches} speeches · {userInputs} user interjections","openingInvited":"Opening · {n} panelists seated (click to view backgrounds)","triggeredByUser":"Prompted by your interjection","userInterjectionRound":"Before Round {n}","raisedCruxShort":"Raised Focus {code}: {question}","readFullCount":"Read full · {n} paras","readFull":"Read full","moderatorSummary":"Moderator takeaway","speakingNow":"Speaking now","followLiveBtn":"↓ Follow live","diffCardTitle":"Round {n} progress ({count} updates)","sidebarWatching":"Viewing in sidebar","diffRaised":"New focus","diffMoved":"Shifted","diffConverged":"Converging","diffSettled":"Agreed","diffNewEvidence":"Verified","speechImpactTitle":"How this moved the discussion","speechRespondingTitle":"Responding to","prevSpeaker":"Prev","nextSpeaker":"Next","sheetRoundPos":"{idx} / {total} this round","viewModeGraph":"Graph","viewModeAscii":"Text","inspectorDefaultHint":"Click any node to inspect details, links & speeches","filterBySpeaker":"Jump to speech →","coreContradiction":"Core disagreement","blindSpots":"Unexplored questions","knowledgeGraph":"Relationship graph","stanceMatrix":"Position changes","factChecksTitle":"Source & fact checks","rosterTitle":"Panelists & models","rosterFailed":"did not speak this round","codeLabel":"Code","copyCode":"Copy code","copiedCode":"Copied","wrapCode":"Wrap lines","unwrapCode":"Unwrap lines","footnotes":"Footnotes","emptyTitle":"Ready to start","emptyDesc":"Enter your question in chat and confirm the panelists to view the overview, full speeches, and reports here.","noBoardYet":"Overview and relationship graph will update once this round finishes.","nodeKind.question":"Core question","nodeKind.assumption":"Default premise","nodeKind.position":"Position","nodeKind.tension":"Key disagreement","nodeKind.synthesis":"Synthesis","nodeStatus.new":"New","nodeStatus.shifted":"Shifted","nodeStatus.steady":"Steady","edgeKind.clashes":"Clashes","edgeKind.supports":"Supports","edgeKind.derives":"Leads to","edgeKind.shifts":"Shifts toward","shift.new":"New","shift.unchanged":"Steady","shift.refined":"Refined","shift.shifted":"Shifted","shift.conceded":"Conceded","fact.verified":"Verified","fact.disputed":"Disputed","fact.unverified":"Unverified","evidenceTier.guideline-label":"Guideline / label","evidenceTier.rct-systematic-review":"RCT / review","evidenceTier.cohort-rwe":"Cohort / RWE","evidenceTier.preclinical-case":"Preclinical / case","evidenceTier.preprint":"Preprint","populationMatch.exact":"Exact match","populationMatch.subgroup-extrapolation":"Subgroup extrapolation","populationMatch.species-extrapolation":"Species extrapolation","populationMatch.unverified":"Match unverified","mode.free":"Open discussion","mode.blind-audit":"Blind audit","mode.steelman":"Counterpart restatement","mode.assumptions":"Default premises","mode.stress":"Edge-case check","mode.so-what":"Practical takeaway","modelFallback":"moderator fallback","metricsTitle":"Quality & runtime metrics","rawSourceLabel":"Raw source","metricClashRate":"Direct clash rate","metricUserParticipation":"User participation","metricUserResponse":"User input addressed","metricBoardRetry":"Overview sync retry rate","metricGuestFallback":"Model fallback rate","metricRoundDuration":"Avg round duration","metricFactCoverage":"Verified claims with a locatable source","metricVerifiedShare":"Verified claims among all checks","metricUniqueSources":"Distinct locatable sources","metricSearchGrounded":"Session-searched sources","metricGoalInterrupt":"Plan interruption rate","goalProgress.active":"Plan {current}/{max}","goalProgress.paused":"Plan paused {current}/{max}","goalProgress.blocked":"Plan blocked {current}/{max}","goalProgress.complete":"Plan done {current}/{max}","metricNa":"—","stageLabel":"Roundtable stage","stageMiniLive":"Round {round} live · {who} speaking","stageMiniIdle":"{seats} panelists seated · Round {round}","stageExpand":"Show table","stageCollapse":"Minimize","stageReplayLabel":"Round replay","stageNextClash":"Cycle to another exchange this round","stageClashShort":"Clash","stageBubbleOppose":"Objection!","stageBubbleAgree":"Agreed","stageBubbleReplyUser":"Replied to you","stageBubbleReply":"Replied","stageShiftHint":"Position shifted this round","stageYouTitle":"Your seat (6 o'clock): weigh in below or click any panelist","stageViewSpeech":"Full speech & bio","stagePassMic":"Pass the mic","stagePullPair":"Debate another","stagePairBtn":"2-way debate","stagePairHeader":"Two-seat debate (pick 2 guests)","stagePairHint":"Select 2 seats around the table ({count}/2 picked)","stageModesLabel":"Next-round style","stageModeSuffix":" (angle: {mode})","stagePromptPassMic":"Next round, hand the mic first to {who} to explain their core thesis and boundary conditions{modeSuffix}.","stagePromptPassMicNote":"Next round, ask {who} to respond directly to this: {note}{modeSuffix}","stagePromptPair":"Next round, have {a} and {b} question each other directly on '{focus}' without skipping each other's premises{modeSuffix}.","stagePromptPairNote":"Next round, have {a} and {b} question each other directly on '{focus}' and my note '{note}'{modeSuffix}.","stagePromptModeOnly":"Next round, run the discussion using the '{mode}' angle.","stagePairInputReady":"Add a prompt for the two seats (optional)…","stagePairInputPick":"Click 2 panelists at the table first…","stageInputSpot":"Write a follow-up for {who} to fill into chat…","stageInputDefault":"Add a counterexample or follow-up for the next round…","stageInsertBtn":"Fill into chat","stageHostLabel":"Host","stageViewerRole":"Viewer","stageYouPrompt":"Tap to weigh in","stageYouReplied":"{n} replied","stageStatusSpeaking":"Speaking","stageStatusWaiting":"Waiting","stageStatusOppose":"Objects","stageStatusConcede":"Concedes","stageStatusReplyUser":"Replies to you","stageStatusDone":"Spoken","stageStatusFallback":"Backup","stageStatusUsedFallback":"Used backup","stageCapEmpty":"No direct cross-replies this round.","stageCapSpeaking":"{who} is speaking; cross-replies appear when done.","stageCapFallback":"{who}'s assigned model did not respond; using session default.","stageBackLive":"Live view","stageCancel":"Cancel","stagePreviewLead":"Will fill into chat: ","stageFilledNotice":"Filled into chat. Press Send to apply next round.","stageCopiedNotice":"Copied to clipboard. Paste into the chat box and send.","stageCopyFailedNotice":"Could not auto-fill or copy. Please copy the preview sentence above.","stageModeShortFree":"Open","stageModeShortSteelman":"Restate","stageModeShortAssumptions":"Premise","stageModeShortStress":"Stress","stageModeShortSoWhat":"Action","stageModeDescFree":"Open floor around the active focus","stageModeDescSteelman":"Restate the other side's strongest case before replying","stageModeDescAssumptions":"Surface and check each side's hidden assumptions","stageModeDescStress":"Test conclusions under extreme edge conditions","stageModeDescSoWhat":"Propose concrete next experiments or actions","stageTargetAll":"Everyone","graphZoom":"Zoom graph","zoomOut":"Zoom out","zoomReset":"Reset zoom","zoomIn":"Zoom in","reportAuditScopeTitle":"Audit perspectives & evidence boundary","reportAuditScopeDisclaimer":"Synthesized from AI functional audit perspectives and session records. Not co-authored by human experts and not a substitute for primary experimental, clinical, or investment sign-off.","reportAuditDossierHeading":"Functional audit checklists & boundaries","exportWorksheetShort":"Export worksheet","emptyTemplatesHeading":"Choose a scenario, then enter evidence and constraints","reportCombinedDownload":"Export full report (.html)","reportCombinedMdDownload":"Export research dossier (.md)","reportPreviewHtmlBtn":"In-app preview","reportPreviewCloseBtn":"Close preview","reportPreviewTitle":"Roundtable full report preview","reportFullAppendixHeading":"Full Transcript & Audit Appendix","spectrumAxisChanged":"Axis updated this round","spectrumUnpositioned":"Unpositioned: ","stageParallelWave":"Parallel wave"};
+    const zh = {"tabTitle":"圆桌讨论","tabTitleRound":"圆桌 · 第 {n} 轮","guideTitle":"圆桌讨论","guideDesc":"在侧边栏查看讨论概览、完整发言实录、观点关系图与深度研究报告。","headerPill":"圆桌 · 第 {n} 轮","round":"第 {n} 轮","roundShort":"第 {n} 轮","roundPending":"圆桌进行中","speakersCount":"{n} 位嘉宾","progressCount":"已发言 {done}/{total}","gathering":"嘉宾正在依次入席发言…","thinking":"正在回应并组织论点…","preparing":"正在准备本轮圆桌…","reportSynthesizing":"正在整理深度圆桌报告…","reportSynthesizingElapsed":"正在整理深度圆桌报告 · 已用 {sec} 秒","reportFinalizing":"正在完成报告排版与引用核对…","writerTimeout":"执笔超过 {sec} 秒，已改用结构化报告。","retryWriter":"仅重试深度报告","retryWriterPrompt":"请沿用第 {n} 版的已审阅内容和现有记录，重试生成深度报告草稿。保留原有材料、用户原话与异议，不重新讨论，不另行检索，不自动定稿。","writerAttribution":"无法确认由谁作出决定，已保留工作表。可以单独重写深度报告。","writerLimit":"执笔时限为 {sec} 秒。","reusedDraft":"已沿用审阅稿，未重新执笔。","oldDraft":"历史稿","writerError":"执笔调用失败，已改用结构化报告。","writerUnavailable":"执笔服务不可用，已改用结构化报告。","writerQuality":"执笔正文不完整或缺少章节，已改用结构化报告。","reportHistory":"这是历史稿，请在报告页审阅最新版。","reportPreview":"实时预览","pendingBoard":"发言已结束，正在整理本轮看板。","chooseModel":"指定嘉宾模型","chooseSeat":"第 {n} 席","pinSeat":"请将第 {n} 席的模型改为 {model}，重新展示阵容供确认。","pinHint":"未指定的嘉宾沿用会话模型。选择后可编辑并发送。","planLabel":"自动推进至第 {n} 轮","planApprove":"批准自动推进至第 {n} 轮","planActive":"已批准至第 {n} 轮","reportFallbackNotice":"执笔助手响应超时或暂不可用，当前展示基于各轮记录自动生成的结构化版本。","absent":"本轮未能发言","failed":"本轮讨论未能完成","boardFailed":"本轮讨论概览暂未同步，正在等待重试","openSidebar":"在侧边栏查看 ↗","openLiveSidebar":"查看实时发言 ↗","openLedgerBtn":"查看概览 →","boardSynced":"第 {n} 轮讨论概览与关系图已更新","viewLedger":"概览","viewTimeline":"实录","viewReport":"报告","viewGraphBtn":"观点关系图","viewSwitchLabel":"切换视图","moreMenuLabel":"更多操作","waitingDecision":"等你决定","phaseBetween":"已完成第 {n} 轮","phaseReplay":"已完结 · 共 {n} 轮","liveHeaderStatus":"第 {round} 轮发言中 · {done}/{total}","liveBadge":"讨论中","allRounds":"全部","youLabel":"你","moderatorLabel":"主持人","ledgerLabel":"概览","conclusionsOnly":"仅看结论","expandTurn":"展开","collapseTurn":"收起","copyGraph":"复制文本图","copiedGraph":"已复制","copyFailed":"复制失败","closeSheet":"关闭","reportLang":"zh","reportExport":"导出","reportArchive":"完整记录","reportAction":"行动报告","reportInsight":"洞察报告","reportArchiveDownload":"下载完整记录（HTML）","reportActionDownload":"下载行动报告（HTML）","reportInsightDownload":"下载洞察报告（HTML）","reportSvgDownload":"下载观点关系图（SVG）","reportJsonDownload":"下载关系图数据（JSON）","reportDownloadFailed":"下载失败，请重试。","reportDraft":"草稿 · 待确认","reportConfirmed":"已定稿","pendingConfirm":"待你定稿","generatedFromLedger":"基于讨论概览汇总","reportBannerDraft":"深度研究报告草稿已生成。核对下方内容后，可点击「确认定稿」或在对话窗口提出修改。","reportBannerConfirmed":"报告已定稿，可在右上角菜单导出 HTML 报告与完整记录。","reportBannerPreview":"以下为根据当前讨论实时整理的预览，讨论结束时将由主持人生成正式草稿。","reportReadTitle":"报告","openReportView":"查看报告","reportMetaLine":"共 {rounds} 轮讨论 · {speeches} 段发言 · 已核实主张 {verified}/{total} · 其中可定位 {locatable} 条 · 去重来源 {sources} 个","confirmReportAction":"确认定稿","confirmReportDirect":"确认定稿","exportReportHtml":"导出报告 HTML","exportReportMd":"导出 Markdown","reportMdDownload":"下载深度报告（Markdown）","reportModeDeep":"深度报告","reportModeBrief":"仅看要点","reportAuthorsTitle":"参与讨论与联合署名","reportAuthorPanelRole":"特邀讨论嘉宾","reportAuthorUserRole":"议题发起与方向把控","reportAuthorModRole":"综合整理与执笔","reportDeepHeading":"深度研究分析","reportKeyPointsHeading":"结构化要点与逐条溯源","reportSourcesHeading":"核实资料与嘉宾参考档案","reportVerifiedBibHeading":"讨论中联网核实的资料","reportDossierBibHeading":"参会嘉宾代表作与参考背景","editItemShort":"✎ 改","readReportSidebar":"查看完整报告","statSettled":"已达成共识","statActiveDisc":"待讨论焦点","statBlindSpots":"未展开问题","reportCardSyncHint":"点击每条结论下方的标签可回看原话与出处，也可针对单条提出修改。","reportEvidence":"建议所依据的发言与出处","reportEvidenceExplore":"结论所依据的发言与出处","reportEvidenceArchive":"在完整记录中查看对应内容","reportOverview":"讨论概览","questionType.explore":"探索型","questionType.execute":"执行型","speakerDossier":"嘉宾档案","reportCount":"{rounds} 轮 · {speeches} 次嘉宾发言","reportPanel":"开场与嘉宾阵容","reportSimulated":"以下嘉宾发言由 AI 模拟对应人物或角色的视角。","reportOpeningStance":"初始立场","reportStanceHistory":"各方观点变化","reportUserInput":"你的发言（原话）","reportClosingInput":"你的收官发言（原话）","reportDirection":"确认的讨论方向","reportRosterDecision":"嘉宾阵容确认","reportNextQuestion":"下一轮建议议题","reportOriginal":"完整发言内容","reportUnavailable":"暂无保存记录。","reportBoardPending":"本轮讨论概览尚未同步。","reportModelUnknown":"主持人模型","reportLatestGraph":"最新观点关系图","reportSection.recommendation":"主持人建议","reportSection.actions":"如何执行","reportSection.risks":"潜在风险与局限","reportSection.conditions":"适用前提与中止条件","reportSection.agreements":"已有共识","reportSection.disagreements":"仍需权衡的分歧","reportSection.validation":"后续验证方法","reportSection.mechanisms":"分歧所在的原因与假设","reportSection.discriminators":"用来检验分歧的证据或实验","reportSection.openQuestions":"尚未展开的问题","tabStream":"分轮发言实录","cruxBadge":"焦点 {code}","cruxStatus.open":"待讨论","cruxStatus.converging":"仍有分歧","cruxStatus.settled":"已达成共识","cruxStatus.dropped":"暂不展开","cruxCategory.route-conflict":"路线分歧","cruxCategory.data-contradiction":"数据矛盾","cruxCategory.hidden-trend":"隐性趋势","cruxCategory.missing-baseline":"缺失基线","cruxNewThisRound":"本轮新增","cruxMovedThisRound":"本轮有进展","raisedByUser":"你提出","startedAtRound":"提出","movedLeft":"向左移","movedRight":"向右移","priorPosition":"先前位置","spectrumMid":"立场分布","spectrumLeanToward":"第 {from}→{to} 轮：向「{pole}」靠拢","spectrumHeld":"维持观点","spectrumNewAt":"第 {round} 轮新表态","readOriginalShort":"查看原话","howToSettle":"关键验证方法","verifiedPremisePrefix":"已核实依据","userNotSpokenPrompt":"你还没表态，怎么看这一焦点？","actionTakeSideWith":"倾向 {who}","actionCounterexample":"我有反例","actionFocusNext":"下一轮重点讨论","counterPlaceholder":"写下你的反例、限制条件或适用场景…","sendOrCopy":"填入对话","cancel":"取消","promptTakeSide":"在焦点 {code}（「{question}」）上，我倾向 {who} 的判断：{stance}。请下一轮重点追问不同意见方如何回应。","promptCounterFallback":"我提供一个反例或限制条件，请各位从这里重新检验","promptSubmitCounter":"针对焦点 {code}，我补充一条反例或限制：{text}","promptFocusCrux":"下一轮请重点讨论焦点 {code}（「{question}」），请各方给出明确的验证条件。","promptPromoteBlindSpot":"请把「{text}」列为下一轮的新讨论焦点，请各位嘉宾正面回应。","toastPrefilled":"已填入对话窗口输入框，按发送即可","toastCopiedPrompt":"已复制到剪贴板，粘贴到对话窗口发送即可","toastPrefilledEdit":"已将修改说明填入对话窗口输入框，补充具体改法后发送即可","toastCopiedEdit":"已复制修改说明，粘贴到对话窗口补充具体改法即可","toastPrefilledConfirm":"已填入定稿确认语，在对话窗口按发送即可","toastCopiedConfirm":"已复制定稿确认语，粘贴到对话窗口发送即可","promptEditReportItem":"请修改【{section}】第 {n} 条（{excerpt}）：","promptConfirmReport":"确认这份报告，请正式定稿。","cruxCountSettled":"已达成共识","cruxCountConverging":"仍有分歧","cruxCountOpen":"待讨论","ledgerSummaryActive":"第 {rounds} 轮后，共 {total} 个讨论焦点，{settled} 个已达成共识。当前聚焦：{lead}","ledgerSummarySettled":"已完成 {rounds} 轮讨论，{settled} 个核心焦点均已达成共识。","legacyLedgerNotice":"早期会话记录，按轮显示核心分歧","ledgerStillDebating":"讨论中的焦点","ledgerSettled":"已达成的共识","ledgerBlindSpots":"尚未展开的问题","ledgerEvidence":"出处核实","ledgerFooterNote":"概览随每轮讨论自动更新，收官报告将基于以上内容生成。","promoteBlindSpot":"列为新焦点","needsAttention":"需要留意","supportsCrux":"支撑","focusedFromLeft":"当前定位","posMove.new":"首次表态","posMove.held":"维持观点","posMove.shifted":"观点有调整","posMove.conceded":"采纳修正","effectKind.raise":"提出","effectKind.push":"深化","effectKind.oppose":"质疑","effectKind.concede":"采纳","effectKind.settle":"促成共识","effectKind.premise":"补充依据","blindSpotTag":"遗漏问题","exchangeReply":"回应","exchangeOppose":"反驳","exchangeConcede":"让步","exchangeSettle":"达成共识","respondingTo":"回应","priorSummary":"{speeches} 段发言 · 你的 {userInputs} 次插话","openingInvited":"开场 · 主持人邀请 {n} 位嘉宾入座（点击查看档案）","triggeredByUser":"由你的插话引出","userInterjectionRound":"第 {n} 轮前插话","raisedCruxShort":"引出焦点 {code}：{question}","readFullCount":"读全文 · {n} 段","readFull":"读全文","moderatorSummary":"主持人小结","speakingNow":"正在发言","followLiveBtn":"↓ 跟随最新发言","diffCardTitle":"第 {n} 轮讨论进展（{count} 项更新）","sidebarWatching":"已在侧边栏打开","diffRaised":"新焦点","diffMoved":"观点调整","diffConverged":"分歧缩小","diffSettled":"达成共识","diffNewEvidence":"新增核实","speechImpactTitle":"这段发言带来的进展","speechRespondingTitle":"这段发言回应了","prevSpeaker":"上一位","nextSpeaker":"下一位","sheetRoundPos":"本轮 {idx} / {total}","viewModeGraph":"图谱","viewModeAscii":"文本","inspectorDefaultHint":"点击任意节点查看详情、关联关系与原话跳转","filterBySpeaker":"跳转原发言 →","coreContradiction":"本轮核心分歧","blindSpots":"尚未展开的问题","knowledgeGraph":"观点关系图","stanceMatrix":"各方观点变化","factChecksTitle":"事实与出处核实","rosterTitle":"嘉宾档案与使用模型","rosterFailed":"最近一轮未发言","codeLabel":"代码","copyCode":"复制代码","copiedCode":"已复制","wrapCode":"自动换行","unwrapCode":"取消换行","footnotes":"脚注","emptyTitle":"等待开始讨论","emptyDesc":"在对话窗口输入你想讨论的问题，确认嘉宾阵容后，侧边栏会同步展示讨论概览、完整发言与深度研究报告。","noBoardYet":"本轮嘉宾发言结束后，讨论概览与关系图将自动同步至此。","nodeKind.question":"核心问题","nodeKind.assumption":"默认前提","nodeKind.position":"各方观点","nodeKind.tension":"核心分歧","nodeKind.synthesis":"综合判断","nodeStatus.new":"新增","nodeStatus.shifted":"有调整","nodeStatus.steady":"未变","edgeKind.clashes":"冲突","edgeKind.supports":"支持","edgeKind.derives":"推出","edgeKind.shifts":"转向","shift.new":"首次表态","shift.unchanged":"维持观点","shift.refined":"补充细化","shift.shifted":"观点调整","shift.conceded":"采纳修正","fact.verified":"已核实","fact.disputed":"存在争议","fact.unverified":"待核实","evidenceTier.guideline-label":"指南/说明书","evidenceTier.rct-systematic-review":"随机对照/综述","evidenceTier.cohort-rwe":"队列/真实世界","evidenceTier.preclinical-case":"临床前/个案","evidenceTier.preprint":"预印本","populationMatch.exact":"人群匹配","populationMatch.subgroup-extrapolation":"跨亚组外推","populationMatch.species-extrapolation":"跨物种外推","populationMatch.unverified":"适用性待核实","mode.free":"自由讨论","mode.blind-audit":"独立盲扫","mode.steelman":"复述再驳","mode.assumptions":"追问前提","mode.stress":"极端考验","mode.so-what":"落地建议","modelFallback":"已改用主持人模型","metricsTitle":"讨论质量统计","rawSourceLabel":"原始出处","metricClashRate":"嘉宾正面交锋率","metricUserParticipation":"你的参与轮次占比","metricUserResponse":"插话获回应占比","metricBoardRetry":"数据同步重试率","metricGuestFallback":"备用模型切换率","metricRoundDuration":"平均单轮耗时","metricFactCoverage":"已核实项中有可定位出处","metricVerifiedShare":"已核实主张占全部核查项","metricUniqueSources":"可定位来源数（去重）","metricSearchGrounded":"会话内检索核实占比","metricGoalInterrupt":"自动推进中断率","goalProgress.active":"计划 {current}/{max}","goalProgress.paused":"计划已暂停 {current}/{max}","goalProgress.blocked":"计划受阻 {current}/{max}","goalProgress.complete":"计划已完成 {current}/{max}","metricNa":"—","stageLabel":"圆桌席位舞台","stageMiniLive":"第 {round} 轮直播 · {who} 正在发言","stageMiniIdle":"{seats} 位嘉宾在席 · 当前第 {round} 轮","stageExpand":"展开圆桌","stageCollapse":"收起圆桌","stageReplayLabel":"轮次回放","stageNextClash":"切换查看本轮另一处交锋","stageClashShort":"交锋","stageBubbleOppose":"异议！","stageBubbleAgree":"赞同","stageBubbleReplyUser":"回应你","stageBubbleReply":"回应","stageShiftHint":"本轮观点有调整","stageYouTitle":"你的席位（6 点钟方向）：可在下方输入看法或点击嘉宾点名追问","stageViewSpeech":"看全文与档案","stagePassMic":"递话筒追问","stagePullPair":"找人对辩","stagePairBtn":"双人对辩","stagePairHeader":"双人对辩（选 2 位嘉宾直接交锋）","stagePairHint":"请在桌上依次点选 2 位嘉宾（已选 {count}/2）","stageModesLabel":"下一轮讨论方式","stageModeSuffix":"（讨论方式：{mode}）","stagePromptPassMic":"下一轮请把话筒优先递给 {who}，请其直接说明核心判断与边界条件{modeSuffix}。","stagePromptPassMicNote":"下一轮请 {who} 先正面回应这一点：{note}{modeSuffix}","stagePromptPair":"下一轮请 {a} 与 {b} 围绕「{focus}」直接互相质询，不得绕开彼此的前提{modeSuffix}。","stagePromptPairNote":"下一轮请 {a} 与 {b} 围绕「{focus}」与我的补充「{note}」直接互相质询{modeSuffix}。","stagePromptModeOnly":"下一轮请按「{mode}」的方式继续追问各方。","stagePairInputReady":"补充想让两人直面的问题（可选）…","stagePairInputPick":"请先在圆桌上点选 2 位嘉宾…","stageInputSpot":"给 {who} 留一句追问，填入对话窗口…","stageInputDefault":"写一句插话或反例，下轮直接代入…","stageInsertBtn":"填入对话框","stageHostLabel":"主持","stageViewerRole":"围观席","stageYouPrompt":"点这里插话","stageYouReplied":"{n} 人回应你","stageStatusSpeaking":"发言中","stageStatusWaiting":"候场","stageStatusOppose":"异议","stageStatusConcede":"让一步","stageStatusReplyUser":"回应你","stageStatusDone":"已发言","stageStatusFallback":"换备用","stageStatusUsedFallback":"用了备用","stageCapEmpty":"本轮暂无点名交锋，各方独立陈述。","stageCapSpeaking":"{who} 正在发言，完成后显示点名回应关系。","stageCapFallback":"{who} 指定模型未响应，已改用会话默认模型接力。","stageBackLive":"返回实况","stageCancel":"取消","stagePreviewLead":"将填入左侧对话框：","stageFilledNotice":"已填入左侧对话框，按发送后下轮生效。","stageCopiedNotice":"已复制到剪贴板，粘贴到左侧对话框发送即可。","stageCopyFailedNotice":"无法自动填入或复制，请手动选择上方预览句子发送。","stageModeShortFree":"自由讨论","stageModeShortSteelman":"复述再驳","stageModeShortAssumptions":"追问前提","stageModeShortStress":"极端考验","stageModeShortSoWhat":"落地建议","stageModeDescFree":"不限方式，围绕当前焦点自由往下聊","stageModeDescSteelman":"先准确复述对方最强论点再反驳，避免各说各话","stageModeDescAssumptions":"把各方默认成立的前提摆出来，逐条检查靠不靠谱","stageModeDescStress":"把条件推到极端情况，检验现有结论还站不站得住","stageModeDescSoWhat":"不再只讲道理，直接给出下一步能做的实验或方案","stageTargetAll":"全桌","graphZoom":"缩放图谱","zoomOut":"缩小","zoomReset":"重置缩放","zoomIn":"放大","reportAuditScopeTitle":"审计视角与免责边界","reportAuditScopeDisclaimer":"以下为 AI 职能审计视角与本会话留痕证据整理，不构成真实人类专家联合署名，亦不替代一手实验、临床或投资决策签字。","reportAuditDossierHeading":"各审计席位核查清单与边界","exportWorksheetShort":"导出工作表","emptyTemplatesHeading":"选择场景，再填写材料与限制","reportCombinedDownload":"导出完整报告 (.html)","reportCombinedMdDownload":"导出研究底稿 (.md)","reportPreviewHtmlBtn":"应用内预览","reportPreviewCloseBtn":"收起预览","reportPreviewTitle":"圆桌完整报告预览","reportFullAppendixHeading":"讨论全记录与核查附录","spectrumAxisChanged":"本轮轴定义更新","spectrumUnpositioned":"未标定：","stageParallelWave":"并行发言中"};
+    const CSS = "@keyframes iprs-enter{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}\n@keyframes iprs-ring{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--iprs-accent) 30%,transparent)}60%{box-shadow:0 0 0 5px color-mix(in srgb,var(--iprs-accent) 0%,transparent)}}\n@keyframes iprs-pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.85)}}\n@keyframes iprs-skel{0%,100%{opacity:.4}50%{opacity:.86}}\n@keyframes iprs-shimmer{0%{background-position:120% 0}100%{background-position:-120% 0}}\n@media(prefers-reduced-motion:reduce){\n  .iprs-tl-speech,.iprs-mini-badge,.iprs-tl-avatar,.iprs-live-dot,.iprs-skel-line,.iprs-shimmer-text{animation:none!important;transition:none!important}\n}\n\n.iprs-flex-spacer{flex:1;min-width:0}\n.iprs-serif-h1{margin:0;font-family:'Songti SC','STSong','Noto Serif CJK SC','Source Han Serif SC',Georgia,serif;font-size:20px;font-weight:700;line-height:1.48;letter-spacing:.01em;color:var(--dsw-alias-label-primary)}\n.iprs-serif-h2{margin:0;font-family:'Songti SC','STSong','Noto Serif CJK SC','Source Han Serif SC',Georgia,serif;font-size:17px;font-weight:700;line-height:1.5;color:var(--dsw-alias-label-primary)}\n\n/* Right Workbench Chrome */\n.iprs-wb{position:relative;display:flex;flex-direction:column;height:100%;min-height:0;box-sizing:border-box;color:var(--dsw-alias-label-primary);font-family:var(--dsw-font-family,-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Noto Sans SC',sans-serif);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base))}\n.iprs-wb *{box-sizing:border-box}\n.iprs-topbar{position:relative;flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 6px 6px 14px;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));flex-wrap:wrap}\n.iprs-topbar.is-report{justify-content:space-between;padding:6px 12px}\n.iprs-topbar-status{flex:1;min-width:0;display:flex;align-items:center;gap:7px;flex-wrap:wrap}\n.iprs-round-ticks{display:flex;gap:3px;flex:none}\n.iprs-round-tick{width:12px;height:4px;border-radius:2px;background:var(--dsw-alias-label-primary)}\n.iprs-phase-txt{font-size:12px;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.iprs-phase-txt.is-live{color:var(--dsw-alias-state-success-primary);font-weight:600}\n.iprs-phase-att{font-size:12px;font-weight:600;color:var(--dsw-alias-state-warn-primary);white-space:nowrap}\n.iprs-view-seg{display:inline-flex;padding:2px;border-radius:8px;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));flex:none}\n.iprs-view-btn{position:relative;appearance:none;border:0;background:transparent;height:26px;padding:0 10px;border-radius:6px;font-family:inherit;font-size:12px;font-weight:500;color:var(--dsw-alias-label-secondary);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}\n.iprs-view-btn[aria-selected=\"true\"]{background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);font-weight:600;box-shadow:0 1px 2px color-mix(in srgb,var(--dsw-alias-label-primary) 9%,transparent)}\n.iprs-tab-dot{width:6px;height:6px;border-radius:3px;background:var(--dsw-alias-state-warn-primary);flex:none}\n.iprs-topbar-more{position:relative;flex:none;margin-left:auto}\n.iprs-more-details{position:relative}\n.iprs-more-details>summary{list-style:none}\n.iprs-more-details>summary::-webkit-details-marker{display:none}\n.iprs-more-btn{appearance:none;border:0;background:transparent;width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--dsw-alias-label-secondary);cursor:pointer}\n@media(hover:hover){.iprs-more-btn:hover{background:var(--dsw-alias-bg-layer-2)}}\n.iprs-inline-md,.iprs-source-details,.iprs-ledger-meta-details{margin-top:4px;font-size:11.5px;color:var(--dsw-alias-label-secondary)}\n.iprs-inline-md>summary,.iprs-source-details>summary,.iprs-ledger-meta-details>summary{cursor:pointer;font-weight:550;width:fit-content}\n.iprs-fact-sources{font-size:11.5px;color:var(--dsw-alias-label-secondary);white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}\n.iprs-fact-src{color:var(--dsw-alias-label-primary);text-underline-offset:2px}\n.iprs-back-btn,.iprs-top-export-btn{appearance:none;border:0;background:transparent;display:inline-flex;align-items:center;gap:4px;font-family:inherit;font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary);padding:4px 8px;border-radius:7px;cursor:pointer;white-space:nowrap}\n@media(hover:hover){.iprs-back-btn:hover,.iprs-top-export-btn:hover{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-2)}}\n.iprs-topbar-center{font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary)}\n.iprs-topbar-right{position:relative}\n.iprs-popover-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:40;min-width:190px;max-width:min(220px,calc(100vw - 24px));padding:5px;border-radius:11px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));border:1px solid var(--dsw-alias-border-l2);box-shadow:0 8px 24px color-mix(in srgb,var(--dsw-alias-label-primary) 12%,transparent);display:flex;flex-direction:column;gap:2px}\n.iprs-menu-item{appearance:none;border:0;background:transparent;text-align:left;padding:7px 10px;border-radius:7px;font-family:inherit;font-size:12.5px;color:var(--dsw-alias-label-primary);cursor:pointer;white-space:normal}\n@media(hover:hover){.iprs-menu-item:hover{background:var(--dsw-alias-bg-layer-2)}}\n.iprs-menu-sep{height:1px;background:var(--dsw-alias-border-l1);margin:3px 6px}\n\n.iprs-wb-body{flex:1;min-height:0;overflow-y:auto;padding:20px 14px 36px;display:flex;flex-direction:column;gap:24px}\n\n/* Overview View (概览) */\n.iprs-ledger-head{display:flex;flex-direction:column;gap:10px}\n.iprs-ledger-summary{margin:0;font-size:13px;line-height:1.68;color:var(--dsw-alias-label-secondary)}\n.iprs-overview-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}\n.iprs-status-pills{display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n.iprs-stat-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:550;font-variant-numeric:tabular-nums;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary)}\n.iprs-stat-pill.is-settled{background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 11%,transparent);color:var(--dsw-alias-state-success-primary)}\n.iprs-stat-pill.is-converging{background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 10%,transparent);color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-graph-btn{appearance:none;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);height:26px;padding:0 10px;border-radius:999px;font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap}\n@media(hover:hover){.iprs-graph-btn:hover{background:var(--dsw-alias-bg-layer-2)}}\n.iprs-ledger-sec{display:flex;flex-direction:column;gap:12px}\n.iprs-sec-label{font-size:12px;font-weight:500;color:var(--dsw-alias-label-secondary)}\n\n.iprs-crux-card{display:flex;flex-direction:column;gap:14px;padding:14px;border-radius:14px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));box-shadow:0 0 0 1px var(--dsw-alias-border-l1);min-width:0}\n.iprs-crux-card.is-lead{box-shadow:0 0 0 1px var(--dsw-alias-border-l1),0 4px 14px color-mix(in srgb,var(--dsw-alias-label-primary) 5%,transparent)}\n.iprs-crux-card[data-focused=\"true\"],.iprs-settled-row[data-focused=\"true\"],.iprs-warn-card[data-focused=\"true\"],.iprs-ev-row[data-focused=\"true\"]{box-shadow:0 0 0 1.5px var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 4%,var(--dsw-alias-bg-layer-1,transparent))}\n.iprs-crux-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:11px;color:var(--dsw-alias-label-secondary)}\n.iprs-crux-code{font-weight:650;color:var(--dsw-alias-label-primary)}\n.iprs-crux-origin{font-size:11px;color:var(--dsw-alias-label-secondary)}\n.iprs-crux-summary{margin:0;font-size:13px;line-height:1.62;color:var(--dsw-alias-label-secondary)}\n.iprs-user-pill,.iprs-focus-pill{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:600;background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 10%,transparent);color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));white-space:nowrap}\n\n.iprs-crux-spectrum{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2,color-mix(in srgb,var(--dsw-alias-label-primary) 3%,transparent))}\n.iprs-spectrum-poles{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:11px;font-weight:600;color:var(--dsw-alias-label-secondary);padding-bottom:6px;border-bottom:1px solid var(--dsw-alias-border-l1)}\n.iprs-spectrum-pole{min-width:0;overflow-wrap:anywhere}\n.iprs-spectrum-pole.is-right{text-align:right}\n.iprs-spectrum-midlabel{flex:none;font-size:10.5px;font-weight:500;color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary))}\n.iprs-spectrum-lanes{display:flex;flex-direction:column;gap:8px}\n.iprs-spectrum-lane{display:flex;flex-direction:column;gap:3px}\n.iprs-spectrum-lane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.5px}\n.iprs-spectrum-speaker{display:inline-flex;align-items:center;gap:5px;min-width:0;font-weight:600;color:var(--dsw-alias-label-primary)}\n.iprs-spectrum-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.iprs-spectrum-dot-mini{width:7px;height:7px;border-radius:999px;background:var(--iprs-accent);flex:none}\n.iprs-spectrum-delta{font-size:11px;color:var(--dsw-alias-label-secondary);white-space:nowrap}\n.iprs-spectrum-delta.is-shifted{font-weight:600;color:var(--iprs-accent)}\n.iprs-spectrum-bar{position:relative;height:18px;margin:0 8px}\n.iprs-spectrum-rail{position:absolute;left:0;right:0;top:7px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 13%,transparent)}\n.iprs-spectrum-tick{position:absolute;left:50%;top:3px;width:1px;height:12px;background:var(--dsw-alias-border-l2)}\n.iprs-spectrum-connector{position:absolute;top:7px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--iprs-accent) 55%,transparent)}\n.iprs-spectrum-arrow{position:absolute;top:0;transform:translateX(-50%);font-size:11px;line-height:18px;font-weight:700;color:var(--iprs-accent);pointer-events:none}\n.iprs-spectrum-node{position:absolute;top:50%;transform:translate(-50%,-50%)}\n.iprs-spectrum-node.is-prev{width:8px;height:8px;border-radius:4px;border:1.5px dashed var(--iprs-accent);background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));z-index:1}\n.iprs-spectrum-node.is-cur{width:12px;height:12px;border-radius:6px;background:var(--iprs-accent);box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));z-index:2}\n.iprs-spectrum-node.is-cur.is-shifted{width:13px;height:13px;border-radius:7px;box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base)),0 0 0 3.5px color-mix(in srgb,var(--iprs-accent) 26%,transparent)}\n\n.iprs-pos-list{display:flex;flex-direction:column}\n.iprs-pos-row{appearance:none;border:0;border-top:1px solid var(--dsw-alias-border-l1);background:transparent;width:100%;display:flex;align-items:flex-start;gap:10px;padding:10px 4px;text-align:left;cursor:pointer;font-family:inherit;border-radius:6px;transition:background-color 140ms ease}\n@media(hover:hover){.iprs-pos-row:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 3.5%,transparent)}}\n.iprs-pos-mono{flex:none;width:16px;font-size:13px;font-weight:700;color:var(--iprs-accent);line-height:1.55;text-align:center}\n.iprs-pos-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}\n.iprs-pos-text{font-size:13px;line-height:1.58;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}\n.iprs-pos-meta{font-size:11px;color:var(--dsw-alias-label-secondary)}\n\n.iprs-settle-box{border-radius:10px;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));padding:11px 12px;display:flex;flex-direction:column;gap:6px}\n.iprs-settle-title{font-size:11px;font-weight:600;color:var(--dsw-alias-label-secondary)}\n.iprs-settle-text{font-size:13px;line-height:1.62;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}\n.iprs-premise-list{display:flex;flex-direction:column;gap:4px;padding-top:2px}\n.iprs-premise-chip{display:flex;align-items:flex-start;gap:5px;font-size:11.5px;line-height:1.45;color:var(--dsw-alias-state-success-primary)}\n.iprs-premise-chip svg{flex:none;margin-top:3px}\n\n.iprs-user-action-box{display:flex;flex-direction:column;gap:8px}\n.iprs-user-action-q{font-size:12px;color:var(--dsw-alias-label-secondary)}\n.iprs-user-action-btns{display:flex;gap:6px;flex-wrap:wrap}\n.iprs-pill-btn{appearance:none;border:0;height:29px;padding:0 11px;border-radius:15px;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);font-family:inherit;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background-color 140ms ease}\n.iprs-pill-btn.is-primary{background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 12%,transparent);color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));font-weight:600}\n.iprs-pill-btn:disabled{opacity:.45;cursor:default}\n@media(hover:hover){.iprs-pill-btn:not(:disabled):hover{filter:brightness(0.96)}}\n.iprs-inline-composer{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:10px;background:var(--dsw-alias-bg-layer-2)}\n.iprs-inline-ta{width:100%;resize:vertical;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;padding:7px 9px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);font-family:inherit;font-size:12.5px;line-height:1.5}\n.iprs-inline-actions{display:flex;gap:6px;justify-content:flex-end}\n\n.iprs-settled-list{display:flex;flex-direction:column}\n.iprs-settled-row{appearance:none;border:0;border-top:1px solid var(--dsw-alias-border-l1);background:transparent;width:100%;display:flex;align-items:flex-start;gap:9px;padding:10px 4px;text-align:left;cursor:pointer;font-family:inherit;border-radius:6px}\n.iprs-settled-row:last-child{border-bottom:1px solid var(--dsw-alias-border-l1)}\n.iprs-settled-ico{flex:none;margin-top:2px;color:var(--dsw-alias-label-primary)}\n.iprs-settled-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}\n.iprs-settled-q{font-size:13px;font-weight:600;line-height:1.5;color:var(--dsw-alias-label-primary);display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n.iprs-settled-res{font-size:12.5px;line-height:1.58;color:var(--dsw-alias-label-secondary)}\n\n.iprs-blind-list{display:flex;flex-direction:column;gap:8px}\n.iprs-blind-card{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;border:1px dashed var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base))}\n.iprs-blind-text{flex:1;min-width:160px;font-size:12.5px;line-height:1.55;color:var(--dsw-alias-label-primary)}\n\n.iprs-warn-card{padding:11px 12px;border-radius:10px;background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 10%,transparent);display:flex;flex-direction:column;gap:5px}\n.iprs-warn-head{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--dsw-alias-state-warn-primary);flex-wrap:wrap}\n.iprs-warn-hist{font-size:11px;font-weight:500;opacity:.88}\n.iprs-warn-claim{font-size:13px;font-weight:600;line-height:1.5;color:var(--dsw-alias-label-primary)}\n.iprs-warn-note{font-size:12px;line-height:1.55;color:var(--dsw-alias-label-secondary)}\n.iprs-ev-list{display:flex;flex-direction:column}\n.iprs-ev-row{display:flex;align-items:flex-start;gap:8px;padding:9px 2px;border-top:1px solid var(--dsw-alias-border-l1)}\n.iprs-ev-dot{flex:none;margin-top:3px;color:var(--dsw-alias-state-success-primary)}\n.iprs-ev-dot.is-warn{color:var(--dsw-alias-state-warn-primary)}\n.iprs-ev-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}\n.iprs-ev-claim{font-size:12.5px;line-height:1.55;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}\n.iprs-ev-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--dsw-alias-label-secondary)}\n.iprs-source-chip{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-size:11px;font-weight:550;text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n\n.iprs-ledger-foot{padding-top:16px;border-top:1px solid var(--dsw-alias-border-l1);display:flex;flex-direction:column;gap:10px}\n.iprs-ledger-foot-note{font-size:12px;line-height:1.6;color:var(--dsw-alias-label-secondary)}\n.iprs-foot-btn{appearance:none;border:0;height:34px;padding:0 14px;border-radius:9px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;width:fit-content;white-space:nowrap}\n.iprs-foot-btn.is-primary{background:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));color:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base,white))}\n\n/* Timeline View (实录) */\n.iprs-timeline-wrap{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}\n.iprs-live-banner{appearance:none;border:0;border-bottom:1px solid var(--dsw-alias-border-l1);background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 8%,var(--dsw-alias-bg-layer-1,transparent));display:flex;align-items:center;gap:8px;padding:8px 14px;font-family:inherit;font-size:12px;text-align:left;cursor:pointer;color:var(--dsw-alias-label-primary)}\n.iprs-live-banner-badge{font-weight:650;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));flex:none}\n.iprs-live-banner-text{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.iprs-tl-filterbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:6px 14px;border-bottom:1px solid var(--dsw-alias-border-l1);flex-wrap:wrap}\n.iprs-tl-chips{display:flex;align-items:center;gap:5px;flex-wrap:wrap}\n.iprs-filter-pill{appearance:none;border:0;height:24px;padding:0 9px;border-radius:999px;background:transparent;font-family:inherit;font-size:11.5px;color:var(--dsw-alias-label-secondary);cursor:pointer;white-space:nowrap}\n.iprs-filter-pill.is-active{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-weight:600}\n.iprs-filter-pill.is-user.is-active{background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 12%,transparent);color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-avatar-pill{appearance:none;width:24px;height:24px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--iprs-accent) 65%,transparent);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);font-size:10px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}\n.iprs-avatar-pill.is-active{background:color-mix(in srgb,var(--iprs-accent) 18%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--iprs-accent) 26%,transparent)}\n.iprs-toggle-btn{appearance:none;border:1px solid var(--dsw-alias-border-l2);background:transparent;height:24px;padding:0 9px;border-radius:999px;font-family:inherit;font-size:11px;color:var(--dsw-alias-label-secondary);cursor:pointer;white-space:nowrap}\n.iprs-toggle-btn.is-active{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-weight:600}\n\n.iprs-tl-body{gap:18px;padding-top:16px}\n.iprs-prior-collapse{appearance:none;border:0;width:100%;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:var(--dsw-alias-bg-layer-2);font-family:inherit;font-size:12px;color:var(--dsw-alias-label-primary);cursor:pointer;text-align:left}\n.iprs-prior-rounds{font-weight:650}\n.iprs-prior-meta{color:var(--dsw-alias-label-secondary)}\n.iprs-prior-act{color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));font-weight:600;flex:none}\n.iprs-opening-card{appearance:none;border:0;width:100%;text-align:left;padding:11px 12px;border-radius:10px;background:var(--dsw-alias-bg-layer-2);display:flex;flex-direction:column;gap:6px;cursor:pointer;font-family:inherit}\n.iprs-opening-head{font-size:12px;color:var(--dsw-alias-label-secondary)}\n.iprs-opening-roster{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px}\n.iprs-opening-seat{display:flex;align-items:baseline;gap:4px;min-width:0;width:100%}\n.iprs-opening-name{font-weight:650;color:var(--iprs-accent);white-space:nowrap;flex:none}\n.iprs-opening-stance{color:var(--dsw-alias-label-secondary);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n\n.iprs-tl-round{display:flex;flex-direction:column;gap:14px}\n.iprs-tl-round-divider{display:flex;align-items:center;gap:8px;padding-top:4px;font-size:11.5px;font-weight:600;color:var(--dsw-alias-label-secondary)}\n.iprs-tl-round-divider::after{content:\"\";flex:1;height:1px;background:var(--dsw-alias-border-l1)}\n.iprs-user-interjection{padding:11px 12px;border-radius:12px;background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 8%,var(--dsw-alias-bg-layer-1,transparent));display:flex;flex-direction:column;gap:6px}\n.iprs-user-int-head{display:flex;align-items:center;gap:7px;font-size:11.5px}\n.iprs-user-badge{font-weight:700;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-user-int-sub{color:var(--dsw-alias-label-secondary)}\n.iprs-user-int-text{font-size:13px;line-height:1.65;color:var(--dsw-alias-label-primary);white-space:pre-wrap;overflow-wrap:anywhere}\n.iprs-user-int-crux{appearance:none;border:0;background:transparent;padding:0;text-align:left;font-family:inherit;font-size:11.5px;font-weight:600;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));cursor:pointer}\n.iprs-tl-question{font-size:13px;font-weight:600;line-height:1.5;color:var(--dsw-alias-label-primary)}\n\n.iprs-tl-speech{display:grid;grid-template-columns:26px 1fr;column-gap:10px;padding:6px;border-radius:10px;animation:iprs-enter 180ms ease-out both}\n.iprs-tl-speech[data-focused=\"true\"]{box-shadow:inset 3px 0 0 var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 4.5%,transparent)}\n.iprs-tl-rail{display:flex;flex-direction:column;align-items:center;padding-top:2px}\n.iprs-tl-avatar{width:24px;height:24px;border-radius:12px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));box-shadow:inset 0 0 0 1.5px var(--iprs-accent);display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;color:var(--iprs-accent);flex:none}\n.iprs-tl-avatar.is-speaking{animation:iprs-ring 1.6s ease-out infinite}\n.iprs-tl-stem{width:1px;flex:1;margin-top:6px;min-height:10px;background:var(--dsw-alias-border-l1)}\n.iprs-tl-main{min-width:0;display:flex;flex-direction:column;gap:6px}\n.iprs-tl-shead{display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n.iprs-tl-sname{font-size:13px;font-weight:650;color:var(--iprs-accent)}\n.iprs-tl-replying{font-size:11px;color:var(--dsw-alias-label-secondary)}\n.iprs-speaking-sec{font-size:11.5px;font-weight:600;color:var(--dsw-alias-state-success-primary)}\n.iprs-tl-absent{font-size:12.5px;color:var(--dsw-alias-label-secondary)}\n.iprs-tl-thesis{font-size:14px;font-weight:600;line-height:1.55;color:var(--dsw-alias-label-primary)}\n.iprs-exchange-list{display:flex;flex-direction:column;gap:4px}\n.iprs-exchange-row{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:12px;line-height:1.5;color:var(--dsw-alias-label-secondary)}\n.iprs-exchange-tag{font-weight:600;color:var(--dsw-alias-label-primary);white-space:nowrap}\n.iprs-exchange-snip{min-width:0;overflow-wrap:anywhere}\n.iprs-tl-dossier{margin:0 0 2px}\n.iprs-tl-fullbody{font-size:13px;line-height:1.7;color:var(--dsw-alias-label-primary)}\n.iprs-tl-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:2px}\n.iprs-effect-chip{appearance:none;border:0;height:22px;padding:0 8px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-family:inherit;font-size:11px;font-weight:550;cursor:pointer;white-space:nowrap}\n.iprs-read-full-btn{appearance:none;border:0;background:transparent;font-family:inherit;font-size:11.5px;font-weight:600;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));cursor:pointer;padding:2px 4px;white-space:nowrap}\n.iprs-mod-summary{padding:10px 12px;border-radius:10px;background:var(--dsw-alias-bg-layer-2);display:flex;flex-direction:column;gap:4px}\n.iprs-mod-head{font-size:11px;font-weight:600;color:var(--dsw-alias-label-secondary)}\n.iprs-mod-text{font-size:12.5px;line-height:1.6;color:var(--dsw-alias-label-primary)}\n.iprs-mod-diff{font-size:11.5px;line-height:1.5;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-follow-float{position:absolute;right:14px;bottom:14px;z-index:20;appearance:none;border:1px solid var(--dsw-alias-border-l2);height:30px;padding:0 12px;border-radius:15px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-state-success-primary);font-family:inherit;font-size:12px;font-weight:600;box-shadow:0 4px 12px color-mix(in srgb,var(--dsw-alias-label-primary) 12%,transparent);cursor:pointer}\n\n/* Report View (按报告阅读) */\n.iprs-report-view{flex:1;min-height:0;display:flex;flex-direction:column}\n.iprs-report-banner{flex:none;padding:9px 14px;font-size:12px;line-height:1.5;border-bottom:1px solid var(--dsw-alias-border-l1)}\n.iprs-report-banner.is-draft{background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 10%,transparent);color:var(--dsw-alias-state-warn-primary)}\n.iprs-report-banner.is-confirmed{background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 10%,transparent);color:var(--dsw-alias-state-success-primary)}\n.iprs-report-head{display:flex;flex-direction:column;gap:8px}\n.iprs-report-kicker-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}\n.iprs-report-kicker{font-size:11.5px;font-weight:600;color:var(--dsw-alias-label-secondary)}\n.iprs-report-sub{font-size:12px;color:var(--dsw-alias-label-secondary)}\n.iprs-authors-card{display:flex;flex-direction:column;gap:9px;padding:12px;border-radius:12px;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));border:1px solid var(--dsw-alias-border-l1)}\n.iprs-authors-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}\n.iprs-author-chip{display:flex;align-items:flex-start;gap:8px;padding:7px 9px;border-radius:9px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));border:1px solid var(--dsw-alias-border-l1);min-width:0}\n.iprs-author-meta{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}\n.iprs-author-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--dsw-alias-label-primary)}\n.iprs-author-role{font-size:11.5px;line-height:1.45;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}\n.iprs-deep-wrap{gap:10px}\n.iprs-deep-md{display:flex;flex-direction:column;gap:10px;font-size:13px;line-height:1.72;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}\n.iprs-deep-md h2,.iprs-deep-md h3,.iprs-deep-md h4,.iprs-deep-md .iprs-deep-h{margin:10px 0 2px;font-family:'Songti SC','STSong','Noto Serif CJK SC','Source Han Serif SC',Georgia,serif;font-weight:700;line-height:1.42;color:var(--dsw-alias-label-primary)}\n.iprs-deep-md h2,.iprs-deep-md h3{font-size:15.5px}\n.iprs-deep-md h4,.iprs-deep-md h5{font-size:14px}\n.iprs-deep-md p{margin:0}\n.iprs-deep-md ul,.iprs-deep-md ol{margin:2px 0;padding-left:18px;display:flex;flex-direction:column;gap:5px}\n.iprs-deep-md blockquote{margin:2px 0;padding:6px 10px;border-left:2px solid var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 6%,transparent);border-radius:0 7px 7px 0;font-size:12.5px}\n.iprs-md-table-wrap,.iprs-deep-md table{display:block;max-width:100%;overflow-x:auto;border-radius:9px}\n.iprs-md-table,.iprs-deep-md table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.52;border:1px solid var(--dsw-alias-border-l2)}\n.iprs-md-table th,.iprs-md-table td,.iprs-deep-md th,.iprs-deep-md td{padding:7px 9px;border:1px solid var(--dsw-alias-border-l1);text-align:left;vertical-align:top;min-width:92px;overflow-wrap:anywhere}\n.iprs-md-table th,.iprs-deep-md th{background:var(--dsw-alias-bg-layer-2);font-weight:600;color:var(--dsw-alias-label-primary)}\n.iprs-report-divider-label{font-size:12px;font-weight:650;color:var(--dsw-alias-label-primary);padding-top:8px;border-top:1px dashed var(--dsw-alias-border-l2)}\n.iprs-bib-sec{padding-top:8px;border-top:1px solid var(--dsw-alias-border-l1)}\n.iprs-bib-list{display:flex;flex-direction:column;gap:8px}\n.iprs-bib-row{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;border-radius:9px;background:var(--dsw-alias-bg-layer-2);font-size:12px;line-height:1.55;min-width:0}\n.iprs-bib-idx{flex:none;font-weight:700;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));font-variant-numeric:tabular-nums}\n.iprs-bib-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}\n.iprs-bib-head{display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap}\n.iprs-bib-claim{font-weight:600;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}\n.iprs-bib-note{color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}\n.iprs-bib-link{width:fit-content;max-width:100%;overflow-wrap:anywhere}\n.iprs-report-sec{display:flex;flex-direction:column;gap:10px}\n.iprs-report-items{display:flex;flex-direction:column}\n.iprs-report-item{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-top:1px solid var(--dsw-alias-border-l1)}\n.iprs-report-num{flex:none;font-size:11.5px;font-weight:600;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;padding-top:2px}\n.iprs-report-item-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}\n.iprs-report-item-text{font-size:13px;line-height:1.68;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}\n.iprs-report-item-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}\n.iprs-report-refs{display:flex;align-items:center;gap:5px;flex-wrap:wrap}\n.iprs-ref-chip{appearance:none;border:0;height:22px;padding:0 8px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font-family:inherit;font-size:11px;cursor:pointer;white-space:nowrap}\n.iprs-ref-chip.is-ok{color:var(--dsw-alias-state-success-primary)}\n.iprs-edit-item-btn{appearance:none;border:0;background:transparent;font-family:inherit;font-size:11.5px;font-weight:600;color:var(--dsw-alias-label-secondary);cursor:pointer;padding:2px 6px;border-radius:6px}\n@media(hover:hover){.iprs-edit-item-btn:hover{color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));background:var(--dsw-alias-bg-layer-2)}}\n.iprs-report-confirm-bar{display:flex;gap:8px;flex-wrap:wrap;padding-top:8px}\n\n/* Bottom Sheets & Modals */\n.iprs-sheet-backdrop{position:fixed;inset:0;z-index:9999;background:color-mix(in srgb,var(--dsw-alias-bg-base) 65%,transparent);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:12px;font-family:var(--dsw-font-family,sans-serif)}\n.iprs-sheet-panel{width:min(96vw,520px);max-height:86dvh;display:flex;flex-direction:column;border-radius:16px 16px 12px 12px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));border:1px solid var(--dsw-alias-border-l2);box-shadow:0 20px 48px color-mix(in srgb,var(--dsw-alias-label-primary) 20%,transparent);color:var(--dsw-alias-label-primary);overflow:hidden}\n.iprs-sheet-panel.is-wide{width:min(94vw,900px);max-height:90dvh;margin:auto;border-radius:14px}\n.iprs-sheet-handle{width:36px;height:4px;border-radius:2px;background:var(--dsw-alias-border-l2);margin:8px auto 0;flex:none}\n.iprs-sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 16px 12px;border-bottom:1px solid var(--dsw-alias-border-l1);flex:none}\n.iprs-sheet-head-info{min-width:0;display:flex;flex-direction:column;gap:2px}\n.iprs-sheet-title{font-size:15px;font-weight:700;color:var(--dsw-alias-label-primary)}\n.iprs-sheet-sub{font-size:12px;color:var(--dsw-alias-label-secondary)}\n.iprs-sheet-close{appearance:none;border:0;width:28px;height:28px;border-radius:14px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font-size:16px;line-height:1;cursor:pointer;flex:none}\n.iprs-sheet-body{flex:1;min-height:0;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}\n.iprs-speech-sheet{display:flex;flex-direction:column;gap:14px}\n.iprs-impact-callout{padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 8%,transparent);display:flex;flex-direction:column;gap:4px}\n.iprs-impact-head{font-size:11px;font-weight:650;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-impact-line{font-size:12.5px;line-height:1.55;color:var(--dsw-alias-label-primary)}\n.iprs-replying-box{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--dsw-alias-border-l1)}\n.iprs-replying-chips{display:flex;gap:6px;flex-wrap:wrap}\n.iprs-sheet-pager{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px 12px;border-top:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base))}\n.iprs-pager-mid{font-size:12px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}\n\n/* Left Main Chat Cards */\n.iprs-diff-card,.iprs-report-card{display:flex;flex-direction:column;gap:11px;padding:14px 16px;border-radius:14px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));box-shadow:0 0 0 1px var(--dsw-alias-border-l1),0 2px 8px color-mix(in srgb,var(--dsw-alias-label-primary) 4%,transparent);color:var(--dsw-alias-label-primary);font-family:var(--dsw-font-family,inherit);margin:4px 0}\n.iprs-diff-card *,.iprs-report-card *{box-sizing:border-box}\n.iprs-diff-head,.iprs-report-card-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.iprs-diff-title{font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary)}\n.iprs-diff-watching{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-diff-watch-dot{width:6px;height:6px;border-radius:3px;background:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-diff-rows{display:flex;flex-direction:column}\n.iprs-diff-row{appearance:none;border:0;border-top:1px solid var(--dsw-alias-border-l1);background:transparent;width:100%;display:flex;align-items:flex-start;gap:10px;padding:9px 2px;text-align:left;cursor:pointer;font-family:inherit}\n@media(hover:hover){.iprs-diff-row:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 3%,transparent)}}\n.iprs-diff-kind{flex:none;width:46px;font-size:11px;font-weight:600;color:var(--dsw-alias-label-secondary);padding-top:2px}\n.iprs-diff-body{flex:1;min-width:0;font-size:13px;line-height:1.6;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}\n.iprs-diff-badge{font-weight:650}\n.iprs-diff-badge.is-ok{color:var(--dsw-alias-state-success-primary)}\n.iprs-diff-badge.is-warn{color:var(--dsw-alias-state-warn-primary)}\n.iprs-diff-legacy{font-size:12.5px;line-height:1.58;color:var(--dsw-alias-label-secondary)}\n\n.iprs-report-card-head{font-size:12px;color:var(--dsw-alias-label-secondary)}\n.iprs-report-status{font-weight:650}\n.iprs-report-status.is-warn{color:var(--dsw-alias-state-warn-primary)}\n.iprs-report-status.is-ok{color:var(--dsw-alias-state-success-primary)}\n.iprs-report-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}\n.iprs-stat-cell{display:flex;flex-direction:column;gap:2px}\n.iprs-stat-cell b{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}\n.iprs-stat-cell span{font-size:11.5px;color:var(--dsw-alias-label-secondary)}\n.iprs-report-card-sub{font-size:12px;line-height:1.58;color:var(--dsw-alias-label-secondary)}\n.iprs-report-card-btns{display:flex;gap:8px;flex-wrap:wrap}\n\n/* Shared Badges, Markdown, AnchorCard, Live, Graph */\n.iprs-anchor{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:12px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);font-family:var(--dsw-font-family,inherit);margin:4px 0}\n.iprs-anchor.is-compact{padding:9px 12px}\n.iprs-anchor-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}\n.iprs-meta-line{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:500;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}\n.iprs-live-dot{width:7px;height:7px;border-radius:999px;background:var(--dsw-alias-state-success-primary);animation:iprs-pulse-dot 1.5s ease-in-out infinite;flex:none}\n.iprs-question-sm{font-size:14px;font-weight:600;line-height:1.45;color:var(--dsw-alias-label-primary)}\n.iprs-link-btn{appearance:none;display:inline-flex;align-items:center;gap:4px;border:0.5px solid color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 28%,transparent);background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 6%,var(--dsw-alias-bg-layer-1,transparent));color:var(--dsw-alias-label-primary);border-radius:7px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}\n.iprs-tldr-list{display:flex;flex-direction:column;border-top:0.5px solid var(--dsw-alias-border-l1)}\n.iprs-tldr-row{appearance:none;border:none;border-bottom:0.5px solid var(--dsw-alias-border-l1);background:transparent;width:100%;text-align:left;font-family:inherit;display:flex;align-items:flex-start;gap:9px;padding:7px 6px;cursor:pointer}\n.iprs-tldr-row:last-child{border-bottom:none;padding-bottom:2px}\n.iprs-mini-badge{width:20px;height:20px;border-radius:999px;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--dsw-alias-label-primary);background:color-mix(in srgb,var(--iprs-accent) 12%,transparent);border:1px solid color-mix(in srgb,var(--iprs-accent) 42%,transparent);margin-top:1px}\n.iprs-mini-badge[data-speaking=\"true\"]{animation:iprs-ring 1.6s ease-out infinite}\n.iprs-tldr-text{flex:1;min-width:0;font-size:12.5px;line-height:1.52;color:var(--dsw-alias-label-secondary)}\n.iprs-tldr-name{font-weight:600;color:var(--dsw-alias-label-primary);margin-right:6px}\n.iprs-tag{display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;color:var(--dsw-alias-label-primary);font-size:10.5px;font-weight:600;line-height:1.4;white-space:nowrap}\n.iprs-tag[data-tone=\"business\"]{background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 12%,transparent)}\n.iprs-tag[data-tone=\"error\"]{background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 12%,transparent)}\n.iprs-tag[data-tone=\"success\"]{background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 12%,transparent)}\n.iprs-tag[data-tone=\"done\"]{background:color-mix(in srgb,var(--dsw-alias-state-done-primary,var(--dsw-alias-state-success-primary)) 12%,transparent)}\n.iprs-tag[data-tone=\"warn\"]{background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 12%,transparent)}\n.iprs-tag[data-tone=\"neutral\"]{color:var(--dsw-alias-label-secondary);background:color-mix(in srgb,var(--dsw-alias-label-primary) 7%,transparent)}\n\n.iprs-board-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px 12px;border-radius:8px;border:0.5px solid var(--dsw-alias-border-l2);border-left:2px solid var(--dsw-alias-state-done-primary,var(--dsw-alias-state-success-primary));background:var(--dsw-alias-bg-layer-2);margin:2px 0}\n.iprs-board-strip[data-tone=\"error\"]{border-left-color:var(--dsw-alias-state-error-primary)}\n.iprs-board-strip-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}\n.iprs-board-strip-title{font-size:12.5px;font-weight:600;color:var(--dsw-alias-label-primary)}\n.iprs-board-strip-sub{font-size:12px;color:var(--dsw-alias-label-secondary)}\n.iprs-header-pill{appearance:none;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2,transparent);color:var(--dsw-alias-label-primary);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}\n.iprs-icon-btn{appearance:none;border:none;background:transparent;color:var(--dsw-alias-label-secondary);font-size:11.5px;font-weight:550;padding:2px 7px;border-radius:6px;cursor:pointer;font-family:inherit;white-space:nowrap}\n.iprs-toolbar{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}\n.iprs-seg{display:inline-flex;align-items:center;padding:2px;border-radius:8px;background:var(--dsw-alias-bg-layer-2);border:0.5px solid var(--dsw-alias-border-l2);gap:2px}\n.iprs-seg-btn{appearance:none;border:0.5px solid transparent;background:transparent;color:var(--dsw-alias-label-secondary);font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:6px;cursor:pointer;font-family:inherit;white-space:nowrap}\n.iprs-seg-btn[aria-pressed=\"true\"]{background:var(--dsw-alias-bg-layer-1);border-color:var(--dsw-alias-border-l2);color:var(--dsw-alias-label-primary)}\n\n.iprs-speech{font-size:13.5px;line-height:1.7;color:var(--dsw-alias-label-primary);word-break:break-word}\n.iprs-speech p{margin:0 0 11px}\n.iprs-speech p:last-child{margin-bottom:0}\n.iprs-speech ul,.iprs-speech ol{margin:4px 0 11px;padding-left:18px}\n.iprs-speech blockquote{margin:6px 0;padding:4px 10px;border-left:2px solid var(--iprs-accent);background:color-mix(in srgb,var(--iprs-accent) 5%,transparent);border-radius:0 6px 6px 0}\n.iprs-skel-stack{display:flex;flex-direction:column;gap:6px;padding:4px 0}\n.iprs-skel-line{height:9px;border-radius:5px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 11%,transparent);animation:iprs-skel 1.4s ease-in-out infinite}\n.iprs-shimmer-text{display:inline-block;font-size:12.5px;font-weight:500;color:var(--dsw-alias-label-secondary);background:linear-gradient(90deg,var(--dsw-alias-label-secondary) 0%,var(--dsw-alias-label-primary) 50%,var(--dsw-alias-label-secondary) 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:iprs-shimmer 1.8s linear infinite}\n\n.iprs-stepper-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}\n.iprs-stepper{display:flex;align-items:center;flex-wrap:wrap}\n.iprs-step-item{display:inline-flex;align-items:center}\n.iprs-step-btn{appearance:none;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}\n.iprs-step-btn[aria-current=\"step\"]{border-color:color-mix(in srgb,var(--dsw-alias-state-done-primary,var(--dsw-alias-state-success-primary)) 55%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-done-primary,var(--dsw-alias-state-success-primary)) 11%,transparent);color:var(--dsw-alias-label-primary)}\n.iprs-step-line{width:14px;height:1px;background:var(--dsw-alias-border-l2)}\n\n.iprs-graph-sheet{display:flex;flex-direction:column;gap:12px}\n.iprs-graph-frame{position:relative;border-radius:10px;border:0.5px solid var(--dsw-alias-border-l2);background-color:var(--dsw-alias-bg-layer-2);background-image:radial-gradient(color-mix(in srgb,var(--dsw-alias-label-primary) 9%,transparent) 1px,transparent 1px);background-size:18px 18px;overflow:hidden}\n.iprs-zoom-controls{display:flex;justify-content:flex-end;gap:6px}\n.iprs-graph-viewport{max-height:min(62dvh,600px);overflow:auto;overscroll-behavior:contain;cursor:grab}\n.iprs-graph-stage{position:relative;overflow:hidden}\n.iprs-graph-stage .iprs-graph-frame{box-sizing:border-box;transform-origin:top left}\n.iprs-graph-svg{display:block;pointer-events:none}\n.iprs-graph-nodes{position:absolute;inset:0;pointer-events:none}\n.iprs-gnode{appearance:none;pointer-events:auto;position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;justify-content:space-between;gap:2px;padding:6px 9px;border-radius:9px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);text-align:left;cursor:pointer;font-family:inherit;overflow:hidden}\n.iprs-gnode-top{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}\n.iprs-gnode-kind{font-size:10px;font-weight:600;color:var(--dsw-alias-label-secondary);white-space:nowrap}\n.iprs-gnode-status{font-size:9.5px;font-weight:650;padding:0 5px;border-radius:999px;color:var(--dsw-alias-label-primary);background:color-mix(in srgb,var(--dsw-alias-state-done-primary,var(--dsw-alias-state-success-primary)) 13%,transparent)}\n.iprs-gnode-label{flex:none;font-size:12px;font-weight:650;line-height:1.35;max-height:2.72em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}\n.iprs-gnode-foot{display:flex;align-items:center;justify-content:flex-end;gap:3px;min-height:14px}\n.iprs-gnode-avatar{width:15px;height:15px;border-radius:999px;font-size:8px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--iprs-accent) 14%,transparent)}\n.iprs-edge-pill{box-sizing:border-box;height:18px;line-height:15px;overflow:hidden;text-overflow:ellipsis;text-align:center;font-size:10px;font-weight:600;padding:1px 6px;border-radius:999px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);white-space:nowrap;transform:translate(-50%,-50%);position:absolute;pointer-events:none}\n.iprs-inspector{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:9px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2)}\n.iprs-inspector-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}\n.iprs-inspector-title{font-size:13px;font-weight:650}\n.iprs-inspector-detail{font-size:12.5px;line-height:1.55;color:var(--dsw-alias-label-secondary);margin:0}\n.iprs-inspector-rels{display:flex;flex-direction:column;gap:3px;padding-top:4px;border-top:0.5px solid var(--dsw-alias-border-l1);font-size:11.5px;color:var(--dsw-alias-label-secondary)}\n.iprs-inspector-links{display:flex;gap:6px;flex-wrap:wrap}\n.iprs-graph-legend{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--dsw-alias-label-secondary)}\n.iprs-legend-items{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}\n.iprs-legend-item{display:inline-flex;align-items:center;gap:4px}\n.iprs-legend-line{width:15px;height:0;border-top:1.75px solid color-mix(in srgb,var(--dsw-alias-label-secondary) 72%,transparent)}\n.iprs-legend-line[data-kind=\"supports\"]{border-color:var(--dsw-alias-state-success-primary)}\n.iprs-legend-line[data-kind=\"clashes\"]{border-top-style:dashed;border-color:var(--dsw-alias-state-warn-primary)}\n.iprs-legend-line[data-kind=\"shifts\"]{border-top-style:dashed;border-color:var(--dsw-alias-state-done-primary,var(--dsw-alias-state-success-primary))}\n.iprs-graph-pre{margin:0;padding:12px;border-radius:9px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);font-family:var(--dsw-font-mono,ui-monospace,monospace);font-size:11.5px;line-height:1.5;overflow-x:auto;white-space:pre}\n\n.iprs-ledger{display:flex;flex-direction:column}\n.iprs-ledger-row{display:flex;flex-direction:column;gap:5px;padding:10px 0;border-bottom:1px solid var(--dsw-alias-border-l1)}\n.iprs-ledger-row:last-child{border-bottom:none}\n.iprs-ledger-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}\n.iprs-turn-id{display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n.iprs-ledger-desc{font-size:12.5px;line-height:1.55;color:var(--dsw-alias-label-secondary)}\n.iprs-model-txt{font-size:11px;color:var(--dsw-alias-label-secondary);font-family:var(--dsw-font-mono,ui-monospace,monospace)}\n.iprs-roster-dossier{margin-top:2px;font-size:12px;line-height:1.52;color:var(--dsw-alias-label-secondary)}\n.iprs-roster-dossier>summary{cursor:pointer;font-weight:600;color:var(--dsw-alias-label-primary);width:fit-content}\n.iprs-roster-dossier-body{margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere}\n.iprs-metrics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}\n.iprs-metric-card{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:8px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2)}\n.iprs-metric-label{font-size:11px;color:var(--dsw-alias-label-secondary)}\n.iprs-metric-value{font-size:13px;font-weight:650;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}\n\n.iprs-toast{position:sticky;bottom:10px;align-self:center;z-index:30;padding:6px 12px;border-radius:999px;background:var(--dsw-alias-label-primary);color:var(--dsw-alias-bg-layer-1,white);font-size:12px;font-weight:500;box-shadow:0 4px 12px color-mix(in srgb,var(--dsw-alias-label-primary) 18%,transparent)}\n.iprs-empty{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:10px;padding:28px 18px 24px;color:var(--dsw-alias-label-secondary)}\n.iprs-empty .iprs-report-confirm-bar{align-items:center;justify-content:center;max-width:100%}\n.iprs-empty select{min-width:0;max-width:100%;padding:6px 8px;border:1px solid var(--dsw-alias-border-primary);border-radius:6px;color:inherit;background:transparent;font:inherit;font-size:12px}\n.iprs-empty-title{font-size:14.5px;font-weight:650;color:var(--dsw-alias-label-primary)}\n.iprs-empty-desc{font-size:12.5px;line-height:1.55;max-width:290px}\n.iprs-tpl-section{width:100%;max-width:340px;display:flex;flex-direction:column;gap:6px;margin-top:6px;text-align:left}\n.iprs-tpl-heading{font-size:11.5px;font-weight:600;color:var(--dsw-alias-label-secondary);padding:0 2px}\n.iprs-tpl-btn{appearance:none;width:100%;display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2,transparent);color:var(--dsw-alias-label-primary);text-align:left;white-space:normal;cursor:pointer;font-family:inherit}\n.iprs-tpl-btn[aria-pressed=\"true\"],.iprs-tpl-btn:hover{border-color:var(--dsw-alias-brand-primary)}\n.iprs-scenario,.iprs-scenario-field{display:flex;flex-direction:column;gap:7px;font-size:12px;line-height:1.5;color:var(--dsw-alias-label-primary)}\n.iprs-scenario{gap:12px;padding:8px 1px 14px;overflow-wrap:anywhere}\n.iprs-scenario-field textarea{box-sizing:border-box;width:100%;padding:8px;font:inherit;resize:vertical;background:var(--dsw-alias-bg-layer-2,transparent);color:inherit;border:1px solid var(--dsw-alias-border-l2);border-radius:8px}\n.iprs-scenario details summary{cursor:pointer}\n.iprs-scenario button{white-space:normal}\n.iprs-tpl-btn-title{font-size:12.5px;font-weight:600;line-height:1.35}\n.iprs-tpl-btn-desc{font-size:11.5px;line-height:1.4;color:var(--dsw-alias-label-secondary)}\n.iprs-audit-scope-note{font-size:12px;line-height:1.55;color:var(--dsw-alias-label-secondary);margin-top:4px}\n\n/* Interactive Circular Roundtable Stage (v0.9.1 Nameplate + Plan A Host Hub) */\n@keyframes iprs-beacon-ping{0%,100%{r:6;opacity:.6}50%{r:9.5;opacity:.12}}\n@keyframes iprs-eq-bar{0%,100%{height:3px}50%{height:10px}}\n@keyframes iprs-dash-flow{to{stroke-dashoffset:-17}}\n@keyframes iprs-host-pulse{0%,100%{stroke-opacity:.42}50%{stroke-opacity:.95}}\n\n.iprs-stage{flex:none;border-bottom:1px solid var(--dsw-alias-border-l1);background:color-mix(in srgb,var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base)) 64%,var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base)));padding:8px 10px 10px;display:flex;flex-direction:column;gap:7px;overflow:hidden}\n.iprs-stage.is-collapsed{padding:4px 10px;gap:0}\n.iprs-stage-minibar{display:flex;align-items:center;gap:8px;min-height:32px}\n.iprs-stage-minidots{display:inline-flex;align-items:center;flex:none}\n.iprs-mini-chip{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));background:color-mix(in srgb,var(--iprs-accent,var(--dsw-alias-label-secondary)) 18%,var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base)));color:var(--iprs-accent,var(--dsw-alias-label-primary));font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-left:-4px}\n.iprs-mini-chip:first-child{margin-left:0}\n.iprs-mini-chip.is-active{box-shadow:0 0 0 1.5px var(--iprs-accent,var(--dsw-alias-brand-primary));z-index:2}\n.iprs-stage-mini-txt{flex:1;min-width:0;font-size:12px;font-weight:550;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n\n.iprs-stage-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;min-height:26px}\n.iprs-stage-rounds{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:7px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));border:1px solid var(--dsw-alias-border-l1);flex-wrap:wrap;min-width:0}\n.iprs-stage-head-acts{display:inline-flex;align-items:center;gap:5px;flex:none}\n.iprs-stage-rbtn{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-secondary);height:22px;padding:0 7px;border-radius:5px;font-family:inherit;font-size:11px;font-weight:550;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}\n.iprs-stage-rbtn.is-active{background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);font-weight:650}\n.iprs-stage-rbtn.is-live:not(.is-active){color:var(--dsw-alias-state-success-primary)}\n.iprs-live-pip{width:6px;height:6px;border-radius:50%;background:var(--dsw-alias-state-success-primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--dsw-alias-state-success-primary) 24%,transparent)}\n.iprs-stage-pairbtn,.iprs-stage-toggle{appearance:none;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-secondary);height:24px;padding:0 8px;border-radius:6px;font-family:inherit;font-size:11px;font-weight:550;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}\n.iprs-stage-toggle{border-color:transparent;background:transparent;padding:0 5px}\n.iprs-stage-pairbtn.is-on{border-color:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 55%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 14%,var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base)));color:var(--dsw-alias-state-warn-primary);font-weight:650}\n.iprs-stage-ico{flex:none;display:inline-block}\n@media(hover:hover){.iprs-stage-rbtn:hover:not(.is-active),.iprs-stage-pairbtn:hover,.iprs-stage-toggle:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}}\n\n.iprs-stage-arena{width:100%;user-select:none}\n.iprs-stage-canvas{position:relative;margin:0 auto;user-select:none}\n.iprs-stage-svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;pointer-events:none}\n.iprs-tbl-shadow{fill:color-mix(in srgb,var(--dsw-alias-label-primary) 11%,transparent)}\n.iprs-tbl-bevel{fill:color-mix(in srgb,var(--dsw-alias-label-primary) 16%,var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base)));stroke:color-mix(in srgb,var(--dsw-alias-label-primary) 20%,var(--dsw-alias-border-l2));stroke-width:1}\n.iprs-tbl-top{stroke:color-mix(in srgb,var(--dsw-alias-label-primary) 18%,var(--dsw-alias-border-l2));stroke-width:1.2}\n.iprs-tbl-inlay{fill:none;stroke:color-mix(in srgb,var(--dsw-alias-label-primary) 12%,transparent);stroke-width:1;stroke-dasharray:2 5}\n\n.iprs-host-ring{fill:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));stroke:color-mix(in srgb,var(--dsw-alias-label-primary) 18%,transparent);stroke-width:1.1}\n.iprs-host-hub.is-host-active .iprs-host-ring{stroke:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));stroke-width:1.6;animation:iprs-host-pulse 1.8s ease-in-out infinite}\n.iprs-host-label{fill:var(--dsw-alias-label-secondary);font-size:9px;font-weight:600;text-anchor:middle;dominant-baseline:central}\n.iprs-host-round{fill:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary));font-size:8.5px;font-weight:700;letter-spacing:.04em;text-anchor:middle;dominant-baseline:central}\n\n.iprs-chord-path{transition:opacity .18s ease,stroke-width .18s ease}\n.iprs-chord-path.is-flowing{animation:iprs-dash-flow 1.2s linear infinite}\n.iprs-beacon-housing{fill:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));stroke:color-mix(in srgb,var(--dsw-alias-label-primary) 22%,var(--dsw-alias-border-l2));stroke-width:1}\n.iprs-beacon-pulse{fill:none;stroke-width:1.3;animation:iprs-beacon-ping 1.8s ease-in-out infinite}\n\n.iprs-seat-card{appearance:none;position:absolute;transform:translate(-50%,-50%);padding:3px 6px 3px 8px;border-radius:8px;border:1px solid color-mix(in srgb,var(--dsw-alias-label-primary) 15%,var(--dsw-alias-border-l2));border-bottom-width:2.5px;border-bottom-color:color-mix(in srgb,var(--dsw-alias-label-primary) 26%,var(--dsw-alias-border-l2));background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);font-family:inherit;text-align:left;cursor:pointer;display:flex;align-items:center;gap:0;box-shadow:0 2px 6px color-mix(in srgb,var(--dsw-alias-label-primary) 8%,transparent);transition:transform .16s ease,box-shadow .16s ease,opacity .16s ease,border-color .16s ease;z-index:4}\n.iprs-card-bar{position:absolute;left:3px;top:5px;bottom:5px;width:3px;border-radius:2px;background:var(--iprs-accent,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)))}\n.iprs-card-body{min-width:0;width:100%;display:flex;flex-direction:column;justify-content:center;gap:1px}\n.iprs-card-top{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0}\n.iprs-card-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;font-weight:650;line-height:1.2;color:var(--dsw-alias-label-primary)}\n.iprs-card-sub{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9.5px;font-weight:550;line-height:1.15;color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary))}\n.iprs-card-sub.is-speaking{color:var(--iprs-accent,var(--dsw-alias-state-success-primary));font-weight:650}\n.iprs-card-sub.is-oppose{color:var(--dsw-alias-state-error-primary);font-weight:650}\n.iprs-card-sub.is-concede{color:var(--dsw-alias-state-success-primary);font-weight:650}\n.iprs-card-sub.is-reply-user{color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));font-weight:650}\n.iprs-card-sub.is-fallback{color:var(--dsw-alias-state-warn-primary);font-weight:650}\n\n.iprs-eq{flex:none;display:inline-flex;align-items:flex-end;gap:1.5px;height:10px}\n.iprs-eq i{display:block;width:2px;border-radius:1px;background:var(--iprs-accent,var(--dsw-alias-state-success-primary));animation:iprs-eq-bar .85s ease-in-out infinite}\n.iprs-eq i:nth-child(1){height:5px}\n.iprs-eq i:nth-child(2){height:9px;animation-delay:.18s}\n.iprs-eq i:nth-child(3){height:6px;animation-delay:.34s}\n\n.iprs-seat-card.is-speaking{border-color:var(--iprs-accent);border-bottom-color:var(--iprs-accent);background:color-mix(in srgb,var(--iprs-accent) 9%,var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base)));box-shadow:0 0 0 2px color-mix(in srgb,var(--iprs-accent) 22%,transparent),0 4px 12px color-mix(in srgb,var(--iprs-accent) 18%,transparent);z-index:6}\n.iprs-seat-card.is-fallback{border-style:dashed;border-color:var(--dsw-alias-state-warn-primary)}\n.iprs-seat-card.is-spotlit{border-color:var(--dsw-alias-label-primary);border-bottom-color:var(--dsw-alias-label-primary);box-shadow:0 0 0 2.5px color-mix(in srgb,var(--iprs-accent) 34%,transparent),0 5px 14px color-mix(in srgb,var(--dsw-alias-label-primary) 16%,transparent);z-index:7}\n.iprs-seat-card.is-paired{border-color:var(--dsw-alias-state-warn-primary);border-bottom-color:var(--dsw-alias-state-warn-primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--dsw-alias-state-warn-primary) 26%,transparent);z-index:7}\n.iprs-seat-card.is-dim{opacity:.38;filter:saturate(.68)}\n@media(hover:hover){.iprs-seat-card:hover:not(.is-dim){border-color:color-mix(in srgb,var(--iprs-accent,var(--dsw-alias-brand-primary)) 58%,var(--dsw-alias-border-l2))}}\n\n.iprs-seat-card.is-user{padding:3px 9px 3px 8px;border-style:dashed;border-bottom-style:solid;border-color:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 36%,var(--dsw-alias-border-l2));background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 6%,var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base)));gap:6px;z-index:6}\n.iprs-seat-card.is-user.has-replies{border-style:solid;border-color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 11%,var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base)))}\n.iprs-user-led{flex:none;width:7px;height:7px;border-radius:50%;background:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));box-shadow:0 0 0 2.5px color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 22%,transparent)}\n.iprs-stage-arena.is-narrow .iprs-seat-card{padding:2px 5px 2px 7px}\n.iprs-stage-arena.is-narrow .iprs-card-name{font-size:11px}\n\n.iprs-seat-pin{position:absolute;top:-6px;right:-5px;min-width:14px;height:14px;padding:0 3px;border-radius:999px;font-size:9px;font-weight:700;line-height:13px;text-align:center;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));border:1px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-primary)}\n.iprs-seat-pin.is-shift{color:var(--dsw-alias-state-success-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-success-primary) 45%,transparent)}\n.iprs-seat-pin.is-fallback{color:var(--dsw-alias-state-warn-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 55%,transparent)}\n.iprs-seat-pin.is-pair{background:var(--dsw-alias-state-warn-primary);color:var(--dsw-alias-bg-layer-1,white);border-color:var(--dsw-alias-state-warn-primary)}\n\n.iprs-apron{border-radius:10px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));padding:7px 9px;display:flex;flex-direction:column;gap:6px;animation:iprs-enter .16s ease}\n.iprs-apron.is-spot{border-color:color-mix(in srgb,var(--iprs-accent,var(--dsw-alias-border-l2)) 38%,transparent)}\n.iprs-apron.is-pair{border-color:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 45%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 6%,var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base)))}\n.iprs-apron-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}\n.iprs-apron-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}\n.iprs-apron-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px}\n.iprs-spot-dot{width:7px;height:7px;border-radius:999px;background:var(--iprs-accent);flex:none}\n.iprs-rel-pill{display:inline-flex;align-items:center;gap:3px;height:18px;padding:0 6px;border-radius:999px;font-size:10px;font-weight:650}\n.iprs-rel-pill.is-error{background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 12%,transparent);color:var(--dsw-alias-state-error-primary)}\n.iprs-rel-pill.is-success{background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 12%,transparent);color:var(--dsw-alias-state-success-primary)}\n.iprs-rel-pill.is-business{background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 12%,transparent);color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-rel-pill.is-warn{background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 14%,transparent);color:var(--dsw-alias-state-warn-primary)}\n.iprs-apron-pair{font-size:12px;font-weight:650;color:var(--dsw-alias-label-primary)}\n.iprs-apron-model{font-size:10.5px;color:var(--dsw-alias-label-secondary);font-family:var(--dsw-font-mono,ui-monospace,monospace)}\n.iprs-apron-quote{margin:0;font-size:12px;line-height:1.45;color:var(--dsw-alias-label-secondary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}\n.iprs-apron-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}\n.iprs-apron-btn{appearance:none;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-secondary);height:22px;padding:0 7px;border-radius:6px;font-family:inherit;font-size:10.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}\n.iprs-apron-link{appearance:none;border:0;background:transparent;padding:0;font-family:inherit;font-size:11px;font-weight:600;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));cursor:pointer;white-space:nowrap}\n.iprs-apron-empty{font-size:11.5px;color:var(--dsw-alias-label-secondary);line-height:1.45}\n.iprs-spot-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:2px}\n.iprs-mini-btn{appearance:none;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base));color:var(--dsw-alias-label-primary);height:24px;padding:0 8px;border-radius:6px;font-family:inherit;font-size:11px;font-weight:550;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}\n.iprs-mini-btn.is-primary{border-color:color-mix(in srgb,var(--iprs-accent,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))) 46%,transparent);background:color-mix(in srgb,var(--iprs-accent,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))) 12%,var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base)));color:var(--iprs-accent,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)));font-weight:650}\n\n.iprs-console{border-radius:10px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));overflow:hidden;display:flex;flex-direction:column}\n.iprs-console-head{padding:5px 9px 4px;font-size:10.5px;font-weight:600;color:var(--dsw-alias-label-secondary);border-bottom:1px solid var(--dsw-alias-border-l1);background:color-mix(in srgb,var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base)) 44%,var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base)))}\n.iprs-mode-rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--dsw-alias-border-l1);background:color-mix(in srgb,var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base)) 60%,var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base)))}\n.iprs-mode-key{appearance:none;border:0;border-right:1px solid var(--dsw-alias-border-l1);background:transparent;height:28px;padding:0 3px;font-family:inherit;font-size:11px;font-weight:550;color:var(--dsw-alias-label-secondary);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 0 2px 0 transparent;transition:background .14s ease,color .14s ease}\n.iprs-console.is-narrow .iprs-mode-key{font-size:10.5px;padding:0 2px}\n.iprs-mode-key:last-child{border-right:0}\n.iprs-mode-key.is-active{background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));font-weight:650;box-shadow:inset 0 2.5px 0 var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary))}\n.iprs-mode-desc{padding:5px 9px 2px;font-size:11px;color:var(--dsw-alias-label-secondary);line-height:1.4}\n.iprs-console-form{display:flex;align-items:center;gap:6px;padding:5px 6px 6px 9px;min-width:0}\n.iprs-target-chip{flex:none;font-size:10.5px;font-weight:650;color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));background:color-mix(in srgb,var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary)) 10%,transparent);padding:2px 6px;border-radius:5px;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}\n.iprs-target-chip.is-pair{color:var(--dsw-alias-state-warn-primary);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 13%,transparent)}\n.iprs-console-input{flex:1;min-width:0;height:26px;border:0;outline:0;background:transparent;color:var(--dsw-alias-label-primary);font-family:inherit;font-size:12px}\n.iprs-console-input::placeholder{color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary))}\n.iprs-console-send{appearance:none;flex:none;height:26px;padding:0 10px;border-radius:7px;border:0;background:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));color:var(--dsw-alias-bg-layer-1,white);font-family:inherit;font-size:11px;font-weight:650;cursor:pointer;white-space:nowrap}\n.iprs-console-send:disabled{opacity:.4;cursor:not-allowed}\n.iprs-console-feedback{padding:4px 9px 6px;border-top:1px solid var(--dsw-alias-border-l1);font-size:10.5px;line-height:1.4;color:var(--dsw-alias-label-secondary);background:color-mix(in srgb,var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-base)) 38%,transparent)}\n.iprs-console-feedback.is-ok{color:var(--dsw-alias-state-success-primary);font-weight:600}\n.iprs-console-feedback.is-info{color:var(--dsw-alias-brand-primary,var(--dsw-alias-state-business-primary));font-weight:600}\n.iprs-console-feedback.is-warn{color:var(--dsw-alias-state-warn-primary);font-weight:600}\n.iprs-preview-lead{color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary));font-weight:600}\n\n@media(prefers-reduced-motion:reduce){\n  .iprs-seat-card,.iprs-apron,.iprs-beacon-pulse,.iprs-eq i,.iprs-chord-path,.iprs-host-ring,.iprs-mode-key{animation:none!important;transition:none!important}\n}\n\n.iprs-preview-wrap{flex:none;margin-top:10px;border:1px solid var(--dsw-alias-border-l2);border-radius:10px;overflow:hidden;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));min-height:min(68dvh,520px)}\n.iprs-preview-frame{display:block;width:100%;height:min(68dvh,520px);border:0;background:white}\n.iprs-spectrum-axis-note,.iprs-spectrum-unpositioned{font-size:10.5px;color:var(--dsw-alias-label-secondary);line-height:1.4}\n.iprs-spectrum-axis-note{color:var(--dsw-alias-state-warn-primary);font-weight:600}\n.iprs-stage-wave-pill{display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:999px;font-size:10.5px;font-weight:650;color:var(--dsw-alias-state-success-primary);background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 13%,transparent);white-space:nowrap}\n";
 
     // --- metrics.js ---
-    /**
-     * Quality & runtime telemetry metrics for `@insightpaper/dsh-roundtable-sidebar`.
-     * Pure and portable across host, SessionProjection, browser client, and eval scripts.
-     */
+/**
+ * Quality & runtime telemetry metrics for `@insightpaper/dsh-roundtable-sidebar`.
+ * Pure and portable across host, SessionProjection, browser client, and eval scripts.
+ */
 
-    const EMPTY_TELEMETRY = Object.freeze({
-      boardCalls: 0,
-      boardFailures: 0,
-      pendingBoardCallIds: Object.freeze([]),
-      goalsById: Object.freeze({}),
-      interruptedGoalIds: Object.freeze([]),
-      observedSources: Object.freeze([]),
-      hasStartedRound: false,
-      pendingUserInputs: Object.freeze([]),
-    })
+const EMPTY_TELEMETRY = Object.freeze({
+  boardCalls: 0,
+  boardFailures: 0,
+  pendingBoardCallIds: Object.freeze([]),
+  goalsById: Object.freeze({}),
+  interruptedGoalIds: Object.freeze([]),
+  observedSources: Object.freeze([]),
+  hasStartedRound: false,
+  pendingUserInputs: Object.freeze([]),
+})
 
-    const URL_RE = /https?:\/\/(?:(?![,;]\s*https?:\/\/)[^\s<>"'`，；、。（）【】「」『』《》：])+/giu
-    const DOI_RE = /\b(?:doi:\s*)?(10\.\d{4,9}\/[^\s<>"'`，；、。）\]]+)/giu
-    const ARXIV_RE = /\barxiv:\s*(\d{4}\.\d{4,5}(?:v\d+)?)\b/giu
-    const PMID_RE = /\bpmid:\s*(\d{4,9})\b/giu
-    const PMCID_RE = /\bpmcid:\s*(pmc\d+)\b/giu
-    const NCT_RE = /\b(nct\d{8})\b/giu
-    const CHEMBL_RE = /\b(chembl\d{2,10})\b/giu
-    const CLINVAR_RE = /\b((?:vcv|rcv)\d{6,12}(?:\.\d+)?)\b/giu
-    const ENSEMBL_RE = /\b(ensg\d{11}(?:\.\d+)?)\b/giu
-    const ONTOLOGY_RE = /\b((?:efo|mondo|orpha|hp)_\d{4,9})\b/giu
-    const DBSNP_RE = /\b(rs\d{3,12})\b/giu
-    const UNIPROT_RE = /\buniprot:\s*([a-nr-z][0-9][a-z0-9]{3}[0-9](?:[a-z0-9]{4})?)\b/giu
-    const ANCHOR_RE = /\banchor:\s*([a-z][a-z0-9._-]{1,31})\b/giu
-    const FILE_EXT_GROUP = '(?:md|txt|json|jsonl|ya?ml|csv|tsv|pdf|html?|xml|js|mjs|cjs|ts|tsx|jsx|py|r|sh|sql|toml|ini|cfg|log|tex|bib)'
-    const FILE_SEP = '(?:\\/|\\\\\\\\|\\\\)'
-    const FILE_RE = new RegExp(
-      `(?:file:\\/\\/([^\\s<>"'\`]+)|(?:^|[\\s("'\`{[:,])((?:[A-Za-z]:${FILE_SEP}[\\w.-]+(?:${FILE_SEP}[\\w.-]+)*|(?:\\.{1,2}${FILE_SEP}|${FILE_SEP})[\\w.-]+${FILE_SEP}[\\w.\\\\/-]*|[\\w.-]+(?:${FILE_SEP}[\\w.-]+)+\\.${FILE_EXT_GROUP}|[\\w.-]+(?:${FILE_SEP}[\\w.-]+)+(?=#L\\d+))(?:#L\\d+(?:-L?\\d+)?)?)(?=[\\s)"'\`},;]|$))`,
-      'giu',
-    )
+const URL_RE = /https?:\/\/(?:(?![,;]\s*https?:\/\/)[^\s<>"'`，；、。（）【】「」『』《》：])+/giu
+const DOI_RE = /\b(?:doi:\s*)?(10\.\d{4,9}\/[^\s<>"'`，；、。）\]]+)/giu
+const ARXIV_RE = /\barxiv:\s*(\d{4}\.\d{4,5}(?:v\d+)?)\b/giu
+const PMID_RE = /\bpmid:\s*(\d{4,9})\b/giu
+const PMCID_RE = /\bpmcid:\s*(pmc\d+)\b/giu
+const NCT_RE = /\b(nct\d{8})\b/giu
+const CHEMBL_RE = /\b(chembl\d{2,10})\b/giu
+const CLINVAR_RE = /\b((?:vcv|rcv)\d{6,12}(?:\.\d+)?)\b/giu
+const ENSEMBL_RE = /\b(ensg\d{11}(?:\.\d+)?)\b/giu
+const ONTOLOGY_RE = /\b((?:efo|mondo|orpha|hp)_\d{4,9})\b/giu
+const DBSNP_RE = /\b(rs\d{3,12})\b/giu
+const UNIPROT_RE = /\buniprot:\s*([a-nr-z][0-9][a-z0-9]{3}[0-9](?:[a-z0-9]{4})?)\b/giu
+const ANCHOR_RE = /\banchor:\s*([a-z][a-z0-9._-]{1,31})\b/giu
+const FILE_EXT_GROUP = '(?:md|txt|json|jsonl|ya?ml|csv|tsv|pdf|html?|xml|js|mjs|cjs|ts|tsx|jsx|py|r|sh|sql|toml|ini|cfg|log|tex|bib)'
+const FILE_SEP = '(?:\\/|\\\\\\\\|\\\\)'
+const FILE_RE = new RegExp(
+  `(?:file:\\/\\/([^\\s<>"'\`]+)|(?:^|[\\s("'\`{[:,])((?:[A-Za-z]:${FILE_SEP}[\\w.-]+(?:${FILE_SEP}[\\w.-]+)*|(?:\\.{1,2}${FILE_SEP}|${FILE_SEP})[\\w.-]+${FILE_SEP}[\\w.\\\\/-]*|[\\w.-]+(?:${FILE_SEP}[\\w.-]+)+\\.${FILE_EXT_GROUP}|[\\w.-]+(?:${FILE_SEP}[\\w.-]+)+(?=#L\\d+))(?:#L\\d+(?:-L?\\d+)?)?)(?=[\\s)"'\`},;]|$))`,
+  'giu',
+)
 
-    const QUOTE_SYNTAX_RE = /(?:"[^"\n]{3,}"|“[^”\n]{3,}”|「[^」\n]{3,}」|『[^』\n]{3,}』|(?:^|\n)>\s+\S)/u
-    const USER_ADDRESS_RE = /(?:【你】|【You】|你(?:提到|指出|提出|问|关心|担心|反驳)|你的(?:观点|问题|反例|判断|补充|约束)|用户(?:提到|提出|指出)|you\s+(?:raised|noted|asked|pointed|argued|mentioned)|your\s+(?:point|question|counterexample|argument|constraint))/iu
+const QUOTE_SYNTAX_RE = /(?:"[^"\n]{3,}"|“[^”\n]{3,}”|「[^」\n]{3,}」|『[^』\n]{3,}』|(?:^|\n)>\s+\S)/u
+const USER_ADDRESS_RE = /(?:【你】|【You】|你(?:提到|指出|提出|问|关心|担心|反驳)|你的(?:观点|问题|反例|判断|补充|约束)|用户(?:提到|提出|指出)|you\s+(?:raised|noted|asked|pointed|argued|mentioned)|your\s+(?:point|question|counterexample|argument|constraint))/iu
 
-    const LOCATABLE_UNVERIFIABLE_RE = /^(?:n\/?a|none|null|unknown|memory|model(?:\s+memory)?|common\s+(?:sense|knowledge)|general\s+knowledge|常识|模型记忆|未知|无|暂无|待补充|略)$/iu
-    const DATED_CITATION_RE = /\b(?:19|20)\d{2}[a-z]?\b/u
+const LOCATABLE_UNVERIFIABLE_RE = /^(?:n\/?a|none|null|unknown|memory|model(?:\s+memory)?|common\s+(?:sense|knowledge)|general\s+knowledge|常识|模型记忆|未知|无|暂无|待补充|略)$/iu
+const DATED_CITATION_RE = /\b(?:19|20)\d{2}[a-z]?\b/u
 
-    function stripTrailingPunct(raw) {
-      let out = raw.replace(/[.,;:!?。，；！？）\]]+$/u, '')
-      while (out.endsWith(')') && out.split(')').length > out.split('(').length) {
-        out = out.slice(0, -1)
-      }
-      return out
+function stripTrailingPunct(raw) {
+  let out = raw.replace(/[.,;:!?。，；！？）\]]+$/u, '')
+  while (out.endsWith(')') && out.split(')').length > out.split('(').length) {
+    out = out.slice(0, -1)
+  }
+  return out
+}
+
+const PII_RE = /(?:^|[\s/(\[，；、])(s\d{4}-?\d{3}[\dx](?:\(\d{2}\))?\d{4,6}-?[\dx])(?=$|[\s/),.;:!?，；、\]])/giu
+const BIORXIV_RE = /\b(\d{4}\.\d{2}\.\d{2}\.\d{6,})(?:v\d+)?\b/gu
+
+function safeDecode(text) {
+  try {
+    return decodeURIComponent(text)
+  } catch {
+    return text
+  }
+}
+
+function addEmbeddedUrlTokens(tokens, normHost, decodedPath, decodedSearch) {
+  const pathLower = decodedPath.toLowerCase()
+  const full = `${normHost}${decodedPath}${decodedSearch}`
+  const doiMatch = /(?:^|[/:\s])(10\.\d{4,9}\/[^/\s<>"'`，；、。）\]]+)(?:\/([^/\s<>"'`，；、。）\]]+))?/iu.exec(decodedPath)
+  if (doiMatch) {
+    const seg1 = stripTrailingPunct(doiMatch[1]).replace(/\.(?:pdf|xml|html?)$/iu, '').toLowerCase()
+    tokens.add(`doi:${seg1}`)
+    if (doiMatch[2] && !/^(?:full|pdf|abstract|abs|epdf|mediaobjects)$/iu.test(doiMatch[2])) {
+      const seg2 = stripTrailingPunct(doiMatch[2]).replace(/\.(?:pdf|xml|html?)$/iu, '').toLowerCase()
+      if (seg2) tokens.add(`doi:${seg1}/${seg2}`)
     }
+  }
+  for (const m of full.matchAll(PII_RE)) {
+    const pii = m[1].replace(/[-()]/gu, '').toLowerCase()
+    if (pii) tokens.add(`pii:${pii}`)
+  }
+  const natureMatch = /^nature\.com\/articles\/([a-z0-9][\w-]{5,}?)(?:_reference)?(?:\.pdf)?$/iu.exec(`${normHost}${pathLower}`)
+  if (natureMatch) {
+    tokens.add(`nature:${natureMatch[1].toLowerCase()}`)
+  }
+  const pmcMatch = /(?:\/articles\/|[?&]accid=)(pmc\d{4,10})\b/iu.exec(full)
+  if (pmcMatch) tokens.add(`pmcid:${pmcMatch[1].toLowerCase()}`)
+  const pmidMatch = /(?:(?:pubmed\.ncbi\.nlm\.nih\.gov|ipubmed\.cn)\/|\bmdl-|[?&]cauthor_id=)(\d{5,9})\b/iu.exec(full)
+  if (pmidMatch) tokens.add(`pmid:${pmidMatch[1]}`)
+  for (const m of full.matchAll(BIORXIV_RE)) {
+    tokens.add(`biorxiv:${m[1]}`)
+  }
+}
 
-    const PII_RE = /(?:^|[\s/(\[，；、])(s\d{4}-?\d{3}[\dx](?:\(\d{2}\))?\d{4,6}-?[\dx])(?=$|[\s/),.;:!?，；、\]])/giu
-    const BIORXIV_RE = /\b(\d{4}\.\d{2}\.\d{2}\.\d{6,})(?:v\d+)?\b/gu
+function isFailedToolResult(event) {
+  const data = event?.data ?? event
+  if (!data || typeof data !== 'object') return false
+  if (Boolean(data.message?.isError)) return true
+  const meta = data.meta
+  if (!meta || typeof meta !== 'object') return false
+  if (meta.ok === false) return true
+  if (meta.statusCode !== undefined && meta.statusCode !== null && meta.statusCode !== '') {
+    const sc = Number(meta.statusCode)
+    if (Number.isFinite(sc) && sc >= 400) return true
+  }
+  if (meta.status !== undefined && meta.status !== null && meta.status !== '') {
+    const st = Number(meta.status)
+    if (Number.isFinite(st) && st >= 400) return true
+  }
+  return false
+}
 
-    function safeDecode(text) {
-      try {
-        return decodeURIComponent(text)
-      } catch {
-        return text
+const REQUEST_ECHO_META_KEYS = new Set([
+  'query', 'q', 'searchquery', 'search_query', 'rawquery',
+  'request', 'input', 'args', 'arguments', 'params',
+])
+
+function hasNonEmptyToolContent(content) {
+  if (typeof content === 'string') return content.trim() !== ''
+  if (Array.isArray(content)) {
+    return content.some(item => (
+      (typeof item === 'string' && item.trim() !== '')
+      || (item && typeof item === 'object' && (
+        (typeof item.text === 'string' && item.text.trim() !== '')
+        || (typeof item.content === 'string' && item.content.trim() !== '')
+        || (typeof item.url === 'string' && item.url.trim() !== '')
+      ))
+    ))
+  }
+  return Boolean(content && typeof content === 'object' && Object.keys(content).length > 0)
+}
+
+function sanitizeResultMetaForSources(meta) {
+  if (!meta || typeof meta !== 'object') return undefined
+  if (typeof meta.kind === 'string' && meta.kind.startsWith('insightpaper-roundtable')) return undefined
+  if (
+    (Array.isArray(meta.results) && meta.results.length === 0)
+    || (Array.isArray(meta.items) && meta.items.length === 0)
+    || (Array.isArray(meta.hits) && meta.hits.length === 0)
+  ) {
+    return undefined
+  }
+  const clean = {}
+  for (const [k, v] of Object.entries(meta)) {
+    if (REQUEST_ECHO_META_KEYS.has(k.toLowerCase())) continue
+    clean[k] = v
+  }
+  return Object.keys(clean).length > 0 ? clean : undefined
+}
+
+// SciX paper cards carry actual records in meta.sources. Avoid counting echoed search
+// inputs, favicon URLs, or unrelated citations embedded in a result snippet.
+function searchEvidencePayload(name, data) {
+  const content = data?.message?.content
+  const meta = sanitizeResultMetaForSources(data?.meta)
+  const bear = /(?:^|[._-])bear_(?:read|search|review)$/iu.test(name)
+  const failed = obj => obj?.ok === false || obj?.success === false || Boolean(obj?.error) || /^(?:unavailable|not_found|failed|error|no_results|blocked)$/iu.test(obj?.status || '')
+  if (bear && (failed(data?.meta) || data?.message?.isError)) return {}
+  if (!bear && name !== 'paper_search' && name !== 'knowledge_search') return meta ? { content, meta } : { content }
+  const records = obj => [obj?.sources, obj?.results, obj?.hits, obj?.items].find(Array.isArray)
+  const select = rows => rows.map(row => {
+    if (typeof row === 'string') return row
+    const { url, doi, pmid, arxivId, path, filePath, uri } = row ?? {}
+    return { url, doi, pmid: pmid ? 'PMID: ' + pmid : undefined, arxivId: arxivId ? 'arXiv: ' + arxivId : undefined, path, filePath, uri }
+  })
+  const structured = records(data?.meta)
+  if (structured) return { sources: select(bear ? structured.filter(r => r && typeof r === 'object' && !failed(r)) : structured) }
+  const blocks = Array.isArray(content) ? content : [content]
+  const clean = blocks.map(block => {
+    const text = typeof block === 'string' ? block : block?.text
+    if (typeof text !== 'string') return block?.url
+    try {
+      const parsed = JSON.parse(text)
+      if (bear && failed(parsed)) return ''
+      const rows = Array.isArray(parsed) ? parsed : records(parsed)
+      if (bear && !rows) {
+        const item = parsed?.paper || parsed?.record || parsed
+        return !failed(item) && (item?.title || item?.abstract || item?.fulltext) ? select([item]) : ''
       }
+      return rows ? select(bear ? rows.filter(r => r && typeof r === 'object' && !failed(r)) : rows) : sanitizeResultMetaForSources(parsed)
+    } catch {
+      if (bear) return ''
+      if (/^(?:no (?:matching )?(?:results|sources)|未找到|没有找到|无匹配)/iu.test(text.trim())) return ''
+      return text.replace(/^\s*(?:query|检索词|查询词)\s*[:：].*$/gimu, '')
     }
+  })
+  return bear ? { content: clean } : { content: clean, meta }
+}
 
-    function addEmbeddedUrlTokens(tokens, normHost, decodedPath, decodedSearch) {
-      const pathLower = decodedPath.toLowerCase()
-      const full = `${normHost}${decodedPath}${decodedSearch}`
-      const doiMatch = /(?:^|[/:\s])(10\.\d{4,9}\/[^/\s<>"'`，；、。）\]]+)(?:\/([^/\s<>"'`，；、。）\]]+))?/iu.exec(decodedPath)
-      if (doiMatch) {
-        const seg1 = stripTrailingPunct(doiMatch[1]).replace(/\.(?:pdf|xml|html?)$/iu, '').toLowerCase()
-        tokens.add(`doi:${seg1}`)
-        if (doiMatch[2] && !/^(?:full|pdf|abstract|abs|epdf|mediaobjects)$/iu.test(doiMatch[2])) {
-          const seg2 = stripTrailingPunct(doiMatch[2]).replace(/\.(?:pdf|xml|html?)$/iu, '').toLowerCase()
-          if (seg2) tokens.add(`doi:${seg1}/${seg2}`)
-        }
-      }
-      for (const m of full.matchAll(PII_RE)) {
-        const pii = m[1].replace(/[-()]/gu, '').toLowerCase()
-        if (pii) tokens.add(`pii:${pii}`)
-      }
-      const natureMatch = /^nature\.com\/articles\/([a-z0-9][\w-]{5,}?)(?:_reference)?(?:\.pdf)?$/iu.exec(`${normHost}${pathLower}`)
-      if (natureMatch) {
-        tokens.add(`nature:${natureMatch[1].toLowerCase()}`)
-      }
-      const pmcMatch = /(?:\/articles\/|[?&]accid=)(pmc\d{4,10})\b/iu.exec(full)
-      if (pmcMatch) tokens.add(`pmcid:${pmcMatch[1].toLowerCase()}`)
-      const pmidMatch = /(?:(?:pubmed\.ncbi\.nlm\.nih\.gov|ipubmed\.cn)\/|\bmdl-|[?&]cauthor_id=)(\d{5,9})\b/iu.exec(full)
-      if (pmidMatch) tokens.add(`pmid:${pmidMatch[1]}`)
-      for (const m of full.matchAll(BIORXIV_RE)) {
-        tokens.add(`biorxiv:${m[1]}`)
-      }
+const TRACKING_QUERY_PARAMS = new Set([
+  'fbclid', 'gclid', 'mc_cid', 'mc_eid', 'spm', 'ref', 'ref_src', 'ref_url',
+])
+
+function stripTrackingQueryParams(search) {
+  if (typeof search !== 'string' || search === '' || search === '?') return ''
+  try {
+    const params = new URLSearchParams(search)
+    const kept = new URLSearchParams()
+    for (const [k, v] of params.entries()) {
+      const lower = k.toLowerCase()
+      if (lower.startsWith('utm_') || TRACKING_QUERY_PARAMS.has(lower)) continue
+      kept.append(k, v)
     }
+    const qs = kept.toString()
+    return qs ? `?${qs}` : ''
+  } catch {
+    return search
+  }
+}
 
-    function isFailedToolResult(event) {
-      const data = event?.data ?? event
-      if (!data || typeof data !== 'object') return false
-      if (Boolean(data.message?.isError)) return true
-      const meta = data.meta
-      if (!meta || typeof meta !== 'object') return false
-      if (meta.ok === false) return true
-      if (meta.statusCode !== undefined && meta.statusCode !== null && meta.statusCode !== '') {
-        const sc = Number(meta.statusCode)
-        if (Number.isFinite(sc) && sc >= 400) return true
-      }
-      if (meta.status !== undefined && meta.status !== null && meta.status !== '') {
-        const st = Number(meta.status)
-        if (Number.isFinite(st) && st >= 400) return true
-      }
-      return false
+function normalizeFilePathToken(raw) {
+  if (typeof raw !== 'string') return ''
+  let candidate = raw.trim()
+  if (candidate === '') return ''
+  if (/^file:\/\//iu.test(candidate)) candidate = candidate.slice(7)
+  candidate = candidate
+    .replace(/#L\d+(?:-L?\d+)?$/iu, '')
+    .replace(/:\d+(?::\d+)?$/u, '')
+    .replace(/\\+/gu, '/')
+    .replace(/\/+/gu, '/')
+    .replace(/^(?:\.\/)+/u, '')
+    .trim()
+  if (!candidate || candidate.includes('://') || /^10\.\d{4,9}\//u.test(candidate)) return ''
+  if (!/[/.]/u.test(candidate)) return ''
+  return `file:${candidate.toLowerCase()}`
+}
+
+const STRUCTURED_FILE_KEYS = new Set([
+  'path', 'file', 'filepath', 'file_path', 'filename', 'target_file', 'targetfile', 'document_url', 'uri',
+])
+
+function extractStructuredFileSources(value, maxDepth = 4) {
+  const tokens = new Set()
+  const visit = (node, depth) => {
+    if (!node || typeof node !== 'object' || depth > maxDepth) return
+    if (Array.isArray(node)) {
+      for (const item of node.slice(0, 50)) visit(item, depth + 1)
+      return
     }
-
-    const REQUEST_ECHO_META_KEYS = new Set([
-      'query', 'q', 'searchquery', 'search_query', 'rawquery',
-      'request', 'input', 'args', 'arguments', 'params',
-    ])
-
-    function hasNonEmptyToolContent(content) {
-      if (typeof content === 'string') return content.trim() !== ''
-      if (Array.isArray(content)) {
-        return content.some(item => (
-          (typeof item === 'string' && item.trim() !== '')
-          || (item && typeof item === 'object' && (
-            (typeof item.text === 'string' && item.text.trim() !== '')
-            || (typeof item.content === 'string' && item.content.trim() !== '')
-            || (typeof item.url === 'string' && item.url.trim() !== '')
-          ))
-        ))
-      }
-      return Boolean(content && typeof content === 'object' && Object.keys(content).length > 0)
-    }
-
-    function sanitizeResultMetaForSources(meta) {
-      if (!meta || typeof meta !== 'object') return undefined
-      if (typeof meta.kind === 'string' && meta.kind.startsWith('insightpaper-roundtable')) return undefined
-      if (
-        (Array.isArray(meta.results) && meta.results.length === 0)
-        || (Array.isArray(meta.items) && meta.items.length === 0)
-        || (Array.isArray(meta.hits) && meta.hits.length === 0)
-      ) {
-        return undefined
-      }
-      const clean = {}
-      for (const [k, v] of Object.entries(meta)) {
-        if (REQUEST_ECHO_META_KEYS.has(k.toLowerCase())) continue
-        clean[k] = v
-      }
-      return Object.keys(clean).length > 0 ? clean : undefined
-    }
-
-    // SciX paper cards carry actual records in meta.sources. Avoid counting echoed search
-    // inputs, favicon URLs, or unrelated citations embedded in a result snippet.
-    function searchEvidencePayload(name, data) {
-      const content = data?.message?.content
-      const meta = sanitizeResultMetaForSources(data?.meta)
-      const bear = /(?:^|[._-])bear_(?:read|search|review)$/iu.test(name)
-      const failed = obj => obj?.ok === false || obj?.success === false || Boolean(obj?.error) || /^(?:unavailable|not_found|failed|error|no_results|blocked)$/iu.test(obj?.status || '')
-      if (bear && (failed(data?.meta) || data?.message?.isError)) return {}
-      if (!bear && name !== 'paper_search' && name !== 'knowledge_search') return meta ? { content, meta } : { content }
-      const records = obj => [obj?.sources, obj?.results, obj?.hits, obj?.items].find(Array.isArray)
-      const select = rows => rows.map(row => {
-        if (typeof row === 'string') return row
-        const { url, doi, pmid, arxivId, path, filePath, uri } = row ?? {}
-        return { url, doi, pmid: pmid ? 'PMID: ' + pmid : undefined, arxivId: arxivId ? 'arXiv: ' + arxivId : undefined, path, filePath, uri }
-      })
-      const structured = records(data?.meta)
-      if (structured) return { sources: select(bear ? structured.filter(r => r && typeof r === 'object' && !failed(r)) : structured) }
-      const blocks = Array.isArray(content) ? content : [content]
-      const clean = blocks.map(block => {
-        const text = typeof block === 'string' ? block : block?.text
-        if (typeof text !== 'string') return block?.url
-        try {
-          const parsed = JSON.parse(text)
-          if (bear && failed(parsed)) return ''
-          const rows = Array.isArray(parsed) ? parsed : records(parsed)
-          if (bear && !rows) {
-            const item = parsed?.paper || parsed?.record || parsed
-            return !failed(item) && (item?.title || item?.abstract || item?.fulltext) ? select([item]) : ''
-          }
-          return rows ? select(bear ? rows.filter(r => r && typeof r === 'object' && !failed(r)) : rows) : sanitizeResultMetaForSources(parsed)
-        } catch {
-          if (bear) return ''
-          if (/^(?:no (?:matching )?(?:results|sources)|未找到|没有找到|无匹配)/iu.test(text.trim())) return ''
-          return text.replace(/^\s*(?:query|检索词|查询词)\s*[:：].*$/gimu, '')
-        }
-      })
-      return bear ? { content: clean } : { content: clean, meta }
-    }
-
-    const TRACKING_QUERY_PARAMS = new Set([
-      'fbclid', 'gclid', 'mc_cid', 'mc_eid', 'spm', 'ref', 'ref_src', 'ref_url',
-    ])
-
-    function stripTrackingQueryParams(search) {
-      if (typeof search !== 'string' || search === '' || search === '?') return ''
-      try {
-        const params = new URLSearchParams(search)
-        const kept = new URLSearchParams()
-        for (const [k, v] of params.entries()) {
-          const lower = k.toLowerCase()
-          if (lower.startsWith('utm_') || TRACKING_QUERY_PARAMS.has(lower)) continue
-          kept.append(k, v)
-        }
-        const qs = kept.toString()
-        return qs ? `?${qs}` : ''
-      } catch {
-        return search
-      }
-    }
-
-    function normalizeFilePathToken(raw) {
-      if (typeof raw !== 'string') return ''
-      let candidate = raw.trim()
-      if (candidate === '') return ''
-      if (/^file:\/\//iu.test(candidate)) candidate = candidate.slice(7)
-      candidate = candidate
-        .replace(/#L\d+(?:-L?\d+)?$/iu, '')
-        .replace(/:\d+(?::\d+)?$/u, '')
-        .replace(/\\+/gu, '/')
-        .replace(/\/+/gu, '/')
-        .replace(/^(?:\.\/)+/u, '')
-        .trim()
-      if (!candidate || candidate.includes('://') || /^10\.\d{4,9}\//u.test(candidate)) return ''
-      if (!/[/.]/u.test(candidate)) return ''
-      return `file:${candidate.toLowerCase()}`
-    }
-
-    const STRUCTURED_FILE_KEYS = new Set([
-      'path', 'file', 'filepath', 'file_path', 'filename', 'target_file', 'targetfile', 'document_url', 'uri',
-    ])
-
-    function extractStructuredFileSources(value, maxDepth = 4) {
-      const tokens = new Set()
-      const visit = (node, depth) => {
-        if (!node || typeof node !== 'object' || depth > maxDepth) return
-        if (Array.isArray(node)) {
-          for (const item of node.slice(0, 50)) visit(item, depth + 1)
-          return
-        }
-        for (const [key, val] of Object.entries(node)) {
-          if (typeof val === 'string' && STRUCTURED_FILE_KEYS.has(key.toLowerCase())) {
-            const tok = normalizeFilePathToken(val)
-            if (tok) tokens.add(tok)
-          } else if (val && typeof val === 'object') {
-            visit(val, depth + 1)
-          }
-        }
-      }
-      visit(value, 0)
-      return [...tokens]
-    }
-
-    /** Extract normalized locatable source tokens (URLs, DOIs, PIIs, PMIDs, PMCIDs, arXiv, bioRxiv, NCT, file paths). */
-    function extractSourceTokens(text) {
-      if (typeof text !== 'string' || text.trim() === '') return []
-      const tokens = new Set()
-      for (const match of text.matchAll(URL_RE)) {
-        const cleaned = stripTrailingPunct(match[0])
-        if (cleaned.length < 11) continue
-        try {
-          const url = new URL(cleaned)
-          const path = url.pathname.replace(/\/+$/u, '')
-          tokens.add(`${url.origin.toLowerCase()}${path}${url.search}`)
-          const decodedPath = safeDecode(url.pathname)
-            .replace(/\/XSLT_Related_Article_Replace_Href$/iu, '')
-            .replace(/_reference(?:\.pdf)?$/iu, '')
-            .replace(/\/+$/u, '')
-          const decodedSearch = safeDecode(url.search)
-          const cleanQuery = stripTrackingQueryParams(url.search)
-          const normHost = url.hostname.toLowerCase().replace(/^(?:embargoed\.)?(?:www\.|m\.)/u, '')
-          if (decodedPath !== '' || cleanQuery !== '') {
-            tokens.add(`${url.origin.toLowerCase()}${decodedPath.toLowerCase()}${cleanQuery}`)
-            tokens.add(`https://${normHost}${decodedPath.toLowerCase()}${cleanQuery}`)
-          }
-          if (normHost.endsWith('doi.org') && decodedPath.length > 2) {
-            tokens.add(`doi:${decodedPath.slice(1).toLowerCase()}`)
-          }
-          addEmbeddedUrlTokens(tokens, normHost, decodedPath, decodedSearch)
-        } catch {
-          tokens.add(cleaned.toLowerCase())
-        }
-      }
-      for (const match of text.matchAll(DOI_RE)) {
-        const id = stripTrailingPunct(match[1]).toLowerCase()
-        if (id) tokens.add(`doi:${id}`)
-      }
-      for (const match of text.matchAll(PII_RE)) {
-        const pii = match[1].replace(/[-()]/gu, '').toLowerCase()
-        if (pii) tokens.add(`pii:${pii}`)
-      }
-      for (const match of text.matchAll(BIORXIV_RE)) {
-        tokens.add(`biorxiv:${match[1]}`)
-      }
-      for (const match of text.matchAll(ARXIV_RE)) {
-        tokens.add(`arxiv:${match[1].toLowerCase()}`)
-      }
-      for (const match of text.matchAll(PMID_RE)) {
-        tokens.add(`pmid:${match[1].toLowerCase()}`)
-      }
-      for (const match of text.matchAll(PMCID_RE)) {
-        tokens.add(`pmcid:${match[1].toLowerCase()}`)
-      }
-      for (const match of text.matchAll(NCT_RE)) {
-        tokens.add(match[1].toLowerCase())
-      }
-      for (const match of text.matchAll(CHEMBL_RE)) {
-        tokens.add(`chembl:${match[1].toLowerCase()}`)
-      }
-      for (const match of text.matchAll(CLINVAR_RE)) {
-        tokens.add(`clinvar:${match[1].toLowerCase()}`)
-      }
-      for (const match of text.matchAll(ENSEMBL_RE)) {
-        tokens.add(`ensembl:${match[1].toLowerCase()}`)
-      }
-      for (const match of text.matchAll(ONTOLOGY_RE)) {
-        tokens.add(`ontology:${match[1].toLowerCase()}`)
-      }
-      for (const match of text.matchAll(DBSNP_RE)) {
-        tokens.add(`dbsnp:${match[1].toLowerCase()}`)
-      }
-      for (const match of text.matchAll(UNIPROT_RE)) {
-        tokens.add(`uniprot:${match[1].toLowerCase()}`)
-      }
-      for (const match of text.matchAll(ANCHOR_RE)) {
-        tokens.add(`anchor:${match[1].toLowerCase()}`)
-      }
-      const withoutUrls = text.replace(URL_RE, ' ')
-      for (const match of withoutUrls.matchAll(FILE_RE)) {
-        const tok = normalizeFilePathToken(match[1] || match[2] || '')
+    for (const [key, val] of Object.entries(node)) {
+      if (typeof val === 'string' && STRUCTURED_FILE_KEYS.has(key.toLowerCase())) {
+        const tok = normalizeFilePathToken(val)
         if (tok) tokens.add(tok)
+      } else if (val && typeof val === 'object') {
+        visit(val, depth + 1)
       }
-      return [...tokens]
     }
+  }
+  visit(value, 0)
+  return [...tokens]
+}
 
-    function isLocatableFactSource(source) {
-      if (typeof source !== 'string') return false
-      const trimmed = source.trim()
-      if (trimmed === '' || LOCATABLE_UNVERIFIABLE_RE.test(trimmed)) return false
-      if (extractSourceTokens(trimmed).length > 0) return true
-      return trimmed.length >= 16 && DATED_CITATION_RE.test(trimmed)
-    }
-
-    function isLocatableSourceLocal(source) {
-      return isLocatableFactSource(source)
-    }
-
-    function speakerNameTokens(name) {
-      if (typeof name !== 'string') return []
-      const trimmed = name.trim()
-      if (!trimmed) return []
-      const tokens = new Set([trimmed])
-      const stripped = trimmed.replace(/\s*[（(][^）)]*[）)]\s*/gu, ' ').trim()
-      if (stripped.length >= 2) tokens.add(stripped)
-      for (const part of stripped.split(/[\s·•・,/]+/u)) {
-        if (/[\u4e00-\u9fff]/u.test(part) && part.length >= 2) tokens.add(part)
-        else if (part.length >= 3 && !/^(?:dr|prof|mr|ms|mrs|sir)$/iu.test(part)) tokens.add(part)
+/** Extract normalized locatable source tokens (URLs, DOIs, PIIs, PMIDs, PMCIDs, arXiv, bioRxiv, NCT, file paths). */
+function extractSourceTokens(text) {
+  if (typeof text !== 'string' || text.trim() === '') return []
+  const tokens = new Set()
+  for (const match of text.matchAll(URL_RE)) {
+    const cleaned = stripTrailingPunct(match[0])
+    if (cleaned.length < 11) continue
+    try {
+      const url = new URL(cleaned)
+      const path = url.pathname.replace(/\/+$/u, '')
+      tokens.add(`${url.origin.toLowerCase()}${path}${url.search}`)
+      const decodedPath = safeDecode(url.pathname)
+        .replace(/\/XSLT_Related_Article_Replace_Href$/iu, '')
+        .replace(/_reference(?:\.pdf)?$/iu, '')
+        .replace(/\/+$/u, '')
+      const decodedSearch = safeDecode(url.search)
+      const cleanQuery = stripTrackingQueryParams(url.search)
+      const normHost = url.hostname.toLowerCase().replace(/^(?:embargoed\.)?(?:www\.|m\.)/u, '')
+      if (decodedPath !== '' || cleanQuery !== '') {
+        tokens.add(`${url.origin.toLowerCase()}${decodedPath.toLowerCase()}${cleanQuery}`)
+        tokens.add(`https://${normHost}${decodedPath.toLowerCase()}${cleanQuery}`)
       }
-      return [...tokens]
+      if (normHost.endsWith('doi.org') && decodedPath.length > 2) {
+        tokens.add(`doi:${decodedPath.slice(1).toLowerCase()}`)
+      }
+      addEmbeddedUrlTokens(tokens, normHost, decodedPath, decodedSearch)
+    } catch {
+      tokens.add(cleaned.toLowerCase())
     }
+  }
+  for (const match of text.matchAll(DOI_RE)) {
+    const id = stripTrailingPunct(match[1]).toLowerCase()
+    if (id) tokens.add(`doi:${id}`)
+  }
+  for (const match of text.matchAll(PII_RE)) {
+    const pii = match[1].replace(/[-()]/gu, '').toLowerCase()
+    if (pii) tokens.add(`pii:${pii}`)
+  }
+  for (const match of text.matchAll(BIORXIV_RE)) {
+    tokens.add(`biorxiv:${match[1]}`)
+  }
+  for (const match of text.matchAll(ARXIV_RE)) {
+    tokens.add(`arxiv:${match[1].toLowerCase()}`)
+  }
+  for (const match of text.matchAll(PMID_RE)) {
+    tokens.add(`pmid:${match[1].toLowerCase()}`)
+  }
+  for (const match of text.matchAll(PMCID_RE)) {
+    tokens.add(`pmcid:${match[1].toLowerCase()}`)
+  }
+  for (const match of text.matchAll(NCT_RE)) {
+    tokens.add(match[1].toLowerCase())
+  }
+  for (const match of text.matchAll(CHEMBL_RE)) {
+    tokens.add(`chembl:${match[1].toLowerCase()}`)
+  }
+  for (const match of text.matchAll(CLINVAR_RE)) {
+    tokens.add(`clinvar:${match[1].toLowerCase()}`)
+  }
+  for (const match of text.matchAll(ENSEMBL_RE)) {
+    tokens.add(`ensembl:${match[1].toLowerCase()}`)
+  }
+  for (const match of text.matchAll(ONTOLOGY_RE)) {
+    tokens.add(`ontology:${match[1].toLowerCase()}`)
+  }
+  for (const match of text.matchAll(DBSNP_RE)) {
+    tokens.add(`dbsnp:${match[1].toLowerCase()}`)
+  }
+  for (const match of text.matchAll(UNIPROT_RE)) {
+    tokens.add(`uniprot:${match[1].toLowerCase()}`)
+  }
+  for (const match of text.matchAll(ANCHOR_RE)) {
+    tokens.add(`anchor:${match[1].toLowerCase()}`)
+  }
+  const withoutUrls = text.replace(URL_RE, ' ')
+  for (const match of withoutUrls.matchAll(FILE_RE)) {
+    const tok = normalizeFilePathToken(match[1] || match[2] || '')
+    if (tok) tokens.add(tok)
+  }
+  return [...tokens]
+}
 
-    function mentionsAnyPriorSpeaker(bodyLower, priorStatements, currentSpeakerId) {
-      for (const prior of priorStatements) {
-        if (prior.id === currentSpeakerId) continue
-        for (const token of speakerNameTokens(prior.name)) {
-          if (bodyLower.includes(token.toLowerCase())) return true
+function isLocatableFactSource(source) {
+  if (typeof source !== 'string') return false
+  const trimmed = source.trim()
+  if (trimmed === '' || LOCATABLE_UNVERIFIABLE_RE.test(trimmed)) return false
+  if (extractSourceTokens(trimmed).length > 0) return true
+  return trimmed.length >= 16 && DATED_CITATION_RE.test(trimmed)
+}
+
+function isLocatableSourceLocal(source) {
+  return isLocatableFactSource(source)
+}
+
+function speakerNameTokens(name) {
+  if (typeof name !== 'string') return []
+  const trimmed = name.trim()
+  if (!trimmed) return []
+  const tokens = new Set([trimmed])
+  const stripped = trimmed.replace(/\s*[（(][^）)]*[）)]\s*/gu, ' ').trim()
+  if (stripped.length >= 2) tokens.add(stripped)
+  for (const part of stripped.split(/[\s·•・,/]+/u)) {
+    if (/[\u4e00-\u9fff]/u.test(part) && part.length >= 2) tokens.add(part)
+    else if (part.length >= 3 && !/^(?:dr|prof|mr|ms|mrs|sir)$/iu.test(part)) tokens.add(part)
+  }
+  return [...tokens]
+}
+
+function mentionsAnyPriorSpeaker(bodyLower, priorStatements, currentSpeakerId) {
+  for (const prior of priorStatements) {
+    if (prior.id === currentSpeakerId) continue
+    for (const token of speakerNameTokens(prior.name)) {
+      if (bodyLower.includes(token.toLowerCase())) return true
+    }
+  }
+  return false
+}
+
+function sharesSubstring(haystack, needle, cjkLen, latinLen) {
+  if (!haystack || !needle) return false
+  const normHay = haystack.replace(/\s+/gu, ' ')
+  const normNeed = needle.replace(/\s+/gu, ' ').trim()
+  if (!normNeed) return false
+  const cjkOnly = normNeed.replace(/[^\u4e00-\u9fff]/gu, '')
+  if (cjkOnly.length >= cjkLen) {
+    const hayCjk = normHay.replace(/[^\u4e00-\u9fff]/gu, '')
+    for (let i = 0; i <= cjkOnly.length - cjkLen; i += 1) {
+      if (hayCjk.includes(cjkOnly.slice(i, i + cjkLen))) return true
+    }
+  }
+  if (normNeed.length >= latinLen) {
+    const hayLower = normHay.toLowerCase()
+    const needLower = normNeed.toLowerCase()
+    for (let i = 0; i <= needLower.length - latinLen; i += 4) {
+      const slice = needLower.slice(i, i + latinLen).trim()
+      if (slice.length >= Math.min(latinLen, 10) && hayLower.includes(slice)) return true
+    }
+  }
+  return false
+}
+
+const EN_STOPWORDS = new Set([
+  'that', 'this', 'with', 'from', 'have', 'will', 'what', 'when', 'where', 'which',
+  'about', 'there', 'their', 'they', 'would', 'could', 'should', 'into', 'than', 'then',
+  'more', 'only', 'also', 'some', 'very', 'just', 'like', 'been', 'were', 'your', 'please',
+  'round', 'model', 'user', 'point', 'think', 'agree',
+])
+
+function addressesUserInput(combined, userInput) {
+  if (!combined || !userInput) return false
+  if (USER_ADDRESS_RE.test(combined) || sharesSubstring(combined, userInput, 4, 12)) return true
+  const normCombined = combined.replace(/(\d)×/gu, '$1x').toLowerCase()
+  const normUser = userInput.replace(/(\d)×/gu, '$1x').toLowerCase()
+  const rawTech = [...new Set((normUser.match(/[a-z0-9][a-z0-9.%+-]{1,24}/gu) || []))]
+  const techTokens = rawTech.filter(tok => /[a-z]/u.test(tok) && !EN_STOPWORDS.has(tok) && (tok.length >= 4 || /\d/u.test(tok)))
+  let matchedTech = 0
+  for (const tok of techTokens) {
+    const escaped = tok.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
+    if (new RegExp(`(?:^|[^a-z0-9_])${escaped}(?:$|[^a-z0-9_])`, 'iu').test(normCombined)) {
+      matchedTech += 1
+    }
+  }
+  if (matchedTech >= 2 || (techTokens.length === 1 && matchedTech === 1 && techTokens[0].length >= 4)) {
+    return true
+  }
+  const cjkSegments = [...new Set(userInput.split(/[^\u4e00-\u9fff]+/gu).map(s => s.trim()).filter(s => s.length >= 3))]
+  const matchedCjk = cjkSegments.filter(seg => combined.includes(seg)).length
+  return matchedCjk >= 2 || (matchedCjk >= 1 && matchedTech >= 1)
+}
+
+function quotesPriorStatement(statement, priorStatements) {
+  const combined = `${statement.body || ''}\n${statement.tldr || ''}`
+  if (QUOTE_SYNTAX_RE.test(combined)) return true
+  for (const prior of priorStatements) {
+    if (prior.id === statement.id) continue
+    if (sharesSubstring(combined, prior.body, 6, 16) || sharesSubstring(combined, prior.tldr, 6, 16)) {
+      return true
+    }
+  }
+  return false
+}
+
+function roundRate(num, den) {
+  return den > 0 ? Number((num / den).toFixed(4)) : null
+}
+
+// Prefer stable record identifiers to URL spellings. A URL and the DOI it embeds
+// identify one record. Two different DOI links in a single claim still count twice.
+function distinctSourceCount(checks) {
+  const keys = new Set()
+  for (const fc of checks) {
+    if (!isLocatableSourceLocal(fc.source)) continue
+    const add = (tokens) => {
+      const ids = tokens.filter(t => !/^https?:/iu.test(t))
+      for (const key of ids) keys.add(key)
+      if (!ids.length && tokens.length) keys.add(tokens.at(-1))
+    }
+    for (const link of fc.source.matchAll(URL_RE)) add(extractSourceTokens(link[0]))
+    add(extractSourceTokens(fc.source.replace(URL_RE, ' ')))
+  }
+  return keys.size
+}
+
+function foldLatestFactChecks(boards) {
+  const map = new Map()
+  for (const board of boards) {
+    for (const fc of board.factChecks || []) {
+      if (!fc?.claim) continue
+      const key = typeof fc.id === 'string' && fc.id !== '' ? fc.id : fc.claim.trim()
+      const prev = map.get(key)
+      map.set(key, {
+        ...fc,
+        source: fc.source || (fc.status === 'disputed' ? '' : prev?.source || ''),
+      })
+    }
+  }
+  return [...map.values()]
+}
+
+/** Compute the 8 product/runtime quality metrics from session rounds, boards, report, and telemetry. */
+function computeRoundtableMetrics({ rounds = [], boards = [], report = undefined, telemetry = EMPTY_TELEMETRY } = {}) {
+  const tel = telemetry || EMPTY_TELEMETRY
+  const priorOk = []
+  let eligibleStatements = 0
+  let clashedStatements = 0
+  let roundsWithUserInput = 0
+  let respondedRounds = 0
+  let totalStatements = 0
+  let routedStatements = 0
+  let fallbackStatements = 0
+  let failedStatements = 0
+  const roundTimings = []
+  const roundDurations = []
+  const speakerDurations = []
+
+  for (const round of rounds) {
+    const userInput = typeof round.context?.userInput === 'string' ? round.context.userInput.trim() : ''
+    const hasUserInput = userInput !== ''
+    if (hasUserInput) roundsWithUserInput += 1
+    let roundAddressedUser = false
+
+    const speakerTimings = []
+    for (const st of round.statements || []) {
+      totalStatements += 1
+      if (typeof st.assignedProvider === 'string' && st.assignedProvider !== '') {
+        routedStatements += 1
+      }
+      if (st.status === 'failed') {
+        failedStatements += 1
+      } else if (st.status === 'ok') {
+        if (typeof st.assignedProvider === 'string' && st.assignedProvider !== '' && st.model === '') {
+          fallbackStatements += 1
         }
-      }
-      return false
-    }
-
-    function sharesSubstring(haystack, needle, cjkLen, latinLen) {
-      if (!haystack || !needle) return false
-      const normHay = haystack.replace(/\s+/gu, ' ')
-      const normNeed = needle.replace(/\s+/gu, ' ').trim()
-      if (!normNeed) return false
-      const cjkOnly = normNeed.replace(/[^\u4e00-\u9fff]/gu, '')
-      if (cjkOnly.length >= cjkLen) {
-        const hayCjk = normHay.replace(/[^\u4e00-\u9fff]/gu, '')
-        for (let i = 0; i <= cjkOnly.length - cjkLen; i += 1) {
-          if (hayCjk.includes(cjkOnly.slice(i, i + cjkLen))) return true
-        }
-      }
-      if (normNeed.length >= latinLen) {
-        const hayLower = normHay.toLowerCase()
-        const needLower = normNeed.toLowerCase()
-        for (let i = 0; i <= needLower.length - latinLen; i += 4) {
-          const slice = needLower.slice(i, i + latinLen).trim()
-          if (slice.length >= Math.min(latinLen, 10) && hayLower.includes(slice)) return true
-        }
-      }
-      return false
-    }
-
-    const EN_STOPWORDS = new Set([
-      'that', 'this', 'with', 'from', 'have', 'will', 'what', 'when', 'where', 'which',
-      'about', 'there', 'their', 'they', 'would', 'could', 'should', 'into', 'than', 'then',
-      'more', 'only', 'also', 'some', 'very', 'just', 'like', 'been', 'were', 'your', 'please',
-      'round', 'model', 'user', 'point', 'think', 'agree',
-    ])
-
-    function addressesUserInput(combined, userInput) {
-      if (!combined || !userInput) return false
-      if (USER_ADDRESS_RE.test(combined) || sharesSubstring(combined, userInput, 4, 12)) return true
-      const normCombined = combined.replace(/(\d)×/gu, '$1x').toLowerCase()
-      const normUser = userInput.replace(/(\d)×/gu, '$1x').toLowerCase()
-      const rawTech = [...new Set((normUser.match(/[a-z0-9][a-z0-9.%+-]{1,24}/gu) || []))]
-      const techTokens = rawTech.filter(tok => /[a-z]/u.test(tok) && !EN_STOPWORDS.has(tok) && (tok.length >= 4 || /\d/u.test(tok)))
-      let matchedTech = 0
-      for (const tok of techTokens) {
-        const escaped = tok.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
-        if (new RegExp(`(?:^|[^a-z0-9_])${escaped}(?:$|[^a-z0-9_])`, 'iu').test(normCombined)) {
-          matchedTech += 1
-        }
-      }
-      if (matchedTech >= 2 || (techTokens.length === 1 && matchedTech === 1 && techTokens[0].length >= 4)) {
-        return true
-      }
-      const cjkSegments = [...new Set(userInput.split(/[^\u4e00-\u9fff]+/gu).map(s => s.trim()).filter(s => s.length >= 3))]
-      const matchedCjk = cjkSegments.filter(seg => combined.includes(seg)).length
-      return matchedCjk >= 2 || (matchedCjk >= 1 && matchedTech >= 1)
-    }
-
-    function quotesPriorStatement(statement, priorStatements) {
-      const combined = `${statement.body || ''}\n${statement.tldr || ''}`
-      if (QUOTE_SYNTAX_RE.test(combined)) return true
-      for (const prior of priorStatements) {
-        if (prior.id === statement.id) continue
-        if (sharesSubstring(combined, prior.body, 6, 16) || sharesSubstring(combined, prior.tldr, 6, 16)) {
-          return true
-        }
-      }
-      return false
-    }
-
-    function roundRate(num, den) {
-      return den > 0 ? Number((num / den).toFixed(4)) : null
-    }
-
-    // Prefer stable record identifiers to URL spellings. A URL and the DOI it embeds
-    // identify one record. Two different DOI links in a single claim still count twice.
-    function distinctSourceCount(checks) {
-      const keys = new Set()
-      for (const fc of checks) {
-        if (!isLocatableSourceLocal(fc.source)) continue
-        const add = (tokens) => {
-          const ids = tokens.filter(t => !/^https?:/iu.test(t))
-          for (const key of ids) keys.add(key)
-          if (!ids.length && tokens.length) keys.add(tokens.at(-1))
-        }
-        for (const link of fc.source.matchAll(URL_RE)) add(extractSourceTokens(link[0]))
-        add(extractSourceTokens(fc.source.replace(URL_RE, ' ')))
-      }
-      return keys.size
-    }
-
-    function foldLatestFactChecks(boards) {
-      const map = new Map()
-      for (const board of boards) {
-        for (const fc of board.factChecks || []) {
-          if (!fc?.claim) continue
-          const key = typeof fc.id === 'string' && fc.id !== '' ? fc.id : fc.claim.trim()
-          const prev = map.get(key)
-          map.set(key, {
-            ...fc,
-            source: fc.source || (fc.status === 'disputed' ? '' : prev?.source || ''),
-          })
-        }
-      }
-      return [...map.values()]
-    }
-
-    /** Compute the 8 product/runtime quality metrics from session rounds, boards, report, and telemetry. */
-    function computeRoundtableMetrics({ rounds = [], boards = [], report = undefined, telemetry = EMPTY_TELEMETRY } = {}) {
-      const tel = telemetry || EMPTY_TELEMETRY
-      const priorOk = []
-      let eligibleStatements = 0
-      let clashedStatements = 0
-      let roundsWithUserInput = 0
-      let respondedRounds = 0
-      let totalStatements = 0
-      let routedStatements = 0
-      let fallbackStatements = 0
-      let failedStatements = 0
-      const roundTimings = []
-      const roundDurations = []
-      const speakerDurations = []
-
-      for (const round of rounds) {
-        const userInput = typeof round.context?.userInput === 'string' ? round.context.userInput.trim() : ''
-        const hasUserInput = userInput !== ''
-        if (hasUserInput) roundsWithUserInput += 1
-        let roundAddressedUser = false
-
-        const speakerTimings = []
-        for (const st of round.statements || []) {
-          totalStatements += 1
-          if (typeof st.assignedProvider === 'string' && st.assignedProvider !== '') {
-            routedStatements += 1
+        if (priorOk.length > 0) {
+          eligibleStatements += 1
+          const textLower = `${st.body || ''}\n${st.tldr || ''}`.toLowerCase()
+          if (mentionsAnyPriorSpeaker(textLower, priorOk, st.id) && quotesPriorStatement(st, priorOk)) {
+            clashedStatements += 1
           }
-          if (st.status === 'failed') {
-            failedStatements += 1
-          } else if (st.status === 'ok') {
-            if (typeof st.assignedProvider === 'string' && st.assignedProvider !== '' && st.model === '') {
-              fallbackStatements += 1
-            }
-            if (priorOk.length > 0) {
-              eligibleStatements += 1
-              const textLower = `${st.body || ''}\n${st.tldr || ''}`.toLowerCase()
-              if (mentionsAnyPriorSpeaker(textLower, priorOk, st.id) && quotesPriorStatement(st, priorOk)) {
-                clashedStatements += 1
-              }
-            }
-            if (hasUserInput && !roundAddressedUser) {
-              const combined = `${st.body || ''}\n${st.tldr || ''}`
-              if (addressesUserInput(combined, userInput)) {
-                roundAddressedUser = true
-              }
-            }
-            priorOk.push(st)
+        }
+        if (hasUserInput && !roundAddressedUser) {
+          const combined = `${st.body || ''}\n${st.tldr || ''}`
+          if (addressesUserInput(combined, userInput)) {
+            roundAddressedUser = true
           }
-          const spDur = typeof st.durationMs === 'number' && Number.isFinite(st.durationMs) && st.durationMs >= 0
-            ? Math.round(st.durationMs)
-            : null
-          if (spDur !== null) speakerDurations.push(spDur)
-          speakerTimings.push({ id: st.id, name: st.name, status: st.status, durationMs: spDur })
         }
-        if (hasUserInput && roundAddressedUser) respondedRounds += 1
-
-        const roundDur = typeof round.durationMs === 'number' && Number.isFinite(round.durationMs) && round.durationMs >= 0
-          ? Math.round(round.durationMs)
-          : null
-        if (roundDur !== null) roundDurations.push(roundDur)
-        roundTimings.push({ round: round.round, durationMs: roundDur, speakers: speakerTimings })
+        priorOk.push(st)
       }
-
-      const failures = Number.isInteger(tel.boardFailures) && tel.boardFailures >= 0 ? tel.boardFailures : 0
-      const calls = Math.max(
-        Number.isInteger(tel.boardCalls) && tel.boardCalls >= 0 ? tel.boardCalls : 0,
-        boards.length + failures,
-      )
-
-      const foldedChecks = foldLatestFactChecks(boards)
-      const verifiedList = foldedChecks.filter(fc => fc.status === 'verified')
-      const observedSet = new Set(Array.isArray(tel.observedSources) ? tel.observedSources : [])
-      const hasSearchEvidenceLog = observedSet.size > 0
-      let locatableVerified = 0
-      let searchGroundedVerified = 0
-      for (const fc of verifiedList) {
-        if (isLocatableSourceLocal(fc.source)) locatableVerified += 1
-        const tokens = extractSourceTokens(fc.source)
-        if (hasSearchEvidenceLog && tokens.some(tok => observedSet.has(tok))) {
-          searchGroundedVerified += 1
-        }
-      }
-
-      const goalsById = tel.goalsById && typeof tel.goalsById === 'object' ? tel.goalsById : {}
-      const goalsCreated = Object.keys(goalsById).length
-      const goalsInterrupted = Array.isArray(tel.interruptedGoalIds) ? tel.interruptedGoalIds.length : 0
-      const goalsCompleted = Object.values(goalsById).filter(phase => phase === 'complete').length
-
-      return {
-        clashRate: {
-          clashedStatements,
-          eligibleStatements,
-          rate: roundRate(clashedStatements, eligibleStatements),
-        },
-        userParticipationRate: {
-          roundsWithUserInput,
-          totalRounds: rounds.length,
-          hasClosingUserInput: Boolean(typeof report?.userInput === 'string' && report.userInput.trim() !== ''),
-          rate: roundRate(roundsWithUserInput, rounds.length),
-        },
-        userResponseRate: {
-          respondedRounds,
-          roundsWithUserInput,
-          rate: roundRate(respondedRounds, roundsWithUserInput),
-        },
-        boardRetryRate: {
-          failures,
-          calls,
-          rate: roundRate(failures, calls),
-        },
-        guestFallbackRate: {
-          fallbackStatements,
-          failedStatements,
-          routedStatements,
-          totalStatements,
-          rate: roundRate(fallbackStatements, totalStatements),
-        },
-        roundTiming: {
-          totalDurationMs: roundDurations.length > 0 ? roundDurations.reduce((a, b) => a + b, 0) : null,
-          avgRoundDurationMs: roundDurations.length > 0
-            ? Math.round(roundDurations.reduce((a, b) => a + b, 0) / roundDurations.length)
-            : null,
-          avgSpeakerDurationMs: speakerDurations.length > 0
-            ? Math.round(speakerDurations.reduce((a, b) => a + b, 0) / speakerDurations.length)
-            : null,
-          rounds: roundTimings,
-        },
-        factCheckCoverage: {
-          verifiedClaims: verifiedList.length,
-          totalClaims: foldedChecks.length,
-          verifiedRate: roundRate(verifiedList.length, foldedChecks.length),
-          uniqueSources: distinctSourceCount(verifiedList),
-          locatableVerified,
-          searchGroundedVerified,
-          hasSearchEvidenceLog,
-          locatableRate: roundRate(locatableVerified, verifiedList.length),
-          searchGroundedRate: verifiedList.length > 0 && hasSearchEvidenceLog
-            ? roundRate(searchGroundedVerified, verifiedList.length)
-            : null,
-        },
-        goalInterruptionRate: {
-          goalsInterrupted,
-          goalsCompleted,
-          goalsCreated,
-          rate: roundRate(goalsInterrupted, goalsCreated),
-        },
-      }
+      const spDur = typeof st.durationMs === 'number' && Number.isFinite(st.durationMs) && st.durationMs >= 0
+        ? Math.round(st.durationMs)
+        : null
+      if (spDur !== null) speakerDurations.push(spDur)
+      speakerTimings.push({ id: st.id, name: st.name, status: st.status, durationMs: spDur })
     }
+    if (hasUserInput && roundAddressedUser) respondedRounds += 1
+
+    const roundDur = typeof round.durationMs === 'number' && Number.isFinite(round.durationMs) && round.durationMs >= 0
+      ? Math.round(round.durationMs)
+      : null
+    if (roundDur !== null) roundDurations.push(roundDur)
+    roundTimings.push({ round: round.round, durationMs: roundDur, speakers: speakerTimings })
+  }
+
+  const failures = Number.isInteger(tel.boardFailures) && tel.boardFailures >= 0 ? tel.boardFailures : 0
+  const calls = Math.max(
+    Number.isInteger(tel.boardCalls) && tel.boardCalls >= 0 ? tel.boardCalls : 0,
+    boards.length + failures,
+  )
+
+  const foldedChecks = foldLatestFactChecks(boards)
+  const verifiedList = foldedChecks.filter(fc => fc.status === 'verified')
+  const observedSet = new Set(Array.isArray(tel.observedSources) ? tel.observedSources : [])
+  const hasSearchEvidenceLog = observedSet.size > 0
+  let locatableVerified = 0
+  let searchGroundedVerified = 0
+  for (const fc of verifiedList) {
+    if (isLocatableSourceLocal(fc.source)) locatableVerified += 1
+    const tokens = extractSourceTokens(fc.source)
+    if (hasSearchEvidenceLog && tokens.some(tok => observedSet.has(tok))) {
+      searchGroundedVerified += 1
+    }
+  }
+
+  const goalsById = tel.goalsById && typeof tel.goalsById === 'object' ? tel.goalsById : {}
+  const goalsCreated = Object.keys(goalsById).length
+  const goalsInterrupted = Array.isArray(tel.interruptedGoalIds) ? tel.interruptedGoalIds.length : 0
+  const goalsCompleted = Object.values(goalsById).filter(phase => phase === 'complete').length
+
+  return {
+    clashRate: {
+      clashedStatements,
+      eligibleStatements,
+      rate: roundRate(clashedStatements, eligibleStatements),
+    },
+    userParticipationRate: {
+      roundsWithUserInput,
+      totalRounds: rounds.length,
+      hasClosingUserInput: Boolean(typeof report?.userInput === 'string' && report.userInput.trim() !== ''),
+      rate: roundRate(roundsWithUserInput, rounds.length),
+    },
+    userResponseRate: {
+      respondedRounds,
+      roundsWithUserInput,
+      rate: roundRate(respondedRounds, roundsWithUserInput),
+    },
+    boardRetryRate: {
+      failures,
+      calls,
+      rate: roundRate(failures, calls),
+    },
+    guestFallbackRate: {
+      fallbackStatements,
+      failedStatements,
+      routedStatements,
+      totalStatements,
+      rate: roundRate(fallbackStatements, totalStatements),
+    },
+    roundTiming: {
+      totalDurationMs: roundDurations.length > 0 ? roundDurations.reduce((a, b) => a + b, 0) : null,
+      avgRoundDurationMs: roundDurations.length > 0
+        ? Math.round(roundDurations.reduce((a, b) => a + b, 0) / roundDurations.length)
+        : null,
+      avgSpeakerDurationMs: speakerDurations.length > 0
+        ? Math.round(speakerDurations.reduce((a, b) => a + b, 0) / speakerDurations.length)
+        : null,
+      rounds: roundTimings,
+    },
+    factCheckCoverage: {
+      verifiedClaims: verifiedList.length,
+      totalClaims: foldedChecks.length,
+      verifiedRate: roundRate(verifiedList.length, foldedChecks.length),
+      uniqueSources: distinctSourceCount(verifiedList),
+      locatableVerified,
+      searchGroundedVerified,
+      hasSearchEvidenceLog,
+      locatableRate: roundRate(locatableVerified, verifiedList.length),
+      searchGroundedRate: verifiedList.length > 0 && hasSearchEvidenceLog
+        ? roundRate(searchGroundedVerified, verifiedList.length)
+        : null,
+    },
+    goalInterruptionRate: {
+      goalsInterrupted,
+      goalsCompleted,
+      goalsCreated,
+      rate: roundRate(goalsInterrupted, goalsCreated),
+    },
+  }
+}
 
     // --- templates.js ---
-    /**
-     * Built-in scientific roundtable templates, co-author suppression policy,
-     * unified evidence qualification helpers, and deterministic worksheet builders.
-     *
-     * Inline-bundle contract (scripts/build-client.mjs):
-     * - Zero top-level `import` statements.
-     * - Only top-level `export const` / `export function` declarations.
-     * - All internal helpers use `tpl` prefix to avoid client factory scope collisions.
-     * - No hex color literals matching `/#[0-9a-fA-F]{3,8}\b/u`.
-     */
+/**
+ * Built-in scientific roundtable templates, co-author suppression policy,
+ * unified evidence qualification helpers, and deterministic worksheet builders.
+ *
+ * Inline-bundle contract (scripts/build-client.mjs):
+ * - Zero top-level `import` statements.
+ * - Only top-level `export const` / `export function` declarations.
+ * - All internal helpers use `tpl` prefix to avoid client factory scope collisions.
+ * - No hex color literals matching `/#[0-9a-fA-F]{3,8}\b/u`.
+ */
 
-    const SCIENTIFIC_TEMPLATE_IDS = Object.freeze([
-      'rebuttal-stress-test',
-      'anomaly-triage',
-      'target-go-nogo',
-    ])
+const SCIENTIFIC_TEMPLATE_IDS = Object.freeze([
+  'rebuttal-stress-test',
+  'anomaly-triage',
+  'target-go-nogo',
+])
 
-    const TPL_DEFAULT_SETTLE_PLACEHOLDERS = new Set([
-      '待回答',
-      '待补充',
-      'TBD',
-      'To be determined',
-    ])
+const TPL_DEFAULT_SETTLE_PLACEHOLDERS = new Set([
+  '待回答',
+  '待补充',
+  'TBD',
+  'To be determined',
+])
 
-    function tplIsEnglish(language) {
-      const s = String(language || '').trim()
-      if (/english|\ben\b/iu.test(s)) return true
-      if (/[\u4e00-\u9fff]/u.test(s)) return false
-      return false
-    }
+function tplIsEnglish(language) {
+  const s = String(language || '').trim()
+  if (/english|\ben\b/iu.test(s)) return true
+  if (/[\u4e00-\u9fff]/u.test(s)) return false
+  return false
+}
 
-    function tplCleanCell(text, maxChars = 140) {
-      return String(text || '')
-        .replace(/\|/gu, '｜')
-        .replace(/\r?\n+/gu, ' ')
-        .replace(/\s+/gu, ' ')
-        .trim()
-        .slice(0, maxChars)
-    }
+function tplCleanCell(text, maxChars = 140) {
+  return String(text || '')
+    .replace(/\|/gu, '｜')
+    .replace(/\r?\n+/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim()
+    .slice(0, maxChars)
+}
 
-    function tplNormalizeCheckId(id) {
-      return typeof id === 'string' ? id.trim().replace(/^fc-r\d+-/u, '') : ''
-    }
+function tplNormalizeCheckId(id) {
+  return typeof id === 'string' ? id.trim().replace(/^fc-r\d+-/u, '') : ''
+}
 
-    function tplCollectEvidencePack(projection) {
-      const rounds = Array.isArray(projection?.rounds) ? projection.rounds : []
-      const byId = new Map()
-      for (const r of rounds) {
-        const pack = Array.isArray(r?.evidencePack) ? r.evidencePack : []
-        for (const item of pack) {
-          if (item && typeof item.id === 'string' && item.id.trim() !== '') {
-            byId.set(item.id.trim(), item)
-          }
-        }
-      }
-      return [...byId.values()]
-    }
-
-    function tplExtractAnchorsFromText(text, knownIds) {
-      if (typeof text !== 'string' || text === '' || knownIds.size === 0) return []
-      const found = []
-      const seen = new Set()
-      const bracketRe = /\[([A-Za-z][A-Za-z0-9._-]{1,39})\]/gu
-      for (const m of text.matchAll(bracketRe)) {
-        const id = m[1]
-        if (knownIds.has(id) && !seen.has(id)) {
-          seen.add(id)
-          found.push(id)
-        }
-      }
-      const prefixRe = /\banchor:([A-Za-z][A-Za-z0-9._-]{1,39})\b/giu
-      for (const m of text.matchAll(prefixRe)) {
-        const raw = m[1]
-        for (const kid of knownIds) {
-          if (kid.toLowerCase() === raw.toLowerCase() && !seen.has(kid)) {
-            seen.add(kid)
-            found.push(kid)
-          }
-        }
-      }
-      return found
-    }
-
-    function tplCollectLedger(projection) {
-      if (projection?.ledger && (Array.isArray(projection.ledger.cruxes) || Array.isArray(projection.ledger.evidence))) {
-        return {
-          cruxes: Array.isArray(projection.ledger.cruxes) ? projection.ledger.cruxes : [],
-          evidence: Array.isArray(projection.ledger.evidence) ? projection.ledger.evidence : [],
-          blindSpots: Array.isArray(projection.ledger.blindSpots) ? projection.ledger.blindSpots : [],
-        }
-      }
-      const boards = Array.isArray(projection?.boards) ? projection.boards : []
-      const evMap = new Map()
-      for (const b of boards) {
-        for (const fc of b?.factChecks || []) {
-          const nid = tplNormalizeCheckId(fc?.id || '')
-          const key = nid ? `id:${nid}` : `claim:${String(fc?.claim || '').trim().toLowerCase()}`
-          evMap.set(key, {
-            ...fc,
-            id: nid || undefined,
-            key,
-          })
-        }
-      }
-      return {
-        cruxes: [],
-        evidence: [...evMap.values()],
-        blindSpots: (boards.at(-1)?.blindSpots || []).map(text => ({ text })),
+function tplCollectEvidencePack(projection) {
+  const rounds = Array.isArray(projection?.rounds) ? projection.rounds : []
+  const byId = new Map()
+  for (const r of rounds) {
+    const pack = Array.isArray(r?.evidencePack) ? r.evidencePack : []
+    for (const item of pack) {
+      if (item && typeof item.id === 'string' && item.id.trim() !== '') {
+        byId.set(item.id.trim(), item)
       }
     }
+  }
+  return [...byId.values()]
+}
 
-    function tplSpeakerNameMap(projection) {
-      const map = new Map()
-      for (const seat of projection?.roster || []) {
-        if (seat?.id) map.set(seat.id, seat.name || seat.id)
-      }
-      for (const r of projection?.rounds || []) {
-        for (const st of r?.statements || []) {
-          if (st?.id && !map.has(st.id)) map.set(st.id, st.name || st.id)
-        }
-      }
-      return map
+function tplExtractAnchorsFromText(text, knownIds) {
+  if (typeof text !== 'string' || text === '' || knownIds.size === 0) return []
+  const found = []
+  const seen = new Set()
+  const bracketRe = /\[([A-Za-z][A-Za-z0-9._-]{1,39})\]/gu
+  for (const m of text.matchAll(bracketRe)) {
+    const id = m[1]
+    if (knownIds.has(id) && !seen.has(id)) {
+      seen.add(id)
+      found.push(id)
     }
-
-    function tplCategoryLabel(category, isEn) {
-      const zhMap = {
-        'route-conflict': '方案比较',
-        'data-contradiction': '数据矛盾',
-        'hidden-trend': '隐性趋势',
-        'missing-baseline': '缺失基线',
+  }
+  const prefixRe = /\banchor:([A-Za-z][A-Za-z0-9._-]{1,39})\b/giu
+  for (const m of text.matchAll(prefixRe)) {
+    const raw = m[1]
+    for (const kid of knownIds) {
+      if (kid.toLowerCase() === raw.toLowerCase() && !seen.has(kid)) {
+        seen.add(kid)
+        found.push(kid)
       }
-      const enMap = {
-        'route-conflict': 'Alternative approaches',
-        'data-contradiction': 'Data conflict',
-        'hidden-trend': 'Hidden trend',
-        'missing-baseline': 'Missing baseline',
-      }
-      return (isEn ? enMap : zhMap)[category] || (isEn ? 'General focus' : '常规焦点')
     }
+  }
+  return found
+}
 
-    function tplStatusLabel(status, isEn) {
-      const zhMap = {
-        open: '尚未解决',
-        converging: '尚待确认',
-        settled: '已形成阶段结论',
-        dropped: '暂不展开',
-      }
-      const enMap = {
-        open: 'Open',
-        converging: 'Pending confirmation',
-        settled: 'Resolution recorded',
-        dropped: 'Deferred',
-      }
-      return (isEn ? enMap : zhMap)[status] || status || (isEn ? 'Open' : '尚未解决')
+function tplCollectLedger(projection) {
+  if (projection?.ledger && (Array.isArray(projection.ledger.cruxes) || Array.isArray(projection.ledger.evidence))) {
+    return {
+      cruxes: Array.isArray(projection.ledger.cruxes) ? projection.ledger.cruxes : [],
+      evidence: Array.isArray(projection.ledger.evidence) ? projection.ledger.evidence : [],
+      blindSpots: Array.isArray(projection.ledger.blindSpots) ? projection.ledger.blindSpots : [],
     }
-
-    function tplFactStatusLabel(status, isEn) {
-      const zhMap = {
-        verified: '已核实',
-        disputed: '存在争议',
-        unverified: '待核实',
-      }
-      const enMap = {
-        verified: 'Verified',
-        disputed: 'Disputed',
-        unverified: 'Unverified',
-      }
-      return (isEn ? enMap : zhMap)[status] || (isEn ? 'Unverified' : '待核实')
+  }
+  const boards = Array.isArray(projection?.boards) ? projection.boards : []
+  const evMap = new Map()
+  for (const b of boards) {
+    for (const fc of b?.factChecks || []) {
+      const nid = tplNormalizeCheckId(fc?.id || '')
+      const key = nid ? `id:${nid}` : `claim:${String(fc?.claim || '').trim().toLowerCase()}`
+      evMap.set(key, {
+        ...fc,
+        id: nid || undefined,
+        key,
+      })
     }
+  }
+  return {
+    cruxes: [],
+    evidence: [...evMap.values()],
+    blindSpots: (boards.at(-1)?.blindSpots || []).map(text => ({ text })),
+  }
+}
 
-    function tplTierLabel(tier, isEn) {
-      const zhMap = {
-        'guideline-label': '指南/说明书',
-        'rct-systematic-review': 'RCT/系统综述',
-        'cohort-rwe': '队列/真实世界',
-        'preclinical-case': '临床前/个案',
-        preprint: '预印本',
-      }
-      const enMap = {
-        'guideline-label': 'Guideline/Label',
-        'rct-systematic-review': 'RCT/Meta',
-        'cohort-rwe': 'Cohort/RWE',
-        'preclinical-case': 'Preclinical/Case',
-        preprint: 'Preprint',
-      }
-      return (isEn ? enMap : zhMap)[tier] || ''
+function tplSpeakerNameMap(projection) {
+  const map = new Map()
+  for (const seat of projection?.roster || []) {
+    if (seat?.id) map.set(seat.id, seat.name || seat.id)
+  }
+  for (const r of projection?.rounds || []) {
+    for (const st of r?.statements || []) {
+      if (st?.id && !map.has(st.id)) map.set(st.id, st.name || st.id)
     }
+  }
+  return map
+}
 
-    function tplPopLabel(pop, isEn) {
-      const zhMap = {
-        exact: '人群/口径匹配',
-        'subgroup-extrapolation': '跨亚组外推',
-        'species-extrapolation': '跨物种外推',
-        unverified: '适用性未验证',
-      }
-      const enMap = {
-        exact: 'Exact match',
-        'subgroup-extrapolation': 'Subgroup extrapolation',
-        'species-extrapolation': 'Species extrapolation',
-        unverified: 'Applicability unverified',
-      }
-      return (isEn ? enMap : zhMap)[pop] || ''
-    }
+function tplCategoryLabel(category, isEn) {
+  const zhMap = {
+    'route-conflict': '方案比较',
+    'data-contradiction': '数据矛盾',
+    'hidden-trend': '隐性趋势',
+    'missing-baseline': '缺失基线',
+  }
+  const enMap = {
+    'route-conflict': 'Alternative approaches',
+    'data-contradiction': 'Data conflict',
+    'hidden-trend': 'Hidden trend',
+    'missing-baseline': 'Missing baseline',
+  }
+  return (isEn ? enMap : zhMap)[category] || (isEn ? 'General focus' : '常规焦点')
+}
 
-    function tplSanitizeSettleBy(text, latestBoard) {
-      const s = String(text || '').trim()
-      if (!s) return ''
-      if (TPL_DEFAULT_SETTLE_PLACEHOLDERS.has(s)) return ''
-      if (latestBoard?.nextQuestion && s === String(latestBoard.nextQuestion).trim()) return ''
-      if (latestBoard?.coreContradiction && s === String(latestBoard.coreContradiction).trim()) return ''
-      return s
-    }
+function tplStatusLabel(status, isEn) {
+  const zhMap = {
+    open: '尚未解决',
+    converging: '尚待确认',
+    settled: '已形成阶段结论',
+    dropped: '暂不展开',
+  }
+  const enMap = {
+    open: 'Open',
+    converging: 'Pending confirmation',
+    settled: 'Resolution recorded',
+    dropped: 'Deferred',
+  }
+  return (isEn ? enMap : zhMap)[status] || status || (isEn ? 'Open' : '尚未解决')
+}
 
-    const SCIENTIFIC_TEMPLATES = Object.freeze([
-      Object.freeze({
-        id: 'rebuttal-stress-test',
-        defaultQuestionType: 'execute',
-        openingMode: 'blind-audit',
-        suppressCoAuthors: true,
-        lockSuppressCoAuthors: false,
-        recommendedSources: Object.freeze(['PubMed', 'OpenAlex', 'arXiv', 'bioRxiv']),
-        worksheetSuffix: 'rebuttal-matrix',
-        zh: Object.freeze({
-          name: '论文返修与投稿前检查',
-          shortName: '论文返修',
-          summary: '逐条对照意见和原稿，起草回复、替换句和限期核查计划。',
-          worksheetTitle: '逐条抗辩策略与最小补实验矩阵',
-          exportLabel: '导出返修矩阵 (.md)',
-          exportShortLabel: '导出返修矩阵',
-          starterPrompt: '请使用科研模板 rebuttal-stress-test（论文返修博弈与投稿前庭审）。我将提供手稿核心章节/审稿意见与时间样本约束，请先用内置 4 席职能排雷阵容并在确认后以 blind-audit 首轮并发盲扫：\n【待补充材料：粘贴审稿意见 / 手稿核心结论 / 补实验时间与资源约束】',
-          auditGuidance: '职能审计轨（论文返修与投稿前庭审）：严格引用 [DOC-...] / [REV-...] 证据锚点；返修任务须映射真实审稿意见，投稿前模拟审查须明确标注“模拟质疑”且不得虚构 Reviewer 编号；不得编造实验数据或文献。',
-          speakers: Object.freeze([
-            Object.freeze({
-              id: 'strict-method-reviewer',
-              name: '方法学与因果设计审稿人',
-              introduction: '专审研究设计、对照完整性、因果链条跳步与外部效度边界',
-              stance: '先核查因果主张是否超出实验设计与对照所能支撑的边界',
-              dossier: '核查清单（互斥边界：不重复统计 p 值细节）：\n1) 阳性/阴性对照与盲法/随机化是否缺失；\n2) 主结论是否存在未排除的替代因果解释；\n3) 结论外推到更大人群/体系时是否缺外部效度边界。\n必须产出：受影响的结论锚点、致命缺陷说明与成立前提。',
-            }),
-            Object.freeze({
-              id: 'stats-artifact-skeptic',
-              name: '统计与伪影质控挑刺官',
-              introduction: '专审统计口径、检验功效、多重比较、数据泄漏与批次/仪器伪影',
-              stance: '优先检验显著结论在替换分析口径或去除伪影后是否依然稳健',
-              dossier: '核查清单（互斥边界：聚焦数据与统计稳健性）：\n1) 样本量功效、多重假设校正、异常值剔除与数据泄漏风险；\n2) 批次效应、基线漂移或测量伪影是否能解释观测效应；\n3) 明确判断哪些质疑仅靠现有数据重分析即可解决，无需补做湿实验。',
-            }),
-            Object.freeze({
-              id: 'minimal-rebuttal-strategist',
-              name: '既有证据抗辩与最小补实验官',
-              introduction: '在真实时间与经费约束下，优先以既有证据顶回并设计最小补实验',
-              stance: '能用既有正文/附录锚点或一手文献有据顶回的绝不盲目加实验',
-              dossier: '核查清单：\n1) 逐条比对审稿意见与手稿既有图/表/附录锚点，识别审稿人误读或已回应点；\n2) 对无法顶回的硬伤，在用户时间/样本约束内设计最低成本的最小判决补实验；\n3) 区分“零补实验顶回 / 既有数据重分析 / 必补最小实验”三档路径。',
-            }),
-            Object.freeze({
-              id: 'editor-scope-auditor',
-              name: '冲突裁决与主张边界审计官',
-              introduction: '从期刊编辑视角裁决冲突审稿要求，锁定安全降调与改写边界',
-              stance: '面对互相打架的审稿要求，用清晰主张边界换取审稿闭环',
-              dossier: '核查清单：\n1) 识别不同审稿人之间互相冲突或超出本文范围（out of scope）的要求；\n2) 给出采纳或礼貌拒绝某项要求的编辑层面依据；\n3) 当补实验不可行时，给出不伤核心贡献的安全降调措辞与局限性声明边界。',
-            }),
-          ]),
+function tplFactStatusLabel(status, isEn) {
+  const zhMap = {
+    verified: '已核实',
+    disputed: '存在争议',
+    unverified: '待核实',
+  }
+  const enMap = {
+    verified: 'Verified',
+    disputed: 'Disputed',
+    unverified: 'Unverified',
+  }
+  return (isEn ? enMap : zhMap)[status] || (isEn ? 'Unverified' : '待核实')
+}
+
+function tplTierLabel(tier, isEn) {
+  const zhMap = {
+    'guideline-label': '指南/说明书',
+    'rct-systematic-review': 'RCT/系统综述',
+    'cohort-rwe': '队列/真实世界',
+    'preclinical-case': '临床前/个案',
+    preprint: '预印本',
+  }
+  const enMap = {
+    'guideline-label': 'Guideline/Label',
+    'rct-systematic-review': 'RCT/Meta',
+    'cohort-rwe': 'Cohort/RWE',
+    'preclinical-case': 'Preclinical/Case',
+    preprint: 'Preprint',
+  }
+  return (isEn ? enMap : zhMap)[tier] || ''
+}
+
+function tplPopLabel(pop, isEn) {
+  const zhMap = {
+    exact: '人群/口径匹配',
+    'subgroup-extrapolation': '跨亚组外推',
+    'species-extrapolation': '跨物种外推',
+    unverified: '适用性未验证',
+  }
+  const enMap = {
+    exact: 'Exact match',
+    'subgroup-extrapolation': 'Subgroup extrapolation',
+    'species-extrapolation': 'Species extrapolation',
+    unverified: 'Applicability unverified',
+  }
+  return (isEn ? enMap : zhMap)[pop] || ''
+}
+
+function tplSanitizeSettleBy(text, latestBoard) {
+  const s = String(text || '').trim()
+  if (!s) return ''
+  if (TPL_DEFAULT_SETTLE_PLACEHOLDERS.has(s)) return ''
+  if (latestBoard?.nextQuestion && s === String(latestBoard.nextQuestion).trim()) return ''
+  if (latestBoard?.coreContradiction && s === String(latestBoard.coreContradiction).trim()) return ''
+  return s
+}
+
+const SCIENTIFIC_TEMPLATES = Object.freeze([
+  Object.freeze({
+    id: 'rebuttal-stress-test',
+    defaultQuestionType: 'execute',
+    openingMode: 'blind-audit',
+    suppressCoAuthors: true,
+    lockSuppressCoAuthors: false,
+    recommendedSources: Object.freeze(['PubMed', 'OpenAlex', 'arXiv', 'bioRxiv']),
+    worksheetSuffix: 'rebuttal-matrix',
+    zh: Object.freeze({
+      name: '论文返修与投稿前检查',
+      shortName: '论文返修',
+      summary: '逐条对照意见和原稿，起草回复、替换句和限期核查计划。',
+      worksheetTitle: '逐条抗辩策略与最小补实验矩阵',
+      exportLabel: '导出返修矩阵 (.md)',
+      exportShortLabel: '导出返修矩阵',
+      starterPrompt: '请使用科研模板 rebuttal-stress-test（论文返修博弈与投稿前庭审）。我将提供手稿核心章节/审稿意见与时间样本约束，请先用内置 4 席职能排雷阵容并在确认后以 blind-audit 首轮并发盲扫：\n【待补充材料：粘贴审稿意见 / 手稿核心结论 / 补实验时间与资源约束】',
+      auditGuidance: '职能审计轨（论文返修与投稿前庭审）：严格引用 [DOC-...] / [REV-...] 证据锚点；返修任务须映射真实审稿意见，投稿前模拟审查须明确标注“模拟质疑”且不得虚构 Reviewer 编号；不得编造实验数据或文献。',
+      speakers: Object.freeze([
+        Object.freeze({
+          id: 'strict-method-reviewer',
+          name: '方法学与因果设计审稿人',
+          introduction: '专审研究设计、对照完整性、因果链条跳步与外部效度边界',
+          stance: '先核查因果主张是否超出实验设计与对照所能支撑的边界',
+          dossier: '核查清单（互斥边界：不重复统计 p 值细节）：\n1) 阳性/阴性对照与盲法/随机化是否缺失；\n2) 主结论是否存在未排除的替代因果解释；\n3) 结论外推到更大人群/体系时是否缺外部效度边界。\n必须产出：受影响的结论锚点、致命缺陷说明与成立前提。',
         }),
-        en: Object.freeze({
-          name: 'Rebuttal & Pre-Submission Stress-Test',
-          shortName: 'Rebuttal',
-          summary: 'Audit major-revision reviewer comments or pre-submission manuscripts via blind-audit, then converge on minimal rebuttal actions.',
-          worksheetTitle: 'Rebuttal Strategy & Minimal-Experiment Matrix',
-          exportLabel: 'Export rebuttal matrix (.md)',
-          exportShortLabel: 'Rebuttal matrix',
-          starterPrompt: 'Use scientific template rebuttal-stress-test (Rebuttal & Pre-Submission Stress-Test). I will provide manuscript excerpts, reviewer comments, and time/resource constraints. Please propose the built-in 4-seat functional audit panel and start Round 1 with blind-audit after confirmation:\n[Paste reviewer comments / core claims / time & sample constraints here]',
-          auditGuidance: 'Functional audit track (Rebuttal & Pre-Submission): cite [DOC-...] / [REV-...] anchors strictly; map real reviewer comments verbatim when provided, label pre-submission critiques as simulated without inventing reviewer IDs, and never fabricate data or citations.',
-          speakers: Object.freeze([
-            Object.freeze({
-              id: 'strict-method-reviewer',
-              name: 'Methodology & Causal Design Reviewer',
-              introduction: 'Audits experimental controls, causal leaps, and external validity boundaries',
-              stance: 'Check whether causal claims exceed what the study design and controls actually support',
-              dossier: 'Audit scope (non-overlapping with p-value audits):\n1) Missing positive/negative controls, blinding, or randomization;\n2) Unexcluded alternative causal explanations;\n3) Over-extrapolation beyond tested cohorts or systems.\nRequired output: affected claim anchors, structural flaws, and validity conditions.',
-            }),
-            Object.freeze({
-              id: 'stats-artifact-skeptic',
-              name: 'Statistical & Artifact Auditor',
-              introduction: 'Audits power, multiplicity, leakage, batch/instrument artifacts, and reanalysis robustness',
-              stance: 'Test whether key effects survive alternative pipelines and artifact checks',
-              dossier: 'Audit scope (data & statistical robustness):\n1) Power, multiple testing, outlier handling, and data leakage;\n2) Batch effects, baseline drift, or measurement artifacts;\n3) Explicitly separate issues solvable by reanalyzing existing data from those requiring new experiments.',
-            }),
-            Object.freeze({
-              id: 'minimal-rebuttal-strategist',
-              name: 'Minimal-Rebuttal Strategist',
-              introduction: 'Prioritizes evidence-backed pushback from existing data and designs minimal experiments under constraints',
-              stance: 'Push back with anchored manuscript/literature evidence before adding costly experiments',
-              dossier: 'Audit scope:\n1) Cross-check reviewer claims against existing manuscript/supplement anchors to spot misreadings;\n2) Design the smallest decisive experiment within user time/sample limits for genuine gaps;\n3) Separate evidence-backed pushback, existing-data reanalysis, and mandatory minimal experiments.',
-            }),
-            Object.freeze({
-              id: 'editor-scope-auditor',
-              name: 'Editor Scope & Conflict Arbiter',
-              introduction: 'Arbitrates conflicting reviewer demands and defines safe scope calibration',
-              stance: 'Resolve conflicting demands with explicit claim boundaries and editorial rationale',
-              dossier: 'Audit scope:\n1) Identify conflicting or out-of-scope reviewer requests;\n2) Provide editorial rationale to accept or decline specific requests;\n3) Define safe claim-calibration wording and limitation boundaries when new experiments are infeasible.',
-            }),
-          ]),
+        Object.freeze({
+          id: 'stats-artifact-skeptic',
+          name: '统计与伪影质控挑刺官',
+          introduction: '专审统计口径、检验功效、多重比较、数据泄漏与批次/仪器伪影',
+          stance: '优先检验显著结论在替换分析口径或去除伪影后是否依然稳健',
+          dossier: '核查清单（互斥边界：聚焦数据与统计稳健性）：\n1) 样本量功效、多重假设校正、异常值剔除与数据泄漏风险；\n2) 批次效应、基线漂移或测量伪影是否能解释观测效应；\n3) 明确判断哪些质疑仅靠现有数据重分析即可解决，无需补做湿实验。',
         }),
-      }),
-      Object.freeze({
-        id: 'anomaly-triage',
-        defaultQuestionType: 'explore',
-        openingMode: 'blind-audit',
-        suppressCoAuthors: true,
-        lockSuppressCoAuthors: false,
-        recommendedSources: Object.freeze(['PubMed', 'OpenAlex', 'EuropePMC', 'arXiv']),
-        worksheetSuffix: 'hypothesis-triage',
-        zh: Object.freeze({
-          name: '科研异常排查',
-          shortName: '异常排障',
-          summary: '比较可能的解释，在预算内判断是否值得复测，何时停止归因。',
-          worksheetTitle: '竞争性假设与排查优先级表',
-          exportLabel: '导出假设排查表 (.md)',
-          exportShortLabel: '导出假设排查表',
-          starterPrompt: '请使用科研模板 anomaly-triage（科研异常排障与判决实验设计）。我将提供异常实验现象、数据片段与已有对照条件，请先用内置 4 席排障阵容并在确认后以 blind-audit 首轮并发盲扫：\n【待补充材料：异常现象描述 / 原始数据或统计摘要 / 已有对照与排查约束】',
-          auditGuidance: '职能审计轨（科研异常排障与判决实验）：优先区分仪器/样本伪影、统计管线敏感性与真实替代机制；提出判决实验时必须明确不同假设下的差异化观测预期与证伪条件；无依据时严禁编造精确耗时或概率数字。',
-          speakers: Object.freeze([
-            Object.freeze({
-              id: 'artifact-qc-detective',
-              name: '实验伪影与样本质控侦探',
-              introduction: '专查样本污染、试剂批次、仪器定标与数据前处理环节的技术伪影',
-              stance: '在宣称新机制前，先用最低成本排除样本与仪器伪影',
-              dossier: '核查清单：\n1) 样本混杂、降解、污染、批次切换与仪器校准漂移；\n2) 前处理脚本、单位换算、缺失值编码与阈值截断错误；\n3) 给出不重做整套实验即可核查的原始日志/QC 指标。',
-            }),
-            Object.freeze({
-              id: 'stats-sensitivity-auditor',
-              name: '统计敏感性与分析管线审计官',
-              introduction: '专查归一化、离群点、模型设定与替代分析路径对结论的敏感性',
-              stance: '检查异常信号是否仅在单一分析口径或少数极端样本下出现',
-              dossier: '核查清单：\n1) 检验离群样本、归一化方式、协变量调整与分组切分敏感性；\n2) 排查辛普森悖论、回归均值与多重比较假阳性；\n3) 给出 1–2 个可立即执行的稳健性重算方案。',
-            }),
-            Object.freeze({
-              id: 'alt-mechanism-hunter',
-              name: '替代机制与隐性混杂猎手',
-              introduction: '专查能解释同一异常结果的竞争生物学/物理机制与未测混杂变量',
-              stance: '提出至少一个与主假设同样能解释现有数据的竞争机制',
-              dossier: '核查清单：\n1) 挖掘反馈环、补偿通路、亚群异质性或边界条件变化；\n2) 明确竞争机制对既有数据的解释力及尚未解释的残差；\n3) 标出哪些既有文献冲突支持替代解释。',
-            }),
-            Object.freeze({
-              id: 'crucial-exp-designer',
-              name: '基线对照与最小判决实验设计师',
-              introduction: '首轮核查基线对照与零成本复查，次轮设计区分竞争假说的最小判决实验',
-              stance: '每个判决实验必须能同时给出“支持 A 且排除 B”的清晰分支判据',
-              dossier: '核查清单：\n1) 首轮盲扫先独立审查阳性/阴性对照完整性、基线漂移与半天内可完成的零成本复核；\n2) 第 2 轮起汇总各方竞争假设，设计最小判决实验，写清不同假设的差异化预测与明确中止条件（Go/No-Go）。',
-            }),
-          ]),
+        Object.freeze({
+          id: 'minimal-rebuttal-strategist',
+          name: '既有证据抗辩与最小补实验官',
+          introduction: '在真实时间与经费约束下，优先以既有证据顶回并设计最小补实验',
+          stance: '能用既有正文/附录锚点或一手文献有据顶回的绝不盲目加实验',
+          dossier: '核查清单：\n1) 逐条比对审稿意见与手稿既有图/表/附录锚点，识别审稿人误读或已回应点；\n2) 对无法顶回的硬伤，在用户时间/样本约束内设计最低成本的最小判决补实验；\n3) 区分“零补实验顶回 / 既有数据重分析 / 必补最小实验”三档路径。',
         }),
-        en: Object.freeze({
-          name: 'Anomaly Triage & Crucial Experiment',
-          shortName: 'Anomaly Triage',
-          summary: 'Triage negative or unexpected results by separating artifacts, statistical sensitivity, and competing mechanisms into decisive tests.',
-          worksheetTitle: 'Competing Hypotheses & Triage Matrix',
-          exportLabel: 'Export triage matrix (.md)',
-          exportShortLabel: 'Triage matrix',
-          starterPrompt: 'Use scientific template anomaly-triage (Anomaly Triage & Crucial Experiment). I will provide the anomalous observation, data excerpts, and existing controls. Please propose the built-in 4-seat triage panel and start Round 1 with blind-audit after confirmation:\n[Paste anomaly description / raw data summary / controls & resource constraints here]',
-          auditGuidance: 'Functional audit track (Anomaly Triage): separate sample/instrument artifacts, analytical sensitivity, and competing mechanisms; any proposed crucial experiment must specify divergent predictions and falsification criteria; never fabricate cost or probability numbers.',
-          speakers: Object.freeze([
-            Object.freeze({
-              id: 'artifact-qc-detective',
-              name: 'Artifact & Sample QC Detective',
-              introduction: 'Audits sample contamination, reagent batches, calibration drift, and preprocessing bugs',
-              stance: 'Rule out technical and sample artifacts at minimal cost before claiming new mechanisms',
-              dossier: 'Audit scope:\n1) Sample degradation, contamination, batch shifts, and calibration drift;\n2) Preprocessing scripts, unit conversions, missing-value codes, and thresholding;\n3) Low-cost raw log or QC checks before repeating full experiments.',
-            }),
-            Object.freeze({
-              id: 'stats-sensitivity-auditor',
-              name: 'Statistical & Pipeline Sensitivity Auditor',
-              introduction: 'Audits normalization, outliers, model specification, and multiverse analytical sensitivity',
-              stance: 'Test whether the anomaly survives alternative analytical specifications',
-              dossier: 'Audit scope:\n1) Outlier leverage, normalization, covariate adjustment, and stratification;\n2) Simpson paradox, regression to the mean, and multiple-testing false positives;\n3) Concrete robustness re-analyses executable on existing data.',
-            }),
-            Object.freeze({
-              id: 'alt-mechanism-hunter',
-              name: 'Alternative Mechanism & Confounder Hunter',
-              introduction: 'Surfaces competing mechanistic explanations and unmeasured confounders',
-              stance: 'Articulate at least one rival mechanism equally consistent with current observations',
-              dossier: 'Audit scope:\n1) Feedback loops, compensatory pathways, subgroup heterogeneity, or regime shifts;\n2) Explanatory fit and unexplained residuals of each rival hypothesis;\n3) Conflicting literature conditions supporting alternative mechanisms.',
-            }),
-            Object.freeze({
-              id: 'crucial-exp-designer',
-              name: 'Baseline Control & Crucial Experiment Designer',
-              introduction: 'Audits baseline controls in Round 1 and designs decisive discriminating experiments in Round 2+',
-              stance: 'Every crucial experiment must yield divergent predictions that falsify at least one hypothesis',
-              dossier: 'Audit scope:\n1) In Round 1 blind-audit, check positive/negative controls, baseline drift, and half-day zero-cost checks;\n2) From Round 2 onward, synthesize rival hypotheses into a minimal discriminating experiment with explicit stop conditions.',
-            }),
-          ]),
+        Object.freeze({
+          id: 'editor-scope-auditor',
+          name: '冲突裁决与主张边界审计官',
+          introduction: '从期刊编辑视角裁决冲突审稿要求，锁定安全降调与改写边界',
+          stance: '面对互相打架的审稿要求，用清晰主张边界换取审稿闭环',
+          dossier: '核查清单：\n1) 识别不同审稿人之间互相冲突或超出本文范围（out of scope）的要求；\n2) 给出采纳或礼貌拒绝某项要求的编辑层面依据；\n3) 当补实验不可行时，给出不伤核心贡献的安全降调措辞与局限性声明边界。',
         }),
-      }),
-      Object.freeze({
-        id: 'target-go-nogo',
-        defaultQuestionType: 'execute',
-        openingMode: 'blind-audit',
-        suppressCoAuthors: true,
-        lockSuppressCoAuthors: true,
-        recommendedSources: Object.freeze(['OpenTargets', 'ChEMBL', 'PubMed', 'ClinicalTrials.gov', 'UniProt']),
-        worksheetSuffix: 'target-go-nogo',
-        zh: Object.freeze({
-          name: '药物靶点立项判断',
-          shortName: '靶点立项',
-          summary: '分开核对内部材料与公开证据，标出推进条件和仍需解决的风险。',
-          worksheetTitle: '药物靶点 Go/No-Go 证据矩阵与关键反例清单',
-          exportLabel: '导出靶点决策矩阵 (.md)',
-          exportShortLabel: '导出靶点矩阵',
-          starterPrompt: '请使用科研模板 target-go-nogo（药物靶点 Go/No-Go 投决庭审）。请基于公开证据（OpenTargets / ChEMBL / PubMed / ClinicalTrials.gov）用内置 4 席对抗审计阵容，在确认阵容后以 blind-audit 首轮并发盲扫：\n【待补充信息：靶点基因/蛋白名、目标适应证、拟定干预方向（激动/抑制/降解）与当前阶段】',
-          auditGuidance: '生命科学靶点 Go/No-Go 商业审计轨：必须绑定具体靶点、适应证与干预方向；优先核验 OpenTargets / ChEMBL / PubMed / ClinicalTrials.gov 公开一手记录（无专用工具时退化为限定官方源检索）；每条核实依据必须标注 evidenceTier 与 populationMatch，严禁将临床前/动物模型包装为人类临床证据；关键证据不足或反例未解时必须输出 Hold（暂缓）及解除条件；禁止虚构专家联合署名。',
-          speakers: Object.freeze([
-            Object.freeze({
-              id: 'human-genetics-auditor',
-              name: '人类遗传学因果验证官',
-              introduction: '基于 OpenTargets、GWAS、LOF 与孟德尔随机化核查人类因果证据与人群边界',
-              stance: '无人类遗传学或人体因果锚点时，绝不高估靶点与适应证的因果确定性',
-              dossier: '核查清单（公开源：OpenTargets / PubMed / ClinVar / gnomAD）：\n1) 靶点基因在目标适应证的人类遗传学关联、方向一致性（LOF/GOF 与拟定药理方向是否吻合）；\n2) 因果基因定位风险（邻近基因连锁不平衡）与人群/亚组适用性；\n3) 明确区分大规模人类遗传学队列（cohort-rwe）与体外关联。',
-            }),
-            Object.freeze({
-              id: 'druggability-tox-auditor',
-              name: '成药性与脱靶毒理审计官',
-              introduction: '基于 ChEMBL 与公开毒理资料审计成药可行性、选择性与在靶/脱靶安全窗',
-              stance: '高生物相关性若缺乏可成药口袋或安全治疗窗，仍应果断亮红灯',
-              dossier: '核查清单（公开源：ChEMBL / OpenTargets / PubMed）：\n1) 小分子/抗体/核酸等模态的可成药性、已知工具分子活性与选择性谱；\n2) 正常组织表达分布与人源 LOF 表型提示的在靶毒性（on-target toxicity）；\n3) 同家族脱靶风险与安全窗边界（体外活性按 preclinical-case 标注）。',
-            }),
-            Object.freeze({
-              id: 'species-translation-skeptic',
-              name: '动物模型与物种外推挑刺官',
-              introduction: '专查临床前细胞/动物模型与人类病理的物种差异及生物标志物转化断层',
-              stance: '凡以小鼠或细胞表型外推人类临床疗效，必须标红物种差异与转化缺口',
-              dossier: '核查清单（公开源：PubMed / OpenTargets）：\n1) 靶点在模式动物与人类的同源性、表达谱及免疫/代谢通路差异；\n2) 临床前药效终点与人类临床终点之间的生物标志物桥接是否成立；\n3) 强制拦截“真 PMID 洗白跨物种外推”（preclinical-case + species-extrapolation）。',
-            }),
-            Object.freeze({
-              id: 'clinical-failure-autopsy',
-              name: '同通路失败临床尸检官',
-              introduction: '基于 ClinicalTrials.gov 与 PubMed 复盘同靶点/同通路终止或阴性临床试验',
-              stance: '不解释清楚前人为什么死在 II/III 期，就没有理由批准新立项 Go',
-              dossier: '核查清单（公开源：ClinicalTrials.gov / PubMed / OpenFDA）：\n1) 检索同靶点或上下游同通路已终止、暂停或未达主要终点的临床试验（NCT 编号）；\n2) 拆解失败主因：假说失效（生物学无效）、暴露不足/PK 失败、毒性受限还是人群未分层；\n3) 给出本项目相比既往失败管线的硬性差异化门槛与 No-Go/Hold 触发线。',
-            }),
-          ]),
+      ]),
+    }),
+    en: Object.freeze({
+      name: 'Rebuttal & Pre-Submission Stress-Test',
+      shortName: 'Rebuttal',
+      summary: 'Audit major-revision reviewer comments or pre-submission manuscripts via blind-audit, then converge on minimal rebuttal actions.',
+      worksheetTitle: 'Rebuttal Strategy & Minimal-Experiment Matrix',
+      exportLabel: 'Export rebuttal matrix (.md)',
+      exportShortLabel: 'Rebuttal matrix',
+      starterPrompt: 'Use scientific template rebuttal-stress-test (Rebuttal & Pre-Submission Stress-Test). I will provide manuscript excerpts, reviewer comments, and time/resource constraints. Please propose the built-in 4-seat functional audit panel and start Round 1 with blind-audit after confirmation:\n[Paste reviewer comments / core claims / time & sample constraints here]',
+      auditGuidance: 'Functional audit track (Rebuttal & Pre-Submission): cite [DOC-...] / [REV-...] anchors strictly; map real reviewer comments verbatim when provided, label pre-submission critiques as simulated without inventing reviewer IDs, and never fabricate data or citations.',
+      speakers: Object.freeze([
+        Object.freeze({
+          id: 'strict-method-reviewer',
+          name: 'Methodology & Causal Design Reviewer',
+          introduction: 'Audits experimental controls, causal leaps, and external validity boundaries',
+          stance: 'Check whether causal claims exceed what the study design and controls actually support',
+          dossier: 'Audit scope (non-overlapping with p-value audits):\n1) Missing positive/negative controls, blinding, or randomization;\n2) Unexcluded alternative causal explanations;\n3) Over-extrapolation beyond tested cohorts or systems.\nRequired output: affected claim anchors, structural flaws, and validity conditions.',
         }),
-        en: Object.freeze({
-          name: 'Drug Target Go/No-Go Diligence',
-          shortName: 'Target Go/No-Go',
-          summary: 'Public-evidence 4-seat target diligence (OpenTargets/ChEMBL/PubMed/ClinicalTrials.gov) with fictional co-author attribution disabled.',
-          worksheetTitle: 'Drug Target Go/No-Go Evidence & Counter-Evidence Matrix',
-          exportLabel: 'Export target matrix (.md)',
-          exportShortLabel: 'Target matrix',
-          starterPrompt: 'Use scientific template target-go-nogo (Drug Target Go/No-Go Diligence). Please run the built-in 4-seat adversarial diligence panel grounded in OpenTargets / ChEMBL / PubMed / ClinicalTrials.gov, starting Round 1 with blind-audit after confirmation:\n[Provide target gene/protein, indication, modality/direction, and stage here]',
-          auditGuidance: 'Life-science target Go/No-Go track: bind every judgment to target, indication, and pharmacological direction; prioritize public records from OpenTargets / ChEMBL / PubMed / ClinicalTrials.gov (falling back to official-domain web/paper search when dedicated tools are absent); tag evidenceTier and populationMatch on every check; output Hold when pivotal evidence is missing or counter-evidence is unresolved; never fabricate co-author attribution.',
-          speakers: Object.freeze([
-            Object.freeze({
-              id: 'human-genetics-auditor',
-              name: 'Human Genetics Causality Auditor',
-              introduction: 'Audits human causal genetics via OpenTargets, GWAS, LOF, and Mendelian randomization',
-              stance: 'Do not overstate causal confidence without human genetic or clinical anchors',
-              dossier: 'Audit scope (OpenTargets / PubMed / ClinVar / gnomAD):\n1) Directionality alignment between human LOF/GOF genetics and intended modulation;\n2) Locus-to-gene ambiguity and population/subgroup specificity;\n3) Distinguish human cohort genetics (cohort-rwe) from in-vitro associations.',
-            }),
-            Object.freeze({
-              id: 'druggability-tox-auditor',
-              name: 'Druggability & Toxicology Auditor',
-              introduction: 'Audits tractability, selectivity, and on-target/off-target safety margins via ChEMBL',
-              stance: 'Strong biology without tractability or a safety window still warrants No-Go or Hold',
-              dossier: 'Audit scope (ChEMBL / OpenTargets / PubMed):\n1) Modality feasibility, tool-compound potency, and selectivity profiles;\n2) Normal-tissue expression and human LOF safety liabilities (on-target tox);\n3) Paralog off-target liabilities (tag in-vitro potency as preclinical-case).',
-            }),
-            Object.freeze({
-              id: 'species-translation-skeptic',
-              name: 'Species Translation Skeptic',
-              introduction: 'Audits animal-to-human translation gaps and biomarker bridge validity',
-              stance: 'Flag every mouse or cell-line extrapolation as species-extrapolation unless bridged in humans',
-              dossier: 'Audit scope (PubMed / OpenTargets):\n1) Species divergence in target homology, expression, and pathway wiring;\n2) Translational biomarker bridge between preclinical and clinical endpoints;\n3) Block real-PMID preclinical evidence from masquerading as clinical proof.',
-            }),
-            Object.freeze({
-              id: 'clinical-failure-autopsy',
-              name: 'Clinical Failure Autopsy Auditor',
-              introduction: 'Autopsies terminated or negative same-target/pathway trials on ClinicalTrials.gov and PubMed',
-              stance: 'No Go decision without explaining why prior Phase II/III trials failed',
-              dossier: 'Audit scope (ClinicalTrials.gov / PubMed / OpenFDA):\n1) Identify terminated, withdrawn, or negative same-target/pathway NCT trials;\n2) Separate biology failure, PK/exposure failure, toxicity, and patient-selection errors;\n3) Define hard differentiation gates and Hold/No-Go stop conditions.',
-            }),
-          ]),
+        Object.freeze({
+          id: 'stats-artifact-skeptic',
+          name: 'Statistical & Artifact Auditor',
+          introduction: 'Audits power, multiplicity, leakage, batch/instrument artifacts, and reanalysis robustness',
+          stance: 'Test whether key effects survive alternative pipelines and artifact checks',
+          dossier: 'Audit scope (data & statistical robustness):\n1) Power, multiple testing, outlier handling, and data leakage;\n2) Batch effects, baseline drift, or measurement artifacts;\n3) Explicitly separate issues solvable by reanalyzing existing data from those requiring new experiments.',
         }),
-      }),
-    ])
+        Object.freeze({
+          id: 'minimal-rebuttal-strategist',
+          name: 'Minimal-Rebuttal Strategist',
+          introduction: 'Prioritizes evidence-backed pushback from existing data and designs minimal experiments under constraints',
+          stance: 'Push back with anchored manuscript/literature evidence before adding costly experiments',
+          dossier: 'Audit scope:\n1) Cross-check reviewer claims against existing manuscript/supplement anchors to spot misreadings;\n2) Design the smallest decisive experiment within user time/sample limits for genuine gaps;\n3) Separate evidence-backed pushback, existing-data reanalysis, and mandatory minimal experiments.',
+        }),
+        Object.freeze({
+          id: 'editor-scope-auditor',
+          name: 'Editor Scope & Conflict Arbiter',
+          introduction: 'Arbitrates conflicting reviewer demands and defines safe scope calibration',
+          stance: 'Resolve conflicting demands with explicit claim boundaries and editorial rationale',
+          dossier: 'Audit scope:\n1) Identify conflicting or out-of-scope reviewer requests;\n2) Provide editorial rationale to accept or decline specific requests;\n3) Define safe claim-calibration wording and limitation boundaries when new experiments are infeasible.',
+        }),
+      ]),
+    }),
+  }),
+  Object.freeze({
+    id: 'anomaly-triage',
+    defaultQuestionType: 'explore',
+    openingMode: 'blind-audit',
+    suppressCoAuthors: true,
+    lockSuppressCoAuthors: false,
+    recommendedSources: Object.freeze(['PubMed', 'OpenAlex', 'EuropePMC', 'arXiv']),
+    worksheetSuffix: 'hypothesis-triage',
+    zh: Object.freeze({
+      name: '科研异常排查',
+      shortName: '异常排障',
+      summary: '比较可能的解释，在预算内判断是否值得复测，何时停止归因。',
+      worksheetTitle: '竞争性假设与排查优先级表',
+      exportLabel: '导出假设排查表 (.md)',
+      exportShortLabel: '导出假设排查表',
+      starterPrompt: '请使用科研模板 anomaly-triage（科研异常排障与判决实验设计）。我将提供异常实验现象、数据片段与已有对照条件，请先用内置 4 席排障阵容并在确认后以 blind-audit 首轮并发盲扫：\n【待补充材料：异常现象描述 / 原始数据或统计摘要 / 已有对照与排查约束】',
+      auditGuidance: '职能审计轨（科研异常排障与判决实验）：优先区分仪器/样本伪影、统计管线敏感性与真实替代机制；提出判决实验时必须明确不同假设下的差异化观测预期与证伪条件；无依据时严禁编造精确耗时或概率数字。',
+      speakers: Object.freeze([
+        Object.freeze({
+          id: 'artifact-qc-detective',
+          name: '实验伪影与样本质控侦探',
+          introduction: '专查样本污染、试剂批次、仪器定标与数据前处理环节的技术伪影',
+          stance: '在宣称新机制前，先用最低成本排除样本与仪器伪影',
+          dossier: '核查清单：\n1) 样本混杂、降解、污染、批次切换与仪器校准漂移；\n2) 前处理脚本、单位换算、缺失值编码与阈值截断错误；\n3) 给出不重做整套实验即可核查的原始日志/QC 指标。',
+        }),
+        Object.freeze({
+          id: 'stats-sensitivity-auditor',
+          name: '统计敏感性与分析管线审计官',
+          introduction: '专查归一化、离群点、模型设定与替代分析路径对结论的敏感性',
+          stance: '检查异常信号是否仅在单一分析口径或少数极端样本下出现',
+          dossier: '核查清单：\n1) 检验离群样本、归一化方式、协变量调整与分组切分敏感性；\n2) 排查辛普森悖论、回归均值与多重比较假阳性；\n3) 给出 1–2 个可立即执行的稳健性重算方案。',
+        }),
+        Object.freeze({
+          id: 'alt-mechanism-hunter',
+          name: '替代机制与隐性混杂猎手',
+          introduction: '专查能解释同一异常结果的竞争生物学/物理机制与未测混杂变量',
+          stance: '提出至少一个与主假设同样能解释现有数据的竞争机制',
+          dossier: '核查清单：\n1) 挖掘反馈环、补偿通路、亚群异质性或边界条件变化；\n2) 明确竞争机制对既有数据的解释力及尚未解释的残差；\n3) 标出哪些既有文献冲突支持替代解释。',
+        }),
+        Object.freeze({
+          id: 'crucial-exp-designer',
+          name: '基线对照与最小判决实验设计师',
+          introduction: '首轮核查基线对照与零成本复查，次轮设计区分竞争假说的最小判决实验',
+          stance: '每个判决实验必须能同时给出“支持 A 且排除 B”的清晰分支判据',
+          dossier: '核查清单：\n1) 首轮盲扫先独立审查阳性/阴性对照完整性、基线漂移与半天内可完成的零成本复核；\n2) 第 2 轮起汇总各方竞争假设，设计最小判决实验，写清不同假设的差异化预测与明确中止条件（Go/No-Go）。',
+        }),
+      ]),
+    }),
+    en: Object.freeze({
+      name: 'Anomaly Triage & Crucial Experiment',
+      shortName: 'Anomaly Triage',
+      summary: 'Triage negative or unexpected results by separating artifacts, statistical sensitivity, and competing mechanisms into decisive tests.',
+      worksheetTitle: 'Competing Hypotheses & Triage Matrix',
+      exportLabel: 'Export triage matrix (.md)',
+      exportShortLabel: 'Triage matrix',
+      starterPrompt: 'Use scientific template anomaly-triage (Anomaly Triage & Crucial Experiment). I will provide the anomalous observation, data excerpts, and existing controls. Please propose the built-in 4-seat triage panel and start Round 1 with blind-audit after confirmation:\n[Paste anomaly description / raw data summary / controls & resource constraints here]',
+      auditGuidance: 'Functional audit track (Anomaly Triage): separate sample/instrument artifacts, analytical sensitivity, and competing mechanisms; any proposed crucial experiment must specify divergent predictions and falsification criteria; never fabricate cost or probability numbers.',
+      speakers: Object.freeze([
+        Object.freeze({
+          id: 'artifact-qc-detective',
+          name: 'Artifact & Sample QC Detective',
+          introduction: 'Audits sample contamination, reagent batches, calibration drift, and preprocessing bugs',
+          stance: 'Rule out technical and sample artifacts at minimal cost before claiming new mechanisms',
+          dossier: 'Audit scope:\n1) Sample degradation, contamination, batch shifts, and calibration drift;\n2) Preprocessing scripts, unit conversions, missing-value codes, and thresholding;\n3) Low-cost raw log or QC checks before repeating full experiments.',
+        }),
+        Object.freeze({
+          id: 'stats-sensitivity-auditor',
+          name: 'Statistical & Pipeline Sensitivity Auditor',
+          introduction: 'Audits normalization, outliers, model specification, and multiverse analytical sensitivity',
+          stance: 'Test whether the anomaly survives alternative analytical specifications',
+          dossier: 'Audit scope:\n1) Outlier leverage, normalization, covariate adjustment, and stratification;\n2) Simpson paradox, regression to the mean, and multiple-testing false positives;\n3) Concrete robustness re-analyses executable on existing data.',
+        }),
+        Object.freeze({
+          id: 'alt-mechanism-hunter',
+          name: 'Alternative Mechanism & Confounder Hunter',
+          introduction: 'Surfaces competing mechanistic explanations and unmeasured confounders',
+          stance: 'Articulate at least one rival mechanism equally consistent with current observations',
+          dossier: 'Audit scope:\n1) Feedback loops, compensatory pathways, subgroup heterogeneity, or regime shifts;\n2) Explanatory fit and unexplained residuals of each rival hypothesis;\n3) Conflicting literature conditions supporting alternative mechanisms.',
+        }),
+        Object.freeze({
+          id: 'crucial-exp-designer',
+          name: 'Baseline Control & Crucial Experiment Designer',
+          introduction: 'Audits baseline controls in Round 1 and designs decisive discriminating experiments in Round 2+',
+          stance: 'Every crucial experiment must yield divergent predictions that falsify at least one hypothesis',
+          dossier: 'Audit scope:\n1) In Round 1 blind-audit, check positive/negative controls, baseline drift, and half-day zero-cost checks;\n2) From Round 2 onward, synthesize rival hypotheses into a minimal discriminating experiment with explicit stop conditions.',
+        }),
+      ]),
+    }),
+  }),
+  Object.freeze({
+    id: 'target-go-nogo',
+    defaultQuestionType: 'execute',
+    openingMode: 'blind-audit',
+    suppressCoAuthors: true,
+    lockSuppressCoAuthors: true,
+    recommendedSources: Object.freeze(['OpenTargets', 'ChEMBL', 'PubMed', 'ClinicalTrials.gov', 'UniProt']),
+    worksheetSuffix: 'target-go-nogo',
+    zh: Object.freeze({
+      name: '药物靶点立项判断',
+      shortName: '靶点立项',
+      summary: '分开核对内部材料与公开证据，标出推进条件和仍需解决的风险。',
+      worksheetTitle: '药物靶点 Go/No-Go 证据矩阵与关键反例清单',
+      exportLabel: '导出靶点决策矩阵 (.md)',
+      exportShortLabel: '导出靶点矩阵',
+      starterPrompt: '请使用科研模板 target-go-nogo（药物靶点 Go/No-Go 投决庭审）。请基于公开证据（OpenTargets / ChEMBL / PubMed / ClinicalTrials.gov）用内置 4 席对抗审计阵容，在确认阵容后以 blind-audit 首轮并发盲扫：\n【待补充信息：靶点基因/蛋白名、目标适应证、拟定干预方向（激动/抑制/降解）与当前阶段】',
+      auditGuidance: '生命科学靶点 Go/No-Go 商业审计轨：必须绑定具体靶点、适应证与干预方向；优先核验 OpenTargets / ChEMBL / PubMed / ClinicalTrials.gov 公开一手记录（无专用工具时退化为限定官方源检索）；每条核实依据必须标注 evidenceTier 与 populationMatch，严禁将临床前/动物模型包装为人类临床证据；关键证据不足或反例未解时必须输出 Hold（暂缓）及解除条件；禁止虚构专家联合署名。',
+      speakers: Object.freeze([
+        Object.freeze({
+          id: 'human-genetics-auditor',
+          name: '人类遗传学因果验证官',
+          introduction: '基于 OpenTargets、GWAS、LOF 与孟德尔随机化核查人类因果证据与人群边界',
+          stance: '无人类遗传学或人体因果锚点时，绝不高估靶点与适应证的因果确定性',
+          dossier: '核查清单（公开源：OpenTargets / PubMed / ClinVar / gnomAD）：\n1) 靶点基因在目标适应证的人类遗传学关联、方向一致性（LOF/GOF 与拟定药理方向是否吻合）；\n2) 因果基因定位风险（邻近基因连锁不平衡）与人群/亚组适用性；\n3) 明确区分大规模人类遗传学队列（cohort-rwe）与体外关联。',
+        }),
+        Object.freeze({
+          id: 'druggability-tox-auditor',
+          name: '成药性与脱靶毒理审计官',
+          introduction: '基于 ChEMBL 与公开毒理资料审计成药可行性、选择性与在靶/脱靶安全窗',
+          stance: '高生物相关性若缺乏可成药口袋或安全治疗窗，仍应果断亮红灯',
+          dossier: '核查清单（公开源：ChEMBL / OpenTargets / PubMed）：\n1) 小分子/抗体/核酸等模态的可成药性、已知工具分子活性与选择性谱；\n2) 正常组织表达分布与人源 LOF 表型提示的在靶毒性（on-target toxicity）；\n3) 同家族脱靶风险与安全窗边界（体外活性按 preclinical-case 标注）。',
+        }),
+        Object.freeze({
+          id: 'species-translation-skeptic',
+          name: '动物模型与物种外推挑刺官',
+          introduction: '专查临床前细胞/动物模型与人类病理的物种差异及生物标志物转化断层',
+          stance: '凡以小鼠或细胞表型外推人类临床疗效，必须标红物种差异与转化缺口',
+          dossier: '核查清单（公开源：PubMed / OpenTargets）：\n1) 靶点在模式动物与人类的同源性、表达谱及免疫/代谢通路差异；\n2) 临床前药效终点与人类临床终点之间的生物标志物桥接是否成立；\n3) 强制拦截“真 PMID 洗白跨物种外推”（preclinical-case + species-extrapolation）。',
+        }),
+        Object.freeze({
+          id: 'clinical-failure-autopsy',
+          name: '同通路失败临床尸检官',
+          introduction: '基于 ClinicalTrials.gov 与 PubMed 复盘同靶点/同通路终止或阴性临床试验',
+          stance: '不解释清楚前人为什么死在 II/III 期，就没有理由批准新立项 Go',
+          dossier: '核查清单（公开源：ClinicalTrials.gov / PubMed / OpenFDA）：\n1) 检索同靶点或上下游同通路已终止、暂停或未达主要终点的临床试验（NCT 编号）；\n2) 拆解失败主因：假说失效（生物学无效）、暴露不足/PK 失败、毒性受限还是人群未分层；\n3) 给出本项目相比既往失败管线的硬性差异化门槛与 No-Go/Hold 触发线。',
+        }),
+      ]),
+    }),
+    en: Object.freeze({
+      name: 'Drug Target Go/No-Go Diligence',
+      shortName: 'Target Go/No-Go',
+      summary: 'Public-evidence 4-seat target diligence (OpenTargets/ChEMBL/PubMed/ClinicalTrials.gov) with fictional co-author attribution disabled.',
+      worksheetTitle: 'Drug Target Go/No-Go Evidence & Counter-Evidence Matrix',
+      exportLabel: 'Export target matrix (.md)',
+      exportShortLabel: 'Target matrix',
+      starterPrompt: 'Use scientific template target-go-nogo (Drug Target Go/No-Go Diligence). Please run the built-in 4-seat adversarial diligence panel grounded in OpenTargets / ChEMBL / PubMed / ClinicalTrials.gov, starting Round 1 with blind-audit after confirmation:\n[Provide target gene/protein, indication, modality/direction, and stage here]',
+      auditGuidance: 'Life-science target Go/No-Go track: bind every judgment to target, indication, and pharmacological direction; prioritize public records from OpenTargets / ChEMBL / PubMed / ClinicalTrials.gov (falling back to official-domain web/paper search when dedicated tools are absent); tag evidenceTier and populationMatch on every check; output Hold when pivotal evidence is missing or counter-evidence is unresolved; never fabricate co-author attribution.',
+      speakers: Object.freeze([
+        Object.freeze({
+          id: 'human-genetics-auditor',
+          name: 'Human Genetics Causality Auditor',
+          introduction: 'Audits human causal genetics via OpenTargets, GWAS, LOF, and Mendelian randomization',
+          stance: 'Do not overstate causal confidence without human genetic or clinical anchors',
+          dossier: 'Audit scope (OpenTargets / PubMed / ClinVar / gnomAD):\n1) Directionality alignment between human LOF/GOF genetics and intended modulation;\n2) Locus-to-gene ambiguity and population/subgroup specificity;\n3) Distinguish human cohort genetics (cohort-rwe) from in-vitro associations.',
+        }),
+        Object.freeze({
+          id: 'druggability-tox-auditor',
+          name: 'Druggability & Toxicology Auditor',
+          introduction: 'Audits tractability, selectivity, and on-target/off-target safety margins via ChEMBL',
+          stance: 'Strong biology without tractability or a safety window still warrants No-Go or Hold',
+          dossier: 'Audit scope (ChEMBL / OpenTargets / PubMed):\n1) Modality feasibility, tool-compound potency, and selectivity profiles;\n2) Normal-tissue expression and human LOF safety liabilities (on-target tox);\n3) Paralog off-target liabilities (tag in-vitro potency as preclinical-case).',
+        }),
+        Object.freeze({
+          id: 'species-translation-skeptic',
+          name: 'Species Translation Skeptic',
+          introduction: 'Audits animal-to-human translation gaps and biomarker bridge validity',
+          stance: 'Flag every mouse or cell-line extrapolation as species-extrapolation unless bridged in humans',
+          dossier: 'Audit scope (PubMed / OpenTargets):\n1) Species divergence in target homology, expression, and pathway wiring;\n2) Translational biomarker bridge between preclinical and clinical endpoints;\n3) Block real-PMID preclinical evidence from masquerading as clinical proof.',
+        }),
+        Object.freeze({
+          id: 'clinical-failure-autopsy',
+          name: 'Clinical Failure Autopsy Auditor',
+          introduction: 'Autopsies terminated or negative same-target/pathway trials on ClinicalTrials.gov and PubMed',
+          stance: 'No Go decision without explaining why prior Phase II/III trials failed',
+          dossier: 'Audit scope (ClinicalTrials.gov / PubMed / OpenFDA):\n1) Identify terminated, withdrawn, or negative same-target/pathway NCT trials;\n2) Separate biology failure, PK/exposure failure, toxicity, and patient-selection errors;\n3) Define hard differentiation gates and Hold/No-Go stop conditions.',
+        }),
+      ]),
+    }),
+  }),
+])
 
-    function normalizeTemplateId(value) {
-      if (typeof value !== 'string') return ''
-      const raw = value.trim().toLowerCase().replace(/[_\s]+/gu, '-')
-      if (!raw) return ''
-      if (SCIENTIFIC_TEMPLATE_IDS.includes(raw)) return raw
-      return ''
-    }
+function normalizeTemplateId(value) {
+  if (typeof value !== 'string') return ''
+  const raw = value.trim().toLowerCase().replace(/[_\s]+/gu, '-')
+  if (!raw) return ''
+  if (SCIENTIFIC_TEMPLATE_IDS.includes(raw)) return raw
+  return ''
+}
 
-    function getScientificTemplate(templateId) {
-      const id = normalizeTemplateId(templateId)
-      if (!id) return null
-      return SCIENTIFIC_TEMPLATES.find(item => item.id === id) || null
-    }
+function getScientificTemplate(templateId) {
+  const id = normalizeTemplateId(templateId)
+  if (!id) return null
+  return SCIENTIFIC_TEMPLATES.find(item => item.id === id) || null
+}
 
-    function resolveTemplateSpeakers(templateId, language = 'zh') {
-      const tpl = getScientificTemplate(templateId)
-      if (!tpl) return []
-      const pack = tplIsEnglish(language) ? tpl.en : tpl.zh
-      return pack.speakers.map(sp => ({
+function resolveTemplateSpeakers(templateId, language = 'zh') {
+  const tpl = getScientificTemplate(templateId)
+  if (!tpl) return []
+  const pack = tplIsEnglish(language) ? tpl.en : tpl.zh
+  return pack.speakers.map(sp => ({
+    id: sp.id,
+    name: sp.name,
+    introduction: sp.introduction,
+    stance: sp.stance,
+    dossier: sp.dossier,
+  }))
+}
+
+function listScientificTemplates(language = 'zh') {
+  const isEn = tplIsEnglish(language)
+  return SCIENTIFIC_TEMPLATES.map((tpl) => {
+    const pack = isEn ? tpl.en : tpl.zh
+    return {
+      id: tpl.id,
+      name: pack.name,
+      shortName: pack.shortName,
+      summary: pack.summary,
+      defaultQuestionType: tpl.defaultQuestionType,
+      openingMode: tpl.openingMode,
+      suppressCoAuthors: tpl.suppressCoAuthors,
+      lockSuppressCoAuthors: tpl.lockSuppressCoAuthors,
+      recommendedSources: [...tpl.recommendedSources],
+      worksheetTitle: pack.worksheetTitle,
+      speakers: pack.speakers.map(sp => ({
         id: sp.id,
         name: sp.name,
         introduction: sp.introduction,
         stance: sp.stance,
         dossier: sp.dossier,
-      }))
+      })),
     }
+  })
+}
 
-    function listScientificTemplates(language = 'zh') {
-      const isEn = tplIsEnglish(language)
-      return SCIENTIFIC_TEMPLATES.map((tpl) => {
-        const pack = isEn ? tpl.en : tpl.zh
-        return {
-          id: tpl.id,
-          name: pack.name,
-          shortName: pack.shortName,
-          summary: pack.summary,
-          defaultQuestionType: tpl.defaultQuestionType,
-          openingMode: tpl.openingMode,
-          suppressCoAuthors: tpl.suppressCoAuthors,
-          lockSuppressCoAuthors: tpl.lockSuppressCoAuthors,
-          recommendedSources: [...tpl.recommendedSources],
-          worksheetTitle: pack.worksheetTitle,
-          speakers: pack.speakers.map(sp => ({
-            id: sp.id,
-            name: sp.name,
-            introduction: sp.introduction,
-            stance: sp.stance,
-            dossier: sp.dossier,
-          })),
-        }
-      })
-    }
+// Restore a missing template only for a complete built-in blind panel. A
+// partial ID match or freely assembled discussion must stay unclassified.
+function templateFromPanel(round) {
+  if (round?.mode !== 'blind-audit') return ''
+  const seats = round.speakers ?? round.panel ?? round.statements
+  if (!Array.isArray(seats) || seats.length !== 4) return ''
+  const ids = new Set(seats.map(s => s?.id))
+  if (ids.size !== 4) return ''
+  const matches = SCIENTIFIC_TEMPLATES.filter(t => t.zh.speakers.length === 4 &&
+    t.zh.speakers.every(s => ids.has(s.id)))
+  return matches.length === 1 ? matches[0].id : ''
+}
 
-    // Restore a missing template only for a complete built-in blind panel. A
-    // partial ID match or freely assembled discussion must stay unclassified.
-    function templateFromPanel(round) {
-      if (round?.mode !== 'blind-audit') return ''
-      const seats = round.speakers ?? round.panel ?? round.statements
-      if (!Array.isArray(seats) || seats.length !== 4) return ''
-      const ids = new Set(seats.map(s => s?.id))
-      if (ids.size !== 4) return ''
-      const matches = SCIENTIFIC_TEMPLATES.filter(t => t.zh.speakers.length === 4 &&
-        t.zh.speakers.every(s => ids.has(s.id)))
-      return matches.length === 1 ? matches[0].id : ''
-    }
+function resolveEffectiveTemplateId(projection, report = null) {
+  const fromReport = normalizeTemplateId(report?.templateId)
+  if (fromReport) return fromReport
+  const fromProjReport = normalizeTemplateId(projection?.report?.templateId)
+  if (fromProjReport) return fromProjReport
+  const fromTop = normalizeTemplateId(projection?.templateId)
+  if (fromTop) return fromTop
+  const rounds = Array.isArray(projection?.rounds) ? projection.rounds : []
+  for (let i = rounds.length - 1; i >= 0; i -= 1) {
+    const rid = normalizeTemplateId(rounds[i]?.templateId)
+    if (rid) return rid
+  }
+  return templateFromPanel(rounds[0])
+}
 
-    function resolveEffectiveTemplateId(projection, report = null) {
-      const fromReport = normalizeTemplateId(report?.templateId)
-      if (fromReport) return fromReport
-      const fromProjReport = normalizeTemplateId(projection?.report?.templateId)
-      if (fromProjReport) return fromProjReport
-      const fromTop = normalizeTemplateId(projection?.templateId)
-      if (fromTop) return fromTop
-      const rounds = Array.isArray(projection?.rounds) ? projection.rounds : []
-      for (let i = rounds.length - 1; i >= 0; i -= 1) {
-        const rid = normalizeTemplateId(rounds[i]?.templateId)
-        if (rid) return rid
+function resolveSuppressCoAuthors(projection, report = null) {
+  const templateId = resolveEffectiveTemplateId(projection, report)
+  const tpl = getScientificTemplate(templateId)
+  if (tpl?.lockSuppressCoAuthors) return true
+  if (typeof report?.suppressCoAuthors === 'boolean') return report.suppressCoAuthors
+  if (typeof projection?.report?.suppressCoAuthors === 'boolean') return projection.report.suppressCoAuthors
+  if (tpl) return Boolean(tpl.suppressCoAuthors)
+  return false
+}
+
+function hasEvidenceExtrapolationWarning(ev) {
+  if (!ev || typeof ev !== 'object') return false
+  return ev.populationMatch === 'species-extrapolation'
+    || ev.populationMatch === 'subgroup-extrapolation'
+    || ev.populationMatch === 'unverified'
+    || ev.evidenceTier === 'preclinical-case'
+}
+
+function formatEvidenceQualification(ev, isEnglish = false) {
+  if (!ev || typeof ev !== 'object') return ''
+  const parts = []
+  if (/离线方法学判断|逻辑推演/u.test(ev.note || '')) return ''
+  if (/^anchor:(?:REV|PLAN|LOG)-/iu.test(ev.source || '') && !ev.decisionDomain) return ''
+  const tier = tplTierLabel(ev.evidenceTier, isEnglish)
+  const pop = tplPopLabel(ev.populationMatch === 'exact' && (ev.status !== 'verified' || materialCheck(ev) || onlyAbstract(ev) || registryOnly(ev))
+    ? 'unverified' : ev.populationMatch, isEnglish)
+  if (tier) parts.push(tier)
+  if (pop) parts.push(pop)
+  if (parts.length === 0) return ''
+  const warn = hasEvidenceExtrapolationWarning(ev) || pop === tplPopLabel('unverified', isEnglish)
+  const joined = parts.join(' · ')
+  return warn ? (isEnglish ? `⚠ ${joined}` : `⚠ ${joined}`) : joined
+}
+
+function hasTemplateWorksheetData(projection, report = null) {
+  const templateId = resolveEffectiveTemplateId(projection, report)
+  if (!getScientificTemplate(templateId)) return false
+  const ledger = tplCollectLedger(projection)
+  if (ledger.cruxes.filter(c => c?.status !== 'dropped').length > 0) return true
+  if (ledger.evidence.length > 0) return true
+  if (tplCollectEvidencePack(projection).length > 0) return true
+  const sections = report?.sections || projection?.report?.sections
+  if (sections && typeof sections === 'object') {
+    return Object.values(sections).some(arr => Array.isArray(arr) && arr.length > 0)
+  }
+  return false
+}
+
+// A public worksheet must not expose local file locations. Internal mode is explicit.
+function tplShareText(value, internal) {
+  if (internal || !value) return value
+  return String(value).split('\n').map(line => line
+    .replace(/(?:file:\/\/\/|(?<![A-Za-z])[A-Za-z]:[\\/]|\\\\|~\/|(?<![\w./-])\/(?:Users|private|home|tmp|mnt|Volumes|var|opt|root|data|mock)\/)[^|，。；）)\]\n]*/gu, '[local file]')
+  ).join('\n')
+}
+
+function tplSource(source, internal) {
+  const value = String(source || '').trim()
+  if (!internal && /^(?:\/|~\/|[A-Za-z]:[\\/]|\\\\|file:)/iu.test(value)) return ''
+  return tplShareText(value, internal).replace(/^anchor:([A-Z0-9_.-]+)$/iu, '[$1]')
+}
+
+// Shared by the desktop report, worksheet, and the writer. Reuse the edited,
+// versioned sections as the only source of decisions and copy-ready text.
+function scenarioBrief(id, en = false) {
+  const row = {
+    'rebuttal-stress-test': [
+      ['审稿原话与稿件原句', '截止日、能核查什么、不能补什么', '可直接使用的回复与正文', '先写当前事实允许直接复制的回复和正文替换句，再写核对项、负责人、截止日和查不清时的退路。不要预先声称已修改、已核实或已完成。日期不重叠也要核对先后，单列逆序、重叠、部分缺失和全未知的处理。'],
+      ['Reviewer comment and manuscript text', 'Deadline and available checks', 'Reply and replacement wording', 'Separate a paste-ready reply and manuscript replacement from checks, owners, deadlines and the fallback. Never imply unperformed edits or checks are complete. Check time order separately from overlap. Cover reversed, overlapping and missing dates.'],
+    ],
+    'anomaly-triage': [
+      ['异常幅度、同期变化与基线', '剩余读数或预算，哪些对照也计入', '现在是否值得复测', '先决定是否消耗预算，逐项计算对照成本。比较竞争解释，列出不同结果和无法区分的结果，写明可比基线、排除边界与停止条件。未被采纳的备选与有人支持的异议分列，后者须指明发言者。'],
+      ['Observed change, baseline and simultaneous changes', 'Budget including controls', 'Is another measurement worthwhile?', 'Decide whether to spend the budget, counting every control. Compare rivals, expected outcomes, ambiguous outcomes, prerequisites and stopping rules.'],
+    ],
+    'target-go-nogo': [
+      ['候选、目标人群、方向和现有证据', '本次决策阶段、未解决的反例与风险', '立项判断与解除条件', '区分项目材料、公开依据和缺口。未核实的正向判断要写成待回答的问题，不能把资料缺失写成已有结果。按人群匹配、因果方向、安全性逐项说明风险与解除条件。只补齐一项时重新检查其余条件。缺失不等于否定证据。暂缓属于模板核查建议，不代表用户做出了决定。'],
+      ['Candidate, population, direction and evidence', 'Decision stage, counterevidence and remaining risks', 'Decision and release criteria', 'Separate project material, public support and gaps. Check population, causal direction and safety separately, including partial resolution. Missing evidence is not proof of harm.'],
+    ],
+  }[id]
+  if (!row) return null
+  const [material, limit, title, guidance] = row[en ? 1 : 0]
+  return { material, limit, title, guidance }
+}
+
+function scenarioPrompt(id, draft = {}, en = false) {
+  const brief = scenarioBrief(id, en)
+  if (!brief) return ''
+  const unknown = en ? 'Unknown' : '未知'
+  const suppliedOnly = draft.search !== true
+  return [
+    en ? 'Use the four built-in seats for ' + id + '. Confirm with me before the independent first round.' :
+      '使用科研场景 ' + id + '，请先让我确认四个内置席位，再开始首轮独立审阅。',
+    suppliedOnly ? (en ? 'Use only the supplied material. No external search.' : '仅使用所给材料，不调用外部检索。') :
+      (en ? 'Allow public searches. Never search with private excerpts.' : '可检索公开资料。不得把私有原文作为检索词。'),
+    brief.material + ' · ' + (draft.material?.trim() || unknown),
+    brief.limit + ' · ' + (draft.limit?.trim() || unknown),
+    brief.guidance,
+  ].join('\n')
+}
+
+// A registry identifier can confirm the study record. A pivotal outcome needs
+// its own directly checked source and population, even for a completed study.
+function registryOnly(ev) {
+  const src = String(ev?.source || '').trim()
+  return /(?:\bNCT\d{8}\b|\bclinicaltrials\.gov\b)/iu.test(src) &&
+    !/(?:\b10\.\d{4,9}\/\S+|\bPMID\s*:?\s*\d{5,})/iu.test(src)
+}
+
+function tplPublicRecord(ev) {
+  const src = String(ev?.source || '').trim()
+  // An attachment is still local evidence even when it quotes a DOI.
+  return !/^(?:anchor:|file:|\/|[A-Z]:[\\/]|内部|私有|材料|\[)/iu.test(src) &&
+    /(?:https?:\/\/[^/\s]+\/\S+|\b10\.\d{4,9}\/\S+|\bPMID\s*:?\s*\d{5,}|\bNCT\d{8}\b)/iu.test(src)
+}
+
+function materialCheck(ev) {
+  return /^(?:anchor:|\[[a-z\d._-]+\]$|file:|\/|[A-Z]:[\\/]|~\/|内部|私有|所给材料)/iu.test(String(ev?.source || '').trim())
+}
+
+function onlyAbstract(ev) {
+  return /(?:仅(?:见|据|有|获取|核对|提取).{0,5}摘要|正文未(?:完整)?提取|未(?:能)?(?:获取|取得|核对).{0,4}全文|abstract only|snippet only)/iu.test(ev?.note || '')
+}
+
+function revisionLabel(item, en = false) {
+  if (item?.userWording) return en ? 'User wording · references show context only' : '用户指定措辞 · 引用仅供追溯'
+  return item?.revised ? (en ? 'Revised after review' : '审阅后修订') : ''
+}
+
+function evidenceLabel(ev, en = false) {
+  if (ev.status === 'verified' && registryOnly(ev)) return en ? 'Registry record only' : '仅核对注册记录'
+  if (ev.status === 'verified' && onlyAbstract(ev)) return en ? 'Abstract only' : '仅核对摘要'
+  if (ev.status === 'verified' && materialCheck(ev)) return en ? 'Checked against supplied material' : '仅核对材料'
+  return tplFactStatusLabel(ev.status, en)
+}
+
+function targetGate(ledger = {}) {
+  const evidence = ledger.evidence || []
+  const critical = evidence.filter(e => e.decisionCritical !== false)
+  const gaps = critical.filter(e => e.status !== 'verified' || !tplPublicRecord(e) || registryOnly(e) || onlyAbstract(e) ||
+    e.populationMatch !== 'exact' || !['rct-systematic-review', 'guideline-label', 'cohort-rwe'].includes(e.evidenceTier))
+  const unresolved = (ledger.cruxes || []).some(c => !['settled','dropped'].includes(c.status))
+  const missing = ['population','direction','safety'].filter(domain =>
+    !critical.some(e => e.decisionDomain === domain && !gaps.includes(e)))
+  const hold = missing.length > 0 || Boolean(gaps.length) || unresolved || evidence.some(e => e.status === 'disputed')
+  return { hold, gaps, critical, missing }
+}
+
+function scenarioDecision(projection, report, en = false) {
+  const id = resolveEffectiveTemplateId(projection, report)
+  const brief = scenarioBrief(id, en)
+  if (!brief) return null
+  const sections = report?.sections || {}
+  const hold = id === 'target-go-nogo' && targetGate(tplCollectLedger(projection)).hold
+  const decision = (sections.recommendation?.[0]?.text || sections.agreements?.[0]?.text || '').trim()
+  const text = hold ? (en ? 'Template check · Hold. Review outstanding evidence before advancing.' : '模板核查建议暂缓推进。关键依据或争议尚未解决，补齐单项后仍需逐项复查。') :
+    decision || (en ? 'No decision recorded yet.' : '尚未记录明确判断。')
+  const first = sections.recommendation?.[0] || sections.agreements?.[0]
+  const origin = !hold && revisionLabel(first,en)
+  return { title: brief.title, text:origin ? origin + ' · ' + text : text }
+}
+
+function tplReference(ref, speakers, evidence, cruxes, en) {
+  const sp = /^r(\d+)-(.+)$/u.exec(ref)
+  if (sp && speakers.has(sp[2])) return (en ? 'Round ' + sp[1] : '第' + sp[1] + '轮') + ' · ' + speakers.get(sp[2])
+  if (ref === 'user') return en ? 'Your input' : '你的补充'
+  const record = evidence.get(tplNormalizeCheckId(ref.replace(/^check:/u,'')))
+  if (record) return record.tag
+  const index = cruxes.findIndex(c => ref === 'crux:' + c.id)
+  return index >= 0 ? (en ? 'Issue ' : '问题 ') + (index+1) + ' · ' + tplCleanCell(cruxes[index].question, 68) : (en ? 'Unresolved reference' : '引用待核对')
+}
+
+function buildTemplateWorksheetMarkdown(projection, templateIdInput = '', isEnglish = false, { internal = false } = {}) {
+  const templateId = normalizeTemplateId(templateIdInput) || resolveEffectiveTemplateId(projection, projection?.report)
+  const tpl = getScientificTemplate(templateId)
+  if (!tpl) return ''
+  const isEn = Boolean(isEnglish)
+  const pack = isEn ? tpl.en : tpl.zh
+  const rounds = Array.isArray(projection?.rounds) ? projection.rounds : []
+  const boards = Array.isArray(projection?.boards) ? projection.boards : []
+  const latestBoard = boards.at(-1) || null
+  const ledger = tplCollectLedger(projection)
+  const activeCruxes = ledger.cruxes.filter(c => c && c.status !== 'dropped')
+  const evidence = ledger.evidence
+  const blindSpots = ledger.blindSpots
+  const evidencePack = tplCollectEvidencePack(projection)
+  const knownAnchors = new Set(evidencePack.map(item => item.id))
+  const speakerNames = tplSpeakerNameMap(projection)
+  const report = projection?.report || null
+
+  const evByKey = new Map()
+  evidence.forEach((ev, idx) => {
+    const tag = `[S${idx + 1}]`
+    const enriched = { ...ev, tag }
+    if (ev.id) evByKey.set(tplNormalizeCheckId(ev.id), enriched)
+    if (ev.key) evByKey.set(tplNormalizeCheckId(ev.key), enriched)
+    if (ev.anchor) evByKey.set(ev.anchor, enriched)
+  })
+
+  const statusLine = report?.synthesisMode === 'deterministic_fallback'
+    ? (report?.status === 'confirmed'
+      ? (isEn ? 'Worksheet confirmed · full narrative unavailable' : '工作表已确认，完整执笔稿未生成')
+      : (isEn ? 'Worksheet draft · full narrative unavailable' : '工作表草稿，完整执笔稿未生成'))
+    : report?.status === 'confirmed'
+    ? (isEn ? `Confirmed (Round ${report.round})` : `已定稿（第 ${report.round} 轮）`)
+    : report?.status === 'draft'
+      ? (isEn ? `Draft (Round ${report.round}, pending confirmation)` : `草稿（第 ${report.round} 轮，待确认）`)
+      : (isEn ? `In-progress snapshot (Round ${rounds.at(-1)?.round || 0}, not finalized)` : `阶段快照（第 ${rounds.at(-1)?.round || 0} 轮，尚未定稿）`)
+
+  const lines = [
+    `# ${projection?.topic || pack.name} · ${pack.worksheetTitle}`,
+    '',
+    `> ${isEn ? 'Template' : '科研模板'}: ${pack.name} · ${isEn ? 'Status' : '状态'}: ${statusLine}${report?.reviewVersion ? ' · v' + report.reviewVersion : ''}`,
+    `> ${isEn ? 'Audit boundary: Generated from AI functional audit seats and recorded session evidence. Not co-authored by human experts and not a substitute for primary experimental, clinical, or investment sign-off.' : '审计边界声明：本工作表由 AI 职能审计席位与本会话留痕证据整理生成，不代表真实人类专家联合署名，亦不替代一手实验、临床或投资决策签字。'}`,
+    '',
+  ]
+
+  const access = projection?.gates?.retrievalDisabled ? (isEn ? 'Disabled' : '关闭')
+    : projection?.gates?.retrievalDisabled === false ? (isEn ? 'Permitted' : '允许') : (isEn ? 'Not recorded' : '未记录')
+  lines.push('> ' + (isEn ? 'External retrieval at export · ' : '导出时检索设置 · ') + access, '')
+  const edits = Object.values(report?.sections || {}).flat().filter(i => i?.revised)
+  if (edits.length) lines.push(isEn ? '> Revised items reflect editorial choices. References provide context, not endorsements.' : '> 修订内容反映审阅取舍，所引发言仅提供背景。原始立场见首轮发言与分歧表。', '')
+  if (tpl.id === 'target-go-nogo') {
+    const verifiedCount = evidence.filter(e => e.status === 'verified' && materialCheck(e)).length
+    const publicContext = evidence.filter(e => !materialCheck(e) && tplPublicRecord(e) && (!e.decisionDomain || e.decisionCritical === false))
+    const abstracts = publicContext.filter(onlyAbstract).length
+    const disputedCount = evidence.filter(e => e.status === 'disputed').length
+    const unverifiedCount = evidence.filter(e => e.status === 'unverified').length
+    const extrapCount = evidence.filter(e => formatEvidenceQualification(e,isEn).startsWith('⚠')).length
+    const openCruxCount = activeCruxes.filter(c => c.status !== 'settled').length
+    // Unclassified records, including legacy projections, cannot silently clear a gate.
+    const { critical, gaps, hold, missing } = targetGate(ledger)
+    const gateStatus = hold
+      ? (isEn ? 'Hold (Pending verification / unresolved counter-evidence)' : 'Hold（暂缓：存在未决分歧、反例或关键证据缺口）')
+      : (isEn ? 'Decision-ready (Review Go/No-Go recommendation and gates below)' : '可进入 Go/No-Go 人工复核，不代表已经批准推进')
+    lines.push(
+      isEn ? '## 1. Decision Gate Summary' : '## 一、立项判断与证据缺口',
+      '',
+      `- **${isEn ? 'Template evidence check' : '模板核查建议'}**：${gateStatus}`,
+      ...(hold ? [
+        ...(critical.length === 0 || gaps.length ? [
+          (isEn ? '- To proceed, verify pivotal claims with directly matched evidence and record tier, population and source. ' :
+            '- 解除暂缓需逐项补齐与目标人群直接匹配的关键依据，标注证据等级、人群匹配及出处。') +
+            gaps.map(ev => '[S' + (evidence.indexOf(ev) + 1) + ']').join(' '),
+        ] : []),
+        ...(disputedCount || openCruxCount ? [isEn ? '- Resolve open disagreements and disputed findings.' : '- 逐项处理未决分歧和有争议的反例。'] : []),
+      ] : []),
+      ...(projection?.gates?.retrievalDisabled ? [] : [`- **${isEn ? 'Suggested databases, not proof of retrieval' : '可供后续查询的数据库，未必已检索'}**：${tpl.recommendedSources.join(' / ')}`]),
+      ...(missing.length ? [(isEn ? '- Not independently cleared · ' : '- 尚缺独立依据的项目 · ') +
+        missing.map(k => isEn ? k : ({population:'目标人群',direction:'因果方向',safety:'安全性'})[k]).join(' / ')] : []),
+      ...(hold ? [isEn ? '- Reassess population, causal direction and safety separately. A match on one does not clear the others.' : '- 人群匹配、因果方向和安全性需分别核查。只补齐其中一项，不能解除其他风险。'] : []),
+      `- **${isEn ? 'Pivotal project claims with public locators' : '有公开出处且标清用途的项目关键主张'}** · ${evidence.filter(e => e.status === 'verified' && tplPublicRecord(e) && !onlyAbstract(e) && !registryOnly(e) && e.decisionDomain && e.decisionCritical !== false).length}`,
+      isEn ? `- Checked against supplied materials · ${verifiedCount}. Public background · ${publicContext.length} (abstract only · ${abstracts}).`
+        : `- 材料原文核对 ${verifiedCount} 条。公开背景资料 ${publicContext.length} 条，其中仅核对摘要 ${abstracts} 条。`,
+      isEn ? `- Open discussion issues · ${openCruxCount}. Disputed claims · ${disputedCount}. Unverified claims · ${unverifiedCount}. Applicability warnings · ${extrapCount}.`
+        : `- 尚未解决的讨论问题 ${openCruxCount} 项。核查中有争议的主张 ${disputedCount} 条，未核实主张 ${unverifiedCount} 条，适用性警示 ${extrapCount} 条。核对缺口描述不代表缺口已解除。`,
+      '',
+    )
+  }
+
+  const sections = report?.sections || {}
+  const keys = tpl.id === 'rebuttal-stress-test'
+    ? [['recommendation','可直接使用的回复与正文','Reply and replacement wording'], ['actions','限期内的最小核查','Minimum checks'], ['conditions','使用前提与查不清时的退路','Conditions and fallback'], ['risks','仍需披露的风险','Risks'], ['validation','提交前复核','Before submission']]
+    : tpl.id === 'anomaly-triage'
+      ? [['agreements','现在是否值得复测，依据是什么','Measurement decision'], ['mechanisms','可能的解释与反例','Competing explanations'], ['discriminators','预算、预期读数与排除边界','Budget, outcomes and limits'], ['openQuestions','停止条件与未决问题','When to stop']]
+      : [['recommendation','阶段建议','Recommendation'], ['risks','反例与风险','Counterevidence'], ['conditions','逐项解除条件','Release criteria'], ['actions','优先补齐的材料','Evidence requests'], ['validation','复核要求','Review criteria']]
+  const extra = Object.keys(sections).filter(k => !keys.some(([key]) => key === k) && sections[k]?.length)
+  const labels = { disagreements:'未决分歧', agreements:'共识', recommendation:'建议', conditions:'适用条件', validation:'后续核查', actions:'行动', risks:'风险', mechanisms:'解释', discriminators:'区分依据', openQuestions:'待答问题' }
+  for (const key of extra) keys.push([key,labels[key] || '补充',key])
+  for (const [key,zh,en] of keys) {
+    const items = sections[key] || []
+    if (!items.length && report && !['recommendation','agreements'].includes(key)) continue
+    lines.push('### ' + (isEn ? en : zh), '')
+    if (!items.length) lines.push(isEn ? 'Not recorded. Confirm before use.' : '本轮未记录，使用前需确认。')
+    for (const item of items) {
+      const refs = [...new Set((item.refs || []).map(ref => tplReference(ref, speakerNames, evByKey, activeCruxes, isEn)))]
+      if (item.userWording) {
+        lines.push('**' + revisionLabel(item, isEn) + '**', '')
+        if (refs.length) refs.unshift(isEn ? 'Context only, no endorsement' : '下列发言仅作背景，不代表赞同')
       }
-      return templateFromPanel(rounds[0])
+      if (item.revised && !item.userWording) refs.unshift(revisionLabel(item,isEn))
+      lines.push(item.text, '', ...(refs.length ? ['> ' + refs.join(' · '), ''] : []))
+    }
+    lines.push('')
+  }
+
+  const first = rounds[0]
+  const seats = first?.panel?.length ? first.panel : projection?.roster || []
+  if (seats.length) {
+    const delivered = (first?.statements || []).filter(s => s.status === 'ok')
+    const count = seats.filter(seat => delivered.some(s => s.id === seat.id)).length
+    lines.push('## ' + (isEn ? 'First round responses' : '首轮发言') + ' · ' + count + '/' + seats.length, '')
+    for (const seat of seats) {
+      const s = first?.statements?.find(st => st.id === seat.id)
+      const route = s?.model || (isEn ? 'Session model' : '会话模型')
+      const content = s?.status === 'ok' ? (s.tldr || s.body || '').trim() : (s ? (isEn ? 'Failed' : '未成功发言') : (isEn ? 'No record' : '无记录'))
+      lines.push('- **' + seat.name + '** · ' + (s?.status === 'ok' ? route + ' · ' : '') + tplCleanCell(content, 360))
+    }
+    lines.push('')
+  }
+
+  // Main matrix table per template (strictly sourced from projection data, zero fabricated columns)
+  const matrixHeading = tpl.id === 'rebuttal-stress-test'
+    ? (isEn ? '## 1. Rebuttal Focus & Minimal-Action Matrix' : '## 一、返修焦点与最小验证动作矩阵')
+    : tpl.id === 'anomaly-triage'
+      ? (isEn ? '## 1. Competing Hypotheses & Triage Matrix' : '## 一、竞争性假设与排查矩阵')
+      : (isEn ? '## 2. Target Diligence Evidence & Gate Matrix' : '## 二、靶点立项证据与门禁矩阵')
+  lines.push(matrixHeading, '')
+
+  if (activeCruxes.length > 0) {
+    if (tpl.id === 'rebuttal-stress-test') {
+      lines.push(
+        isEn
+          ? '| Focus & Anchors | Category & Status | Competing Arguments | Verification / Minimal Action | Linked Evidence & Qualifications |'
+          : '| 审稿焦点与材料锚点 | 类别与状态 | 核心争议要点 | 最小验证 / 应对动作 | 关联依据与外推警示 |',
+        '| --- | --- | --- | --- | --- |',
+      )
+    } else if (tpl.id === 'anomaly-triage') {
+      lines.push(
+        isEn
+          ? '| Hypothesis / Anomaly Focus | Category & Status | Rival Positions | Discriminating Test / Resolution | Linked Evidence & Qualifications |'
+          : '| 异常 / 假设焦点 | 异常类别与状态 | 竞争解释与立场 | 判决实验 / 阶段结论 | 关联依据与外推警示 |',
+        '| --- | --- | --- | --- | --- |',
+      )
+    } else {
+      lines.push(
+        isEn
+          ? '| Diligence Dimension / Focus | Category & Status | Pro / Con Positions | Go/No-Go Gate or Resolution | Public Evidence & Extrapolation Warning |'
+          : '| 立项维度 / 核心焦点 | 类别与状态 | 正反论证摘要 | Go/No-Go 门禁 / 阶段结论 | 公开证据与外推警示 |',
+        '| --- | --- | --- | --- | --- |',
+      )
     }
 
-    function resolveSuppressCoAuthors(projection, report = null) {
-      const templateId = resolveEffectiveTemplateId(projection, report)
-      const tpl = getScientificTemplate(templateId)
-      if (tpl?.lockSuppressCoAuthors) return true
-      if (typeof report?.suppressCoAuthors === 'boolean') return report.suppressCoAuthors
-      if (typeof projection?.report?.suppressCoAuthors === 'boolean') return projection.report.suppressCoAuthors
-      if (tpl) return Boolean(tpl.suppressCoAuthors)
-      return false
-    }
-
-    function hasEvidenceExtrapolationWarning(ev) {
-      if (!ev || typeof ev !== 'object') return false
-      return ev.populationMatch === 'species-extrapolation'
-        || ev.populationMatch === 'subgroup-extrapolation'
-        || ev.populationMatch === 'unverified'
-        || ev.evidenceTier === 'preclinical-case'
-    }
-
-    function formatEvidenceQualification(ev, isEnglish = false) {
-      if (!ev || typeof ev !== 'object') return ''
-      const parts = []
-      if (/离线方法学判断|逻辑推演/u.test(ev.note || '')) return ''
-      if (/^anchor:(?:REV|PLAN|LOG)-/iu.test(ev.source || '') && !ev.decisionDomain) return ''
-      const tier = tplTierLabel(ev.evidenceTier, isEnglish)
-      const pop = tplPopLabel(ev.populationMatch === 'exact' && (ev.status !== 'verified' || materialCheck(ev) || onlyAbstract(ev) || registryOnly(ev))
-        ? 'unverified' : ev.populationMatch, isEnglish)
-      if (tier) parts.push(tier)
-      if (pop) parts.push(pop)
-      if (parts.length === 0) return ''
-      const warn = hasEvidenceExtrapolationWarning(ev) || pop === tplPopLabel('unverified', isEnglish)
-      const joined = parts.join(' · ')
-      return warn ? (isEnglish ? `⚠ ${joined}` : `⚠ ${joined}`) : joined
-    }
-
-    function hasTemplateWorksheetData(projection, report = null) {
-      const templateId = resolveEffectiveTemplateId(projection, report)
-      if (!getScientificTemplate(templateId)) return false
-      const ledger = tplCollectLedger(projection)
-      if (ledger.cruxes.filter(c => c?.status !== 'dropped').length > 0) return true
-      if (ledger.evidence.length > 0) return true
-      if (tplCollectEvidencePack(projection).length > 0) return true
-      const sections = report?.sections || projection?.report?.sections
-      if (sections && typeof sections === 'object') {
-        return Object.values(sections).some(arr => Array.isArray(arr) && arr.length > 0)
+    for (const c of activeCruxes) {
+      const linkedEvs = (c.evidence || [])
+        .map(eid => evByKey.get(tplNormalizeCheckId(eid)) || evByKey.get(eid))
+        .filter(Boolean)
+      const anchorBag = new Set([
+        ...tplExtractAnchorsFromText(c.question, knownAnchors),
+        ...tplExtractAnchorsFromText(c.settleBy, knownAnchors),
+        ...tplExtractAnchorsFromText(c.resolution, knownAnchors),
+      ])
+      for (const ev of linkedEvs) {
+        for (const aid of tplExtractAnchorsFromText(ev.source, knownAnchors)) anchorBag.add(aid)
       }
-      return false
-    }
-
-    // A public worksheet must not expose local file locations. Internal mode is explicit.
-    function tplShareText(value, internal) {
-      if (internal || !value) return value
-      return String(value).split('\n').map(line => line
-        .replace(/(?:file:\/\/\/|(?<![A-Za-z])[A-Za-z]:[\\/]|\\\\|~\/|(?<![\w./-])\/(?:Users|private|home|tmp|mnt|Volumes|var|opt|root|data|mock)\/)[^|，。；）)\]\n]*/gu, '[local file]')
-      ).join('\n')
-    }
-
-    function tplSource(source, internal) {
-      const value = String(source || '').trim()
-      if (!internal && /^(?:\/|~\/|[A-Za-z]:[\\/]|\\\\|file:)/iu.test(value)) return ''
-      return tplShareText(value, internal).replace(/^anchor:([A-Z0-9_.-]+)$/iu, '[$1]')
-    }
-
-    // Shared by the desktop report, worksheet, and the writer. Reuse the edited,
-    // versioned sections as the only source of decisions and copy-ready text.
-    function scenarioBrief(id, en = false) {
-      const row = {
-        'rebuttal-stress-test': [
-          ['审稿原话与稿件原句', '截止日、能核查什么、不能补什么', '可直接使用的回复与正文', '先写当前事实允许直接复制的回复和正文替换句，再写核对项、负责人、截止日和查不清时的退路。不要预先声称已修改、已核实或已完成。日期不重叠也要核对先后，单列逆序、重叠、部分缺失和全未知的处理。'],
-          ['Reviewer comment and manuscript text', 'Deadline and available checks', 'Reply and replacement wording', 'Separate a paste-ready reply and manuscript replacement from checks, owners, deadlines and the fallback. Never imply unperformed edits or checks are complete. Check time order separately from overlap. Cover reversed, overlapping and missing dates.'],
-        ],
-        'anomaly-triage': [
-          ['异常幅度、同期变化与基线', '剩余读数或预算，哪些对照也计入', '现在是否值得复测', '先决定是否消耗预算，逐项计算对照成本。比较竞争解释，列出不同结果和无法区分的结果，写明可比基线、排除边界与停止条件。未被采纳的备选与有人支持的异议分列，后者须指明发言者。'],
-          ['Observed change, baseline and simultaneous changes', 'Budget including controls', 'Is another measurement worthwhile?', 'Decide whether to spend the budget, counting every control. Compare rivals, expected outcomes, ambiguous outcomes, prerequisites and stopping rules.'],
-        ],
-        'target-go-nogo': [
-          ['候选、目标人群、方向和现有证据', '本次决策阶段、未解决的反例与风险', '立项判断与解除条件', '区分项目材料、公开依据和缺口。未核实的正向判断要写成待回答的问题，不能把资料缺失写成已有结果。按人群匹配、因果方向、安全性逐项说明风险与解除条件。只补齐一项时重新检查其余条件。缺失不等于否定证据。暂缓属于模板核查建议，不代表用户做出了决定。'],
-          ['Candidate, population, direction and evidence', 'Decision stage, counterevidence and remaining risks', 'Decision and release criteria', 'Separate project material, public support and gaps. Check population, causal direction and safety separately, including partial resolution. Missing evidence is not proof of harm.'],
-        ],
-      }[id]
-      if (!row) return null
-      const [material, limit, title, guidance] = row[en ? 1 : 0]
-      return { material, limit, title, guidance }
-    }
-
-    function scenarioPrompt(id, draft = {}, en = false) {
-      const brief = scenarioBrief(id, en)
-      if (!brief) return ''
-      const unknown = en ? 'Unknown' : '未知'
-      const suppliedOnly = draft.search !== true
-      return [
-        en ? 'Use the four built-in seats for ' + id + '. Confirm with me before the independent first round.' :
-          '使用科研场景 ' + id + '，请先让我确认四个内置席位，再开始首轮独立审阅。',
-        suppliedOnly ? (en ? 'Use only the supplied material. No external search.' : '仅使用所给材料，不调用外部检索。') :
-          (en ? 'Allow public searches. Never search with private excerpts.' : '可检索公开资料。不得把私有原文作为检索词。'),
-        brief.material + ' · ' + (draft.material?.trim() || unknown),
-        brief.limit + ' · ' + (draft.limit?.trim() || unknown),
-        brief.guidance,
-      ].join('\n')
-    }
-
-    // A registry identifier can confirm the study record. A pivotal outcome needs
-    // its own directly checked source and population, even for a completed study.
-    function registryOnly(ev) {
-      const src = String(ev?.source || '').trim()
-      return /(?:\bNCT\d{8}\b|\bclinicaltrials\.gov\b)/iu.test(src) &&
-        !/(?:\b10\.\d{4,9}\/\S+|\bPMID\s*:?\s*\d{5,})/iu.test(src)
-    }
-
-    function tplPublicRecord(ev) {
-      const src = String(ev?.source || '').trim()
-      // An attachment is still local evidence even when it quotes a DOI.
-      return !/^(?:anchor:|file:|\/|[A-Z]:[\\/]|内部|私有|材料|\[)/iu.test(src) &&
-        /(?:https?:\/\/[^/\s]+\/\S+|\b10\.\d{4,9}\/\S+|\bPMID\s*:?\s*\d{5,}|\bNCT\d{8}\b)/iu.test(src)
-    }
-
-    function materialCheck(ev) {
-      return /^(?:anchor:|\[[a-z\d._-]+\]$|file:|\/|[A-Z]:[\\/]|~\/|内部|私有|所给材料)/iu.test(String(ev?.source || '').trim())
-    }
-
-    function onlyAbstract(ev) {
-      return /(?:仅(?:见|据|有|获取|核对|提取).{0,5}摘要|正文未(?:完整)?提取|未(?:能)?(?:获取|取得|核对).{0,4}全文|abstract only|snippet only)/iu.test(ev?.note || '')
-    }
-
-    function revisionLabel(item, en = false) {
-      if (item?.userWording) return en ? 'User wording · references show context only' : '用户指定措辞 · 引用仅供追溯'
-      return item?.revised ? (en ? 'Revised after review' : '审阅后修订') : ''
-    }
-
-    function evidenceLabel(ev, en = false) {
-      if (ev.status === 'verified' && registryOnly(ev)) return en ? 'Registry record only' : '仅核对注册记录'
-      if (ev.status === 'verified' && onlyAbstract(ev)) return en ? 'Abstract only' : '仅核对摘要'
-      if (ev.status === 'verified' && materialCheck(ev)) return en ? 'Checked against supplied material' : '仅核对材料'
-      return tplFactStatusLabel(ev.status, en)
-    }
-
-    function targetGate(ledger = {}) {
-      const evidence = ledger.evidence || []
-      const critical = evidence.filter(e => e.decisionCritical !== false)
-      const gaps = critical.filter(e => e.status !== 'verified' || !tplPublicRecord(e) || registryOnly(e) || onlyAbstract(e) ||
-        e.populationMatch !== 'exact' || !['rct-systematic-review', 'guideline-label', 'cohort-rwe'].includes(e.evidenceTier))
-      const unresolved = (ledger.cruxes || []).some(c => !['settled','dropped'].includes(c.status))
-      const missing = ['population','direction','safety'].filter(domain =>
-        !critical.some(e => e.decisionDomain === domain && !gaps.includes(e)))
-      const hold = missing.length > 0 || Boolean(gaps.length) || unresolved || evidence.some(e => e.status === 'disputed')
-      return { hold, gaps, critical, missing }
-    }
-
-    function scenarioDecision(projection, report, en = false) {
-      const id = resolveEffectiveTemplateId(projection, report)
-      const brief = scenarioBrief(id, en)
-      if (!brief) return null
-      const sections = report?.sections || {}
-      const hold = id === 'target-go-nogo' && targetGate(tplCollectLedger(projection)).hold
-      const decision = (sections.recommendation?.[0]?.text || sections.agreements?.[0]?.text || '').trim()
-      const text = hold ? (en ? 'Template check · Hold. Review outstanding evidence before advancing.' : '模板核查建议暂缓推进。关键依据或争议尚未解决，补齐单项后仍需逐项复查。') :
-        decision || (en ? 'No decision recorded yet.' : '尚未记录明确判断。')
-      const first = sections.recommendation?.[0] || sections.agreements?.[0]
-      const origin = !hold && revisionLabel(first,en)
-      return { title: brief.title, text:origin ? origin + ' · ' + text : text }
-    }
-
-    function tplReference(ref, speakers, evidence, cruxes, en) {
-      const sp = /^r(\d+)-(.+)$/u.exec(ref)
-      if (sp && speakers.has(sp[2])) return (en ? 'Round ' + sp[1] : '第' + sp[1] + '轮') + ' · ' + speakers.get(sp[2])
-      if (ref === 'user') return en ? 'Your input' : '你的补充'
-      const record = evidence.get(tplNormalizeCheckId(ref.replace(/^check:/u,'')))
-      if (record) return record.tag
-      const index = cruxes.findIndex(c => ref === 'crux:' + c.id)
-      return index >= 0 ? (en ? 'Issue ' : '问题 ') + (index+1) + ' · ' + tplCleanCell(cruxes[index].question, 68) : (en ? 'Unresolved reference' : '引用待核对')
-    }
-
-    function buildTemplateWorksheetMarkdown(projection, templateIdInput = '', isEnglish = false, { internal = false } = {}) {
-      const templateId = normalizeTemplateId(templateIdInput) || resolveEffectiveTemplateId(projection, projection?.report)
-      const tpl = getScientificTemplate(templateId)
-      if (!tpl) return ''
-      const isEn = Boolean(isEnglish)
-      const pack = isEn ? tpl.en : tpl.zh
-      const rounds = Array.isArray(projection?.rounds) ? projection.rounds : []
-      const boards = Array.isArray(projection?.boards) ? projection.boards : []
-      const latestBoard = boards.at(-1) || null
-      const ledger = tplCollectLedger(projection)
-      const activeCruxes = ledger.cruxes.filter(c => c && c.status !== 'dropped')
-      const evidence = ledger.evidence
-      const blindSpots = ledger.blindSpots
-      const evidencePack = tplCollectEvidencePack(projection)
-      const knownAnchors = new Set(evidencePack.map(item => item.id))
-      const speakerNames = tplSpeakerNameMap(projection)
-      const report = projection?.report || null
-
-      const evByKey = new Map()
-      evidence.forEach((ev, idx) => {
-        const tag = `[S${idx + 1}]`
-        const enriched = { ...ev, tag }
-        if (ev.id) evByKey.set(tplNormalizeCheckId(ev.id), enriched)
-        if (ev.key) evByKey.set(tplNormalizeCheckId(ev.key), enriched)
-        if (ev.anchor) evByKey.set(ev.anchor, enriched)
-      })
-
-      const statusLine = report?.synthesisMode === 'deterministic_fallback'
-        ? (report?.status === 'confirmed'
-          ? (isEn ? 'Worksheet confirmed · full narrative unavailable' : '工作表已确认，完整执笔稿未生成')
-          : (isEn ? 'Worksheet draft · full narrative unavailable' : '工作表草稿，完整执笔稿未生成'))
-        : report?.status === 'confirmed'
-        ? (isEn ? `Confirmed (Round ${report.round})` : `已定稿（第 ${report.round} 轮）`)
-        : report?.status === 'draft'
-          ? (isEn ? `Draft (Round ${report.round}, pending confirmation)` : `草稿（第 ${report.round} 轮，待确认）`)
-          : (isEn ? `In-progress snapshot (Round ${rounds.at(-1)?.round || 0}, not finalized)` : `阶段快照（第 ${rounds.at(-1)?.round || 0} 轮，尚未定稿）`)
-
-      const lines = [
-        `# ${projection?.topic || pack.name} · ${pack.worksheetTitle}`,
-        '',
-        `> ${isEn ? 'Template' : '科研模板'}: ${pack.name} · ${isEn ? 'Status' : '状态'}: ${statusLine}${report?.reviewVersion ? ' · v' + report.reviewVersion : ''}`,
-        `> ${isEn ? 'Audit boundary: Generated from AI functional audit seats and recorded session evidence. Not co-authored by human experts and not a substitute for primary experimental, clinical, or investment sign-off.' : '审计边界声明：本工作表由 AI 职能审计席位与本会话留痕证据整理生成，不代表真实人类专家联合署名，亦不替代一手实验、临床或投资决策签字。'}`,
-        '',
-      ]
-
-      const access = projection?.gates?.retrievalDisabled ? (isEn ? 'Disabled' : '关闭')
-        : projection?.gates?.retrievalDisabled === false ? (isEn ? 'Permitted' : '允许') : (isEn ? 'Not recorded' : '未记录')
-      lines.push('> ' + (isEn ? 'External retrieval at export · ' : '导出时检索设置 · ') + access, '')
-      const edits = Object.values(report?.sections || {}).flat().filter(i => i?.revised)
-      if (edits.length) lines.push(isEn ? '> Revised items reflect editorial choices. References provide context, not endorsements.' : '> 修订内容反映审阅取舍，所引发言仅提供背景。原始立场见首轮发言与分歧表。', '')
-      if (tpl.id === 'target-go-nogo') {
-        const verifiedCount = evidence.filter(e => e.status === 'verified' && materialCheck(e)).length
-        const publicContext = evidence.filter(e => !materialCheck(e) && tplPublicRecord(e) && (!e.decisionDomain || e.decisionCritical === false))
-        const abstracts = publicContext.filter(onlyAbstract).length
-        const disputedCount = evidence.filter(e => e.status === 'disputed').length
-        const unverifiedCount = evidence.filter(e => e.status === 'unverified').length
-        const extrapCount = evidence.filter(e => formatEvidenceQualification(e,isEn).startsWith('⚠')).length
-        const openCruxCount = activeCruxes.filter(c => c.status !== 'settled').length
-        // Unclassified records, including legacy projections, cannot silently clear a gate.
-        const { critical, gaps, hold, missing } = targetGate(ledger)
-        const gateStatus = hold
-          ? (isEn ? 'Hold (Pending verification / unresolved counter-evidence)' : 'Hold（暂缓：存在未决分歧、反例或关键证据缺口）')
-          : (isEn ? 'Decision-ready (Review Go/No-Go recommendation and gates below)' : '可进入 Go/No-Go 人工复核，不代表已经批准推进')
-        lines.push(
-          isEn ? '## 1. Decision Gate Summary' : '## 一、立项判断与证据缺口',
-          '',
-          `- **${isEn ? 'Template evidence check' : '模板核查建议'}**：${gateStatus}`,
-          ...(hold ? [
-            ...(critical.length === 0 || gaps.length ? [
-              (isEn ? '- To proceed, verify pivotal claims with directly matched evidence and record tier, population and source. ' :
-                '- 解除暂缓需逐项补齐与目标人群直接匹配的关键依据，标注证据等级、人群匹配及出处。') +
-                gaps.map(ev => '[S' + (evidence.indexOf(ev) + 1) + ']').join(' '),
-            ] : []),
-            ...(disputedCount || openCruxCount ? [isEn ? '- Resolve open disagreements and disputed findings.' : '- 逐项处理未决分歧和有争议的反例。'] : []),
-          ] : []),
-          ...(projection?.gates?.retrievalDisabled ? [] : [`- **${isEn ? 'Suggested databases, not proof of retrieval' : '可供后续查询的数据库，未必已检索'}**：${tpl.recommendedSources.join(' / ')}`]),
-          ...(missing.length ? [(isEn ? '- Not independently cleared · ' : '- 尚缺独立依据的项目 · ') +
-            missing.map(k => isEn ? k : ({population:'目标人群',direction:'因果方向',safety:'安全性'})[k]).join(' / ')] : []),
-          ...(hold ? [isEn ? '- Reassess population, causal direction and safety separately. A match on one does not clear the others.' : '- 人群匹配、因果方向和安全性需分别核查。只补齐其中一项，不能解除其他风险。'] : []),
-          `- **${isEn ? 'Pivotal project claims with public locators' : '有公开出处且标清用途的项目关键主张'}** · ${evidence.filter(e => e.status === 'verified' && tplPublicRecord(e) && !onlyAbstract(e) && !registryOnly(e) && e.decisionDomain && e.decisionCritical !== false).length}`,
-          isEn ? `- Checked against supplied materials · ${verifiedCount}. Public background · ${publicContext.length} (abstract only · ${abstracts}).`
-            : `- 材料原文核对 ${verifiedCount} 条。公开背景资料 ${publicContext.length} 条，其中仅核对摘要 ${abstracts} 条。`,
-          isEn ? `- Open discussion issues · ${openCruxCount}. Disputed claims · ${disputedCount}. Unverified claims · ${unverifiedCount}. Applicability warnings · ${extrapCount}.`
-            : `- 尚未解决的讨论问题 ${openCruxCount} 项。核查中有争议的主张 ${disputedCount} 条，未核实主张 ${unverifiedCount} 条，适用性警示 ${extrapCount} 条。核对缺口描述不代表缺口已解除。`,
-          '',
-        )
+      // A citation in a report item tied to this crux is a traceable material mention,
+      // never independent verification and never implied merely by attaching a pack.
+      const references = Object.values(sections).flat().filter(item => c.id && item.refs?.includes('crux:' + c.id))
+      for (const row of [...(c.positions || []), ...references]) {
+        const tokens = new Set((row.text || '').toUpperCase().match(/[A-Z0-9_]+(?:[.-][A-Z0-9_]+)*/gu) || [])
+        for (const id of knownAnchors) if (tokens.has(id.toUpperCase())) anchorBag.add(id)
       }
-
-      const sections = report?.sections || {}
-      const keys = tpl.id === 'rebuttal-stress-test'
-        ? [['recommendation','可直接使用的回复与正文','Reply and replacement wording'], ['actions','限期内的最小核查','Minimum checks'], ['conditions','使用前提与查不清时的退路','Conditions and fallback'], ['risks','仍需披露的风险','Risks'], ['validation','提交前复核','Before submission']]
-        : tpl.id === 'anomaly-triage'
-          ? [['agreements','现在是否值得复测，依据是什么','Measurement decision'], ['mechanisms','可能的解释与反例','Competing explanations'], ['discriminators','预算、预期读数与排除边界','Budget, outcomes and limits'], ['openQuestions','停止条件与未决问题','When to stop']]
-          : [['recommendation','阶段建议','Recommendation'], ['risks','反例与风险','Counterevidence'], ['conditions','逐项解除条件','Release criteria'], ['actions','优先补齐的材料','Evidence requests'], ['validation','复核要求','Review criteria']]
-      const extra = Object.keys(sections).filter(k => !keys.some(([key]) => key === k) && sections[k]?.length)
-      const labels = { disagreements:'未决分歧', agreements:'共识', recommendation:'建议', conditions:'适用条件', validation:'后续核查', actions:'行动', risks:'风险', mechanisms:'解释', discriminators:'区分依据', openQuestions:'待答问题' }
-      for (const key of extra) keys.push([key,labels[key] || '补充',key])
-      for (const [key,zh,en] of keys) {
-        const items = sections[key] || []
-        if (!items.length && report && !['recommendation','agreements'].includes(key)) continue
-        lines.push('### ' + (isEn ? en : zh), '')
-        if (!items.length) lines.push(isEn ? 'Not recorded. Confirm before use.' : '本轮未记录，使用前需确认。')
-        for (const item of items) {
-          const refs = [...new Set((item.refs || []).map(ref => tplReference(ref, speakerNames, evByKey, activeCruxes, isEn)))]
-          if (item.userWording) {
-            lines.push('**' + revisionLabel(item, isEn) + '**', '')
-            if (refs.length) refs.unshift(isEn ? 'Context only, no endorsement' : '下列发言仅作背景，不代表赞同')
-          }
-          if (item.revised && !item.userWording) refs.unshift(revisionLabel(item,isEn))
-          lines.push(item.text, '', ...(refs.length ? ['> ' + refs.join(' · '), ''] : []))
-        }
-        lines.push('')
-      }
-
-      const first = rounds[0]
-      const seats = first?.panel?.length ? first.panel : projection?.roster || []
-      if (seats.length) {
-        const delivered = (first?.statements || []).filter(s => s.status === 'ok')
-        const count = seats.filter(seat => delivered.some(s => s.id === seat.id)).length
-        lines.push('## ' + (isEn ? 'First round responses' : '首轮发言') + ' · ' + count + '/' + seats.length, '')
-        for (const seat of seats) {
-          const s = first?.statements?.find(st => st.id === seat.id)
-          const route = s?.model || (isEn ? 'Session model' : '会话模型')
-          const content = s?.status === 'ok' ? (s.tldr || s.body || '').trim() : (s ? (isEn ? 'Failed' : '未成功发言') : (isEn ? 'No record' : '无记录'))
-          lines.push('- **' + seat.name + '** · ' + (s?.status === 'ok' ? route + ' · ' : '') + tplCleanCell(content, 360))
-        }
-        lines.push('')
-      }
-
-      // Main matrix table per template (strictly sourced from projection data, zero fabricated columns)
-      const matrixHeading = tpl.id === 'rebuttal-stress-test'
-        ? (isEn ? '## 1. Rebuttal Focus & Minimal-Action Matrix' : '## 一、返修焦点与最小验证动作矩阵')
-        : tpl.id === 'anomaly-triage'
-          ? (isEn ? '## 1. Competing Hypotheses & Triage Matrix' : '## 一、竞争性假设与排查矩阵')
-          : (isEn ? '## 2. Target Diligence Evidence & Gate Matrix' : '## 二、靶点立项证据与门禁矩阵')
-      lines.push(matrixHeading, '')
-
-      if (activeCruxes.length > 0) {
-        if (tpl.id === 'rebuttal-stress-test') {
-          lines.push(
-            isEn
-              ? '| Focus & Anchors | Category & Status | Competing Arguments | Verification / Minimal Action | Linked Evidence & Qualifications |'
-              : '| 审稿焦点与材料锚点 | 类别与状态 | 核心争议要点 | 最小验证 / 应对动作 | 关联依据与外推警示 |',
-            '| --- | --- | --- | --- | --- |',
-          )
-        } else if (tpl.id === 'anomaly-triage') {
-          lines.push(
-            isEn
-              ? '| Hypothesis / Anomaly Focus | Category & Status | Rival Positions | Discriminating Test / Resolution | Linked Evidence & Qualifications |'
-              : '| 异常 / 假设焦点 | 异常类别与状态 | 竞争解释与立场 | 判决实验 / 阶段结论 | 关联依据与外推警示 |',
-            '| --- | --- | --- | --- | --- |',
-          )
-        } else {
-          lines.push(
-            isEn
-              ? '| Diligence Dimension / Focus | Category & Status | Pro / Con Positions | Go/No-Go Gate or Resolution | Public Evidence & Extrapolation Warning |'
-              : '| 立项维度 / 核心焦点 | 类别与状态 | 正反论证摘要 | Go/No-Go 门禁 / 阶段结论 | 公开证据与外推警示 |',
-            '| --- | --- | --- | --- | --- |',
-          )
-        }
-
-        for (const c of activeCruxes) {
-          const linkedEvs = (c.evidence || [])
-            .map(eid => evByKey.get(tplNormalizeCheckId(eid)) || evByKey.get(eid))
-            .filter(Boolean)
-          const anchorBag = new Set([
-            ...tplExtractAnchorsFromText(c.question, knownAnchors),
-            ...tplExtractAnchorsFromText(c.settleBy, knownAnchors),
-            ...tplExtractAnchorsFromText(c.resolution, knownAnchors),
-          ])
-          for (const ev of linkedEvs) {
-            for (const aid of tplExtractAnchorsFromText(ev.source, knownAnchors)) anchorBag.add(aid)
-          }
-          // A citation in a report item tied to this crux is a traceable material mention,
-          // never independent verification and never implied merely by attaching a pack.
-          const references = Object.values(sections).flat().filter(item => c.id && item.refs?.includes('crux:' + c.id))
-          for (const row of [...(c.positions || []), ...references]) {
-            const tokens = new Set((row.text || '').toUpperCase().match(/[A-Z0-9_]+(?:[.-][A-Z0-9_]+)*/gu) || [])
-            for (const id of knownAnchors) if (tokens.has(id.toUpperCase())) anchorBag.add(id)
-          }
-          const already = tplExtractAnchorsFromText(c.question, knownAnchors)
-          const suffix = [...anchorBag].filter(a => !already.includes(a)).map(a => ' [' + a + ']').join('')
-          const colFocus = tplCleanCell((activeCruxes.indexOf(c) + 1) + '. ' + c.question + suffix, 300)
-          const colCat = tplCleanCell(`${tplCategoryLabel(c.category, isEn)} · ${tplStatusLabel(c.status, isEn)}`, 48)
-          const colPos = tplCleanCell(
-            (c.positions || [])
-              .slice(0, 4)
-              .map(p => `${p.speakerId === 'user' ? (isEn ? 'You' : '你') : (speakerNames.get(p.speakerId) || p.speakerId)}: ${p.text}`)
-              .join(isEn ? '; ' : '；') || (isEn ? 'No separate positions recorded. See first round.' : '未单列各席立场，见首轮发言'),
-            1200,
-          )
-          const cleanSettle = tplSanitizeSettleBy(c.settleBy, latestBoard)
-          const colAction = tplCleanCell(
-            c.resolution || cleanSettle || (isEn ? 'No separate criterion recorded. See the action above.' : '本项未单列判据，行动选择见上方建议'),
-            700,
-          )
-          const colEv = tplCleanCell(
-            linkedEvs.map((ev) => {
-              const qual = formatEvidenceQualification(ev, isEn)
-              return `${ev.tag} ${evidenceLabel(ev, isEn)}${qual ? ` (${qual})` : ''}`
-            }).join(isEn ? '; ' : '；') || (anchorBag.size
-              ? (isEn ? 'Referenced material only · ' : '仅引用材料 · ') + [...anchorBag].join(' / ')
-              : (isEn ? 'No direct source. Treat as discussion only.' : '未绑定直接依据，仅作讨论意见')),
-            150,
-          )
-          lines.push(`| ${colFocus} | ${colCat} | ${colPos} | ${colAction} | ${colEv} |`)
-        }
-        lines.push('')
-      } else {
-        lines.push(isEn ? '_No structured focus items recorded yet; see evidence and action sections below._' : '_暂未记录结构化焦点条目，请参见下方核查依据与行动建议。_', '')
-      }
-
-      const checkText = ev => ev.status === 'unverified'
-        ? (isEn ? 'Claim to verify, not a finding · ' : '待查说法，尚无定论 · ') + ev.claim : ev.claim
-      // Full evidence ledger (prevents unlinked factChecks from being dropped)
-      if (evidence.length > 0) {
-        lines.push(
-          isEn ? '## Claim checks and evidence limits' : '## 全量核查依据与外推边界清单',
-          '',
-          isEn
-            ? '| ID | Status | Claim | Evidence Tier & Match | Source |'
-            : '| 编号 | 核实状态 | 核查主张 | 证据等级与人群/物种匹配 | 来源 |',
-          '| --- | --- | --- | --- | --- |',
-        )
-        evidence.forEach((ev, idx) => {
-          const qual = formatEvidenceQualification(ev, isEn) || (isEn ? 'Not specified' : '未标注')
-          lines.push(
-            `| S${idx + 1} | ${tplCleanCell(evidenceLabel(ev, isEn), 36)} | ${tplCleanCell(checkText(ev), 600)} | ${tplCleanCell(qual, 60)} | ${tplCleanCell(tplSource(ev.source, internal) || (isEn ? 'None' : '无'), 1200)} |`,
-          )
-        })
-        lines.push('')
-      }
-
-      if (!evidence.length && report) lines.push(isEn ? '> No separate claim checks recorded. Material mentions below are not independent verification.' : '> 本轮未单列事实核查。下方材料索引只记录输入，尚缺独立核对。', '')
-
-      // Counter-evidence / unverified red flags
-      const pending = tpl.id === 'target-go-nogo' ? new Set(targetGate(ledger).gaps) : new Set()
-      const redFlags = evidence.filter(ev => ev.status !== 'verified' || pending.has(ev) || (hasEvidenceExtrapolationWarning(ev) && formatEvidenceQualification(ev, isEn)))
-      if (redFlags.length > 0 || blindSpots.length > 0) {
-        lines.push(isEn ? '## Counter-Evidence, Unverified Claims & Blind Spots' : '## 关键反例、待核查内容与盲区', '')
-        for (const ev of redFlags) {
+      const already = tplExtractAnchorsFromText(c.question, knownAnchors)
+      const suffix = [...anchorBag].filter(a => !already.includes(a)).map(a => ' [' + a + ']').join('')
+      const colFocus = tplCleanCell((activeCruxes.indexOf(c) + 1) + '. ' + c.question + suffix, 300)
+      const colCat = tplCleanCell(`${tplCategoryLabel(c.category, isEn)} · ${tplStatusLabel(c.status, isEn)}`, 48)
+      const colPos = tplCleanCell(
+        (c.positions || [])
+          .slice(0, 4)
+          .map(p => `${p.speakerId === 'user' ? (isEn ? 'You' : '你') : (speakerNames.get(p.speakerId) || p.speakerId)}: ${p.text}`)
+          .join(isEn ? '; ' : '；') || (isEn ? 'No separate positions recorded. See first round.' : '未单列各席立场，见首轮发言'),
+        1200,
+      )
+      const cleanSettle = tplSanitizeSettleBy(c.settleBy, latestBoard)
+      const colAction = tplCleanCell(
+        c.resolution || cleanSettle || (isEn ? 'No separate criterion recorded. See the action above.' : '本项未单列判据，行动选择见上方建议'),
+        700,
+      )
+      const colEv = tplCleanCell(
+        linkedEvs.map((ev) => {
           const qual = formatEvidenceQualification(ev, isEn)
-          lines.push(`- [S${evidence.indexOf(ev)+1}] [${evidenceLabel(ev, isEn)}${qual ? ` · ${qual}` : ''}] ${checkText(ev)}${ev.note ? ` — ${ev.note}` : ''}`)
-        }
-        for (const bs of blindSpots) {
-          if (bs?.text) lines.push(`- [${isEn ? 'Blind spot' : '未展开盲区'}] ${bs.text}`)
-        }
-        lines.push('')
-      }
-
-      // Attached evidencePack anchor index
-      if (evidencePack.length > 0) {
-        lines.push(isEn ? '## Attached Evidence Anchors' : '## 本次提供的材料索引', '')
-        for (const item of evidencePack) {
-          const label = tplCleanCell(item.label || item.title || '', 120)
-          const source = tplSource(item.source, internal)
-          const scope = Array.isArray(item.seats) ? item.seats.map(id => speakerNames.get(id) || id).join(' / ') : (isEn ? 'All seats' : '全部席位')
-          lines.push('- `[' + item.id + ']`' + (label ? ' **' + label + '**' : '') + (source ? ' (' + source + ')' : '') + ' · ' + (isEn ? 'Assigned to ' : '分发范围为') + scope)
-        }
-        lines.push('')
-      }
-
-      return tplShareText(lines.join('\n').trim() + '\n', internal)
+          return `${ev.tag} ${evidenceLabel(ev, isEn)}${qual ? ` (${qual})` : ''}`
+        }).join(isEn ? '; ' : '；') || (anchorBag.size
+          ? (isEn ? 'Referenced material only · ' : '仅引用材料 · ') + [...anchorBag].join(' / ')
+          : (isEn ? 'No direct source. Treat as discussion only.' : '未绑定直接依据，仅作讨论意见')),
+        150,
+      )
+      lines.push(`| ${colFocus} | ${colCat} | ${colPos} | ${colAction} | ${colEv} |`)
     }
+    lines.push('')
+  } else {
+    lines.push(isEn ? '_No structured focus items recorded yet; see evidence and action sections below._' : '_暂未记录结构化焦点条目，请参见下方核查依据与行动建议。_', '')
+  }
 
-    // UI commands remain in host history. Only substantive text belongs in reports.
-    // Match anchored control phrases, never snippets inside a quoted claim.
-    const RT_APPROVAL = /^(?:确认(?:这份|该份|本|当前)?(?:报告|草稿|定稿)|报告草稿我已确认无误|批准(?:这份)?报告|可以定稿|同意定稿|请正式定稿|定稿吧|批准多轮计划并自动推进|批准自动推进至第\s*\d+\s*轮|继续一轮|结束讨论并生成报告|(?:i\s+)?(?:approve|confirm|finalize)\s+(?:this |the )?(?:report|draft)|please finalize it)(?:[，,]\s*请正式定稿|\.\s*please finalize it)?[。.!！\s]*(?:【v\d+】)?[。.!！\s]*$/iu
-    const RT_EDIT = /^(?:(?:请|麻烦)?(?:只|仅|帮我|将|把|逐字|再|按照要求)*(?:修改|修订|改写|重写|替换|改为|改成|删除|删掉|调整|更新|保存为|重新生成)(?:【|第|这|报告|草稿|建议|要点|原句|为|成|正文|结论|首段|标题|如下|[\s:：])|(?:请)?(?:把|将)【[^】]+】.*(?:换成|改为|替换)|(?:please\s+)?(?:revise|edit|change|replace|rewrite|delete|update)\s+(?:item|the |this |report|draft|section|paragraph))/iu
-    const RT_OPINION = /^(?:我的(?:观点|意见|补充|反例|判断|插话)|实质补充|补充观点|my (?:view|objection|comment))\s*[：:]/iu
+  const checkText = ev => ev.status === 'unverified'
+    ? (isEn ? 'Claim to verify, not a finding · ' : '待查说法，尚无定论 · ') + ev.claim : ev.claim
+  // Full evidence ledger (prevents unlinked factChecks from being dropped)
+  if (evidence.length > 0) {
+    lines.push(
+      isEn ? '## Claim checks and evidence limits' : '## 全量核查依据与外推边界清单',
+      '',
+      isEn
+        ? '| ID | Status | Claim | Evidence Tier & Match | Source |'
+        : '| 编号 | 核实状态 | 核查主张 | 证据等级与人群/物种匹配 | 来源 |',
+      '| --- | --- | --- | --- | --- |',
+    )
+    evidence.forEach((ev, idx) => {
+      const qual = formatEvidenceQualification(ev, isEn) || (isEn ? 'Not specified' : '未标注')
+      lines.push(
+        `| S${idx + 1} | ${tplCleanCell(evidenceLabel(ev, isEn), 36)} | ${tplCleanCell(checkText(ev), 600)} | ${tplCleanCell(qual, 60)} | ${tplCleanCell(tplSource(ev.source, internal) || (isEn ? 'None' : '无'), 1200)} |`,
+      )
+    })
+    lines.push('')
+  }
 
-    function reportContribution(value) {
-      if (typeof value !== 'string') return ''
-      const parts = []
-      let removed = false
-      for (const line of value.split(/\r?\n/u)) {
-        const text = line.trim()
-        if (!text) { parts.push(''); continue }
-        if (RT_APPROVAL.test(text)) { removed = true; continue }
-        // An edit prompt is a single operation, including quoted replacement sentences.
-        const clauses = text.split(/(?<=[。；;！!，,])\s*(?=(?:请修改【|请(?:修改|替换|改写)第|请正式定稿|确认这份报告|我的(?:观点|补充|意见|反例|判断)[：:]|实质补充[：:]|(?:please (?:revise|finalize)|my view:)))/iu)
-        let editing = false
-        const kept = []
-        for (const clause of clauses) {
-          if (RT_EDIT.test(clause)) editing = true
-          if (RT_OPINION.test(clause)) editing = false
-          if (!editing && !RT_APPROVAL.test(clause.replace(/[，,]$/u, ''))) kept.push(clause)
-        }
-        if (kept.length === clauses.length) parts.push(line)
-        else {
-          removed = true
-          if (kept.length) parts.push(kept.join('').replace(/[，,]$/u, ''))
-        }
-      }
-      return removed ? parts.join('\n').trim() : value
+  if (!evidence.length && report) lines.push(isEn ? '> No separate claim checks recorded. Material mentions below are not independent verification.' : '> 本轮未单列事实核查。下方材料索引只记录输入，尚缺独立核对。', '')
+
+  // Counter-evidence / unverified red flags
+  const pending = tpl.id === 'target-go-nogo' ? new Set(targetGate(ledger).gaps) : new Set()
+  const redFlags = evidence.filter(ev => ev.status !== 'verified' || pending.has(ev) || (hasEvidenceExtrapolationWarning(ev) && formatEvidenceQualification(ev, isEn)))
+  if (redFlags.length > 0 || blindSpots.length > 0) {
+    lines.push(isEn ? '## Counter-Evidence, Unverified Claims & Blind Spots' : '## 关键反例、待核查内容与盲区', '')
+    for (const ev of redFlags) {
+      const qual = formatEvidenceQualification(ev, isEn)
+      lines.push(`- [S${evidence.indexOf(ev)+1}] [${evidenceLabel(ev, isEn)}${qual ? ` · ${qual}` : ''}] ${checkText(ev)}${ev.note ? ` — ${ev.note}` : ''}`)
     }
-
-    function reportContributorNotes(rounds, closing) {
-      const notes = []
-      const seen = new Set()
-      for (const round of rounds || []) {
-        const text = reportContribution(round.context?.userInput).trim()
-        if (text && !seen.has(text)) notes.push('R' + round.round + ': ' + text)
-        if (text) seen.add(text)
-      }
-      const finalText = reportContribution(closing).trim()
-      if (finalText && !seen.has(finalText)) notes.push(finalText)
-      return notes.join('\n')
+    for (const bs of blindSpots) {
+      if (bs?.text) lines.push(`- [${isEn ? 'Blind spot' : '未展开盲区'}] ${bs.text}`)
     }
+    lines.push('')
+  }
 
-    // --- shared.js ---
-    const React = require('react');
-    const h = React.createElement;
-    function reportNotice(report, t) {
-      const reason = report?.fallbackReason;
-      const parts = [];
-      const sec = report?.writerTimeoutMs ? Math.ceil(report.writerTimeoutMs / 1000) : 0;
-      if (report?.synthesisMode === 'deterministic_fallback') {
-        if (reason === 'writer_timeout' && sec) parts.push(t('writerTimeout', { sec }));
-        else {
-          const label = { writer_attribution:'writerAttribution', writer_low_quality:'writerQuality', writer_unavailable:'writerUnavailable', writer_error:'writerError' }[reason];
-          parts.push(t(label || 'reportFallbackNotice'));
-          if (sec) parts.push(t('writerLimit', { sec }));
-        }
-      }
-      if (report?.reusedDraft) parts.push(t('reusedDraft'));
-      return parts.join(' ');
+  // Attached evidencePack anchor index
+  if (evidencePack.length > 0) {
+    lines.push(isEn ? '## Attached Evidence Anchors' : '## 本次提供的材料索引', '')
+    for (const item of evidencePack) {
+      const label = tplCleanCell(item.label || item.title || '', 120)
+      const source = tplSource(item.source, internal)
+      const scope = Array.isArray(item.seats) ? item.seats.map(id => speakerNames.get(id) || id).join(' / ') : (isEn ? 'All seats' : '全部席位')
+      lines.push('- `[' + item.id + ']`' + (label ? ' **' + label + '**' : '') + (source ? ' (' + source + ')' : '') + ' · ' + (isEn ? 'Assigned to ' : '分发范围为') + scope)
     }
+    lines.push('')
+  }
 
-    function retryWriterControl(report, inputActions, toast, t) {
-      if (report?.status !== 'draft' || report.synthesisMode !== 'deterministic_fallback') return null;
-      return h('button', {
-        type:'button', className:'iprs-foot-btn',
-        onClick: () => dispatchSteerText(inputActions, t('retryWriterPrompt', { n: report.reviewVersion || 1 }),
-          ({ prefilled, copied }) => toast?.(t(prefilled ? 'toastPrefilled' : copied ? 'toastCopiedPrompt' : 'copyFailed'))),
-      }, t('retryWriter'));
+  return tplShareText(lines.join('\n').trim() + '\n', internal)
+}
+
+// UI commands remain in host history. Only substantive text belongs in reports.
+// Match anchored control phrases, never snippets inside a quoted claim.
+const RT_APPROVAL = /^(?:确认(?:这份|该份|本|当前)?(?:报告|草稿|定稿)|报告草稿我已确认无误|批准(?:这份)?报告|可以定稿|同意定稿|请正式定稿|定稿吧|批准多轮计划并自动推进|批准自动推进至第\s*\d+\s*轮|继续一轮|结束讨论并生成报告|(?:i\s+)?(?:approve|confirm|finalize)\s+(?:this |the )?(?:report|draft)|please finalize it)(?:[，,]\s*请正式定稿|\.\s*please finalize it)?[。.!！\s]*(?:【v\d+】)?[。.!！\s]*$/iu
+const RT_EDIT = /^(?:(?:请|麻烦)?(?:只|仅|帮我|将|把|逐字|再|按照要求)*(?:修改|修订|改写|重写|替换|改为|改成|删除|删掉|调整|更新|保存为|重新生成)(?:【|第|这|报告|草稿|建议|要点|原句|为|成|正文|结论|首段|标题|如下|[\s:：])|(?:请)?(?:把|将)【[^】]+】.*(?:换成|改为|替换)|(?:please\s+)?(?:revise|edit|change|replace|rewrite|delete|update)\s+(?:item|the |this |report|draft|section|paragraph))/iu
+const RT_OPINION = /^(?:我的(?:观点|意见|补充|反例|判断|插话)|实质补充|补充观点|my (?:view|objection|comment))\s*[：:]/iu
+
+function reportContribution(value) {
+  if (typeof value !== 'string') return ''
+  const parts = []
+  let removed = false
+  for (const line of value.split(/\r?\n/u)) {
+    const text = line.trim()
+    if (!text) { parts.push(''); continue }
+    if (RT_APPROVAL.test(text)) { removed = true; continue }
+    // An edit prompt is a single operation, including quoted replacement sentences.
+    const clauses = text.split(/(?<=[。；;！!，,])\s*(?=(?:请修改【|请(?:修改|替换|改写)第|请正式定稿|确认这份报告|我的(?:观点|补充|意见|反例|判断)[：:]|实质补充[：:]|(?:please (?:revise|finalize)|my view:)))/iu)
+    let editing = false
+    const kept = []
+    for (const clause of clauses) {
+      if (RT_EDIT.test(clause)) editing = true
+      if (RT_OPINION.test(clause)) editing = false
+      if (!editing && !RT_APPROVAL.test(clause.replace(/[，,]$/u, ''))) kept.push(clause)
     }
-
-    function confirmPrompt(report, t) {
-      return t('promptConfirmReport') + (report?.reviewVersion ? '【v' + report.reviewVersion + '】' : '');
+    if (kept.length === clauses.length) parts.push(line)
+    else {
+      removed = true
+      if (kept.length) parts.push(kept.join('').replace(/[，,]$/u, ''))
     }
+  }
+  return removed ? parts.join('\n').trim() : value
+}
 
-    let ReactDOM = null;
-    try {
-      ReactDOM = require('react-dom');
-    } catch {
-      ReactDOM = (typeof window !== 'undefined' && window.ReactDOM) ? window.ReactDOM : null;
+function reportContributorNotes(rounds, closing) {
+  const notes = []
+  const seen = new Set()
+  for (const round of rounds || []) {
+    const text = reportContribution(round.context?.userInput).trim()
+    if (text && !seen.has(text)) notes.push('R' + round.round + ': ' + text)
+    if (text) seen.add(text)
+  }
+  const finalText = reportContribution(closing).trim()
+  if (finalText && !seen.has(finalText)) notes.push(finalText)
+  return notes.join('\n')
+}
+
+// --- shared.js ---
+const React = require('react');
+const h = React.createElement;
+function reportNotice(report, t) {
+  const reason = report?.fallbackReason;
+  const parts = [];
+  const sec = report?.writerTimeoutMs ? Math.ceil(report.writerTimeoutMs / 1000) : 0;
+  if (report?.synthesisMode === 'deterministic_fallback') {
+    if (reason === 'writer_timeout' && sec) parts.push(t('writerTimeout', { sec }));
+    else {
+      const label = { writer_attribution:'writerAttribution', moderator_attribution:'writerAttribution', writer_low_quality:'writerQuality', writer_unavailable:'writerUnavailable', writer_error:'writerError' }[reason];
+      parts.push(t(label || 'reportFallbackNotice'));
+      if (sec) parts.push(t('writerLimit', { sec }));
     }
-    let Primitives = null;
-    try {
-      Primitives = require('@deepseek-ai/dsh-client-ui-primitives');
-    } catch {
-      Primitives = null;
-    }
+  }
+  if (report?.reusedDraft) parts.push(t('reusedDraft'));
+  return parts.join(' ');
+}
 
-    const ROUND_TOOL = 'roundtable_sidebar_round';
-    const BOARD_TOOL = 'roundtable_sidebar_board';
-    const REPORT_TOOL = 'roundtable_sidebar_report';
-    const ROUND_META_KIND = 'insightpaper-roundtable-sidebar/round';
-    const BOARD_META_KIND = 'insightpaper-roundtable-sidebar/board';
-    const REPORT_META_KIND = 'insightpaper-roundtable-sidebar/report';
-    const PROJECTION_KEY = 'insightpaperRoundtableSidebar';
-    const TAB_ID = '@insightpaper/dsh-roundtable-sidebar/workbench';
-    const TAB_KIND = 'roundtableWorkbench';
-    const NS = 'insightpaper-roundtable-sidebar';
-    const RPC_CHANNEL = '/insightpaper-roundtable-sidebar';
-    const NOOP_HOOK = () => undefined;
-    const EMPTY_LIST = Object.freeze([]);
-    const SERIF_FONT = "'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, serif";
+function retryWriterControl(report, inputActions, toast, t) {
+  if (report?.status !== 'draft' || report.synthesisMode !== 'deterministic_fallback') return null;
+  return h('button', {
+    type:'button', className:'iprs-foot-btn',
+    onClick: () => dispatchSteerText(inputActions, t('retryWriterPrompt', { n: report.reviewVersion || 1 }),
+      ({ prefilled, copied }) => toast?.(t(prefilled ? 'toastPrefilled' : copied ? 'toastCopiedPrompt' : 'copyFailed'))),
+  }, t('retryWriter'));
+}
 
-    // SciX exposes the same watch response through its authenticated HTTP bridge.
-    function progressConnection(ctx) {
-      const service = name => {
-        try { return typeof ctx.get === 'function' ? ctx.get(name) : ctx[name]; } catch { return undefined; }
-      };
-      if (!service('scix') && !service('forge')) return service('connection');
-      return { rpc: {
-        async call(_path, _method, payload, signal) {
-          const params = new URLSearchParams();
-          for (const [key, value] of Object.entries(payload)) {
-            if (value !== undefined && value !== '') params.set(key, String(value));
-          }
-          const res = await fetch('/insightpaper-roundtable-sidebar/api/watch?' + params, { signal });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          return res.json();
-        },
-      } };
-    }
+function confirmPrompt(report, t) {
+  return t('promptConfirmReport') + (report?.reviewVersion ? '【v' + report.reviewVersion + '】' : '');
+}
 
-    function permanentWatchError(error) {
-      return /\bHTTP 4(?!08\b|29\b)\d{2}\b/u.test(error?.message || '');
-    }
+let ReactDOM = null;
+try {
+  ReactDOM = require('react-dom');
+} catch {
+  ReactDOM = (typeof window !== 'undefined' && window.ReactDOM) ? window.ReactDOM : null;
+}
+let Primitives = null;
+try {
+  Primitives = require('@deepseek-ai/dsh-client-ui-primitives');
+} catch {
+  Primitives = null;
+}
 
-    // Muted seat accents blending category/status hue with label-secondary so only avatar strokes and initials carry color.
-    const SEAT_ACCENTS = [
-      'color-mix(in srgb, var(--dsw-alias-state-business-primary) 72%, var(--dsw-alias-label-secondary))',
-      'color-mix(in srgb, var(--dsw-alias-state-warn-primary) 72%, var(--dsw-alias-label-secondary))',
-      'color-mix(in srgb, var(--dsw-alias-state-success-primary) 72%, var(--dsw-alias-label-secondary))',
-      'color-mix(in srgb, var(--dsw-alias-state-done-primary,var(--dsw-alias-state-success-primary)) 72%, var(--dsw-alias-label-secondary))',
-      'color-mix(in srgb, var(--dsw-alias-state-error-primary) 68%, var(--dsw-alias-label-secondary))',
-    ];
+const ROUND_TOOL = 'roundtable_sidebar_round';
+const BOARD_TOOL = 'roundtable_sidebar_board';
+const REPORT_TOOL = 'roundtable_sidebar_report';
+const ROUND_META_KIND = 'insightpaper-roundtable-sidebar/round';
+const BOARD_META_KIND = 'insightpaper-roundtable-sidebar/board';
+const REPORT_META_KIND = 'insightpaper-roundtable-sidebar/report';
+const PROJECTION_KEY = 'insightpaperRoundtableSidebar';
+const TAB_ID = '@insightpaper/dsh-roundtable-sidebar/workbench';
+const TAB_KIND = 'roundtableWorkbench';
+const NS = 'insightpaper-roundtable-sidebar';
+const RPC_CHANNEL = '/insightpaper-roundtable-sidebar';
+const NOOP_HOOK = () => undefined;
+const EMPTY_LIST = Object.freeze([]);
 
-    function isReactComponent(c) {
-      return typeof c === 'function' || (c !== null && typeof c === 'object' && c.$$typeof !== undefined);
-    }
+const injectedStyleRoots = typeof WeakSet === 'function' ? new WeakSet() : null;
 
-    function parseArgs(raw) {
-      if (typeof raw !== 'string' || raw === '') return null;
-      try {
-        const value = JSON.parse(raw);
-        return value !== null && typeof value === 'object' ? value : null;
-      } catch {
-        return null;
-      }
-    }
+function ensureRootStyle(targetNode) {
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') return false;
+  const rootNode = typeof targetNode?.getRootNode === 'function' ? targetNode.getRootNode() : document;
+  const host = rootNode && rootNode.nodeType === 11 ? rootNode : document.head;
+  if (!host) return false;
+  if (injectedStyleRoots?.has(host)) return true;
+  if (typeof host.querySelector === 'function' && host.querySelector('style[data-iprs="1"]')) {
+    injectedStyleRoots?.add(host);
+    return true;
+  }
+  if (typeof host.appendChild !== 'function') return false;
+  const el = document.createElement('style');
+  el.setAttribute('data-iprs', '1');
+  el.textContent = CSS;
+  host.appendChild(el);
+  injectedStyleRoots?.add(host);
+  return true;
+}
 
-    function extractMeta(block, kind) {
-      if (!block || block.isError) return null;
-      const m = block.meta;
-      if (m !== null && typeof m === 'object' && m.kind === kind) return m;
-      return null;
-    }
+function useRootStyle(rootRef) {
+  const canInject = typeof document !== 'undefined' && typeof document.createElement === 'function' && Boolean(document.head);
+  if (canInject && !rootRef) {
+    ensureRootStyle(null);
+  }
+  React.useEffect(() => {
+    if (!canInject) return undefined;
+    ensureRootStyle(rootRef?.current || null);
+    return undefined;
+  }, [canInject, rootRef]);
+  return canInject ? null : h('style', null, CSS);
+}
 
-    function resultText(block) {
-      if (!block || !Array.isArray(block.output)) return '';
-      return block.output.filter(p => p && p.type === 'text' && typeof p.text === 'string').map(p => p.text).join('\n');
-    }
-
-    function hashString(str) {
-      let hash = 2166136261;
-      for (let i = 0; i < str.length; i++) {
-        hash ^= str.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-      return hash >>> 0;
-    }
-
-    function buildAccentMap(roster, rounds, liveStatements) {
-      const aMap = new Map();
-      const nMap = new Map();
-      if (Array.isArray(roster)) {
-        roster.forEach((r, idx) => {
-          if (!r || !r.id) return;
-          const seat = typeof r.seatIndex === 'number' ? r.seatIndex : idx;
-          aMap.set(r.id, SEAT_ACCENTS[seat % SEAT_ACCENTS.length]);
-          if (r.name) nMap.set(r.id, r.name);
-        });
-      }
-      if (Array.isArray(rounds)) {
-        for (const rnd of rounds) {
-          for (const st of rnd.statements || []) {
-            if (!st || !st.id) continue;
-            if (!aMap.has(st.id)) aMap.set(st.id, SEAT_ACCENTS[aMap.size % SEAT_ACCENTS.length]);
-            if (st.name && !nMap.has(st.id)) nMap.set(st.id, st.name);
-          }
-        }
-      }
-      if (Array.isArray(liveStatements)) {
-        for (const st of liveStatements) {
-          if (!st || !st.id) continue;
-          if (!aMap.has(st.id)) aMap.set(st.id, SEAT_ACCENTS[hashString(st.id) % SEAT_ACCENTS.length]);
-          if (st.name && !nMap.has(st.id)) nMap.set(st.id, st.name);
-        }
-      }
-      return { accentMap: aMap, speakerNameById: nMap };
-    }
-
-    function seatAccentFor(accentMap, speakerId, fallbackIndex = 0) {
-      if (speakerId === 'user') return 'var(--dsw-alias-brand-primary, var(--dsw-alias-state-business-primary))';
-      if (speakerId === 'moderator') return 'var(--dsw-alias-label-secondary)';
-      if (speakerId && accentMap && accentMap.has(speakerId)) return accentMap.get(speakerId);
-      if (speakerId) return SEAT_ACCENTS[hashString(speakerId) % SEAT_ACCENTS.length];
-      return SEAT_ACCENTS[fallbackIndex % SEAT_ACCENTS.length];
-    }
-
-    function monogramOf(name) {
-      if (typeof name !== 'string' || name.trim() === '') return '?';
-      const cleaned = name.trim();
-      const first = cleaned[0];
-      if (/[\u4e00-\u9fff]/u.test(first)) return first;
-      const parts = cleaned.split(/\s+/u).filter(Boolean);
-      if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-      return cleaned.slice(0, 2).toUpperCase();
-    }
-
-    function actionToneOf(action) {
-      const a = typeof action === 'string' ? action.trim().toLowerCase() : '';
-      if (!a) return 'neutral';
-      if (/质疑|反驳|追问|challenge|rebut|object|probe/u.test(a)) return 'error';
-      if (/让步|收敛|认同|concede|agree/u.test(a)) return 'success';
-      if (/重构|破局|reframe|pivot|synthesize/u.test(a)) return 'done';
-      if (/换位|钢人|steelman|restate|构建|共建|补充|build|extend|supplement/u.test(a)) return 'warn';
-      if (/论证|argue|propose|defend/u.test(a)) return 'business';
-      return 'neutral';
-    }
-
-    function factToneOf(status) {
-      if (status === 'verified') return 'success';
-      if (status === 'disputed') return 'error';
-      return 'warn';
-    }
-
-    function shortModelName(modelStr) {
-      if (typeof modelStr !== 'string' || modelStr === '') return '';
-      const slash = modelStr.lastIndexOf('/');
-      return slash >= 0 ? modelStr.slice(slash + 1) : modelStr;
-    }
-
-    function formatDurationMs(ms) {
-      if (typeof ms !== 'number' || !Number.isFinite(ms) || ms < 0) return '';
-      if (ms < 1000) return `${Math.round(ms)}ms`;
-      const sec = ms / 1000;
-      return sec >= 10 ? `${Math.round(sec)}s` : `${sec.toFixed(1)}s`;
-    }
-
-    function formatMetricRate(metric, numKey, denKey, t) {
-      if (!metric || metric.rate === null || metric.rate === undefined) return t('metricNa');
-      const pct = Math.round(metric.rate * 100);
-      return `${pct}% (${metric[numKey]}/${metric[denKey]})`;
-    }
-
-    function resolveMetrics(projection) {
-      if (projection?.metrics?.factCheckCoverage?.uniqueSources !== undefined) {
-        return projection.metrics;
-      }
-      return computeRoundtableMetrics({
-        rounds: Array.isArray(projection?.rounds) ? projection.rounds : [],
-        boards: Array.isArray(projection?.boards) ? projection.boards : [],
-        report: projection?.report,
-        telemetry: projection?.telemetry,
-      });
-    }
-
-    function snippetTldr(statement) {
-      if (statement.tldr && statement.tldr.trim() !== '') return statement.tldr.trim();
-      if (statement.body && statement.body.trim() !== '') {
-        const clean = statement.body.replace(/\s+/gu, ' ').trim();
-        return clean.length > 110 ? clean.slice(0, 108) + '…' : clean;
-      }
-      return '';
-    }
-
-    function extractThesisAndPreview(statement) {
-      const body = String(statement?.body || '').trim();
-      const paragraphs = body.split(/\n\s*\n/u).map(p => p.trim()).filter(Boolean);
-      const tldr = typeof statement?.tldr === 'string' ? statement.tldr.trim() : '';
-      let thesis = tldr;
-      let restParagraphs = paragraphs;
-      if (paragraphs.length > 0) {
-        const firstClean = paragraphs[0].replace(/^\*\*(.+)\*\*$/u, '$1').trim();
-        if (/^\*\*[^*\n]+\*\*$/u.test(paragraphs[0])) {
-          thesis = firstClean;
-          restParagraphs = paragraphs.slice(1);
-        } else if (!thesis) {
-          thesis = firstClean.length > 120 ? firstClean.slice(0, 118) + '…' : firstClean;
-        }
-      }
-      const previewText = restParagraphs.join(' ').replace(/\*\*/gu, '').replace(/\s+/gu, ' ').trim();
-      return { thesis, previewText, paragraphCount: paragraphs.length };
-    }
-
-    function parseExchanges(statement, roundObj, roster, effectsForSpeech, cruxById, t) {
-      const rows = [];
-      const seenLabels = new Set();
-      const body = String(statement?.body || '');
-      const hasUserInput = Boolean(roundObj?.context?.userInput && roundObj.context.userInput.trim() !== '');
-      const peers = Array.isArray(roster) ? roster.filter(p => p && p.id && p.id !== statement.id) : [];
-
-      const findQuoteSnippet = (targetTokens) => {
-        const lines = body.split(/\n+/u).map(l => l.trim()).filter(Boolean);
-        for (const line of lines) {
-          if (targetTokens.some(tok => line.toLowerCase().includes(tok.toLowerCase()))) {
-            const explicit = /^(?:先)?(?:回(?:应)?|反驳|驳|赞同|同意|让步于?|追问|针对)\s*[^：:]{1,20}[：:]\s*(.+)$/u.exec(line);
-            const raw = (explicit ? explicit[1] : line).replace(/\*\*/gu, '').trim();
-            return raw.length > 68 ? raw.slice(0, 66) + '…' : raw;
-          }
-        }
-        return '';
-      };
-
-      for (const ef of effectsForSpeech || []) {
-        const c = cruxById?.get(ef.crux);
-        if (ef.kind === 'concede' || ef.kind === 'settle') {
-          const target = ef.crux === 'user-counterexample' ? t('youLabel') : (c ? `${t('cruxBadge', { code: c.code })}` : '');
-          const kindLabel = ef.kind === 'concede' ? t('exchangeConcede') : t('exchangeSettle');
-          const key = `${kindLabel}:${target}`;
-          if (target && !seenLabels.has(key)) {
-            seenLabels.add(key);
-            rows.push({ kind: kindLabel, target, snippet: c?.resolution || c?.question || '' });
-          }
-        }
-      }
-
-      if (hasUserInput && /(?:【你】|【You】|你的|用户的|你方|反例|预算上限)/iu.test(body)) {
-        const key = `${t('exchangeReply')}:${t('youLabel')}`;
-        if (!seenLabels.has(key)) {
-          seenLabels.add(key);
-          const snippet = findQuoteSnippet(['【你】', '【You】', '反例', '预算']) || statement.tldr || '';
-          rows.push({ kind: t('exchangeReply'), target: t('youLabel'), targetId: 'user', kindCode: 'respond', snippet });
-        }
-      }
-
-      for (const peer of peers) {
-        const escapedName = peer.name.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
-        const prefixRe = new RegExp(`(?:^|\\n)\\s*(?:[-*>•]\\s*)?(?:先)?(?:(反驳|质疑|挑战|驳|反对|异议|rebut|challenge|object|disagree|同意|赞同|认同|让步于?|采纳|concede|agree|endorse|accept|回应|回复|respond|reply|针对)\\s*(?:to\\s+)?${escapedName}|${escapedName}[^\\n]{0,8}[：:])`, 'iu');
-        const m = prefixRe.exec(body);
-        if (m) {
-          const verb = m[1] || '';
-          const isOppose = /反驳|质疑|挑战|驳|反对|异议|rebut|challenge|object|disagree/iu.test(verb);
-          const isConcede = /让步|同意|赞同|认同|采纳|concede|agree|endorse|accept/iu.test(verb);
-          const kind = isOppose
-            ? t('exchangeOppose')
-            : (isConcede ? t('exchangeConcede') : t('exchangeReply'));
-          const kindCode = isOppose ? 'oppose' : (isConcede ? 'concede' : 'respond');
-          const key = `${kind}:${peer.name}`;
-          if (!seenLabels.has(key)) {
-            seenLabels.add(key);
-            const snippet = findQuoteSnippet([peer.name]);
-            rows.push({ kind, kindCode, target: peer.name, targetId: peer.id, snippet });
-          }
-        } else if (body.includes(peer.name) && rows.length < 3) {
-          const key = `mention:${peer.name}`;
-          if (!seenLabels.has(key)) {
-            seenLabels.add(key);
-            const snippet = findQuoteSnippet([peer.name]);
-            if (snippet) rows.push({ kind: t('exchangeReply'), kindCode: 'respond', target: peer.name, targetId: peer.id, snippet });
-          }
-        }
-      }
-      return rows.slice(0, 3);
-    }
-
-    function normalizeClientCheckId(id) {
-      return typeof id === 'string' ? id.trim().replace(/^fc-r\d+-/u, '') : '';
-    }
-
-    function ensureClientLedger(projection) {
-      if (projection && projection.ledger && Array.isArray(projection.ledger.cruxes)) {
-        return projection.ledger;
-      }
-      const boards = Array.isArray(projection?.boards) ? projection.boards : [];
-      const cruxes = [];
-      const roundDiffs = [];
-      const effectsByRound = {};
-      const byId = new Map();
-      for (const b of boards) {
-        const diff = { round: b.round, raised: [], moved: [], converged: [], settled: [], reopened: [], dropped: [], newEvidence: [] };
-        for (const p of b.cruxes || []) {
-          const prev = byId.get(p.id);
-          const posMap = new Map((prev?.positions || []).map(x => [x.speakerId, x]));
-          for (const pos of p.positions || []) posMap.set(pos.speakerId, pos);
-          const moved = (p.positions || []).some(x => x.move === 'shifted' || x.move === 'conceded');
-          const next = {
-            ...(prev || {}),
-            ...p,
-            code: prev?.code || String.fromCharCode(65 + cruxes.length),
-            positions: [...posMap.values()],
-            history: [...(prev?.history || []), { round: b.round, status: p.status || prev?.status, positions: p.positions || [] }],
-            firstRound: prev?.firstRound ?? b.round,
-            lastMovedRound: moved || !prev || prev.status !== p.status ? b.round : prev.lastMovedRound,
-          };
-          if (!prev) {
-            cruxes.push(next);
-            diff.raised.push(p.id);
-          } else {
-            const idx = cruxes.findIndex(c => c.id === p.id);
-            if (idx >= 0) cruxes[idx] = next;
-            if (prev.status !== next.status) {
-              const bucket = { converging: 'converged', settled: 'settled', open: 'reopened', dropped: 'dropped' }[next.status];
-              if (bucket) diff[bucket].push(p.id);
-            } else if (moved) diff.moved.push(p.id);
-          }
-          byId.set(p.id, next);
-        }
-        effectsByRound[b.round] = Array.isArray(b.effects) ? b.effects : [];
-        roundDiffs.push(diff);
-      }
-      const evMap = new Map();
-      for (const b of boards) {
-        (b.factChecks || []).forEach((fc, idx) => {
-          if (!fc?.claim) return;
-          const nid = normalizeClientCheckId(fc.id || '');
-          const normClaim = String(fc.claim || '').trim().toLowerCase().replace(/\s+/gu, ' ');
-          const existingUnIded = !nid
-            ? [...evMap.values()].find(item => !item.id && String(item.claim || '').trim().toLowerCase().replace(/\s+/gu, ' ') === normClaim)
-            : null;
-          const key = nid || existingUnIded?.key || `check-r${b.round}-${idx + 1}`;
-          const prev = evMap.get(key);
-          const hist = prev ? [...prev.history] : [];
-          const anchor = `check-r${b.round}-${idx + 1}`;
-          if (!prev || prev.status !== fc.status || prev.latestRound !== b.round) {
-            hist.push({
-              round: b.round,
-              status: fc.status,
-              note: fc.note || '',
-              source: fc.source || '',
-              ...(fc.evidenceTier ? { evidenceTier: fc.evidenceTier } : {}),
-              ...(fc.populationMatch ? { populationMatch: fc.populationMatch } : {}),
-              anchor,
-            });
-          }
-          evMap.set(key, {
-            id: nid,
-            key,
-            claim: fc.claim,
-            status: fc.status,
-            note: fc.note || prev?.note || '',
-            source: fc.source || (fc.status === 'disputed' ? '' : prev?.source || ''),
-            ...(fc.evidenceTier ? { evidenceTier: fc.evidenceTier } : {}),
-            ...(fc.populationMatch ? { populationMatch: fc.populationMatch } : {}),
-            firstRound: prev?.firstRound ?? b.round,
-            latestRound: b.round,
-            rounds: prev ? [...new Set([...prev.rounds, b.round])] : [b.round],
-            anchor,
-            history: hist,
-            cruxIds: [],
-            cruxCodes: [],
-            citedBy: [],
-          });
-        });
-      }
-      for (const c of cruxes) {
-        for (const evId of c.evidence || []) {
-          const item = evMap.get(normalizeClientCheckId(evId));
-          if (item && !item.cruxIds.includes(c.id)) {
-            item.cruxIds.push(c.id);
-            item.cruxCodes.push(c.code);
-          }
-        }
-      }
-      const latestBoard = boards.at(-1);
-      const blindSpots = (latestBoard?.blindSpots || []).map((text, idx) => ({
-        index: idx + 1,
-        id: `blind:${idx + 1}`,
-        text,
-        round: latestBoard.round,
-      }));
-      return {
-        cruxes,
-        evidence: [...evMap.values()],
-        blindSpots,
-        roundDiffs,
-        effectsByRound,
-      };
-    }
-
-    function derivePhase(projection, isLiveActive) {
-      if (isLiveActive) return { phase: 'live', defaultView: 'timeline' };
-      const boards = Array.isArray(projection?.boards) ? projection.boards : [];
-      const ledger = ensureClientLedger(projection);
-      const isLegacy = boards.length > 0 && (!ledger.cruxes || ledger.cruxes.length === 0);
-      if (projection?.report?.status === 'draft') return { phase: 'review', defaultView: 'report' };
-      if (projection?.report?.status === 'confirmed') return { phase: 'replay', defaultView: isLegacy ? 'timeline' : 'ledger' };
-      if (boards.length > 0) return { phase: 'between', defaultView: isLegacy ? 'timeline' : 'ledger' };
-      return { phase: 'between', defaultView: 'timeline' };
-    }
-
-    function sourceUrl(text) {
-      let href = String(text || '').replace(/[.,;:!?。，；！？）\]]+$/u, '');
-      while (href.endsWith(')') && href.split(')').length > href.split('(').length) {
-        href = href.slice(0, -1);
-      }
-      return href;
-    }
-
-    function sourceChip(source) {
-      const raw = String(source || '').trim();
-      if (!raw) return { label: '', href: '', title: '' };
-      const urlMatch = /https?:\/\/[^\s<>，；、。）\]]+/iu.exec(raw);
-      const href = urlMatch && URL.canParse(sourceUrl(urlMatch[0])) ? sourceUrl(urlMatch[0]) : '';
-      const pmid = /(?:pubmed\.ncbi\.nlm\.nih\.gov\/|cauthor_id=|pmid:\s*)(\d{5,9})/iu.exec(raw);
-      if (pmid) return { label: `PMID ${pmid[1]}`, href: href || `https://pubmed.ncbi.nlm.nih.gov/${pmid[1]}/`, title: raw };
-      const pmc = /\b(PMC\d{5,9})\b/iu.exec(raw);
-      if (pmc) return { label: pmc[1].toUpperCase(), href: href || `https://pmc.ncbi.nlm.nih.gov/articles/${pmc[1].toUpperCase()}/`, title: raw };
-      const doi = /(?:doi\.org\/|doi:\s*)(10\.\d{4,9}\/[^\s,;，；]+)/iu.exec(raw);
-      if (doi) return { label: `DOI ${doi[1].slice(0, 22)}${doi[1].length > 22 ? '…' : ''}`, href: href || `https://doi.org/${doi[1]}`, title: raw };
-      const arxiv = /(?:arxiv\.org\/abs\/|arxiv:\s*)(\d{4}\.\d{4,5}(?:v\d+)?)/iu.exec(raw);
-      if (arxiv) return { label: `arXiv ${arxiv[1]}`, href: href || `https://arxiv.org/abs/${arxiv[1]}`, title: raw };
-      const nct = /\b(NCT\d{8})\b/iu.exec(raw);
-      if (nct) return { label: nct[1].toUpperCase(), href: href || `https://clinicaltrials.gov/study/${nct[1].toUpperCase()}`, title: raw };
-      const chembl = /\b(CHEMBL\d{2,10})\b/iu.exec(raw);
-      if (chembl) return { label: chembl[1].toUpperCase(), href: href || `https://www.ebi.ac.uk/chembl/compound_report_card/${chembl[1].toUpperCase()}/`, title: raw };
-      const ensg = /\b(ENSG\d{11})\b/iu.exec(raw);
-      if (ensg) return { label: ensg[1].toUpperCase(), href: href || `https://platform.opentargets.org/target/${ensg[1].toUpperCase()}`, title: raw };
-      const clinvar = /\b((?:VCV|RCV)\d{6,12}(?:\.\d+)?)\b/iu.exec(raw);
-      if (clinvar) return { label: clinvar[1].toUpperCase(), href: href || `https://www.ncbi.nlm.nih.gov/clinvar/variation/${clinvar[1].toUpperCase()}/`, title: raw };
-      const anchor = /\banchor:\s*([A-Za-z][A-Za-z0-9._-]{1,31})\b/iu.exec(raw);
-      if (anchor) return { label: `[${anchor[1]}]`, href: '', title: raw };
-      if (href) {
-        try {
-          const u = new URL(href);
-          return { label: u.hostname.replace(/^www\./u, ''), href, title: raw };
-        } catch {}
-      }
-      const clean = raw.length > 26 ? raw.slice(0, 24) + '…' : raw;
-      return { label: clean, href: '', title: raw };
-    }
-
-    // Module-level focus store linking Left Chat cards <-> Right Sidebar targets.
-    const focusState = {
-      sessionId: '',
-      view: '',
-      round: null,
-      turnKey: '',
-      cruxId: '',
-      checkId: '',
-      origin: '',
-      ts: 0,
+function useWatchPoller({
+  enabled,
+  rpcRef,
+  payload,
+  intervalMs = 900,
+  acceptSnapshot,
+  stopWhenSettled = false,
+  listenUnload = false,
+  deps = [],
+  onSnapshot,
+  onReset,
+}) {
+  React.useEffect(() => {
+    if (typeof onReset === 'function') onReset();
+    if (!enabled) return undefined;
+    const controller = new AbortController();
+    let cancelled = false;
+    const abortNow = () => {
+      cancelled = true;
+      controller.abort();
     };
-    const focusListeners = new Set();
-
-    function publishFocus(patch) {
-      Object.assign(focusState, patch, { ts: Date.now() });
-      for (const listener of focusListeners) {
-        try { listener({ ...focusState }); } catch {}
-      }
+    if (listenUnload && typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('pagehide', abortNow);
+      window.addEventListener('beforeunload', abortNow);
     }
-
-    function useFocusStore() {
-      const [snap, setSnap] = React.useState(() => ({ ...focusState }));
-      React.useEffect(() => {
-        const onUpdate = (next) => setSnap(next);
-        focusListeners.add(onUpdate);
-        return () => focusListeners.delete(onUpdate);
-      }, []);
-      return snap;
-    }
-
-    function copyText(text, onDone) {
-      if (typeof text !== 'string' || text === '') {
-        onDone(false);
-        return;
-      }
-      const fallbackCopy = () => {
-        try {
-          if (typeof document === 'undefined') { onDone(false); return; }
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.setAttribute('readonly', '');
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          const ok = document.execCommand && document.execCommand('copy');
-          document.body.removeChild(ta);
-          onDone(Boolean(ok));
-        } catch {
-          onDone(false);
+    (async () => {
+      let revision = 0;
+      while (!cancelled && !controller.signal.aborted) {
+        if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+          await new Promise((resolve) => {
+            const onVis = () => {
+              if (document.visibilityState !== 'hidden' || controller.signal.aborted) {
+                document.removeEventListener('visibilitychange', onVis);
+                controller.signal.removeEventListener('abort', onVis);
+                resolve();
+              }
+            };
+            document.addEventListener('visibilitychange', onVis);
+            controller.signal.addEventListener('abort', onVis, { once: true });
+          });
+          if (cancelled || controller.signal.aborted) break;
         }
+        const rpc = rpcRef.current;
+        if (!rpc || typeof rpc.call !== 'function') break;
+        const prevRev = revision;
+        const startedAt = Date.now();
+        try {
+          const res = await rpc.call(RPC_CHANNEL, 'watch', { ...payload, revision }, controller.signal);
+          if (cancelled || controller.signal.aborted) break;
+          if (!res || res.ok !== true) {
+            if (res?.error?.code === 'roundtable-sidebar/forbidden'
+                || res?.error?.code === 'roundtable-sidebar/invalid-request') break;
+            await new Promise(resolve => setTimeout(resolve, intervalMs));
+            continue;
+          }
+          const value = res.value;
+          if (value) {
+            const snap = value.snapshot;
+            const accepted = !snap || typeof acceptSnapshot !== 'function' || acceptSnapshot(snap);
+            if (accepted) onSnapshot?.(value);
+            if (typeof value.revision === 'number' && accepted) revision = value.revision;
+            if (stopWhenSettled && (value.state === 'settled' || (value.state === undefined && value.active === false))) break;
+          }
+          if (Date.now() - startedAt < 250 && revision <= prevRev) {
+            await new Promise(resolve => setTimeout(resolve, intervalMs));
+          }
+        } catch (error) {
+          if (cancelled || controller.signal.aborted || permanentWatchError(error)) break;
+          await new Promise(resolve => setTimeout(resolve, intervalMs));
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+      controller.abort();
+      if (listenUnload && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+        window.removeEventListener('pagehide', abortNow);
+        window.removeEventListener('beforeunload', abortNow);
+      }
+    };
+  }, deps);
+}
+
+// SciX exposes the same watch response through its authenticated HTTP bridge.
+function progressConnection(ctx) {
+  const service = name => {
+    try { return typeof ctx.get === 'function' ? ctx.get(name) : ctx[name]; } catch { return undefined; }
+  };
+  if (!service('scix') && !service('forge')) return service('connection');
+  return { rpc: {
+    async call(_path, _method, payload, signal) {
+      const params = new URLSearchParams();
+      for (const [key, value] of Object.entries(payload)) {
+        if (value !== undefined && value !== '') params.set(key, String(value));
+      }
+      const res = await fetch('/insightpaper-roundtable-sidebar/api/watch?' + params, { signal });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    },
+  } };
+}
+
+function permanentWatchError(error) {
+  return /\bHTTP 4(?!08\b|29\b)\d{2}\b/u.test(error?.message || '');
+}
+
+// Muted seat accents blending category/status hue with label-secondary so only avatar strokes and initials carry color.
+const SEAT_ACCENTS = [
+  'color-mix(in srgb, var(--dsw-alias-state-business-primary) 72%, var(--dsw-alias-label-secondary))',
+  'color-mix(in srgb, var(--dsw-alias-state-warn-primary) 72%, var(--dsw-alias-label-secondary))',
+  'color-mix(in srgb, var(--dsw-alias-state-success-primary) 72%, var(--dsw-alias-label-secondary))',
+  'color-mix(in srgb, var(--dsw-alias-state-done-primary,var(--dsw-alias-state-success-primary)) 72%, var(--dsw-alias-label-secondary))',
+  'color-mix(in srgb, var(--dsw-alias-state-error-primary) 68%, var(--dsw-alias-label-secondary))',
+];
+
+function isReactComponent(c) {
+  return typeof c === 'function' || (c !== null && typeof c === 'object' && c.$$typeof !== undefined);
+}
+
+function parseArgs(raw) {
+  if (typeof raw !== 'string' || raw === '') return null;
+  try {
+    const value = JSON.parse(raw);
+    return value !== null && typeof value === 'object' ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function extractMeta(block, kind) {
+  if (!block || block.isError) return null;
+  const m = block.meta;
+  if (m !== null && typeof m === 'object' && m.kind === kind) return m;
+  return null;
+}
+
+function resultText(block) {
+  if (!block || !Array.isArray(block.output)) return '';
+  return block.output.filter(p => p && p.type === 'text' && typeof p.text === 'string').map(p => p.text).join('\n');
+}
+
+function hashString(str) {
+  let hash = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    hash ^= str.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function buildAccentMap(roster, rounds, liveStatements) {
+  const aMap = new Map();
+  const nMap = new Map();
+  if (Array.isArray(roster)) {
+    roster.forEach((r, idx) => {
+      if (!r || !r.id) return;
+      const seat = typeof r.seatIndex === 'number' ? r.seatIndex : idx;
+      aMap.set(r.id, SEAT_ACCENTS[seat % SEAT_ACCENTS.length]);
+      if (r.name) nMap.set(r.id, r.name);
+    });
+  }
+  if (Array.isArray(rounds)) {
+    for (const rnd of rounds) {
+      for (const st of rnd.statements || []) {
+        if (!st || !st.id) continue;
+        if (!aMap.has(st.id)) aMap.set(st.id, SEAT_ACCENTS[aMap.size % SEAT_ACCENTS.length]);
+        if (st.name && !nMap.has(st.id)) nMap.set(st.id, st.name);
+      }
+    }
+  }
+  if (Array.isArray(liveStatements)) {
+    for (const st of liveStatements) {
+      if (!st || !st.id) continue;
+      if (!aMap.has(st.id)) aMap.set(st.id, SEAT_ACCENTS[hashString(st.id) % SEAT_ACCENTS.length]);
+      if (st.name && !nMap.has(st.id)) nMap.set(st.id, st.name);
+    }
+  }
+  return { accentMap: aMap, speakerNameById: nMap };
+}
+
+function seatAccentFor(accentMap, speakerId, fallbackIndex = 0) {
+  if (speakerId === 'user') return 'var(--dsw-alias-brand-primary, var(--dsw-alias-state-business-primary))';
+  if (speakerId === 'moderator') return 'var(--dsw-alias-label-secondary)';
+  if (speakerId && accentMap && accentMap.has(speakerId)) return accentMap.get(speakerId);
+  if (speakerId) return SEAT_ACCENTS[hashString(speakerId) % SEAT_ACCENTS.length];
+  return SEAT_ACCENTS[fallbackIndex % SEAT_ACCENTS.length];
+}
+
+function monogramOf(name) {
+  if (typeof name !== 'string' || name.trim() === '') return '?';
+  const cleaned = name.trim();
+  const first = cleaned[0];
+  if (/[\u4e00-\u9fff]/u.test(first)) return first;
+  const parts = cleaned.split(/\s+/u).filter(Boolean);
+  if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  return cleaned.slice(0, 2).toUpperCase();
+}
+
+function actionToneOf(action) {
+  const a = typeof action === 'string' ? action.trim().toLowerCase() : '';
+  if (!a) return 'neutral';
+  if (/质疑|反驳|追问|challenge|rebut|object|probe/u.test(a)) return 'error';
+  if (/让步|收敛|认同|concede|agree/u.test(a)) return 'success';
+  if (/重构|破局|reframe|pivot|synthesize/u.test(a)) return 'done';
+  if (/换位|钢人|steelman|restate|构建|共建|补充|build|extend|supplement/u.test(a)) return 'warn';
+  if (/论证|argue|propose|defend/u.test(a)) return 'business';
+  return 'neutral';
+}
+
+function factToneOf(status) {
+  if (status === 'verified') return 'success';
+  if (status === 'disputed') return 'error';
+  return 'warn';
+}
+
+function shortModelName(modelStr) {
+  if (typeof modelStr !== 'string' || modelStr === '') return '';
+  const slash = modelStr.lastIndexOf('/');
+  return slash >= 0 ? modelStr.slice(slash + 1) : modelStr;
+}
+
+function formatDurationMs(ms) {
+  if (typeof ms !== 'number' || !Number.isFinite(ms) || ms < 0) return '';
+  if (ms < 1000) return `${Math.round(ms)}ms`;
+  const sec = ms / 1000;
+  return sec >= 10 ? `${Math.round(sec)}s` : `${sec.toFixed(1)}s`;
+}
+
+function formatMetricRate(metric, numKey, denKey, t) {
+  if (!metric || metric.rate === null || metric.rate === undefined) return t('metricNa');
+  const pct = Math.round(metric.rate * 100);
+  return `${pct}% (${metric[numKey]}/${metric[denKey]})`;
+}
+
+function resolveMetrics(projection) {
+  if (projection?.metrics?.factCheckCoverage?.uniqueSources !== undefined) {
+    return projection.metrics;
+  }
+  return computeRoundtableMetrics({
+    rounds: Array.isArray(projection?.rounds) ? projection.rounds : [],
+    boards: Array.isArray(projection?.boards) ? projection.boards : [],
+    report: projection?.report,
+    telemetry: projection?.telemetry,
+  });
+}
+
+function snippetTldr(statement) {
+  if (statement.tldr && statement.tldr.trim() !== '') return statement.tldr.trim();
+  if (statement.body && statement.body.trim() !== '') {
+    const clean = statement.body.replace(/\s+/gu, ' ').trim();
+    return clean.length > 110 ? clean.slice(0, 108) + '…' : clean;
+  }
+  return '';
+}
+
+function extractThesisAndPreview(statement) {
+  const body = String(statement?.body || '').trim();
+  const paragraphs = body.split(/\n\s*\n/u).map(p => p.trim()).filter(Boolean);
+  const tldr = typeof statement?.tldr === 'string' ? statement.tldr.trim() : '';
+  let thesis = tldr;
+  let restParagraphs = paragraphs;
+  if (paragraphs.length > 0) {
+    const firstClean = paragraphs[0].replace(/^\*\*(.+)\*\*$/u, '$1').trim();
+    if (/^\*\*[^*\n]+\*\*$/u.test(paragraphs[0])) {
+      thesis = firstClean;
+      restParagraphs = paragraphs.slice(1);
+    } else if (!thesis) {
+      thesis = firstClean.length > 120 ? firstClean.slice(0, 118) + '…' : firstClean;
+    }
+  }
+  const previewText = restParagraphs.join(' ').replace(/\*\*/gu, '').replace(/\s+/gu, ' ').trim();
+  return { thesis, previewText, paragraphCount: paragraphs.length };
+}
+
+function parseExchanges(statement, roundObj, roster, effectsForSpeech, cruxById, t) {
+  const rows = [];
+  const seenLabels = new Set();
+  const body = String(statement?.body || '');
+  const hasUserInput = Boolean(roundObj?.context?.userInput && roundObj.context.userInput.trim() !== '');
+  const peers = Array.isArray(roster) ? roster.filter(p => p && p.id && p.id !== statement.id) : [];
+
+  const findQuoteSnippet = (targetTokens) => {
+    const lines = body.split(/\n+/u).map(l => l.trim()).filter(Boolean);
+    for (const line of lines) {
+      if (targetTokens.some(tok => line.toLowerCase().includes(tok.toLowerCase()))) {
+        const explicit = /^(?:先)?(?:回(?:应)?|反驳|驳|赞同|同意|让步于?|追问|针对)\s*[^：:]{1,20}[：:]\s*(.+)$/u.exec(line);
+        const raw = (explicit ? explicit[1] : line).replace(/\*\*/gu, '').trim();
+        return raw.length > 68 ? raw.slice(0, 66) + '…' : raw;
+      }
+    }
+    return '';
+  };
+
+  for (const ef of effectsForSpeech || []) {
+    const c = cruxById?.get(ef.crux);
+    if (ef.kind === 'concede' || ef.kind === 'settle') {
+      const target = ef.crux === 'user-counterexample' ? t('youLabel') : (c ? `${t('cruxBadge', { code: c.code })}` : '');
+      const kindLabel = ef.kind === 'concede' ? t('exchangeConcede') : t('exchangeSettle');
+      const key = `${kindLabel}:${target}`;
+      if (target && !seenLabels.has(key)) {
+        seenLabels.add(key);
+        rows.push({ kind: kindLabel, target, snippet: c?.resolution || c?.question || '' });
+      }
+    }
+  }
+
+  if (hasUserInput && /(?:【你】|【You】|你的|用户的|你方|反例|预算上限)/iu.test(body)) {
+    const key = `${t('exchangeReply')}:${t('youLabel')}`;
+    if (!seenLabels.has(key)) {
+      seenLabels.add(key);
+      const snippet = findQuoteSnippet(['【你】', '【You】', '反例', '预算']) || statement.tldr || '';
+      rows.push({ kind: t('exchangeReply'), target: t('youLabel'), targetId: 'user', kindCode: 'respond', snippet });
+    }
+  }
+
+  for (const peer of peers) {
+    const escapedName = peer.name.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+    const prefixRe = new RegExp(`(?:^|\\n)\\s*(?:[-*>•]\\s*)?(?:先)?(?:(反驳|质疑|挑战|驳|反对|异议|rebut|challenge|object|disagree|同意|赞同|认同|让步于?|采纳|concede|agree|endorse|accept|回应|回复|respond|reply|针对)\\s*(?:to\\s+)?${escapedName}|${escapedName}[^\\n]{0,8}[：:])`, 'iu');
+    const m = prefixRe.exec(body);
+    if (m) {
+      const verb = m[1] || '';
+      const isOppose = /反驳|质疑|挑战|驳|反对|异议|rebut|challenge|object|disagree/iu.test(verb);
+      const isConcede = /让步|同意|赞同|认同|采纳|concede|agree|endorse|accept/iu.test(verb);
+      const kind = isOppose
+        ? t('exchangeOppose')
+        : (isConcede ? t('exchangeConcede') : t('exchangeReply'));
+      const kindCode = isOppose ? 'oppose' : (isConcede ? 'concede' : 'respond');
+      const key = `${kind}:${peer.name}`;
+      if (!seenLabels.has(key)) {
+        seenLabels.add(key);
+        const snippet = findQuoteSnippet([peer.name]);
+        rows.push({ kind, kindCode, target: peer.name, targetId: peer.id, snippet });
+      }
+    } else if (body.includes(peer.name) && rows.length < 3) {
+      const key = `mention:${peer.name}`;
+      if (!seenLabels.has(key)) {
+        seenLabels.add(key);
+        const snippet = findQuoteSnippet([peer.name]);
+        if (snippet) rows.push({ kind: t('exchangeReply'), kindCode: 'respond', target: peer.name, targetId: peer.id, snippet });
+      }
+    }
+  }
+  return rows.slice(0, 3);
+}
+
+function normalizeClientCheckId(id) {
+  return typeof id === 'string' ? id.trim().replace(/^fc-r\d+-/u, '') : '';
+}
+
+function ensureClientLedger(projection) {
+  if (projection && projection.ledger && Array.isArray(projection.ledger.cruxes)) {
+    return projection.ledger;
+  }
+  const boards = Array.isArray(projection?.boards) ? projection.boards : [];
+  const cruxes = [];
+  const roundDiffs = [];
+  const effectsByRound = {};
+  const byId = new Map();
+  for (const b of boards) {
+    const diff = { round: b.round, raised: [], moved: [], converged: [], settled: [], reopened: [], dropped: [], newEvidence: [] };
+    for (const p of b.cruxes || []) {
+      const prev = byId.get(p.id);
+      const posMap = new Map((prev?.positions || []).map(x => [x.speakerId, x]));
+      for (const pos of p.positions || []) posMap.set(pos.speakerId, pos);
+      const moved = (p.positions || []).some(x => x.move === 'shifted' || x.move === 'conceded');
+      const next = {
+        ...(prev || {}),
+        ...p,
+        code: prev?.code || String.fromCharCode(65 + cruxes.length),
+        positions: [...posMap.values()],
+        history: [...(prev?.history || []), { round: b.round, status: p.status || prev?.status, positions: p.positions || [] }],
+        firstRound: prev?.firstRound ?? b.round,
+        lastMovedRound: moved || !prev || prev.status !== p.status ? b.round : prev.lastMovedRound,
       };
-      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        navigator.clipboard.writeText(text).then(() => onDone(true)).catch(fallbackCopy);
+      if (!prev) {
+        cruxes.push(next);
+        diff.raised.push(p.id);
       } else {
-        fallbackCopy();
+        const idx = cruxes.findIndex(c => c.id === p.id);
+        if (idx >= 0) cruxes[idx] = next;
+        if (prev.status !== next.status) {
+          const bucket = { converging: 'converged', settled: 'settled', open: 'reopened', dropped: 'dropped' }[next.status];
+          if (bucket) diff[bucket].push(p.id);
+        } else if (moved) diff.moved.push(p.id);
+      }
+      byId.set(p.id, next);
+    }
+    effectsByRound[b.round] = Array.isArray(b.effects) ? b.effects : [];
+    roundDiffs.push(diff);
+  }
+  const evMap = new Map();
+  for (const b of boards) {
+    (b.factChecks || []).forEach((fc, idx) => {
+      if (!fc?.claim) return;
+      const nid = normalizeClientCheckId(fc.id || '');
+      const normClaim = String(fc.claim || '').trim().toLowerCase().replace(/\s+/gu, ' ');
+      const existingUnIded = !nid
+        ? [...evMap.values()].find(item => !item.id && String(item.claim || '').trim().toLowerCase().replace(/\s+/gu, ' ') === normClaim)
+        : null;
+      const key = nid || existingUnIded?.key || `check-r${b.round}-${idx + 1}`;
+      const prev = evMap.get(key);
+      const hist = prev ? [...prev.history] : [];
+      const anchor = `check-r${b.round}-${idx + 1}`;
+      if (!prev || prev.status !== fc.status || prev.latestRound !== b.round) {
+        hist.push({
+          round: b.round,
+          status: fc.status,
+          note: fc.note || '',
+          source: fc.source || '',
+          ...(fc.evidenceTier ? { evidenceTier: fc.evidenceTier } : {}),
+          ...(fc.populationMatch ? { populationMatch: fc.populationMatch } : {}),
+          anchor,
+        });
+      }
+      evMap.set(key, {
+        id: nid,
+        key,
+        claim: fc.claim,
+        status: fc.status,
+        note: fc.note || prev?.note || '',
+        source: fc.source || (fc.status === 'disputed' ? '' : prev?.source || ''),
+        ...(fc.evidenceTier ? { evidenceTier: fc.evidenceTier } : {}),
+        ...(fc.populationMatch ? { populationMatch: fc.populationMatch } : {}),
+        firstRound: prev?.firstRound ?? b.round,
+        latestRound: b.round,
+        rounds: prev ? [...new Set([...prev.rounds, b.round])] : [b.round],
+        anchor,
+        history: hist,
+        cruxIds: [],
+        cruxCodes: [],
+        citedBy: [],
+      });
+    });
+  }
+  for (const c of cruxes) {
+    for (const evId of c.evidence || []) {
+      const item = evMap.get(normalizeClientCheckId(evId));
+      if (item && !item.cruxIds.includes(c.id)) {
+        item.cruxIds.push(c.id);
+        item.cruxCodes.push(c.code);
       }
     }
+  }
+  const latestBoard = boards.at(-1);
+  const blindSpots = (latestBoard?.blindSpots || []).map((text, idx) => ({
+    index: idx + 1,
+    id: `blind:${idx + 1}`,
+    text,
+    round: latestBoard.round,
+  }));
+  return {
+    cruxes,
+    evidence: [...evMap.values()],
+    blindSpots,
+    roundDiffs,
+    effectsByRound,
+  };
+}
 
-    function dispatchSteerText(inputActions, text, onFeedback) {
-      const cleanText = String(text || '').trim();
-      const normWs = value => String(value || '').replace(/\s+/gu, ' ').trim();
-      const targetNormLines = cleanText.split(/\r?\n/u).map(normWs).filter(Boolean);
-      const hasTargetText = (value) => {
-        if (targetNormLines.length === 0) return true;
-        const valLines = String(value || '').split(/\r?\n/u).map(normWs);
-        if (targetNormLines.length === 1) return valLines.some(l => l === targetNormLines[0]);
-        for (let i = 0; i <= valLines.length - targetNormLines.length; i += 1) {
-          let ok = true;
-          for (let j = 0; j < targetNormLines.length; j += 1) {
-            if (valLines[i + j] !== targetNormLines[j]) {
-              ok = false;
-              break;
-            }
-          }
-          if (ok) return true;
+function derivePhase(projection, isLiveActive) {
+  if (isLiveActive) return { phase: 'live', defaultView: 'timeline' };
+  const boards = Array.isArray(projection?.boards) ? projection.boards : [];
+  const ledger = ensureClientLedger(projection);
+  const isLegacy = boards.length > 0 && (!ledger.cruxes || ledger.cruxes.length === 0);
+  if (projection?.report?.status === 'draft') return { phase: 'review', defaultView: 'report' };
+  if (projection?.report?.status === 'confirmed') return { phase: 'replay', defaultView: isLegacy ? 'timeline' : 'ledger' };
+  if (boards.length > 0) return { phase: 'between', defaultView: isLegacy ? 'timeline' : 'ledger' };
+  return { phase: 'between', defaultView: 'timeline' };
+}
+
+function sourceUrl(text) {
+  let href = String(text || '').replace(/[.,;:!?。，；！？）\]]+$/u, '');
+  while (href.endsWith(')') && href.split(')').length > href.split('(').length) {
+    href = href.slice(0, -1);
+  }
+  return href;
+}
+
+function sourceChip(source) {
+  const raw = String(source || '').trim();
+  if (!raw) return { label: '', href: '', title: '' };
+  const urlMatch = /https?:\/\/[^\s<>，；、。）\]]+/iu.exec(raw);
+  const href = urlMatch && URL.canParse(sourceUrl(urlMatch[0])) ? sourceUrl(urlMatch[0]) : '';
+  const pmid = /(?:pubmed\.ncbi\.nlm\.nih\.gov\/|cauthor_id=|pmid:\s*)(\d{5,9})/iu.exec(raw);
+  if (pmid) return { label: `PMID ${pmid[1]}`, href: href || `https://pubmed.ncbi.nlm.nih.gov/${pmid[1]}/`, title: raw };
+  const pmc = /\b(PMC\d{5,9})\b/iu.exec(raw);
+  if (pmc) return { label: pmc[1].toUpperCase(), href: href || `https://pmc.ncbi.nlm.nih.gov/articles/${pmc[1].toUpperCase()}/`, title: raw };
+  const doi = /(?:doi\.org\/|doi:\s*)(10\.\d{4,9}\/[^\s,;，；]+)/iu.exec(raw);
+  if (doi) return { label: `DOI ${doi[1].slice(0, 22)}${doi[1].length > 22 ? '…' : ''}`, href: href || `https://doi.org/${doi[1]}`, title: raw };
+  const arxiv = /(?:arxiv\.org\/abs\/|arxiv:\s*)(\d{4}\.\d{4,5}(?:v\d+)?)/iu.exec(raw);
+  if (arxiv) return { label: `arXiv ${arxiv[1]}`, href: href || `https://arxiv.org/abs/${arxiv[1]}`, title: raw };
+  const nct = /\b(NCT\d{8})\b/iu.exec(raw);
+  if (nct) return { label: nct[1].toUpperCase(), href: href || `https://clinicaltrials.gov/study/${nct[1].toUpperCase()}`, title: raw };
+  const chembl = /\b(CHEMBL\d{2,10})\b/iu.exec(raw);
+  if (chembl) return { label: chembl[1].toUpperCase(), href: href || `https://www.ebi.ac.uk/chembl/compound_report_card/${chembl[1].toUpperCase()}/`, title: raw };
+  const ensg = /\b(ENSG\d{11})\b/iu.exec(raw);
+  if (ensg) return { label: ensg[1].toUpperCase(), href: href || `https://platform.opentargets.org/target/${ensg[1].toUpperCase()}`, title: raw };
+  const clinvar = /\b((?:VCV|RCV)\d{6,12}(?:\.\d+)?)\b/iu.exec(raw);
+  if (clinvar) return { label: clinvar[1].toUpperCase(), href: href || `https://www.ncbi.nlm.nih.gov/clinvar/variation/${clinvar[1].toUpperCase()}/`, title: raw };
+  const anchor = /\banchor:\s*([A-Za-z][A-Za-z0-9._-]{1,31})\b/iu.exec(raw);
+  if (anchor) return { label: `[${anchor[1]}]`, href: '', title: raw };
+  if (href) {
+    try {
+      const u = new URL(href);
+      return { label: u.hostname.replace(/^www\./u, ''), href, title: raw };
+    } catch {}
+  }
+  const clean = raw.length > 26 ? raw.slice(0, 24) + '…' : raw;
+  return { label: clean, href: '', title: raw };
+}
+
+// Module-level focus store linking Left Chat cards <-> Right Sidebar targets.
+const focusState = {
+  sessionId: '',
+  view: '',
+  round: null,
+  turnKey: '',
+  cruxId: '',
+  checkId: '',
+  origin: '',
+  ts: 0,
+};
+const focusListeners = new Set();
+
+function publishFocus(patch) {
+  Object.assign(focusState, patch, { ts: Date.now() });
+  for (const listener of focusListeners) {
+    try { listener({ ...focusState }); } catch {}
+  }
+}
+
+function useFocusStore() {
+  const [snap, setSnap] = React.useState(() => ({ ...focusState }));
+  React.useEffect(() => {
+    const onUpdate = (next) => setSnap(next);
+    focusListeners.add(onUpdate);
+    return () => focusListeners.delete(onUpdate);
+  }, []);
+  return snap;
+}
+
+function copyText(text, onDone) {
+  if (typeof text !== 'string' || text === '') {
+    onDone(false);
+    return;
+  }
+  const fallbackCopy = () => {
+    try {
+      if (typeof document === 'undefined') { onDone(false); return; }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand && document.execCommand('copy');
+      document.body.removeChild(ta);
+      onDone(Boolean(ok));
+    } catch {
+      onDone(false);
+    }
+  };
+  if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    navigator.clipboard.writeText(text).then(() => onDone(true)).catch(fallbackCopy);
+  } else {
+    fallbackCopy();
+  }
+}
+
+function dispatchSteerText(inputActions, text, onFeedback) {
+  const cleanText = String(text || '').trim();
+  const normWs = value => String(value || '').replace(/\s+/gu, ' ').trim();
+  const targetNormLines = cleanText.split(/\r?\n/u).map(normWs).filter(Boolean);
+  const hasTargetText = (value) => {
+    if (targetNormLines.length === 0) return true;
+    const valLines = String(value || '').split(/\r?\n/u).map(normWs);
+    if (targetNormLines.length === 1) return valLines.some(l => l === targetNormLines[0]);
+    for (let i = 0; i <= valLines.length - targetNormLines.length; i += 1) {
+      let ok = true;
+      for (let j = 0; j < targetNormLines.length; j += 1) {
+        if (valLines[i + j] !== targetNormLines[j]) {
+          ok = false;
+          break;
         }
-        return false;
-      };
-      const finish = (prefilled) => {
-        copyText(cleanText, (copied) => {
-          onFeedback?.({ prefilled: Boolean(prefilled), copied });
-        });
-      };
-      // Prefer the session-bound composer. Never search the page if this session rejects insertion.
-      if (inputActions && cleanText) {
-        try {
-          const span = inputActions.captureInsertion();
-          const result = inputActions.insertText(cleanText, span);
-          Promise.resolve(result).then(ok => finish(ok !== false), () => finish(false));
-        } catch {
-          finish(false);
-        }
-        return;
       }
-      const isVisibleTarget = (el) => {
-        if (!el || el.closest?.('.iprs-wb')) return false;
-        const rect = el.getBoundingClientRect?.();
-        return Boolean(rect && rect.width > 120 && rect.height > 20);
-      };
-      try {
-        if (typeof document !== 'undefined' && cleanText) {
-          const dshComposer = [...document.querySelectorAll('[data-composer-input]')].filter(isVisibleTarget);
-          const textareas = [...document.querySelectorAll('textarea')].filter(el => !el.disabled && !el.readOnly && isVisibleTarget(el));
-          const genericEditables = [...document.querySelectorAll('[contenteditable="true"], [contenteditable=""], [role="textbox"][contenteditable]')].filter(isVisibleTarget);
-          const ta = dshComposer.find(el => el.tagName === 'TEXTAREA') || (dshComposer.length === 0 ? textareas[0] : null);
-          if (ta && !ta.disabled && !ta.readOnly) {
-            const existing = String(ta.value || '').trim();
-            if (hasTargetText(existing)) {
-              ta.focus?.();
-              finish(true);
-              return;
-            }
-            const nextVal = existing ? `${existing}\n${cleanText}` : cleanText;
-            const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value')?.set;
-            if (setter) setter.call(ta, nextVal);
-            else ta.value = nextVal;
-            ta.dispatchEvent(new Event('input', { bubbles: true }));
-            ta.focus?.();
-            finish(hasTargetText(ta.value));
-            return;
-          }
-          const ce = dshComposer.find(el => el.isContentEditable || el.getAttribute?.('contenteditable') !== null) || genericEditables[0];
-          if (ce) {
-            const existing = String(ce.textContent || '').trim();
-            if (hasTargetText(existing)) {
-              ce.focus?.();
-              finish(true);
-              return;
-            }
-            const payload = existing ? `\n${cleanText}` : cleanText;
-            ce.focus?.();
-            try {
-              const range = document.createRange();
-              let lastText = null;
-              if (existing && typeof document.createTreeWalker === 'function') {
-                const walker = document.createTreeWalker(ce, typeof NodeFilter !== 'undefined' ? NodeFilter.SHOW_TEXT : 4);
-                let node = null;
-                while ((node = walker.nextNode())) {
-                  if (node.nodeValue !== null) lastText = node;
-                }
-              }
-              if (lastText) {
-                range.setStart(lastText, lastText.length);
-                range.collapse(true);
-              } else {
-                range.selectNodeContents(ce);
-                range.collapse(false);
-              }
-              const sel = window.getSelection?.();
-              sel?.removeAllRanges?.();
-              sel?.addRange?.(range);
-              try { document.dispatchEvent?.(new Event('selectionchange')); } catch {}
-            } catch {}
-            const tryInsertText = (textToInsert) => {
-              let execOk = false;
-              try { execOk = Boolean(document.execCommand?.('insertText', false, textToInsert)); } catch {}
-              if (!execOk) {
-                try {
-                  ce.dispatchEvent(new InputEvent('beforeinput', {
-                    inputType: 'insertText',
-                    data: textToInsert,
-                    bubbles: true,
-                    cancelable: true,
-                  }));
-                } catch {}
-              }
-              return execOk;
-            };
-            const tryPasteText = (textToPaste) => {
-              try {
-                if (typeof DataTransfer === 'function' && typeof ClipboardEvent === 'function') {
-                  const dt = new DataTransfer();
-                  dt.setData('text/plain', textToPaste);
-                  return ce.dispatchEvent(new ClipboardEvent('paste', {
-                    clipboardData: dt,
-                    bubbles: true,
-                    cancelable: true,
-                  }));
-                }
-              } catch {}
-              return false;
-            };
-            setTimeout(() => {
-              tryInsertText(payload);
-              // Rich-text editors (e.g. Lexical in DSH 0.3) commit DOM asynchronously after insertText.
-              setTimeout(() => {
-                let ok = hasTargetText(ce.textContent);
-                if (!ok) tryPasteText(payload);
-                setTimeout(() => {
-                  ok = hasTargetText(ce.textContent);
-                  finish(ok);
-                }, 50);
-              }, 60);
-            }, 25);
-            return;
-          }
-        }
-      } catch {}
+      if (ok) return true;
+    }
+    return false;
+  };
+  const finish = (prefilled) => {
+    copyText(cleanText, (copied) => {
+      onFeedback?.({ prefilled: Boolean(prefilled), copied });
+    });
+  };
+  // Prefer the session-bound composer. Never search the page if this session rejects insertion.
+  if (inputActions && cleanText) {
+    try {
+      const span = inputActions.captureInsertion();
+      const result = inputActions.insertText(cleanText, span);
+      Promise.resolve(result).then(ok => finish(ok !== false), () => finish(false));
+    } catch {
       finish(false);
     }
-
-    function markdownLabels(t) {
-      return {
-        code: {
-          copyLabel: t('copyCode'),
-          copiedLabel: t('copiedCode'),
-          toolbarLabels: {
-            codeLabel: t('codeLabel'),
-            wrapLabel: t('wrapCode'),
-            unwrapLabel: t('unwrapCode'),
-          },
-        },
-        footnotes: t('footnotes'),
-      };
-    }
-
-    function renderInlineText(text) {
-      if (typeof text !== 'string' || text === '') return text;
-      const parts = [];
-      const tokenRe = /(\*\*[^*\n]+\*\*|`[^`\n]+`|\*[^*\n]+\*)/gu;
-      let last = 0;
-      let match;
-      let key = 0;
-      while ((match = tokenRe.exec(text)) !== null) {
-        if (match.index > last) parts.push(text.slice(last, match.index));
-        const tok = match[0];
-        if (tok.startsWith('**')) parts.push(h('strong', { key: 'i' + key++ }, tok.slice(2, -2)));
-        else if (tok.startsWith('`')) parts.push(h('code', { key: 'i' + key++ }, tok.slice(1, -1)));
-        else parts.push(h('em', { key: 'i' + key++ }, tok.slice(1, -1)));
-        last = match.index + tok.length;
-      }
-      if (last === 0) return text;
-      if (last < text.length) parts.push(text.slice(last));
-      return parts;
-    }
-
-    function splitMarkdownTableRow(line) {
-      let trimmed = line.trim();
-      if (trimmed.startsWith('|')) trimmed = trimmed.slice(1);
-      if (trimmed.endsWith('|')) trimmed = trimmed.slice(0, -1);
-      return trimmed.split('|').map(cell => cell.trim());
-    }
-
-    function isMarkdownTableSeparator(line) {
-      const cells = splitMarkdownTableRow(line);
-      return cells.length >= 2 && cells.every(c => /^:?-{2,}:?$/u.test(c));
-    }
-
-    function FallbackMarkdown({ text }) {
-      const blocks = String(text || '').split(/\n{2,}/u).map(b => b.trim()).filter(Boolean);
-      return h(React.Fragment, null, blocks.map((block, idx) => {
-        const lines = block.split('\n');
-        const headingMatch = lines.length === 1 && /^(#{1,6})\s+(.+)$/u.exec(lines[0].trim());
-        if (headingMatch) {
-          const level = Math.min(headingMatch[1].length + 1, 5);
-          return h(`h${level}`, { key: 'b' + idx, className: 'iprs-deep-h' }, renderInlineText(headingMatch[2].trim()));
+    return;
+  }
+  const isVisibleTarget = (el) => {
+    if (!el || el.closest?.('.iprs-wb')) return false;
+    const rect = el.getBoundingClientRect?.();
+    return Boolean(rect && rect.width > 120 && rect.height > 20);
+  };
+  try {
+    if (typeof document !== 'undefined' && cleanText) {
+      const dshComposer = [...document.querySelectorAll('[data-composer-input]')].filter(isVisibleTarget);
+      const textareas = [...document.querySelectorAll('textarea')].filter(el => !el.disabled && !el.readOnly && isVisibleTarget(el));
+      const genericEditables = [...document.querySelectorAll('[contenteditable="true"], [contenteditable=""], [role="textbox"][contenteditable]')].filter(isVisibleTarget);
+      const ta = dshComposer.find(el => el.tagName === 'TEXTAREA') || (dshComposer.length === 0 ? textareas[0] : null);
+      if (ta && !ta.disabled && !ta.readOnly) {
+        const existing = String(ta.value || '').trim();
+        if (hasTargetText(existing)) {
+          ta.focus?.();
+          finish(true);
+          return;
         }
-        if (lines.length === 1 && /^[-*_]{3,}$/u.test(lines[0].trim())) {
-          return h('hr', { key: 'b' + idx });
+        const nextVal = existing ? `${existing}\n${cleanText}` : cleanText;
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value')?.set;
+        if (setter) setter.call(ta, nextVal);
+        else ta.value = nextVal;
+        ta.dispatchEvent(new Event('input', { bubbles: true }));
+        ta.focus?.();
+        finish(hasTargetText(ta.value));
+        return;
+      }
+      const ce = dshComposer.find(el => el.isContentEditable || el.getAttribute?.('contenteditable') !== null) || genericEditables[0];
+      if (ce) {
+        const existing = String(ce.textContent || '').trim();
+        if (hasTargetText(existing)) {
+          ce.focus?.();
+          finish(true);
+          return;
         }
-        if (lines.length >= 2 && lines[0].includes('|') && isMarkdownTableSeparator(lines[1])) {
-          const headers = splitMarkdownTableRow(lines[0]);
-          const bodyRows = lines.slice(2).filter(l => l.includes('|')).map(splitMarkdownTableRow);
-          return h('div', { key: 'b' + idx, className: 'iprs-md-table-wrap' },
-            h('table', { className: 'iprs-md-table' },
-              h('thead', null, h('tr', null, headers.map((cell, ci) => h('th', { key: ci }, renderInlineText(cell))))),
-              h('tbody', null, bodyRows.map((row, ri) =>
-                h('tr', { key: ri }, headers.map((_, ci) => h('td', { key: ci }, renderInlineText(row[ci] || ''))))))));
-        }
-        if (lines.every(l => /^\s*[-*•]\s+/u.test(l))) {
-          return h('ul', { key: 'b' + idx }, lines.map((l, li) =>
-            h('li', { key: li }, renderInlineText(l.replace(/^\s*[-*•]\s+/u, '')))));
-        }
-        if (lines.every(l => /^\s*\d+[.)]\s+/u.test(l))) {
-          return h('ol', { key: 'b' + idx }, lines.map((l, li) =>
-            h('li', { key: li }, renderInlineText(l.replace(/^\s*\d+[.)]\s+/u, '')))));
-        }
-        if (lines.every(l => /^\s*>\s?/u.test(l))) {
-          return h('blockquote', { key: 'b' + idx },
-            lines.map((l, li) => h('p', { key: li }, renderInlineText(l.replace(/^\s*>\s?/u, '')))));
-        }
-        return h('p', { key: 'b' + idx }, renderInlineText(lines.join(' ')));
-      }));
-    }
-
-    function RichBody({ text, t }) {
-      const labels = React.useMemo(() => markdownLabels(t), [t]);
-      if (Primitives && isReactComponent(Primitives.MarkdownText)) {
-        return h(Primitives.MarkdownText, {
-          text,
-          labels,
-          variant: 'body',
-          omitHtml: true,
-        });
-      }
-      return h(FallbackMarkdown, { text });
-    }
-
-    function ShimmerLabel({ text }) {
-      if (Primitives && isReactComponent(Primitives.TextShimmer)) {
-        return h('span', { className: 'iprs-shimmer-text' }, h(Primitives.TextShimmer, { active: true }, text));
-      }
-      return h('span', { className: 'iprs-shimmer-text' }, text);
-    }
-
-    function useElapsedSeconds(active, startedAt) {
-      const origin = typeof startedAt === 'number' && Number.isFinite(startedAt) && startedAt > 0 ? startedAt : 0;
-      const [sec, setSec] = React.useState(() => (active && origin ? Math.max(0, Math.floor((Date.now() - origin) / 1000)) : 0));
-      React.useEffect(() => {
-        if (!active) return undefined;
-        const start = origin || Date.now();
-        setSec(Math.max(0, Math.floor((Date.now() - start) / 1000)));
-        const timer = setInterval(() => {
-          setSec(Math.max(0, Math.floor((Date.now() - start) / 1000)));
-        }, 1000);
-        return () => clearInterval(timer);
-      }, [active, origin]);
-      return sec;
-    }
-
-    function iconSvg(kind, size = 16) {
-      if (kind === 'more') {
-        return h('svg', { width: size, height: size, viewBox: '0 0 16 16', 'aria-hidden': 'true' },
-          h('circle', { cx: 3.5, cy: 8, r: 1.2, fill: 'currentColor' }),
-          h('circle', { cx: 8, cy: 8, r: 1.2, fill: 'currentColor' }),
-          h('circle', { cx: 12.5, cy: 8, r: 1.2, fill: 'currentColor' }));
-      }
-      if (kind === 'check-circle') {
-        return h('svg', { width: size, height: size, viewBox: '0 0 16 16', 'aria-hidden': 'true' },
-          h('circle', { cx: 8, cy: 8, r: 6.2, fill: 'none', stroke: 'currentColor', strokeWidth: 1.4 }),
-          h('path', { d: 'M5.2 8.2l2 2 3.6-4.2', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }));
-      }
-      if (kind === 'check') {
-        return h('svg', { width: size, height: size, viewBox: '0 0 16 16', 'aria-hidden': 'true' },
-          h('path', { d: 'M3.5 8.5l3 3 6-7', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' }));
-      }
-      if (kind === 'warn') {
-        return h('svg', { width: size, height: size, viewBox: '0 0 16 16', 'aria-hidden': 'true' },
-          h('circle', { cx: 8, cy: 8, r: 6.2, fill: 'none', stroke: 'currentColor', strokeWidth: 1.4 }),
-          h('path', { d: 'M8 4.8v4.1 M8 11.1v.4', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' }));
-      }
-      if (kind === 'doc') {
-        return h('svg', { width: size, height: size, viewBox: '0 0 16 16', 'aria-hidden': 'true' },
-          h('path', { d: 'M4 1.5h5.5L13 5v9.5H4z M9 1.5V5.5h4', fill: 'none', stroke: 'currentColor', strokeWidth: 1.4, strokeLinejoin: 'round' }));
-      }
-      if (kind === 'back') {
-        return h('svg', { width: size, height: size, viewBox: '0 0 16 16', 'aria-hidden': 'true' },
-          h('path', { d: 'M10 3.5L5.5 8 10 12.5', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }));
-      }
-      if (kind === 'chev-right') {
-        return h('svg', { width: size, height: size, viewBox: '0 0 16 16', 'aria-hidden': 'true' },
-          h('path', { d: 'M6 3.5L10.5 8 6 12.5', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }));
-      }
-      return null;
-    }
-
-    // --- view-ledger.js ---
-    function CruxAxisTrack({ crux, latestRound, speakerNameById, accentMap, t }) {
-      if (!crux.axis || !Array.isArray(crux.positions)) return null;
-      const positioned = crux.positions.filter(p => typeof p.position === 'number' && Number.isFinite(p.position));
-      if (positioned.length === 0) return null;
-
-      // Collect earliest prior-round coordinate per speaker for readable drift comparison.
-      const prevPosBySpeaker = new Map();
-      const history = Array.isArray(crux.history) ? crux.history : [];
-      if (history.length > 1) {
-        const latestHistoryRound = history[history.length - 1]?.round;
-        for (const hStep of history) {
-          if (hStep.round >= latestHistoryRound) continue;
-          for (const hp of hStep.positions || []) {
-            if (typeof hp.position === 'number' && Number.isFinite(hp.position) && !prevPosBySpeaker.has(hp.speakerId)) {
-              prevPosBySpeaker.set(hp.speakerId, { position: hp.position, round: hStep.round });
+        const payload = existing ? `\n${cleanText}` : cleanText;
+        ce.focus?.();
+        try {
+          const range = document.createRange();
+          let lastText = null;
+          if (existing && typeof document.createTreeWalker === 'function') {
+            const walker = document.createTreeWalker(ce, typeof NodeFilter !== 'undefined' ? NodeFilter.SHOW_TEXT : 4);
+            let node = null;
+            while ((node = walker.nextNode())) {
+              if (node.nodeValue !== null) lastText = node;
             }
           }
-        }
-      }
-
-      const nameOf = id => speakerNameById.get(id) || (id === 'user' ? t('youLabel') : id);
-      const clampPct = val => Math.max(5, Math.min(95, Math.round(val)));
-      const shortPole = (s) => {
-        const chars = Array.from(String(s || '').trim());
-        return chars.length > 12 ? chars.slice(0, 11).join('') + '…' : chars.join('');
-      };
-      const maxRoundSeen = Math.max(latestRound || 1, crux.lastMovedRound || 1);
-
-      return h('div', { className: 'iprs-crux-spectrum' },
-        h('div', { className: 'iprs-spectrum-poles' },
-          h('span', { className: 'iprs-spectrum-pole' }, `← ${crux.axis.left}`),
-          h('span', { className: 'iprs-spectrum-midlabel' }, t('spectrumMid')),
-          h('span', { className: 'iprs-spectrum-pole is-right' }, `${crux.axis.right} →`)),
-        h('div', { className: 'iprs-spectrum-lanes' },
-          positioned.map((pos, idx) => {
-            const cur = clampPct(pos.position);
-            const curRound = pos.round || crux.lastMovedRound || maxRoundSeen;
-            const prevInfo = prevPosBySpeaker.get(pos.speakerId);
-            const hasShift = Boolean(prevInfo && Math.abs(prevInfo.position - pos.position) >= 4);
-            const prev = prevInfo ? clampPct(prevInfo.position) : cur;
-            const acc = seatAccentFor(accentMap, pos.speakerId, idx);
-            const spName = nameOf(pos.speakerId);
-
-            let deltaText = '';
-            if (hasShift) {
-              const targetPole = pos.position > prevInfo.position ? shortPole(crux.axis.right) : shortPole(crux.axis.left);
-              deltaText = t('spectrumLeanToward', { from: prevInfo.round, to: curRound, pole: targetPole });
-            } else if (prevInfo) {
-              deltaText = t('spectrumHeld');
-            } else if (maxRoundSeen > 1 && curRound > 1) {
-              deltaText = t('spectrumNewAt', { round: curRound });
+          if (lastText) {
+            range.setStart(lastText, lastText.length);
+            range.collapse(true);
+          } else {
+            range.selectNodeContents(ce);
+            range.collapse(false);
+          }
+          const sel = window.getSelection?.();
+          sel?.removeAllRanges?.();
+          sel?.addRange?.(range);
+          try { document.dispatchEvent?.(new Event('selectionchange')); } catch {}
+        } catch {}
+        const tryInsertText = (textToInsert) => {
+          let execOk = false;
+          try { execOk = Boolean(document.execCommand?.('insertText', false, textToInsert)); } catch {}
+          if (!execOk) {
+            try {
+              ce.dispatchEvent(new InputEvent('beforeinput', {
+                inputType: 'insertText',
+                data: textToInsert,
+                bubbles: true,
+                cancelable: true,
+              }));
+            } catch {}
+          }
+          return execOk;
+        };
+        const tryPasteText = (textToPaste) => {
+          try {
+            if (typeof DataTransfer === 'function' && typeof ClipboardEvent === 'function') {
+              const dt = new DataTransfer();
+              dt.setData('text/plain', textToPaste);
+              return ce.dispatchEvent(new ClipboardEvent('paste', {
+                clipboardData: dt,
+                bubbles: true,
+                cancelable: true,
+              }));
             }
-
-            const span = Math.abs(cur - prev);
-            const midPct = (cur + prev) / 2;
-
-            return h('div', {
-              key: `lane-${pos.speakerId}`,
-              className: 'iprs-spectrum-lane',
-              style: { '--iprs-accent': acc },
-            },
-            h('div', { className: 'iprs-spectrum-lane-head' },
-              h('span', { className: 'iprs-spectrum-speaker' },
-                h('span', { className: 'iprs-spectrum-dot-mini' }),
-                h('span', { className: 'iprs-spectrum-name' }, spName)),
-              deltaText
-                ? h('span', { className: `iprs-spectrum-delta${hasShift ? ' is-shifted' : ''}` }, deltaText)
-                : null),
-            h('div', { className: 'iprs-spectrum-bar', title: `${spName}: ${pos.text}` },
-              h('span', { className: 'iprs-spectrum-rail' }),
-              h('span', { className: 'iprs-spectrum-tick', 'aria-hidden': 'true' }),
-              hasShift
-                ? h(React.Fragment, null,
-                    h('span', {
-                      className: 'iprs-spectrum-connector',
-                      style: { left: `${Math.min(cur, prev)}%`, width: `${span}%` },
-                    }),
-                    h('span', {
-                      className: 'iprs-spectrum-node is-prev',
-                      style: { left: `${prev}%` },
-                      title: `${spName} · ${t('roundShort', { n: prevInfo.round })}`,
-                    }),
-                    span >= 12
-                      ? h('span', {
-                          className: 'iprs-spectrum-arrow',
-                          style: { left: `${midPct}%` },
-                          'aria-hidden': 'true',
-                        }, cur > prev ? '▸' : '◂')
-                      : null)
-                : null,
-              h('span', {
-                className: `iprs-spectrum-node is-cur${hasShift ? ' is-shifted' : ''}`,
-                style: { left: `${cur}%` },
-                title: `${spName} · ${t('roundShort', { n: curRound })}: ${pos.text}`,
-              })));
-          })));
-    }
-
-    function LedgerView({
-      inputActions,
-      sessionId,
-      projection,
-      ledger,
-      phaseInfo,
-      focusSnap,
-      accentMap,
-      speakerNameById,
-      roster,
-      metrics,
-      showCollapsedMetaDefault,
-      onOpenSpeech,
-      onOpenReportView,
-      onOpenGraph,
-      onToast,
-      t,
-    }) {
-      const [steerOpenCrux, setSteerOpenCrux] = React.useState('');
-      const [counterDraft, setCounterDraft] = React.useState('');
-      const rootRef = React.useRef(null);
-      const boards = Array.isArray(projection?.boards) ? projection.boards : [];
-      const rounds = Array.isArray(projection?.rounds) ? projection.rounds : [];
-      const topicTitle = projection?.topic || t('tabTitle');
-      const cruxes = Array.isArray(ledger?.cruxes) ? ledger.cruxes : [];
-      const isLegacy = boards.length > 0 && cruxes.length === 0;
-
-      const settledCruxes = cruxes.filter(c => c.status === 'settled');
-      const convergingCruxes = cruxes.filter(c => c.status === 'converging');
-      const openCruxes = cruxes.filter(c => c.status === 'open');
-      const activeCruxes = [...openCruxes, ...convergingCruxes]
-        .sort((a, b) => ((b.lastMovedRound || 0) - (a.lastMovedRound || 0)) || ((b.history?.length || 0) - (a.history?.length || 0)));
-
-      const evidenceList = Array.isArray(ledger?.evidence) ? ledger.evidence : [];
-      const attentionEvidence = evidenceList.filter(ev => ev.status !== 'verified' && (!ev.cruxIds || ev.cruxIds.length === 0));
-      const otherEvidence = evidenceList.filter(ev => !(ev.status !== 'verified' && (!ev.cruxIds || ev.cruxIds.length === 0)));
-      const evidenceById = new Map(evidenceList.map(ev => [ev.id || ev.key, ev]));
-
-      const nameOf = (id) => {
-        if (id === 'user') return t('youLabel');
-        if (id === 'moderator') return t('moderatorLabel');
-        return speakerNameById.get(id) || id;
-      };
-
-      const latestRound = rounds.at(-1)?.round || boards.at(-1)?.round || 0;
-      const sameFocusSession = !focusSnap?.sessionId || !sessionId || focusSnap.sessionId === sessionId;
-      const focusedCruxId = sameFocusSession ? (focusSnap?.cruxId || '') : '';
-      const focusedCheckId = sameFocusSession ? (focusSnap?.checkId || '') : '';
-      const focusedCheckNorm = normalizeClientCheckId(focusedCheckId.replace(/^check:/u, ''));
-      const isCheckFocused = (ev) => Boolean(focusedCheckId && (
-        focusedCheckId === ev.key
-        || focusedCheckId === ev.id
-        || focusedCheckId === ev.anchor
-        || (focusedCheckNorm && (ev.id === focusedCheckNorm || ev.key === focusedCheckNorm))
-        || (Array.isArray(ev.history) && ev.history.some(hItem => hItem.anchor === focusedCheckId))
-      ));
-
-      React.useEffect(() => {
-        if (!focusedCruxId && !focusedCheckId) return;
-        const el = rootRef.current?.querySelector?.('[data-focused="true"]');
-        el?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
-      }, [focusSnap?.ts, focusedCruxId, focusedCheckId]);
-
-      const triggerSteer = (promptText) => {
-        dispatchSteerText(inputActions, promptText, ({ prefilled, copied }) => {
-          onToast?.(prefilled ? t('toastPrefilled') : (copied ? t('toastCopiedPrompt') : t('copyFailed')));
-        });
-      };
-
-      const renderFactSources = (source) => {
-        const children = [];
-        let offset = 0;
-        const urls = /https?:\/\/(?:(?![;,]https?:\/\/)[^\s<>"'`，；、。（）【】「」『』《》：])+/giu;
-        for (const match of source.matchAll(urls)) {
-          const href = sourceUrl(match[0]);
-          if (!URL.canParse(href)) continue;
-          children.push(source.slice(offset, match.index));
-          children.push(h('a', {
-            key: match.index, className: 'iprs-fact-src', href, target: '_blank', rel: 'noopener noreferrer',
-          }, href));
-          offset = match.index + href.length;
-        }
-        children.push(source.slice(offset));
-        return h('div', { className: 'iprs-fact-sources' }, children);
-      };
-
-      const footerMetaBlock = (roster?.length > 0 || metrics)
-        ? h('details', { className: 'iprs-ledger-meta-details', open: showCollapsedMetaDefault || undefined },
-            h('summary', null, `${t('rosterTitle')} · ${t('metricsTitle')}`),
-            Array.isArray(roster) && roster.length > 0
-              ? h('div', { className: 'iprs-ledger' },
-                  roster.map((sp, i) => h('div', { key: sp.id, className: 'iprs-ledger-row', style: { '--iprs-accent': seatAccentFor(accentMap, sp.id, i) } },
-                    h('div', { className: 'iprs-ledger-top' },
-                      h('div', { className: 'iprs-turn-id' },
-                        h('span', { className: 'iprs-mini-badge' }, monogramOf(sp.name)),
-                        h('span', { className: 'iprs-tldr-name' }, sp.name)),
-                      sp.model || sp.assignedRoute ? h('span', { className: 'iprs-model-txt' }, shortModelName(sp.actualModel || sp.model || sp.assignedRoute)) : null),
-                    sp.dossier
-                      ? h('details', { className: 'iprs-roster-dossier' },
-                          h('summary', null, t('speakerDossier')),
-                          h('div', { className: 'iprs-roster-dossier-body' }, sp.dossier))
-                      : null)))
-              : null,
-            metrics ? h(MetricsGrid, { metrics, t }) : null)
-        : null;
-
-      if (isLegacy) {
-        return h('div', { ref: rootRef, className: 'iprs-wb-body iprs-ledger-body' },
-          h('header', { className: 'iprs-ledger-head' },
-            h('h1', { className: 'iprs-serif-h1' }, topicTitle),
-            h('p', { className: 'iprs-ledger-summary' }, t('legacyLedgerNotice'))),
-          h('section', { className: 'iprs-ledger-sec' },
-            h('div', { className: 'iprs-sec-label' }, t('coreContradiction')),
-            boards.map(b => h('article', { key: `legacy-${b.round}`, className: 'iprs-crux-card' },
-              h('div', { className: 'iprs-crux-top' },
-                h('span', { className: 'iprs-crux-code' }, t('round', { n: b.round })),
-                h('span', { className: 'iprs-crux-origin' }, b.tensionAxis ? `${b.tensionAxis.left} ↔ ${b.tensionAxis.right}` : '')),
-              h('h2', { className: 'iprs-serif-h2' }, b.coreContradiction),
-              b.synthesis ? h('p', { className: 'iprs-crux-summary' }, b.synthesis) : null))),
-          otherEvidence.length > 0 || attentionEvidence.length > 0
-            ? h('section', { className: 'iprs-ledger-sec' },
-                h('div', { className: 'iprs-sec-label' }, t('ledgerEvidence')),
-                evidenceList.map(ev => h('div', { key: ev.key, className: 'iprs-ev-row' },
-                  h('span', { className: 'iprs-tag', 'data-tone': factToneOf(ev.status) }, t(`fact.${ev.status}`)),
-                  h('div', { className: 'iprs-ev-body' },
-                    h('span', { className: 'iprs-ev-claim' }, ev.claim),
-                    ev.source ? renderFactSources(ev.source) : null))))
-            : null,
-          footerMetaBlock);
+          } catch {}
+          return false;
+        };
+        setTimeout(() => {
+          tryInsertText(payload);
+          // Rich-text editors (e.g. Lexical in DSH 0.3) commit DOM asynchronously after insertText.
+          setTimeout(() => {
+            let ok = hasTargetText(ce.textContent);
+            if (!ok) tryPasteText(payload);
+            setTimeout(() => {
+              ok = hasTargetText(ce.textContent);
+              finish(ok);
+            }, 50);
+          }, 60);
+        }, 25);
+        return;
       }
+    }
+  } catch {}
+  finish(false);
+}
 
-      const leadCrux = activeCruxes[0];
-      const summaryLead = leadCrux
-        ? t('ledgerSummaryActive', {
-            rounds: latestRound,
-            total: cruxes.filter(c => c.status !== 'dropped').length,
-            settled: settledCruxes.length,
-            lead: leadCrux.question,
-          })
-        : !boards.length ? t('pendingBoard') : t('ledgerSummarySettled', { rounds: latestRound, settled: settledCruxes.length });
+function markdownLabels(t) {
+  return {
+    code: {
+      copyLabel: t('copyCode'),
+      copiedLabel: t('copiedCode'),
+      toolbarLabels: {
+        codeLabel: t('codeLabel'),
+        wrapLabel: t('wrapCode'),
+        unwrapLabel: t('unwrapCode'),
+      },
+    },
+    footnotes: t('footnotes'),
+  };
+}
 
-      const hasVisualGraph = boards.some(b => Array.isArray(b.graphNodes) && b.graphNodes.length >= 2);
+function renderInlineText(text) {
+  if (typeof text !== 'string' || text === '') return text;
+  const parts = [];
+  const tokenRe = /(\*\*[^*\n]+\*\*|`[^`\n]+`|\*[^*\n]+\*)/gu;
+  let last = 0;
+  let match;
+  let key = 0;
+  while ((match = tokenRe.exec(text)) !== null) {
+    if (match.index > last) parts.push(text.slice(last, match.index));
+    const tok = match[0];
+    if (tok.startsWith('**')) parts.push(h('strong', { key: 'i' + key++ }, tok.slice(2, -2)));
+    else if (tok.startsWith('`')) parts.push(h('code', { key: 'i' + key++ }, tok.slice(1, -1)));
+    else parts.push(h('em', { key: 'i' + key++ }, tok.slice(1, -1)));
+    last = match.index + tok.length;
+  }
+  if (last === 0) return text;
+  if (last < text.length) parts.push(text.slice(last));
+  return parts;
+}
 
-      return h('div', { ref: rootRef, className: 'iprs-wb-body iprs-ledger-body' },
-        h('header', { className: 'iprs-ledger-head' },
-          h('h1', { className: 'iprs-serif-h1' }, topicTitle),
-          h('p', { className: 'iprs-ledger-summary' }, summaryLead),
-          boards.at(-1)?.scixPlan && boards.at(-1).round === latestRound && !projection.report
-            ? projection.gates?.scixAuto
-              ? h('span', { className: 'iprs-tag' }, t('planActive', { n: projection.gates.scixThrough }))
-              : h('div', { className: 'iprs-report-confirm-bar' },
-                  [1, 2, 3, 4].map(extra => h('button', {
-                    type: 'button', key: extra, className: 'iprs-foot-btn',
-                    onClick: () => triggerSteer(t('planApprove', { n: latestRound + extra })),
-                  }, t('planLabel', { n: latestRound + extra }))))
-            : null,
-          cruxes.length > 0 || hasVisualGraph
-            ? h('div', { className: 'iprs-overview-bar' },
-                cruxes.length > 0
-                  ? h('div', { className: 'iprs-status-pills' },
-                      h('span', { className: 'iprs-stat-pill is-settled' }, `${t('cruxCountSettled')} ${settledCruxes.length}`),
-                      h('span', { className: 'iprs-stat-pill is-converging' }, `${t('cruxCountConverging')} ${convergingCruxes.length}`),
-                      h('span', { className: 'iprs-stat-pill is-open' }, `${t('cruxCountOpen')} ${openCruxes.length}`))
-                  : h('span', { className: 'iprs-flex-spacer' }),
-                hasVisualGraph
-                  ? h('button', {
-                      type: 'button',
-                      className: 'iprs-graph-btn',
-                      onClick: () => onOpenGraph?.(),
-                    }, `${t('viewGraphBtn')} ↗`)
-                  : null)
+function splitMarkdownTableRow(line) {
+  let trimmed = line.trim();
+  if (trimmed.startsWith('|')) trimmed = trimmed.slice(1);
+  if (trimmed.endsWith('|')) trimmed = trimmed.slice(0, -1);
+  return trimmed.split('|').map(cell => cell.trim());
+}
+
+function isMarkdownTableSeparator(line) {
+  const cells = splitMarkdownTableRow(line);
+  return cells.length >= 2 && cells.every(c => /^:?-{2,}:?$/u.test(c));
+}
+
+function FallbackMarkdown({ text }) {
+  const blocks = String(text || '').split(/\n{2,}/u).map(b => b.trim()).filter(Boolean);
+  return h(React.Fragment, null, blocks.map((block, idx) => {
+    const lines = block.split('\n');
+    const headingMatch = lines.length === 1 && /^(#{1,6})\s+(.+)$/u.exec(lines[0].trim());
+    if (headingMatch) {
+      const level = Math.min(headingMatch[1].length + 1, 5);
+      return h(`h${level}`, { key: 'b' + idx, className: 'iprs-deep-h' }, renderInlineText(headingMatch[2].trim()));
+    }
+    if (lines.length === 1 && /^[-*_]{3,}$/u.test(lines[0].trim())) {
+      return h('hr', { key: 'b' + idx });
+    }
+    if (lines.length >= 2 && lines[0].includes('|') && isMarkdownTableSeparator(lines[1])) {
+      const headers = splitMarkdownTableRow(lines[0]);
+      const bodyRows = lines.slice(2).filter(l => l.includes('|')).map(splitMarkdownTableRow);
+      return h('div', { key: 'b' + idx, className: 'iprs-md-table-wrap' },
+        h('table', { className: 'iprs-md-table' },
+          h('thead', null, h('tr', null, headers.map((cell, ci) => h('th', { key: ci }, renderInlineText(cell))))),
+          h('tbody', null, bodyRows.map((row, ri) =>
+            h('tr', { key: ri }, headers.map((_, ci) => h('td', { key: ci }, renderInlineText(row[ci] || ''))))))));
+    }
+    if (lines.every(l => /^\s*[-*•]\s+/u.test(l))) {
+      return h('ul', { key: 'b' + idx }, lines.map((l, li) =>
+        h('li', { key: li }, renderInlineText(l.replace(/^\s*[-*•]\s+/u, '')))));
+    }
+    if (lines.every(l => /^\s*\d+[.)]\s+/u.test(l))) {
+      return h('ol', { key: 'b' + idx }, lines.map((l, li) =>
+        h('li', { key: li }, renderInlineText(l.replace(/^\s*\d+[.)]\s+/u, '')))));
+    }
+    if (lines.every(l => /^\s*>\s?/u.test(l))) {
+      return h('blockquote', { key: 'b' + idx },
+        lines.map((l, li) => h('p', { key: li }, renderInlineText(l.replace(/^\s*>\s?/u, '')))));
+    }
+    return h('p', { key: 'b' + idx }, renderInlineText(lines.join(' ')));
+  }));
+}
+
+function RichBody({ text, t }) {
+  const labels = React.useMemo(() => markdownLabels(t), [t]);
+  if (Primitives && isReactComponent(Primitives.MarkdownText)) {
+    return h(Primitives.MarkdownText, {
+      text,
+      labels,
+      variant: 'body',
+      omitHtml: true,
+    });
+  }
+  return h(FallbackMarkdown, { text });
+}
+
+function ShimmerLabel({ text }) {
+  if (Primitives && isReactComponent(Primitives.TextShimmer)) {
+    return h('span', { className: 'iprs-shimmer-text' }, h(Primitives.TextShimmer, { active: true }, text));
+  }
+  return h('span', { className: 'iprs-shimmer-text' }, text);
+}
+
+function useElapsedSeconds(active, startedAt) {
+  const origin = typeof startedAt === 'number' && Number.isFinite(startedAt) && startedAt > 0 ? startedAt : 0;
+  const [sec, setSec] = React.useState(() => (active && origin ? Math.max(0, Math.floor((Date.now() - origin) / 1000)) : 0));
+  React.useEffect(() => {
+    if (!active) return undefined;
+    const start = origin || Date.now();
+    setSec(Math.max(0, Math.floor((Date.now() - start) / 1000)));
+    const timer = setInterval(() => {
+      setSec(Math.max(0, Math.floor((Date.now() - start) / 1000)));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [active, origin]);
+  return sec;
+}
+
+function ElapsedBadge({ active, startedAt, format }) {
+  const sec = useElapsedSeconds(active, startedAt);
+  return format(sec);
+}
+
+function iconSvg(kind, size = 16) {
+  if (kind === 'more') {
+    return h('svg', { width: size, height: size, viewBox: '0 0 16 16', 'aria-hidden': 'true' },
+      h('circle', { cx: 3.5, cy: 8, r: 1.2, fill: 'currentColor' }),
+      h('circle', { cx: 8, cy: 8, r: 1.2, fill: 'currentColor' }),
+      h('circle', { cx: 12.5, cy: 8, r: 1.2, fill: 'currentColor' }));
+  }
+  if (kind === 'check-circle') {
+    return h('svg', { width: size, height: size, viewBox: '0 0 16 16', 'aria-hidden': 'true' },
+      h('circle', { cx: 8, cy: 8, r: 6.2, fill: 'none', stroke: 'currentColor', strokeWidth: 1.4 }),
+      h('path', { d: 'M5.2 8.2l2 2 3.6-4.2', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }));
+  }
+  if (kind === 'check') {
+    return h('svg', { width: size, height: size, viewBox: '0 0 16 16', 'aria-hidden': 'true' },
+      h('path', { d: 'M3.5 8.5l3 3 6-7', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' }));
+  }
+  if (kind === 'warn') {
+    return h('svg', { width: size, height: size, viewBox: '0 0 16 16', 'aria-hidden': 'true' },
+      h('circle', { cx: 8, cy: 8, r: 6.2, fill: 'none', stroke: 'currentColor', strokeWidth: 1.4 }),
+      h('path', { d: 'M8 4.8v4.1 M8 11.1v.4', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' }));
+  }
+  if (kind === 'doc') {
+    return h('svg', { width: size, height: size, viewBox: '0 0 16 16', 'aria-hidden': 'true' },
+      h('path', { d: 'M4 1.5h5.5L13 5v9.5H4z M9 1.5V5.5h4', fill: 'none', stroke: 'currentColor', strokeWidth: 1.4, strokeLinejoin: 'round' }));
+  }
+  if (kind === 'back') {
+    return h('svg', { width: size, height: size, viewBox: '0 0 16 16', 'aria-hidden': 'true' },
+      h('path', { d: 'M10 3.5L5.5 8 10 12.5', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }));
+  }
+  if (kind === 'chev-right') {
+    return h('svg', { width: size, height: size, viewBox: '0 0 16 16', 'aria-hidden': 'true' },
+      h('path', { d: 'M6 3.5L10.5 8 6 12.5', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }));
+  }
+  return null;
+}
+
+// --- view-ledger.js ---
+function CruxAxisTrack({ crux, latestRound, speakerNameById, accentMap, t }) {
+  if (!crux.axis || !Array.isArray(crux.positions)) return null;
+  const positioned = crux.positions.filter(p => typeof p.position === 'number' && Number.isFinite(p.position));
+  const unpositioned = crux.positions.filter(p => !(typeof p.position === 'number' && Number.isFinite(p.position)));
+  const history = Array.isArray(crux.history) ? crux.history : [];
+  const axisChanged = Boolean(crux.axisChanged || history.some(hStep => hStep && hStep.axisChanged));
+  if (positioned.length === 0 && !axisChanged) return null;
+
+  // Collect earliest prior-round coordinate per speaker for readable drift comparison.
+  const prevPosBySpeaker = new Map();
+  if (!axisChanged && history.length > 1) {
+    const latestHistoryRound = history[history.length - 1]?.round;
+    for (const hStep of history) {
+      if (hStep.round >= latestHistoryRound) continue;
+      for (const hp of hStep.positions || []) {
+        if (typeof hp.position === 'number' && Number.isFinite(hp.position) && !prevPosBySpeaker.has(hp.speakerId)) {
+          prevPosBySpeaker.set(hp.speakerId, { position: hp.position, round: hStep.round });
+        }
+      }
+    }
+  }
+
+  const nameOf = id => speakerNameById.get(id) || (id === 'user' ? t('youLabel') : id);
+  const clampPct = val => Math.max(5, Math.min(95, Math.round(val)));
+  const shortPole = (s) => {
+    const chars = Array.from(String(s || '').trim());
+    return chars.length > 12 ? chars.slice(0, 11).join('') + '…' : chars.join('');
+  };
+  const maxRoundSeen = Math.max(latestRound || 1, crux.lastMovedRound || 1);
+
+  return h('div', { className: 'iprs-crux-spectrum' },
+    h('div', { className: 'iprs-spectrum-poles' },
+      h('span', { className: 'iprs-spectrum-pole' }, `← ${crux.axis.left}`),
+      h('span', { className: 'iprs-spectrum-midlabel' }, t('spectrumMid')),
+      h('span', { className: 'iprs-spectrum-pole is-right' }, `${crux.axis.right} →`)),
+    axisChanged
+      ? h('div', { className: 'iprs-spectrum-axis-note' }, t('spectrumAxisChanged'))
+      : null,
+    h('div', { className: 'iprs-spectrum-lanes' },
+      positioned.map((pos, idx) => {
+        const cur = clampPct(pos.position);
+        const curRound = pos.round || crux.lastMovedRound || maxRoundSeen;
+        const prevInfo = axisChanged ? null : prevPosBySpeaker.get(pos.speakerId);
+        const hasShift = Boolean(!axisChanged && prevInfo && Math.abs(prevInfo.position - pos.position) >= 4);
+        const prev = prevInfo ? clampPct(prevInfo.position) : cur;
+        const acc = seatAccentFor(accentMap, pos.speakerId, idx);
+        const spName = nameOf(pos.speakerId);
+
+        let deltaText = '';
+        if (hasShift) {
+          const targetPole = pos.position > prevInfo.position ? shortPole(crux.axis.right) : shortPole(crux.axis.left);
+          deltaText = t('spectrumLeanToward', { from: prevInfo.round, to: curRound, pole: targetPole });
+        } else if (prevInfo) {
+          deltaText = t('spectrumHeld');
+        } else if (maxRoundSeen > 1 && curRound > 1) {
+          deltaText = t('spectrumNewAt', { round: curRound });
+        }
+
+        const span = Math.abs(cur - prev);
+        const midPct = (cur + prev) / 2;
+
+        return h('div', {
+          key: `lane-${pos.speakerId}`,
+          className: 'iprs-spectrum-lane',
+          style: { '--iprs-accent': acc },
+        },
+        h('div', { className: 'iprs-spectrum-lane-head' },
+          h('span', { className: 'iprs-spectrum-speaker' },
+            h('span', { className: 'iprs-spectrum-dot-mini' }),
+            h('span', { className: 'iprs-spectrum-name' }, spName)),
+          deltaText
+            ? h('span', { className: `iprs-spectrum-delta${hasShift ? ' is-shifted' : ''}` }, deltaText)
             : null),
+        h('div', { className: 'iprs-spectrum-bar', title: `${spName}: ${pos.text}` },
+          h('span', { className: 'iprs-spectrum-rail' }),
+          h('span', { className: 'iprs-spectrum-tick', 'aria-hidden': 'true' }),
+          hasShift
+            ? h(React.Fragment, null,
+                h('span', {
+                  className: 'iprs-spectrum-connector',
+                  style: { left: `${Math.min(cur, prev)}%`, width: `${span}%` },
+                }),
+                h('span', {
+                  className: 'iprs-spectrum-node is-prev',
+                  style: { left: `${prev}%` },
+                  title: `${spName} · ${t('roundShort', { n: prevInfo.round })}`,
+                }),
+                span >= 12
+                  ? h('span', {
+                      className: 'iprs-spectrum-arrow',
+                      style: { left: `${midPct}%` },
+                      'aria-hidden': 'true',
+                    }, cur > prev ? '▸' : '◂')
+                  : null)
+            : null,
+          h('span', {
+            className: `iprs-spectrum-node is-cur${hasShift ? ' is-shifted' : ''}`,
+            style: { left: `${cur}%` },
+            title: `${spName} · ${t('roundShort', { n: curRound })}: ${pos.text}`,
+          })));
+      })),
+    unpositioned.length > 0
+      ? h('div', { className: 'iprs-spectrum-unpositioned' },
+          `${t('spectrumUnpositioned')}${unpositioned.map(p => nameOf(p.speakerId)).join(' / ')}`)
+      : null);
+}
 
-        activeCruxes.length > 0
-          ? h('section', { className: 'iprs-ledger-sec' },
-              h('div', { className: 'iprs-sec-label' }, t('ledgerStillDebating')),
-              activeCruxes.map((crux, idx) => {
-                const isLead = idx === 0;
-                const isFocused = focusedCruxId === crux.id;
-                const positions = Array.isArray(crux.positions) ? crux.positions : [];
-                const userSpokeOnCrux = positions.some(p => p.speakerId === 'user') || crux.raisedBy === 'user';
-                const statusWord = crux.status === 'converging' ? t('cruxStatus.converging') : t('cruxStatus.open');
-                const heatWord = crux.lastMovedRound === latestRound
-                  ? (crux.firstRound === latestRound ? t('cruxNewThisRound') : t('cruxMovedThisRound'))
-                  : '';
-                const verifiedPremises = (crux.evidence || [])
-                  .map(eid => evidenceById.get(normalizeClientCheckId(eid)))
-                  .filter(ev => ev && ev.status === 'verified');
-                const showCounterBox = steerOpenCrux === crux.id;
+function LedgerView({
+  inputActions,
+  sessionId,
+  projection,
+  ledger,
+  phaseInfo,
+  focusSnap,
+  accentMap,
+  speakerNameById,
+  roster,
+  metrics,
+  showCollapsedMetaDefault,
+  onOpenSpeech,
+  onOpenReportView,
+  onOpenGraph,
+  onToast,
+  t,
+}) {
+  const [steerOpenCrux, setSteerOpenCrux] = React.useState('');
+  const [counterDraft, setCounterDraft] = React.useState('');
+  const rootRef = React.useRef(null);
+  const boards = Array.isArray(projection?.boards) ? projection.boards : [];
+  const rounds = Array.isArray(projection?.rounds) ? projection.rounds : [];
+  const topicTitle = projection?.topic || t('tabTitle');
+  const cruxes = Array.isArray(ledger?.cruxes) ? ledger.cruxes : [];
+  const isLegacy = boards.length > 0 && cruxes.length === 0;
 
-                return h('article', {
-                  key: crux.id,
-                  className: `iprs-crux-card${isLead ? ' is-lead' : ''}`,
-                  'data-focused': isFocused ? 'true' : undefined,
-                  'data-crux-id': crux.id,
-                },
-                h('div', { className: 'iprs-crux-top' },
-                  h('span', { className: 'iprs-crux-code' }, t('cruxBadge', { code: crux.code || '?' })),
-                  h('span', null, [
-                    crux.category ? t(`cruxCategory.${crux.category}`) : '',
-                    statusWord,
-                    heatWord,
-                  ].filter(Boolean).join(' · ')),
-                  isFocused ? h('span', { className: 'iprs-focus-pill' }, t('focusedFromLeft')) : null,
-                  h('span', { className: 'iprs-flex-spacer' }),
-                  crux.raisedBy === 'user'
-                    ? h('span', { className: 'iprs-user-pill' }, t('raisedByUser'))
-                    : h('span', null, `${t('roundShort', { n: crux.firstRound || 1 })}${t('reportLang') === 'en' ? ' ' : ''}${t('startedAtRound')}`)),
-                h('h2', { className: 'iprs-serif-h2' }, crux.question),
+  const settledCruxes = cruxes.filter(c => c.status === 'settled');
+  const convergingCruxes = cruxes.filter(c => c.status === 'converging');
+  const openCruxes = cruxes.filter(c => c.status === 'open');
+  const activeCruxes = [...openCruxes, ...convergingCruxes]
+    .sort((a, b) => ((b.lastMovedRound || 0) - (a.lastMovedRound || 0)) || ((b.history?.length || 0) - (a.history?.length || 0)));
 
-                crux.axis
-                  ? h(CruxAxisTrack, { crux, latestRound, speakerNameById, accentMap, t })
-                  : null,
+  const evidenceList = Array.isArray(ledger?.evidence) ? ledger.evidence : [];
+  const attentionEvidence = evidenceList.filter(ev => ev.status !== 'verified' && (!ev.cruxIds || ev.cruxIds.length === 0));
+  const otherEvidence = evidenceList.filter(ev => !(ev.status !== 'verified' && (!ev.cruxIds || ev.cruxIds.length === 0)));
+  const evidenceById = new Map(evidenceList.map(ev => [ev.id || ev.key, ev]));
 
-                positions.length > 0
-                  ? h('div', { className: 'iprs-pos-list' },
-                      positions.map((pos) => {
-                        const spName = nameOf(pos.speakerId);
-                        const acc = seatAccentFor(accentMap, pos.speakerId, 0);
-                        const speechRound = pos.round || crux.lastMovedRound || latestRound;
-                        const canOpenSpeech = pos.speakerId !== 'user';
-                        return h('button', {
-                          key: `${crux.id}-${pos.speakerId}`,
-                          type: 'button',
-                          className: 'iprs-pos-row',
-                          style: { '--iprs-accent': acc },
-                          onClick: () => canOpenSpeech && onOpenSpeech?.(speechRound, pos.speakerId, crux.id),
-                        },
-                        h('span', { className: 'iprs-pos-mono' }, monogramOf(spName)),
-                        h('span', { className: 'iprs-pos-main' },
-                          h('span', { className: 'iprs-pos-text' }, pos.text),
-                          h('span', { className: 'iprs-pos-meta' },
-                            `${spName} · ${t('roundShort', { n: speechRound })} · ${t(`posMove.${pos.move || 'new'}`)}${canOpenSpeech ? ` · ${t('readOriginalShort')}` : ''}`)));
-                      }))
-                  : null,
+  const nameOf = (id) => {
+    if (id === 'user') return t('youLabel');
+    if (id === 'moderator') return t('moderatorLabel');
+    return speakerNameById.get(id) || id;
+  };
 
-                crux.settleBy
-                  ? h('div', { className: 'iprs-settle-box' },
-                      h('div', { className: 'iprs-settle-title' }, t('howToSettle')),
-                      h('div', { className: 'iprs-settle-text' }, crux.settleBy),
-                      verifiedPremises.length > 0
-                        ? h('div', { className: 'iprs-premise-list' },
-                            verifiedPremises.map((ev) => {
-                              const hasExtrap = hasEvidenceExtrapolationWarning(ev);
-                              const qual = formatEvidenceQualification(ev, t('reportLang') === 'en');
-                              return h('div', { key: ev.key, className: `iprs-premise-chip${hasExtrap ? ' is-warn' : ''}` },
-                                iconSvg(hasExtrap ? 'warn' : 'check', 12),
-                                h('span', null, `${t('verifiedPremisePrefix')}：${ev.claim}${qual ? ` (${qual})` : ''}`));
-                            }))
-                        : null)
-                  : null,
+  const latestRound = rounds.at(-1)?.round || boards.at(-1)?.round || 0;
+  const sameFocusSession = !focusSnap?.sessionId || !sessionId || focusSnap.sessionId === sessionId;
+  const focusedCruxId = sameFocusSession ? (focusSnap?.cruxId || '') : '';
+  const focusedCheckId = sameFocusSession ? (focusSnap?.checkId || '') : '';
+  const focusedCheckNorm = normalizeClientCheckId(focusedCheckId.replace(/^check:/u, ''));
+  const isCheckFocused = (ev) => Boolean(focusedCheckId && (
+    focusedCheckId === ev.key
+    || focusedCheckId === ev.id
+    || focusedCheckId === ev.anchor
+    || (focusedCheckNorm && (ev.id === focusedCheckNorm || ev.key === focusedCheckNorm))
+    || (Array.isArray(ev.history) && ev.history.some(hItem => hItem.anchor === focusedCheckId))
+  ));
 
-                phaseInfo.phase === 'between' && !userSpokeOnCrux
-                  ? h('div', { className: 'iprs-user-action-box' },
-                      h('div', { className: 'iprs-user-action-q' }, t('userNotSpokenPrompt')),
-                      h('div', { className: 'iprs-user-action-btns' },
-                        positions.slice(0, 2).map((pos) => {
-                          const spName = nameOf(pos.speakerId);
-                          return h('button', {
-                            key: `side-${pos.speakerId}`,
+  React.useEffect(() => {
+    if (!focusedCruxId && !focusedCheckId) return;
+    const el = rootRef.current?.querySelector?.('[data-focused="true"]');
+    el?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }, [focusSnap?.ts, focusedCruxId, focusedCheckId]);
+
+  const triggerSteer = (promptText) => {
+    dispatchSteerText(inputActions, promptText, ({ prefilled, copied }) => {
+      onToast?.(prefilled ? t('toastPrefilled') : (copied ? t('toastCopiedPrompt') : t('copyFailed')));
+    });
+  };
+
+  const renderFactSources = (source) => {
+    const children = [];
+    let offset = 0;
+    const urls = /https?:\/\/(?:(?![;,]https?:\/\/)[^\s<>"'`，；、。（）【】「」『』《》：])+/giu;
+    for (const match of source.matchAll(urls)) {
+      const href = sourceUrl(match[0]);
+      if (!URL.canParse(href)) continue;
+      children.push(source.slice(offset, match.index));
+      children.push(h('a', {
+        key: match.index, className: 'iprs-fact-src', href, target: '_blank', rel: 'noopener noreferrer',
+      }, href));
+      offset = match.index + href.length;
+    }
+    children.push(source.slice(offset));
+    return h('div', { className: 'iprs-fact-sources' }, children);
+  };
+
+  const footerMetaBlock = (roster?.length > 0 || metrics)
+    ? h('details', { className: 'iprs-ledger-meta-details', open: showCollapsedMetaDefault || undefined },
+        h('summary', null, `${t('rosterTitle')} · ${t('metricsTitle')}`),
+        Array.isArray(roster) && roster.length > 0
+          ? h('div', { className: 'iprs-ledger' },
+              roster.map((sp, i) => h('div', { key: sp.id, className: 'iprs-ledger-row', style: { '--iprs-accent': seatAccentFor(accentMap, sp.id, i) } },
+                h('div', { className: 'iprs-ledger-top' },
+                  h('div', { className: 'iprs-turn-id' },
+                    h('span', { className: 'iprs-mini-badge' }, monogramOf(sp.name)),
+                    h('span', { className: 'iprs-tldr-name' }, sp.name)),
+                  sp.model || sp.assignedRoute ? h('span', { className: 'iprs-model-txt' }, shortModelName(sp.actualModel || sp.model || sp.assignedRoute)) : null),
+                sp.dossier
+                  ? h('details', { className: 'iprs-roster-dossier' },
+                      h('summary', null, t('speakerDossier')),
+                      h('div', { className: 'iprs-roster-dossier-body' }, sp.dossier))
+                  : null)))
+          : null,
+        metrics ? h(MetricsGrid, { metrics, t }) : null)
+    : null;
+
+  if (isLegacy) {
+    return h('div', { ref: rootRef, className: 'iprs-wb-body iprs-ledger-body' },
+      h('header', { className: 'iprs-ledger-head' },
+        h('h1', { className: 'iprs-serif-h1' }, topicTitle),
+        h('p', { className: 'iprs-ledger-summary' }, t('legacyLedgerNotice'))),
+      h('section', { className: 'iprs-ledger-sec' },
+        h('div', { className: 'iprs-sec-label' }, t('coreContradiction')),
+        boards.map(b => h('article', { key: `legacy-${b.round}`, className: 'iprs-crux-card' },
+          h('div', { className: 'iprs-crux-top' },
+            h('span', { className: 'iprs-crux-code' }, t('round', { n: b.round })),
+            h('span', { className: 'iprs-crux-origin' }, b.tensionAxis ? `${b.tensionAxis.left} ↔ ${b.tensionAxis.right}` : '')),
+          h('h2', { className: 'iprs-serif-h2' }, b.coreContradiction),
+          b.synthesis ? h('p', { className: 'iprs-crux-summary' }, b.synthesis) : null))),
+      otherEvidence.length > 0 || attentionEvidence.length > 0
+        ? h('section', { className: 'iprs-ledger-sec' },
+            h('div', { className: 'iprs-sec-label' }, t('ledgerEvidence')),
+            evidenceList.map(ev => h('div', { key: ev.key, className: 'iprs-ev-row' },
+              h('span', { className: 'iprs-tag', 'data-tone': factToneOf(ev.status) }, t(`fact.${ev.status}`)),
+              h('div', { className: 'iprs-ev-body' },
+                h('span', { className: 'iprs-ev-claim' }, ev.claim),
+                ev.source ? renderFactSources(ev.source) : null))))
+        : null,
+      footerMetaBlock);
+  }
+
+  const leadCrux = activeCruxes[0];
+  const summaryLead = leadCrux
+    ? t('ledgerSummaryActive', {
+        rounds: latestRound,
+        total: cruxes.filter(c => c.status !== 'dropped').length,
+        settled: settledCruxes.length,
+        lead: leadCrux.question,
+      })
+    : !boards.length ? t('pendingBoard') : t('ledgerSummarySettled', { rounds: latestRound, settled: settledCruxes.length });
+
+  const hasVisualGraph = boards.some(b => Array.isArray(b.graphNodes) && b.graphNodes.length >= 2);
+
+  return h('div', { ref: rootRef, className: 'iprs-wb-body iprs-ledger-body' },
+    h('header', { className: 'iprs-ledger-head' },
+      h('h1', { className: 'iprs-serif-h1' }, topicTitle),
+      h('p', { className: 'iprs-ledger-summary' }, summaryLead),
+      boards.at(-1)?.scixPlan && boards.at(-1).round === latestRound && !projection.report
+        ? projection.gates?.scixAuto
+          ? h('span', { className: 'iprs-tag' }, t('planActive', { n: projection.gates.scixThrough }))
+          : h('div', { className: 'iprs-report-confirm-bar' },
+              [1, 2, 3, 4].map(extra => h('button', {
+                type: 'button', key: extra, className: 'iprs-foot-btn',
+                onClick: () => triggerSteer(t('planApprove', { n: latestRound + extra })),
+              }, t('planLabel', { n: latestRound + extra }))))
+        : null,
+      cruxes.length > 0 || hasVisualGraph
+        ? h('div', { className: 'iprs-overview-bar' },
+            cruxes.length > 0
+              ? h('div', { className: 'iprs-status-pills' },
+                  h('span', { className: 'iprs-stat-pill is-settled' }, `${t('cruxCountSettled')} ${settledCruxes.length}`),
+                  h('span', { className: 'iprs-stat-pill is-converging' }, `${t('cruxCountConverging')} ${convergingCruxes.length}`),
+                  h('span', { className: 'iprs-stat-pill is-open' }, `${t('cruxCountOpen')} ${openCruxes.length}`))
+              : h('span', { className: 'iprs-flex-spacer' }),
+            hasVisualGraph
+              ? h('button', {
+                  type: 'button',
+                  className: 'iprs-graph-btn',
+                  onClick: () => onOpenGraph?.(),
+                }, `${t('viewGraphBtn')} ↗`)
+              : null)
+        : null),
+
+    activeCruxes.length > 0
+      ? h('section', { className: 'iprs-ledger-sec' },
+          h('div', { className: 'iprs-sec-label' }, t('ledgerStillDebating')),
+          activeCruxes.map((crux, idx) => {
+            const isLead = idx === 0;
+            const isFocused = focusedCruxId === crux.id;
+            const positions = Array.isArray(crux.positions) ? crux.positions : [];
+            const userSpokeOnCrux = positions.some(p => p.speakerId === 'user') || crux.raisedBy === 'user';
+            const statusWord = crux.status === 'converging' ? t('cruxStatus.converging') : t('cruxStatus.open');
+            const heatWord = crux.lastMovedRound === latestRound
+              ? (crux.firstRound === latestRound ? t('cruxNewThisRound') : t('cruxMovedThisRound'))
+              : '';
+            const verifiedPremises = (crux.evidence || [])
+              .map(eid => evidenceById.get(normalizeClientCheckId(eid)))
+              .filter(ev => ev && ev.status === 'verified');
+            const showCounterBox = steerOpenCrux === crux.id;
+
+            return h('article', {
+              key: crux.id,
+              className: `iprs-crux-card${isLead ? ' is-lead' : ''}`,
+              'data-focused': isFocused ? 'true' : undefined,
+              'data-crux-id': crux.id,
+            },
+            h('div', { className: 'iprs-crux-top' },
+              h('span', { className: 'iprs-crux-code' }, t('cruxBadge', { code: crux.code || '?' })),
+              h('span', null, [
+                crux.category ? t(`cruxCategory.${crux.category}`) : '',
+                statusWord,
+                heatWord,
+              ].filter(Boolean).join(' · ')),
+              isFocused ? h('span', { className: 'iprs-focus-pill' }, t('focusedFromLeft')) : null,
+              h('span', { className: 'iprs-flex-spacer' }),
+              crux.raisedBy === 'user'
+                ? h('span', { className: 'iprs-user-pill' }, t('raisedByUser'))
+                : h('span', null, `${t('roundShort', { n: crux.firstRound || 1 })}${t('reportLang') === 'en' ? ' ' : ''}${t('startedAtRound')}`)),
+            h('h2', { className: 'iprs-serif-h2' }, crux.question),
+
+            crux.axis
+              ? h(CruxAxisTrack, { crux, latestRound, speakerNameById, accentMap, t })
+              : null,
+
+            positions.length > 0
+              ? h('div', { className: 'iprs-pos-list' },
+                  positions.map((pos) => {
+                    const spName = nameOf(pos.speakerId);
+                    const acc = seatAccentFor(accentMap, pos.speakerId, 0);
+                    const speechRound = pos.round || crux.lastMovedRound || latestRound;
+                    const canOpenSpeech = pos.speakerId !== 'user';
+                    return h('button', {
+                      key: `${crux.id}-${pos.speakerId}`,
+                      type: 'button',
+                      className: 'iprs-pos-row',
+                      style: { '--iprs-accent': acc },
+                      onClick: () => canOpenSpeech && onOpenSpeech?.(speechRound, pos.speakerId, crux.id),
+                    },
+                    h('span', { className: 'iprs-pos-mono' }, monogramOf(spName)),
+                    h('span', { className: 'iprs-pos-main' },
+                      h('span', { className: 'iprs-pos-text' }, pos.text),
+                      h('span', { className: 'iprs-pos-meta' },
+                        `${spName} · ${t('roundShort', { n: speechRound })} · ${t(`posMove.${pos.move || 'new'}`)}${canOpenSpeech ? ` · ${t('readOriginalShort')}` : ''}`)));
+                  }))
+              : null,
+
+            crux.settleBy
+              ? h('div', { className: 'iprs-settle-box' },
+                  h('div', { className: 'iprs-settle-title' }, t('howToSettle')),
+                  h('div', { className: 'iprs-settle-text' }, crux.settleBy),
+                  verifiedPremises.length > 0
+                    ? h('div', { className: 'iprs-premise-list' },
+                        verifiedPremises.map((ev) => {
+                          const hasExtrap = hasEvidenceExtrapolationWarning(ev);
+                          const qual = formatEvidenceQualification(ev, t('reportLang') === 'en');
+                          return h('div', { key: ev.key, className: `iprs-premise-chip${hasExtrap ? ' is-warn' : ''}` },
+                            iconSvg(hasExtrap ? 'warn' : 'check', 12),
+                            h('span', null, `${t('verifiedPremisePrefix')}：${ev.claim}${qual ? ` (${qual})` : ''}`));
+                        }))
+                    : null)
+              : null,
+
+            phaseInfo.phase === 'between' && !userSpokeOnCrux
+              ? h('div', { className: 'iprs-user-action-box' },
+                  h('div', { className: 'iprs-user-action-q' }, t('userNotSpokenPrompt')),
+                  h('div', { className: 'iprs-user-action-btns' },
+                    positions.slice(0, 2).map((pos) => {
+                      const spName = nameOf(pos.speakerId);
+                      return h('button', {
+                        key: `side-${pos.speakerId}`,
+                        type: 'button',
+                        className: 'iprs-pill-btn is-primary',
+                        onClick: () => triggerSteer(t('promptTakeSide', { code: crux.code, question: crux.question, who: spName, stance: pos.text })),
+                      }, t('actionTakeSideWith', { who: spName }));
+                    }),
+                    h('button', {
+                      type: 'button',
+                      className: 'iprs-pill-btn',
+                      onClick: () => setSteerOpenCrux(prev => (prev === crux.id ? '' : crux.id)),
+                    }, t('actionCounterexample')),
+                    h('button', {
+                      type: 'button',
+                      className: 'iprs-pill-btn',
+                      onClick: () => triggerSteer(t('promptFocusCrux', { code: crux.code, question: crux.question })),
+                    }, t('actionFocusNext'))),
+                  showCounterBox
+                    ? h('div', { className: 'iprs-inline-composer' },
+                        h('textarea', {
+                          className: 'iprs-inline-ta',
+                          rows: 2,
+                          value: counterDraft,
+                          placeholder: t('counterPlaceholder'),
+                          onChange: ev => setCounterDraft(ev.target.value),
+                        }),
+                        h('div', { className: 'iprs-inline-actions' },
+                          h('button', {
                             type: 'button',
                             className: 'iprs-pill-btn is-primary',
-                            onClick: () => triggerSteer(t('promptTakeSide', { code: crux.code, question: crux.question, who: spName, stance: pos.text })),
-                          }, t('actionTakeSideWith', { who: spName }));
-                        }),
-                        h('button', {
-                          type: 'button',
-                          className: 'iprs-pill-btn',
-                          onClick: () => setSteerOpenCrux(prev => (prev === crux.id ? '' : crux.id)),
-                        }, t('actionCounterexample')),
-                        h('button', {
-                          type: 'button',
-                          className: 'iprs-pill-btn',
-                          onClick: () => triggerSteer(t('promptFocusCrux', { code: crux.code, question: crux.question })),
-                        }, t('actionFocusNext'))),
-                      showCounterBox
-                        ? h('div', { className: 'iprs-inline-composer' },
-                            h('textarea', {
-                              className: 'iprs-inline-ta',
-                              rows: 2,
-                              value: counterDraft,
-                              placeholder: t('counterPlaceholder'),
-                              onChange: ev => setCounterDraft(ev.target.value),
-                            }),
-                            h('div', { className: 'iprs-inline-actions' },
-                              h('button', {
-                                type: 'button',
-                                className: 'iprs-pill-btn is-primary',
-                                onClick: () => {
-                                  const txt = counterDraft.trim() || t('promptCounterFallback', { code: crux.code, question: crux.question });
-                                  triggerSteer(t('promptSubmitCounter', { code: crux.code, text: txt }));
-                                  setSteerOpenCrux('');
-                                  setCounterDraft('');
-                                },
-                              }, t('sendOrCopy')),
-                              h('button', {
-                                type: 'button',
-                                className: 'iprs-pill-btn',
-                                onClick: () => setSteerOpenCrux(''),
-                              }, t('cancel'))))
-                        : null)
-                  : null);
-              }))
-          : null,
+                            onClick: () => {
+                              const txt = counterDraft.trim() || t('promptCounterFallback', { code: crux.code, question: crux.question });
+                              triggerSteer(t('promptSubmitCounter', { code: crux.code, text: txt }));
+                              setSteerOpenCrux('');
+                              setCounterDraft('');
+                            },
+                          }, t('sendOrCopy')),
+                          h('button', {
+                            type: 'button',
+                            className: 'iprs-pill-btn',
+                            onClick: () => setSteerOpenCrux(''),
+                          }, t('cancel'))))
+                    : null)
+              : null);
+          }))
+      : null,
 
-        settledCruxes.length > 0
-          ? h('section', { className: 'iprs-ledger-sec' },
-              h('div', { className: 'iprs-sec-label' }, t('ledgerSettled')),
-              h('div', { className: 'iprs-settled-list' },
-                settledCruxes.map((crux) => {
-                  const firstPos = (crux.positions || []).find(p => p.speakerId !== 'user');
-                  const targetRound = crux.lastMovedRound || firstPos?.round || latestRound;
-                  const targetSpeaker = firstPos?.speakerId || '';
-                  const isFocused = focusedCruxId === crux.id;
-                  return h('button', {
-                    key: crux.id,
-                    type: 'button',
-                    className: 'iprs-settled-row',
+    settledCruxes.length > 0
+      ? h('section', { className: 'iprs-ledger-sec' },
+          h('div', { className: 'iprs-sec-label' }, t('ledgerSettled')),
+          h('div', { className: 'iprs-settled-list' },
+            settledCruxes.map((crux) => {
+              const firstPos = (crux.positions || []).find(p => p.speakerId !== 'user');
+              const targetRound = crux.lastMovedRound || firstPos?.round || latestRound;
+              const targetSpeaker = firstPos?.speakerId || '';
+              const isFocused = focusedCruxId === crux.id;
+              return h('button', {
+                key: crux.id,
+                type: 'button',
+                className: 'iprs-settled-row',
+                'data-focused': isFocused ? 'true' : undefined,
+                onClick: () => targetSpeaker && onOpenSpeech?.(targetRound, targetSpeaker, crux.id),
+              },
+              h('span', { className: 'iprs-settled-ico' }, iconSvg('check-circle', 16)),
+              h('span', { className: 'iprs-settled-main' },
+                h('span', { className: 'iprs-settled-q' },
+                  `${t('cruxBadge', { code: crux.code || '?' })} · ${crux.question}`,
+                  crux.raisedBy === 'user' ? h('span', { className: 'iprs-user-pill' }, t('raisedByUser')) : null),
+                crux.resolution ? h('span', { className: 'iprs-settled-res' }, crux.resolution) : null));
+            })))
+      : null,
+
+    Array.isArray(ledger?.blindSpots) && ledger.blindSpots.length > 0
+      ? h('section', { className: 'iprs-ledger-sec' },
+          h('div', { className: 'iprs-sec-label' }, t('ledgerBlindSpots')),
+          h('div', { className: 'iprs-blind-list' },
+            ledger.blindSpots.map(bs => h('div', { key: bs.id, className: 'iprs-blind-card' },
+              h('span', { className: 'iprs-blind-text' }, bs.text),
+              h('button', {
+                type: 'button',
+                className: 'iprs-pill-btn',
+                onClick: () => triggerSteer(t('promptPromoteBlindSpot', { text: bs.text })),
+              }, t('promoteBlindSpot'))))))
+      : null,
+
+    evidenceList.length > 0
+      ? h('section', { className: 'iprs-ledger-sec' },
+          h('div', { className: 'iprs-sec-label' }, t('ledgerEvidence')),
+          attentionEvidence.map((ev) => {
+            const isFocused = isCheckFocused(ev);
+            const histText = Array.isArray(ev.history) && ev.history.length > 1
+              ? ev.history.map(hItem => `${t('roundShort', { n: hItem.round })} · ${t(`fact.${hItem.status}`)}`).join(' → ')
+              : `${t('roundShort', { n: ev.latestRound })} · ${t(`fact.${ev.status}`)}`;
+            return h('div', {
+              key: ev.key,
+              className: 'iprs-warn-card',
+              'data-focused': isFocused ? 'true' : undefined,
+            },
+            h('div', { className: 'iprs-warn-head' },
+              iconSvg('warn', 14),
+              h('span', null, `${t('needsAttention')} · ${t(`fact.${ev.status}`)}`),
+              h('span', { className: 'iprs-flex-spacer' }),
+              h('span', { className: 'iprs-warn-hist' }, histText)),
+            h('div', { className: 'iprs-warn-claim' }, ev.claim),
+            ev.note ? h('div', { className: 'iprs-warn-note' }, ev.note) : null);
+          }),
+          otherEvidence.length > 0
+            ? h('div', { className: 'iprs-ev-list' },
+                otherEvidence.map((ev) => {
+                  const chip = sourceChip(ev.source);
+                  const isVerified = ev.status === 'verified';
+                  const hasExtrapolation = ev.populationMatch === 'species-extrapolation'
+                    || ev.populationMatch === 'subgroup-extrapolation'
+                    || ev.evidenceTier === 'preclinical-case';
+                  const isFocused = isCheckFocused(ev);
+                  const tierTags = [
+                    ev.evidenceTier ? t(`evidenceTier.${ev.evidenceTier}`) : '',
+                    ev.populationMatch ? t(`populationMatch.${ev.populationMatch}`) : '',
+                  ].filter(Boolean).join(' · ');
+                  const cruxHint = [
+                    Array.isArray(ev.cruxCodes) && ev.cruxCodes.length > 0
+                      ? `${t('supportsCrux')} ${ev.cruxCodes.map(c => t('cruxBadge', { code: c })).join('、')}`
+                      : t('roundShort', { n: ev.latestRound }),
+                    tierTags,
+                  ].filter(Boolean).join(' · ');
+                  return h('div', {
+                    key: ev.key,
+                    className: 'iprs-ev-row',
                     'data-focused': isFocused ? 'true' : undefined,
-                    onClick: () => targetSpeaker && onOpenSpeech?.(targetRound, targetSpeaker, crux.id),
                   },
-                  h('span', { className: 'iprs-settled-ico' }, iconSvg('check-circle', 16)),
-                  h('span', { className: 'iprs-settled-main' },
-                    h('span', { className: 'iprs-settled-q' },
-                      `${t('cruxBadge', { code: crux.code || '?' })} · ${crux.question}`,
-                      crux.raisedBy === 'user' ? h('span', { className: 'iprs-user-pill' }, t('raisedByUser')) : null),
-                    crux.resolution ? h('span', { className: 'iprs-settled-res' }, crux.resolution) : null));
-                })))
-          : null,
+                  h('span', { className: `iprs-ev-dot ${isVerified && !hasExtrapolation ? 'is-ok' : 'is-warn'}` },
+                    isVerified && !hasExtrapolation ? iconSvg('check', 12) : iconSvg('warn', 12)),
+                  h('div', { className: 'iprs-ev-body' },
+                    h('div', { className: 'iprs-ev-claim' }, ev.claim),
+                    h('div', { className: 'iprs-ev-meta' },
+                      chip.label
+                        ? (chip.href
+                            ? h('a', {
+                                className: 'iprs-source-chip',
+                                href: chip.href,
+                                target: '_blank',
+                                rel: 'noopener noreferrer',
+                                title: chip.title,
+                              }, `${chip.label} ↗`)
+                            : h('span', { className: 'iprs-source-chip', title: chip.title }, chip.label))
+                        : null,
+                      h('span', null, cruxHint)),
+                    ev.source
+                      ? h('details', { className: 'iprs-source-details' },
+                          h('summary', null, t('rawSourceLabel')),
+                          renderFactSources(ev.source))
+                      : null));
+                }))
+            : null)
+      : null,
 
-        Array.isArray(ledger?.blindSpots) && ledger.blindSpots.length > 0
-          ? h('section', { className: 'iprs-ledger-sec' },
-              h('div', { className: 'iprs-sec-label' }, t('ledgerBlindSpots')),
-              h('div', { className: 'iprs-blind-list' },
-                ledger.blindSpots.map(bs => h('div', { key: bs.id, className: 'iprs-blind-card' },
-                  h('span', { className: 'iprs-blind-text' }, bs.text),
-                  h('button', {
-                    type: 'button',
-                    className: 'iprs-pill-btn',
-                    onClick: () => triggerSteer(t('promptPromoteBlindSpot', { text: bs.text })),
-                  }, t('promoteBlindSpot'))))))
-          : null,
+    h('footer', { className: 'iprs-ledger-foot' },
+      h('div', { className: 'iprs-ledger-foot-note' }, t('ledgerFooterNote')),
+      h('button', {
+        type: 'button',
+        className: 'iprs-foot-btn',
+        onClick: () => onOpenReportView?.(),
+      }, t('openReportView')),
+      footerMetaBlock));
+}
 
-        evidenceList.length > 0
-          ? h('section', { className: 'iprs-ledger-sec' },
-              h('div', { className: 'iprs-sec-label' }, t('ledgerEvidence')),
-              attentionEvidence.map((ev) => {
-                const isFocused = isCheckFocused(ev);
-                const histText = Array.isArray(ev.history) && ev.history.length > 1
-                  ? ev.history.map(hItem => `${t('roundShort', { n: hItem.round })} · ${t(`fact.${hItem.status}`)}`).join(' → ')
-                  : `${t('roundShort', { n: ev.latestRound })} · ${t(`fact.${ev.status}`)}`;
-                return h('div', {
-                  key: ev.key,
-                  className: 'iprs-warn-card',
-                  'data-focused': isFocused ? 'true' : undefined,
-                },
-                h('div', { className: 'iprs-warn-head' },
-                  iconSvg('warn', 14),
-                  h('span', null, `${t('needsAttention')} · ${t(`fact.${ev.status}`)}`),
-                  h('span', { className: 'iprs-flex-spacer' }),
-                  h('span', { className: 'iprs-warn-hist' }, histText)),
-                h('div', { className: 'iprs-warn-claim' }, ev.claim),
-                ev.note ? h('div', { className: 'iprs-warn-note' }, ev.note) : null);
-              }),
-              otherEvidence.length > 0
-                ? h('div', { className: 'iprs-ev-list' },
-                    otherEvidence.map((ev) => {
-                      const chip = sourceChip(ev.source);
-                      const isVerified = ev.status === 'verified';
-                      const hasExtrapolation = ev.populationMatch === 'species-extrapolation'
-                        || ev.populationMatch === 'subgroup-extrapolation'
-                        || ev.evidenceTier === 'preclinical-case';
-                      const isFocused = isCheckFocused(ev);
-                      const tierTags = [
-                        ev.evidenceTier ? t(`evidenceTier.${ev.evidenceTier}`) : '',
-                        ev.populationMatch ? t(`populationMatch.${ev.populationMatch}`) : '',
-                      ].filter(Boolean).join(' · ');
-                      const cruxHint = [
-                        Array.isArray(ev.cruxCodes) && ev.cruxCodes.length > 0
-                          ? `${t('supportsCrux')} ${ev.cruxCodes.map(c => t('cruxBadge', { code: c })).join('、')}`
-                          : t('roundShort', { n: ev.latestRound }),
-                        tierTags,
-                      ].filter(Boolean).join(' · ');
-                      return h('div', {
-                        key: ev.key,
-                        className: 'iprs-ev-row',
-                        'data-focused': isFocused ? 'true' : undefined,
-                      },
-                      h('span', { className: `iprs-ev-dot ${isVerified && !hasExtrapolation ? 'is-ok' : 'is-warn'}` },
-                        isVerified && !hasExtrapolation ? iconSvg('check', 12) : iconSvg('warn', 12)),
-                      h('div', { className: 'iprs-ev-body' },
-                        h('div', { className: 'iprs-ev-claim' }, ev.claim),
-                        h('div', { className: 'iprs-ev-meta' },
-                          chip.label
-                            ? (chip.href
-                                ? h('a', {
-                                    className: 'iprs-source-chip',
-                                    href: chip.href,
-                                    target: '_blank',
-                                    rel: 'noopener noreferrer',
-                                    title: chip.title,
-                                  }, `${chip.label} ↗`)
-                                : h('span', { className: 'iprs-source-chip', title: chip.title }, chip.label))
-                            : null,
-                          h('span', null, cruxHint)),
-                        ev.source
-                          ? h('details', { className: 'iprs-source-details' },
-                              h('summary', null, t('rawSourceLabel')),
-                              renderFactSources(ev.source))
-                          : null));
-                    }))
-                : null)
-          : null,
+// --- view-timeline.js ---
+function TimelineView({
+  sessionId,
+  projection,
+  ledger,
+  isLiveActive,
+  effectiveLive,
+  roundFilter,
+  setRoundFilter,
+  focusSnap,
+  accentMap,
+  speakerNameById,
+  onOpenSpeech,
+  onJumpToCrux,
+  onOpenDossiers,
+  onUserScrollCollapse,
+  t,
+}) {
+  const [speakerFilter, setSpeakerFilter] = React.useState('all');
+  const [conclusionsOnly, setConclusionsOnly] = React.useState(false);
+  const [expandPriorInLive, setExpandPriorInLive] = React.useState(false);
+  const [pinnedFollow, setPinnedFollow] = React.useState(true);
+  const bodyRef = React.useRef(null);
+  const userScrolledRef = React.useRef(false);
+  const turnRefs = React.useRef(new Map());
 
-        h('footer', { className: 'iprs-ledger-foot' },
-          h('div', { className: 'iprs-ledger-foot-note' }, t('ledgerFooterNote')),
-          h('button', {
-            type: 'button',
-            className: 'iprs-foot-btn',
-            onClick: () => onOpenReportView?.(),
-          }, t('openReportView')),
-          footerMetaBlock));
+  const rounds = Array.isArray(projection?.rounds) ? projection.rounds : [];
+  const boards = Array.isArray(projection?.boards) ? projection.boards : [];
+  const roster = Array.isArray(projection?.roster) ? projection.roster : [];
+  const cruxes = Array.isArray(ledger?.cruxes) ? ledger.cruxes : [];
+  const cruxById = new Map(cruxes.map(c => [c.id, c]));
+  const evidenceList = Array.isArray(ledger?.evidence) ? ledger.evidence : [];
+  const evidenceById = new Map();
+  for (const ev of evidenceList) {
+    if (ev.id) evidenceById.set(normalizeClientCheckId(ev.id), ev);
+    if (ev.key) evidenceById.set(normalizeClientCheckId(ev.key), ev);
+    if (ev.anchor) evidenceById.set(ev.anchor, ev);
+  }
+  const boardByRound = new Map(boards.map(b => [b.round, b]));
+  const diffByRound = new Map((ledger?.roundDiffs || []).map(d => [d.round, d]));
+  const effectsByRound = ledger?.effectsByRound || {};
+
+  const speakerPills = roster.length > 0
+    ? roster
+    : (rounds[0]?.statements || []).map(s => ({ id: s.id, name: s.name }));
+
+  const sameFocusSession = !focusSnap?.sessionId || !sessionId || focusSnap.sessionId === sessionId;
+
+  React.useEffect(() => {
+    if (!sameFocusSession || (!focusSnap?.turnKey && !focusSnap?.round)) return;
+    const targetKey = focusSnap.turnKey;
+    if (targetKey && turnRefs.current.has(targetKey)) {
+      userScrolledRef.current = false;
+      const el = turnRefs.current.get(targetKey);
+      el?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
     }
+  }, [sameFocusSession, focusSnap?.ts, focusSnap?.turnKey, focusSnap?.round]);
 
-    // --- view-timeline.js ---
-    function TimelineView({
-      sessionId,
-      projection,
-      ledger,
-      isLiveActive,
-      effectiveLive,
-      roundFilter,
-      setRoundFilter,
-      focusSnap,
-      accentMap,
-      speakerNameById,
-      onOpenSpeech,
-      onJumpToCrux,
-      onOpenDossiers,
-      t,
-    }) {
-      const [speakerFilter, setSpeakerFilter] = React.useState('all');
-      const [conclusionsOnly, setConclusionsOnly] = React.useState(false);
-      const [expandPriorInLive, setExpandPriorInLive] = React.useState(false);
-      const [pinnedFollow, setPinnedFollow] = React.useState(true);
-      const bodyRef = React.useRef(null);
-      const turnRefs = React.useRef(new Map());
+  React.useEffect(() => {
+    if (!isLiveActive || !pinnedFollow || !bodyRef.current) return;
+    userScrolledRef.current = false;
+    const el = bodyRef.current;
+    el.scrollTop = el.scrollHeight;
+  }, [isLiveActive, pinnedFollow, effectiveLive?.statements?.length, effectiveLive?.activeSpeakerId]);
 
-      const rounds = Array.isArray(projection?.rounds) ? projection.rounds : [];
-      const boards = Array.isArray(projection?.boards) ? projection.boards : [];
-      const roster = Array.isArray(projection?.roster) ? projection.roster : [];
-      const cruxes = Array.isArray(ledger?.cruxes) ? ledger.cruxes : [];
-      const cruxById = new Map(cruxes.map(c => [c.id, c]));
-      const evidenceList = Array.isArray(ledger?.evidence) ? ledger.evidence : [];
-      const evidenceById = new Map();
-      for (const ev of evidenceList) {
-        if (ev.id) evidenceById.set(normalizeClientCheckId(ev.id), ev);
-        if (ev.key) evidenceById.set(normalizeClientCheckId(ev.key), ev);
-        if (ev.anchor) evidenceById.set(ev.anchor, ev);
-      }
-      const boardByRound = new Map(boards.map(b => [b.round, b]));
-      const diffByRound = new Map((ledger?.roundDiffs || []).map(d => [d.round, d]));
-      const effectsByRound = ledger?.effectsByRound || {};
+  const markUserScroll = () => {
+    userScrolledRef.current = true;
+  };
 
-      const speakerPills = roster.length > 0
-        ? roster
-        : (rounds[0]?.statements || []).map(s => ({ id: s.id, name: s.name }));
+  const onScrollContainer = () => {
+    const el = bodyRef.current;
+    if (!el) return;
+    if (userScrolledRef.current && typeof onUserScrollCollapse === 'function') {
+      if (el.scrollTop > 72) onUserScrollCollapse(true);
+      else if (el.scrollTop < 16) onUserScrollCollapse(false);
+    }
+    if (!isLiveActive) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    if (distanceFromBottom > 52 && pinnedFollow) setPinnedFollow(false);
+    else if (distanceFromBottom <= 24 && !pinnedFollow) setPinnedFollow(true);
+  };
 
-      const liveSec = useElapsedSeconds(Boolean(isLiveActive && effectiveLive?.activeSpeakerId));
+  const resolveCheckId = (cruxTarget) => {
+    if (cruxById.has(cruxTarget) || String(cruxTarget || '').startsWith('blind:')) return '';
+    const raw = String(cruxTarget || '').replace(/^check:/u, '');
+    return normalizeClientCheckId(raw) || raw;
+  };
 
-      const sameFocusSession = !focusSnap?.sessionId || !sessionId || focusSnap.sessionId === sessionId;
+  const renderEffectLabel = (ef) => {
+    const c = cruxById.get(ef.crux);
+    if (c) return `${t(`effectKind.${ef.kind}`)} · ${t('cruxBadge', { code: c.code })}`;
+    if (String(ef.crux || '').startsWith('blind:')) return `${t(`effectKind.${ef.kind}`)} · ${t('blindSpotTag')}`;
+    const rawCheck = String(ef.crux || '').replace(/^check:/u, '');
+    const ev = evidenceById.get(normalizeClientCheckId(rawCheck)) || evidenceById.get(rawCheck);
+    if (ev?.claim) {
+      const chars = Array.from(String(ev.claim).trim());
+      const shortClaim = chars.length > 14 ? chars.slice(0, 13).join('') + '…' : chars.join('');
+      return `${t(`effectKind.${ef.kind}`)} · ${shortClaim}`;
+    }
+    return /^[a-z0-9_-]+$/iu.test(rawCheck)
+      ? t(`effectKind.${ef.kind}`)
+      : `${t(`effectKind.${ef.kind}`)} · ${rawCheck}`;
+  };
 
-      React.useEffect(() => {
-        if (!sameFocusSession || (!focusSnap?.turnKey && !focusSnap?.round)) return;
-        const targetKey = focusSnap.turnKey;
-        if (targetKey && turnRefs.current.has(targetKey)) {
-          const el = turnRefs.current.get(targetKey);
-          el?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  const renderRoundDiffLine = (diff, round) => {
+    if (!diff) return '';
+    const codeList = ids => ids.map(id => cruxById.get(id)?.code).filter(Boolean).map(code => t('cruxBadge', { code }));
+    const parts = [];
+    if (diff.raised?.length) parts.push(`${t('diffRaised')} ${codeList(diff.raised).join('、')}`);
+    if (diff.moved?.length) parts.push(`${t('diffMoved')} ${codeList(diff.moved).join('、')}`);
+    if (diff.converged?.length) parts.push(`${t('diffConverged')} ${codeList(diff.converged).join('、')}`);
+    if (diff.settled?.length) parts.push(`${t('diffSettled')} ${codeList(diff.settled).join('、')}`);
+    if (diff.newEvidence?.length) parts.push(`${t('diffNewEvidence')} ${diff.newEvidence.length}`);
+    return parts.join('；');
+  };
+
+  const roundNumbers = rounds.map(r => r.round);
+  if (isLiveActive && Number.isInteger(effectiveLive?.round) && effectiveLive.round > 0 && !roundNumbers.includes(effectiveLive.round)) {
+    roundNumbers.push(effectiveLive.round);
+  }
+  const rosterById = new Map(roster.map(r => [r.id, r]));
+  const activeRoundFilter = roundFilter === undefined ? 'all' : roundFilter;
+  const latestLedgerLead = cruxes.find(c => c.lastMovedRound === boards.at(-1)?.round) || cruxes[0];
+  const showCollapsedPrior = isLiveActive && activeRoundFilter === 'all' && rounds.length >= 2 && !expandPriorInLive;
+  const filteredByRound = activeRoundFilter === 'all' ? rounds : rounds.filter(r => r.round === activeRoundFilter);
+  const visibleRounds = showCollapsedPrior ? [] : filteredByRound;
+  const showLiveBlock = Boolean(isLiveActive && effectiveLive && (activeRoundFilter === 'all' || activeRoundFilter === effectiveLive.round));
+  const priorSpeechCount = rounds.reduce((n, r) => n + (r.statements || []).filter(s => s.status === 'ok').length, 0);
+  const priorUserCount = rounds.reduce((n, r) => n + (r.context?.userInput?.trim() ? 1 : 0), 0);
+
+  const effectTargetsCrux = (cruxTarget) => Boolean(cruxById.has(cruxTarget) || evidenceById.has(resolveCheckId(cruxTarget)));
+
+  const distinctHeadlineOf = (st, thesis) => {
+    if (conclusionsOnly) return thesis || '';
+    const cleanTldr = String(st.tldr || '').trim();
+    if (!cleanTldr) return '';
+    const bodyTrim = String(st.body || '').trim();
+    const firstPara = (bodyTrim.split(/\n\s*\n/u)[0] || '').replace(/^\*\*(.+)\*\*$/u, '$1').trim();
+    if (cleanTldr === firstPara || bodyTrim.replace(/^\*\*/u, '').startsWith(cleanTldr)) return '';
+    return cleanTldr;
+  };
+
+  return h('div', { className: 'iprs-timeline-wrap' },
+    isLiveActive && latestLedgerLead
+      ? h('button', {
+          type: 'button',
+          className: 'iprs-live-banner',
+          onClick: () => onJumpToCrux?.(latestLedgerLead.id),
+        },
+        h('span', { className: 'iprs-live-banner-badge' }, t('viewLedger')),
+        h('span', { className: 'iprs-live-banner-text' },
+          `${t('cruxBadge', { code: latestLedgerLead.code || 'A' })} ${latestLedgerLead.question}`),
+        iconSvg('chev-right', 14))
+      : null,
+
+    h('div', { className: 'iprs-tl-filterbar' },
+      h('div', { className: 'iprs-tl-chips' },
+        roundNumbers.length > 1 && setRoundFilter
+          ? h('div', { className: 'iprs-seg', role: 'group' },
+              h('button', {
+                type: 'button',
+                className: 'iprs-seg-btn',
+                'aria-pressed': String(activeRoundFilter === 'all'),
+                onClick: () => setRoundFilter('all'),
+              }, t('allRounds')),
+              roundNumbers.map(rn => h('button', {
+                key: `rf-${rn}`,
+                type: 'button',
+                className: 'iprs-seg-btn',
+                'aria-pressed': String(activeRoundFilter === rn),
+                onClick: () => setRoundFilter(rn),
+              }, t('roundShort', { n: rn }))))
+          : h('button', {
+              type: 'button',
+              className: `iprs-filter-pill${speakerFilter === 'all' ? ' is-active' : ''}`,
+              onClick: () => setSpeakerFilter('all'),
+            }, t('allRounds')),
+        h('button', {
+          type: 'button',
+          className: `iprs-filter-pill is-user${speakerFilter === 'user' ? ' is-active' : ''}`,
+          onClick: () => setSpeakerFilter(prev => (prev === 'user' ? 'all' : 'user')),
+        }, t('youLabel')),
+        speakerPills.map((sp, i) => {
+          const acc = seatAccentFor(accentMap, sp.id, i);
+          const active = speakerFilter === sp.id;
+          return h('button', {
+            key: sp.id,
+            type: 'button',
+            className: `iprs-avatar-pill${active ? ' is-active' : ''}`,
+            style: { '--iprs-accent': acc },
+            title: sp.name,
+            onClick: () => setSpeakerFilter(prev => (prev === sp.id ? 'all' : sp.id)),
+          }, monogramOf(sp.name));
+        })),
+      h('button', {
+        type: 'button',
+        className: `iprs-toggle-btn${conclusionsOnly ? ' is-active' : ''}`,
+        'aria-pressed': String(conclusionsOnly),
+        onClick: () => setConclusionsOnly(v => !v),
+      }, t('conclusionsOnly'))),
+
+    h('div', {
+      ref: bodyRef,
+      className: 'iprs-wb-body iprs-tl-body',
+      onWheel: markUserScroll,
+      onTouchMove: markUserScroll,
+      onScroll: onScrollContainer,
+    },
+      showCollapsedPrior
+        ? h('button', {
+            type: 'button',
+            className: 'iprs-prior-collapse',
+            onClick: () => setExpandPriorInLive(true),
+          },
+          h('span', { className: 'iprs-prior-rounds' }, rounds.map(r => t('roundShort', { n: r.round })).join('、')),
+          h('span', { className: 'iprs-prior-meta' }, t('priorSummary', { speeches: priorSpeechCount, userInputs: priorUserCount })),
+          h('span', { className: 'iprs-flex-spacer' }),
+          h('span', { className: 'iprs-prior-act' }, t('expandTurn')))
+        : null,
+
+      !showCollapsedPrior && speakerPills.length > 0 && speakerFilter === 'all'
+        ? h('button', {
+            type: 'button',
+            className: 'iprs-opening-card',
+            onClick: () => onOpenDossiers?.(),
+          },
+          h('span', { className: 'iprs-opening-head' }, t('openingInvited', { n: speakerPills.length })),
+          h('div', { className: 'iprs-opening-roster' },
+            speakerPills.map((sp, i) => h('span', {
+              key: sp.id,
+              className: 'iprs-opening-seat',
+              style: { '--iprs-accent': seatAccentFor(accentMap, sp.id, i) },
+            },
+            h('b', { className: 'iprs-opening-name' }, sp.name),
+            sp.stance ? h('span', { className: 'iprs-opening-stance' }, `· ${sp.stance.slice(0, 26)}${sp.stance.length > 26 ? '…' : ''}`) : null))))
+        : null,
+
+      visibleRounds.map((rnd) => {
+        const board = boardByRound.get(rnd.round);
+        const diff = diffByRound.get(rnd.round);
+        const roundEffects = Array.isArray(effectsByRound[rnd.round]) ? effectsByRound[rnd.round] : [];
+        const userRaisedCrux = cruxes.find(c => c.raisedBy === 'user' && c.firstRound === rnd.round);
+        const hasUserInput = Boolean(rnd.context?.userInput && rnd.context.userInput.trim() !== '');
+        const filteredStatements = (rnd.statements || []).filter((st) => {
+          if (speakerFilter === 'all') return true;
+          if (speakerFilter === 'user') return /(?:【你】|【You】|你的|反例|预算)/iu.test(st.body || '');
+          return st.id === speakerFilter;
+        });
+        const showUserCard = hasUserInput && (speakerFilter === 'all' || speakerFilter === 'user');
+        if (!showUserCard && filteredStatements.length === 0) return null;
+
+        const diffLine = renderRoundDiffLine(diff, rnd.round);
+
+        return h('section', { key: `tl-r-${rnd.round}`, className: 'iprs-tl-round' },
+          h('div', { className: 'iprs-tl-round-divider' },
+            h('span', { className: 'iprs-tl-round-label' },
+              `${t('round', { n: rnd.round })} · ${t(`mode.${rnd.mode || 'free'}`)}${showUserCard ? ` · ${t('triggeredByUser')}` : ''}`)),
+
+          showUserCard
+            ? h('div', { className: 'iprs-user-interjection' },
+                h('div', { className: 'iprs-user-int-head' },
+                  h('span', { className: 'iprs-user-badge' }, t('youLabel')),
+                  h('span', { className: 'iprs-user-int-sub' }, t('userInterjectionRound', { n: rnd.round }))),
+                h('div', { className: 'iprs-user-int-text' }, rnd.context.userInput),
+                userRaisedCrux
+                  ? h('button', {
+                      type: 'button',
+                      className: 'iprs-user-int-crux',
+                      onClick: () => onJumpToCrux?.(userRaisedCrux.id),
+                    }, `${t('ledgerLabel')}：${t('raisedCruxShort', { code: userRaisedCrux.code, question: userRaisedCrux.question })}`)
+                  : null)
+            : null,
+
+          rnd.question
+            ? h('div', { className: 'iprs-tl-question' }, rnd.question)
+            : null,
+
+          filteredStatements.map((st, idx) => {
+            const turnKey = `r${rnd.round}-${st.id}`;
+            const acc = seatAccentFor(accentMap, st.id, idx);
+            const speechEffects = roundEffects.filter(ef => ef.ref === turnKey);
+            const { thesis } = extractThesisAndPreview(st);
+            const headline = distinctHeadlineOf(st, thesis);
+            const exchanges = parseExchanges(st, rnd, roster, speechEffects, cruxById, t);
+            const isFocused = sameFocusSession && focusSnap?.turnKey === turnKey;
+            const replyTargets = exchanges.map(ex => ex.target).filter(Boolean).slice(0, 2);
+            const panelSeat = Array.isArray(rnd.panel) ? rnd.panel.find(p => p.id === st.id) : null;
+            const speakerDossier = panelSeat?.dossier || rosterById.get(st.id)?.dossier || '';
+
+            return h('article', {
+              key: turnKey,
+              ref: (node) => {
+                if (node) turnRefs.current.set(turnKey, node);
+                else turnRefs.current.delete(turnKey);
+              },
+              className: 'iprs-tl-speech',
+              'data-focused': isFocused ? 'true' : undefined,
+              style: { '--iprs-accent': acc },
+            },
+            h('div', { className: 'iprs-tl-rail' },
+              h('span', { className: 'iprs-tl-avatar' }, monogramOf(st.name)),
+              h('span', { className: 'iprs-tl-stem' })),
+            h('div', { className: 'iprs-tl-main' },
+              h('div', { className: 'iprs-tl-shead' },
+                h('span', { className: 'iprs-tl-sname' }, st.name),
+                st.action ? h('span', { className: 'iprs-tag', 'data-tone': actionToneOf(st.action) }, st.action) : null,
+                replyTargets.length > 0 ? h('span', { className: 'iprs-tl-replying' }, `${t('respondingTo')} ${replyTargets.join('、')}`) : null,
+                isFocused ? h('span', { className: 'iprs-focus-pill' }, t('focusedFromLeft')) : null),
+              speakerDossier
+                ? h('details', { className: 'iprs-roster-dossier iprs-tl-dossier' },
+                    h('summary', null, t('speakerDossier')),
+                    h('div', { className: 'iprs-roster-dossier-body' }, speakerDossier))
+                : null,
+              st.status !== 'ok'
+                ? h('div', { className: 'iprs-tl-absent' }, `${t('absent')}${st.body ? `：${st.body}` : ''}`)
+                : h(React.Fragment, null,
+                    headline ? h('div', { className: 'iprs-tl-thesis' }, headline) : null,
+                    exchanges.length > 0
+                      ? h('div', { className: 'iprs-exchange-list' },
+                          exchanges.map((ex, eIdx) => h('div', { key: eIdx, className: 'iprs-exchange-row' },
+                            h('span', { className: 'iprs-exchange-tag' }, `↩ ${ex.kind} · ${ex.target}`),
+                            ex.snippet ? h('span', { className: 'iprs-exchange-snip' }, ex.snippet) : null)))
+                      : null,
+                    !conclusionsOnly && st.body
+                      ? h('div', { className: 'iprs-speech' }, h(RichBody, { text: st.body, t }))
+                      : null,
+                    speechEffects.length > 0
+                      ? h('div', { className: 'iprs-tl-foot' },
+                          speechEffects.map((ef, efIdx) => h('button', {
+                            key: efIdx,
+                            type: 'button',
+                            className: 'iprs-effect-chip',
+                            onClick: () => {
+                              if (cruxById.has(ef.crux)) onJumpToCrux?.(ef.crux);
+                              else {
+                                const cid = resolveCheckId(ef.crux);
+                                if (cid && evidenceById.has(cid)) onJumpToCrux?.('', cid);
+                              }
+                            },
+                          }, renderEffectLabel(ef))))
+                      : null)));
+          }),
+
+          board && speakerFilter === 'all'
+            ? h('div', { className: 'iprs-mod-summary' },
+                h('div', { className: 'iprs-mod-head' }, t('moderatorSummary')),
+                h('div', { className: 'iprs-mod-text' }, board.synthesis),
+                diffLine ? h('div', { className: 'iprs-mod-diff' }, `${t('ledgerLabel')}：${diffLine}`) : null)
+            : null);
+      }),
+
+      showLiveBlock
+        ? h('section', { className: 'iprs-tl-round is-live' },
+            h('div', { className: 'iprs-tl-round-divider' },
+              h('span', { className: 'iprs-live-dot' }),
+              h('span', { className: 'iprs-tl-round-label' },
+                `${t('round', { n: effectiveLive.round || rounds.length + 1 })} · ${t(`mode.${effectiveLive.mode || 'free'}`)} · ${t('liveBadge')}`)),
+            effectiveLive.question ? h('div', { className: 'iprs-tl-question' }, effectiveLive.question) : null,
+            (effectiveLive.statements || []).map((st, idx) => {
+              const acc = seatAccentFor(accentMap, st.id, idx);
+              const { thesis } = extractThesisAndPreview(st);
+              const headline = distinctHeadlineOf(st, thesis);
+              return h('article', {
+                key: `live-${st.id}`,
+                className: 'iprs-tl-speech',
+                style: { '--iprs-accent': acc },
+              },
+              h('div', { className: 'iprs-tl-rail' },
+                h('span', { className: 'iprs-tl-avatar' }, monogramOf(st.name)),
+                h('span', { className: 'iprs-tl-stem' })),
+              h('div', { className: 'iprs-tl-main' },
+                h('div', { className: 'iprs-tl-shead' },
+                  h('span', { className: 'iprs-tl-sname' }, st.name),
+                  st.action ? h('span', { className: 'iprs-tag', 'data-tone': actionToneOf(st.action) }, st.action) : null),
+                headline ? h('div', { className: 'iprs-tl-thesis' }, headline) : null,
+                !conclusionsOnly && st.body ? h('div', { className: 'iprs-speech' }, h(RichBody, { text: st.body, t })) : null));
+            }),
+            effectiveLive.activeSpeakerId
+              ? h('article', {
+                  className: 'iprs-tl-speech is-speaking',
+                  style: { '--iprs-accent': seatAccentFor(accentMap, effectiveLive.activeSpeakerId, 0) },
+                },
+                h('div', { className: 'iprs-tl-rail' },
+                  h('span', { className: 'iprs-tl-avatar is-speaking' }, monogramOf(effectiveLive.activeSpeakerName || effectiveLive.activeSpeakerId))),
+                h('div', { className: 'iprs-tl-main' },
+                  h('div', { className: 'iprs-tl-shead' },
+                    h('span', { className: 'iprs-tl-sname' }, effectiveLive.activeSpeakerName || effectiveLive.activeSpeakerId),
+                    h(ElapsedBadge, {
+                      active: Boolean(isLiveActive && effectiveLive?.activeSpeakerId),
+                      format: sec => h('span', { className: 'iprs-speaking-sec' }, h(ShimmerLabel, { text: `${t('speakingNow')} · ${sec}s` })),
+                    })),
+                  h('div', { className: 'iprs-skel-stack' },
+                    h('span', { className: 'iprs-skel-line' }),
+                    h('span', { className: 'iprs-skel-line', style: { width: '74%' } }))))
+              : null)
+        : null),
+
+    isLiveActive && !pinnedFollow
+      ? h('button', {
+          type: 'button',
+          className: 'iprs-follow-float',
+          onClick: () => {
+            setPinnedFollow(true);
+            userScrolledRef.current = false;
+            if (bodyRef.current) bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
+          },
+        }, t('followLiveBtn'))
+      : null);
+}
+
+// --- stage.js ---
+const STAGE_MODES = [
+  { id: 'free', shortKey: 'stageModeShortFree', descKey: 'stageModeDescFree' },
+  { id: 'steelman', shortKey: 'stageModeShortSteelman', descKey: 'stageModeDescSteelman' },
+  { id: 'assumptions', shortKey: 'stageModeShortAssumptions', descKey: 'stageModeDescAssumptions' },
+  { id: 'stress', shortKey: 'stageModeShortStress', descKey: 'stageModeDescStress' },
+  { id: 'so-what', shortKey: 'stageModeShortSoWhat', descKey: 'stageModeDescSoWhat' },
+];
+
+const STAGE_ANGLES = {
+  1: [270],
+  2: [220, 320],
+  3: [200, 270, 340],
+  4: [186, 242, 298, 354],
+  5: [182, 229, 270, 311, 358],
+};
+
+function shortSeatName(name) {
+  const cleaned = String(name || '').trim();
+  const chars = Array.from(cleaned);
+  if (chars.length <= 5) return cleaned;
+  const words = cleaned.split(/\s+/u).filter(Boolean);
+  if (words.length >= 2) {
+    const last = words[words.length - 1];
+    if (last.length <= 8) return last;
+  }
+  const cjkCount = chars.filter(ch => /[\u4e00-\u9fff]/u.test(ch)).length;
+  if (cjkCount >= 3) return chars.slice(0, 4).join('') + '…';
+  return chars.length <= 8 ? cleaned : chars.slice(0, 7).join('') + '…';
+}
+
+function measureTextPx(text) {
+  let width = 0;
+  for (const ch of Array.from(String(text || ''))) {
+    width += /[\u2e80-\u9fff\uff00-\uffef]/u.test(ch) ? 12.2 : 7.0;
+  }
+  return width;
+}
+
+function rectsOverlap(a, b, pad = 6) {
+  return !(
+    a.x + a.w / 2 + pad <= b.x - b.w / 2 ||
+    b.x + b.w / 2 + pad <= a.x - a.w / 2 ||
+    a.y + a.h / 2 + pad <= b.y - b.h / 2 ||
+    b.y + b.h / 2 + pad <= a.y - a.h / 2
+  );
+}
+
+function pointInsideRect(px, py, rect, margin = 7) {
+  return (
+    px >= rect.x - rect.w / 2 - margin &&
+    px <= rect.x + rect.w / 2 + margin &&
+    py >= rect.y - rect.h / 2 - margin &&
+    py <= rect.y + rect.h / 2 + margin
+  );
+}
+
+/**
+ * Pure pixel-space solver for the tabletop nameplate arena.
+ * Guarantees non-overlapping cards, bounds containment in [0, width],
+ * and visible edge mic beacons inside the felt surface.
+ */
+function solveStageLayout(rawWidth, seats, userLabel = '你 · 围观席') {
+  const width = Math.max(196, Math.min(520, Math.round(Number(rawWidth) || 380)));
+  const ultraNarrow = width < 240;
+  const veryNarrow = width < 280;
+  const isNarrow = width < 350;
+  const list = Array.isArray(seats) ? seats.slice(0, 5) : [];
+  const cardH = isNarrow ? 34 : 36;
+  const minW = ultraNarrow ? 44 : (veryNarrow ? 54 : (isNarrow ? 64 : 74));
+  const maxW = ultraNarrow ? 56 : (veryNarrow ? 70 : (isNarrow ? 86 : 108));
+
+  const cardDims = list.map((seat) => {
+    const label = shortSeatName(seat?.name || seat?.id || '');
+    const w = Math.max(minW, Math.min(maxW, Math.ceil(measureTextPx(label) + (isNarrow ? 18 : 26))));
+    return { w, h: cardH };
+  });
+  const avgMaxW = cardDims.length > 0 ? Math.max(...cardDims.map(d => d.w)) : maxW;
+  const userW = Math.max(ultraNarrow ? 72 : (veryNarrow ? 84 : (isNarrow ? 94 : 104)), Math.min(134, Math.ceil(measureTextPx(userLabel) + 22)));
+
+  const cx = width / 2;
+  const rx = Math.max(44, Math.min(134, (width - avgMaxW * 1.14) / 2));
+  const ry = Math.max(34, Math.min(54, rx * 0.46));
+  let cy = ry + cardH + 20;
+
+  const angles = STAGE_ANGLES[list.length] || STAGE_ANGLES[5];
+  const cards = list.map((seat, idx) => {
+    const deg = angles[idx] ?? 270;
+    const rad = (deg * Math.PI) / 180;
+    const { w, h } = cardDims[idx];
+    const orbitX = rx + w * 0.34;
+    const orbitY = ry + h * 0.68;
+    let x = cx + orbitX * Math.cos(rad);
+    let y = cy + orbitY * Math.sin(rad);
+    x = Math.max(w / 2 + 2, Math.min(width - w / 2 - 2, x));
+    return { id: seat.id, idx, deg, w, h, x, y };
+  });
+
+  // Push upper card upward if any two guest cards get too close horizontally/vertically
+  for (let pass = 0; pass < 6; pass += 1) {
+    let moved = false;
+    for (let i = 0; i < cards.length; i += 1) {
+      for (let j = i + 1; j < cards.length; j += 1) {
+        if (rectsOverlap(cards[i], cards[j], isNarrow ? 4 : 6)) {
+          const upper = cards[i].y <= cards[j].y ? cards[i] : cards[j];
+          upper.y -= 6;
+          moved = true;
         }
-      }, [sameFocusSession, focusSnap?.ts, focusSnap?.turnKey, focusSnap?.round]);
-
-      React.useEffect(() => {
-        if (!isLiveActive || !pinnedFollow || !bodyRef.current) return;
-        const el = bodyRef.current;
-        el.scrollTop = el.scrollHeight;
-      }, [isLiveActive, pinnedFollow, effectiveLive?.statements?.length, effectiveLive?.activeSpeakerId]);
-
-      const onScrollContainer = () => {
-        if (!isLiveActive || !bodyRef.current) return;
-        const el = bodyRef.current;
-        const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
-        if (distanceFromBottom > 52 && pinnedFollow) setPinnedFollow(false);
-        else if (distanceFromBottom <= 24 && !pinnedFollow) setPinnedFollow(true);
-      };
-
-      const resolveCheckId = (cruxTarget) => {
-        if (cruxById.has(cruxTarget) || String(cruxTarget || '').startsWith('blind:')) return '';
-        const raw = String(cruxTarget || '').replace(/^check:/u, '');
-        return normalizeClientCheckId(raw) || raw;
-      };
-
-      const renderEffectLabel = (ef) => {
-        const c = cruxById.get(ef.crux);
-        if (c) return `${t(`effectKind.${ef.kind}`)} · ${t('cruxBadge', { code: c.code })}`;
-        if (String(ef.crux || '').startsWith('blind:')) return `${t(`effectKind.${ef.kind}`)} · ${t('blindSpotTag')}`;
-        const rawCheck = String(ef.crux || '').replace(/^check:/u, '');
-        const ev = evidenceById.get(normalizeClientCheckId(rawCheck)) || evidenceById.get(rawCheck);
-        if (ev?.claim) {
-          const chars = Array.from(String(ev.claim).trim());
-          const shortClaim = chars.length > 14 ? chars.slice(0, 13).join('') + '…' : chars.join('');
-          return `${t(`effectKind.${ef.kind}`)} · ${shortClaim}`;
-        }
-        return /^[a-z0-9_-]+$/iu.test(rawCheck)
-          ? t(`effectKind.${ef.kind}`)
-          : `${t(`effectKind.${ef.kind}`)} · ${rawCheck}`;
-      };
-
-      const renderRoundDiffLine = (diff, round) => {
-        if (!diff) return '';
-        const codeList = ids => ids.map(id => cruxById.get(id)?.code).filter(Boolean).map(code => t('cruxBadge', { code }));
-        const parts = [];
-        if (diff.raised?.length) parts.push(`${t('diffRaised')} ${codeList(diff.raised).join('、')}`);
-        if (diff.moved?.length) parts.push(`${t('diffMoved')} ${codeList(diff.moved).join('、')}`);
-        if (diff.converged?.length) parts.push(`${t('diffConverged')} ${codeList(diff.converged).join('、')}`);
-        if (diff.settled?.length) parts.push(`${t('diffSettled')} ${codeList(diff.settled).join('、')}`);
-        if (diff.newEvidence?.length) parts.push(`${t('diffNewEvidence')} ${diff.newEvidence.length}`);
-        return parts.join('；');
-      };
-
-      const roundNumbers = rounds.map(r => r.round);
-      if (isLiveActive && Number.isInteger(effectiveLive?.round) && effectiveLive.round > 0 && !roundNumbers.includes(effectiveLive.round)) {
-        roundNumbers.push(effectiveLive.round);
       }
-      const rosterById = new Map(roster.map(r => [r.id, r]));
-      const activeRoundFilter = roundFilter === undefined ? 'all' : roundFilter;
-      const latestLedgerLead = cruxes.find(c => c.lastMovedRound === boards.at(-1)?.round) || cruxes[0];
-      const showCollapsedPrior = isLiveActive && activeRoundFilter === 'all' && rounds.length >= 2 && !expandPriorInLive;
-      const filteredByRound = activeRoundFilter === 'all' ? rounds : rounds.filter(r => r.round === activeRoundFilter);
-      const visibleRounds = showCollapsedPrior ? [] : filteredByRound;
-      const showLiveBlock = Boolean(isLiveActive && effectiveLive && (activeRoundFilter === 'all' || activeRoundFilter === effectiveLive.round));
-      const priorSpeechCount = rounds.reduce((n, r) => n + (r.statements || []).filter(s => s.status === 'ok').length, 0);
-      const priorUserCount = rounds.reduce((n, r) => n + (r.context?.userInput?.trim() ? 1 : 0), 0);
+    }
+    if (!moved) break;
+  }
 
-      const effectTargetsCrux = (cruxTarget) => Boolean(cruxById.has(cruxTarget) || evidenceById.has(resolveCheckId(cruxTarget)));
+  // Normalize vertical origin so highest card sits cleanly at top >= 6px
+  const minTop = cards.length > 0 ? Math.min(...cards.map(c => c.y - c.h / 2)) : 6;
+  const shiftY = 6 - minTop;
+  cy += shiftY;
+  for (const c of cards) c.y += shiftY;
 
-      const distinctHeadlineOf = (st, thesis) => {
-        if (conclusionsOnly) return thesis || '';
-        const cleanTldr = String(st.tldr || '').trim();
-        if (!cleanTldr) return '';
-        const bodyTrim = String(st.body || '').trim();
-        const firstPara = (bodyTrim.split(/\n\s*\n/u)[0] || '').replace(/^\*\*(.+)\*\*$/u, '$1').trim();
-        if (cleanTldr === firstPara || bodyTrim.replace(/^\*\*/u, '').startsWith(cleanTldr)) return '';
-        return cleanTldr;
-      };
+  const userCard = {
+    id: 'user',
+    deg: 90,
+    w: userW,
+    h: cardH,
+    x: cx,
+    y: cy + ry + cardH * 0.56 + 6,
+  };
 
-      return h('div', { className: 'iprs-timeline-wrap' },
-        isLiveActive && latestLedgerLead
+  const allCards = [...cards, userCard];
+  const placeBeacon = (deg) => {
+    const rad = (deg * Math.PI) / 180;
+    let t = 0.84;
+    for (let step = 0; step < 12; step += 1) {
+      const bx = cx + rx * t * Math.cos(rad);
+      const by = cy + ry * t * Math.sin(rad);
+      const blocked = allCards.some(c => pointInsideRect(bx, by, c, isNarrow ? 5 : 7));
+      if (!blocked) return { x: Math.round(bx), y: Math.round(by) };
+      t -= 0.045;
+    }
+    return {
+      x: Math.round(cx + rx * 0.45 * Math.cos(rad)),
+      y: Math.round(cy + ry * 0.45 * Math.sin(rad)),
+    };
+  };
+
+  const beacons = {};
+  for (const c of cards) beacons[c.id] = placeBeacon(c.deg);
+  beacons.user = {
+    x: Math.round(cx),
+    y: Math.round(Math.min(cy + ry * 0.80, userCard.y - userCard.h / 2 - 8)),
+  };
+
+  const height = Math.ceil(userCard.y + userCard.h / 2 + 6);
+  return {
+    width,
+    height,
+    isNarrow,
+    cx: Math.round(cx),
+    cy: Math.round(cy),
+    rx: Math.round(rx),
+    ry: Math.round(ry),
+    cards,
+    userCard,
+    beacons,
+  };
+}
+
+function stageIcon(kind) {
+  const common = { width: 12, height: 12, viewBox: '0 0 16 16', className: 'iprs-stage-ico', 'aria-hidden': 'true' };
+  if (kind === 'duel') {
+    return h('svg', { ...common, fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' },
+      h('path', { d: 'M2 5h10M9 2l3 3-3 3M14 11H4M7 8l-3 3 3 3' }));
+  }
+  if (kind === 'mic') {
+    return h('svg', { ...common, fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' },
+      h('rect', { x: 5.5, y: 2, width: 5, height: 8, rx: 2.5 }),
+      h('path', { d: 'M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5M6 14.5h4' }));
+  }
+  if (kind === 'oppose') {
+    return h('svg', { ...common, fill: 'currentColor' },
+      h('path', { d: 'M9.2 1.5L3.8 8.8h4L6.8 14.5l5.4-7.3h-4l1-5.7z' }));
+  }
+  if (kind === 'concede' || kind === 'cycle') {
+    return h('svg', { ...common, fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' },
+      h('path', { d: 'M13 7A5 5 0 1 0 11.7 11.2' }),
+      h('path', { d: 'M13 3.5V7h-3.5' }));
+  }
+  return h('svg', { ...common, fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' },
+    h('path', { d: 'M6.5 4.5L3 8l3.5 3.5' }),
+    h('path', { d: 'M3 8h6.5a3.5 3.5 0 0 1 3.5 3.5v1' }));
+}
+
+function deriveStageChords({ roundObj, liveObj, isLiveTarget, seats, ledger, accentMap, t }) {
+  const chords = [];
+  const seen = new Set();
+  const seatById = new Map(seats.map(s => [s.id, s]));
+  const cruxById = new Map((ledger?.cruxes || []).map(c => [c.id, c]));
+  const roundNum = isLiveTarget ? (liveObj?.round || 1) : (roundObj?.round || 1);
+  const roundEffects = ledger?.effectsByRound?.[roundNum] || [];
+  const statements = isLiveTarget
+    ? (Array.isArray(liveObj?.statements) ? liveObj.statements : [])
+    : (Array.isArray(roundObj?.statements) ? roundObj.statements : []);
+
+  const pushChord = (fromId, toId, kind, snippet, cruxId = '') => {
+    if (!fromId || !toId || fromId === toId) return;
+    if (!seatById.has(fromId)) return;
+    if (toId !== 'user' && !seatById.has(toId)) return;
+    const stableKey = `r${roundNum}:${fromId}->${toId}:${kind}`;
+    if (seen.has(stableKey)) return;
+    seen.add(stableKey);
+    chords.push({
+      key: stableKey,
+      round: roundNum,
+      fromId,
+      toId,
+      kind,
+      snippet: String(snippet || '').trim(),
+      cruxId,
+      accent: seatAccentFor(accentMap, fromId, 0),
+    });
+  };
+
+  for (const st of statements) {
+    if (!st || (st.status && st.status !== 'ok')) continue;
+    const turnKey = `r${roundNum}-${st.id}`;
+    const speechEffects = roundEffects.filter(ef => ef.ref === turnKey);
+    const parsed = parseExchanges(st, roundObj, seats, speechEffects, cruxById, t);
+
+    for (const ex of parsed) {
+      if (ex.targetId) {
+        pushChord(st.id, ex.targetId, ex.kindCode || 'respond', ex.snippet || st.tldr || '');
+      }
+    }
+    if (Array.isArray(st.replyTo)) {
+      const kind = st.interactionKind === 'oppose' || st.interactionKind === 'concede'
+        ? st.interactionKind
+        : 'respond';
+      for (const targetId of st.replyTo) {
+        pushChord(st.id, targetId, kind, st.tldr || '');
+      }
+    }
+  }
+
+  const liveStates = isLiveTarget && liveObj?.speakerStates && typeof liveObj.speakerStates === 'object'
+    ? liveObj.speakerStates
+    : null;
+  if (liveStates) {
+    for (const [sid, stInfo] of Object.entries(liveStates)) {
+      if (!stInfo || !Array.isArray(stInfo.replyTo) || stInfo.replyTo.length === 0) continue;
+      const kind = stInfo.interactionKind === 'oppose' || stInfo.interactionKind === 'concede'
+        ? stInfo.interactionKind
+        : 'respond';
+      for (const targetId of stInfo.replyTo) {
+        pushChord(sid, targetId, kind, '');
+      }
+    }
+  }
+
+  return chords;
+}
+
+function chordVisualSpec(chord, t) {
+  if (chord.kind === 'oppose') {
+    return {
+      stroke: 'var(--dsw-alias-state-error-primary)',
+      dashed: true,
+      badge: t('stageStatusOppose'),
+      tone: 'error',
+    };
+  }
+  if (chord.kind === 'concede') {
+    return {
+      stroke: 'var(--dsw-alias-state-success-primary)',
+      dashed: false,
+      badge: t('stageStatusConcede'),
+      tone: 'success',
+    };
+  }
+  return {
+    stroke: 'var(--dsw-alias-brand-primary, var(--dsw-alias-state-business-primary))',
+    dashed: false,
+    badge: chord.toId === 'user' ? t('stageStatusReplyUser') : t('stageBubbleReply'),
+    tone: 'business',
+  };
+}
+
+function compactSeatModel(modelStr) {
+  const s = String(modelStr || '').trim();
+  if (!s) return '';
+  if (/deepseek/i.test(s)) return 'DeepSeek';
+  if (/claude/i.test(s)) return 'Claude';
+  if (/gemini/i.test(s)) return 'Gemini';
+  if (/gpt/i.test(s)) return 'GPT';
+  if (/qwen/i.test(s)) return 'Qwen';
+  if (/kimi|moonshot/i.test(s)) return 'Kimi';
+  if (/grok/i.test(s)) return 'Grok';
+  const short = shortModelName(s);
+  return short.length <= 9 ? short : short.slice(0, 8) + '…';
+}
+
+function stageChordPath(a, b, cx, cy, ry = 46, curveBias = 0) {
+  const mx = (a.x + b.x) / 2;
+  const my = (a.y + b.y) / 2;
+  const vx = b.x - a.x;
+  const vy = b.y - a.y;
+  const segLen = Math.hypot(vx, vy) || 1;
+  const distToCenter = Math.abs(vx * (a.y - cy) - (a.x - cx) * vy) / segLen;
+  if (distToCenter < 24) {
+    // Arc smoothly around the center Host Hub so chords never strike through the Host text
+    const archDir = my > cy + 8 ? 1 : -1;
+    const archLift = Math.max(36, Math.round(ry * 0.94));
+    const qx = mx + (curveBias * 0.6);
+    const qy = cy + archDir * archLift + curveBias;
+    return `M ${a.x} ${a.y} Q ${qx.toFixed(1)} ${qy.toFixed(1)} ${b.x} ${b.y}`;
+  }
+  const dx = cx - mx;
+  const dy = cy - my;
+  const len = Math.hypot(dx, dy) || 1;
+  const pull = Math.min(18, Math.max(7, len * 0.30)) + curveBias;
+  const qx = mx + (dx / len) * pull;
+  const qy = my + (dy / len) * pull;
+  return `M ${a.x} ${a.y} Q ${qx.toFixed(1)} ${qy.toFixed(1)} ${b.x} ${b.y}`;
+}
+
+function RoundtableStage({
+  inputActions,
+  projection,
+  ledger,
+  roster,
+  rounds,
+  boards,
+  isLiveActive,
+  effectiveLive,
+  activeView,
+  autoCollapsed,
+  accentMap,
+  speakerNameById,
+  onOpenSpeech,
+  onJumpToCrux,
+  onToast,
+  t,
+}) {
+  const [collapsedPref, setCollapsedPref] = React.useState(null);
+  const [selectedRound, setSelectedRound] = React.useState(null);
+  const [spotlightId, setSpotlightId] = React.useState('');
+  const [selectedChordKey, setSelectedChordKey] = React.useState('');
+  const [pairMode, setPairMode] = React.useState(false);
+  const [pairIds, setPairIds] = React.useState([]);
+  const [selectedMode, setSelectedMode] = React.useState(() => {
+    const lastMode = rounds.at(-1)?.mode || effectiveLive?.mode || 'free';
+    return STAGE_MODES.some(m => m.id === lastMode) ? lastMode : 'free';
+  });
+  const [steerText, setSteerText] = React.useState('');
+  const [filledNotice, setFilledNotice] = React.useState({ text: '', tone: 'is-ok' });
+  const [arenaWidth, setArenaWidth] = React.useState(380);
+  const arenaRef = React.useRef(null);
+  const inputRef = React.useRef(null);
+  const cometPathIdRef = React.useRef(`iprs-live-${Math.random().toString(36).slice(2, 8)}`);
+  const svgUidRef = React.useRef(`iprs-svg-${Math.random().toString(36).slice(2, 8)}`);
+  const svgUid = svgUidRef.current;
+
+  const isCollapsed = collapsedPref !== null ? collapsedPref : (activeView === 'report' || Boolean(autoCollapsed));
+
+  React.useEffect(() => {
+    if (isCollapsed) return undefined;
+    const el = arenaRef.current;
+    if (!el) return undefined;
+    const measure = () => {
+      const w = el.clientWidth || el.getBoundingClientRect?.().width;
+      if (w) setArenaWidth(prev => (Math.abs(w - prev) > 2 ? Math.round(w) : prev));
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [isCollapsed]);
+  const roundNums = rounds.map(r => r.round);
+  const liveRoundNum = isLiveActive ? (effectiveLive?.round || (roundNums.at(-1) || 0) + 1) : null;
+  const latestAvailableRound = liveRoundNum || roundNums.at(-1) || 1;
+  const displayRound = selectedRound !== null && (roundNums.includes(selectedRound) || selectedRound === liveRoundNum)
+    ? selectedRound
+    : latestAvailableRound;
+  const isViewingLive = Boolean(isLiveActive && displayRound === liveRoundNum);
+  const roundObj = rounds.find(r => r.round === displayRound) || null;
+
+  const stmtList = isViewingLive
+    ? (Array.isArray(effectiveLive?.statements) ? effectiveLive.statements : [])
+    : (Array.isArray(roundObj?.statements) ? roundObj.statements : []);
+  const stmtById = new Map(stmtList.map(s => [s.id, s]));
+
+  const rawSeats = isViewingLive && Array.isArray(effectiveLive?.roster) && effectiveLive.roster.length > 0
+    ? effectiveLive.roster
+    : (Array.isArray(roundObj?.panel) && roundObj.panel.length > 0
+        ? roundObj.panel
+        : (Array.isArray(roster) && roster.length > 0
+            ? roster
+            : stmtList));
+  const seatsKey = rawSeats.slice(0, 5).map(item => `${item.id}:${item.name || ''}:${item.model || item.actualModel || ''}`).join('|');
+  const seats = React.useMemo(() => rawSeats.slice(0, 5).map((item, idx) => {
+    const stmt = stmtById.get(item.id);
+    const resolvedModel = item.actualModel
+      || item.model
+      || (item.assignedProvider && item.assignedModel ? `${item.assignedProvider}/${item.assignedModel}` : '')
+      || stmt?.model
+      || (stmt?.assignedProvider && stmt?.assignedModel ? `${stmt.assignedProvider}/${stmt.assignedModel}` : '');
+    return {
+      id: item.id,
+      name: item.name || speakerNameById.get(item.id) || item.id,
+      stance: item.stance || '',
+      model: resolvedModel,
+      seatIndex: typeof item.seatIndex === 'number' ? item.seatIndex : idx,
+    };
+  }), [seatsKey, stmtList, speakerNameById]);
+
+  const chords = React.useMemo(() => deriveStageChords({
+    roundObj,
+    liveObj: effectiveLive,
+    isLiveTarget: isViewingLive,
+    seats,
+    ledger,
+    accentMap,
+    t,
+  }), [roundObj, effectiveLive, isViewingLive, seats, ledger, accentMap, t]);
+
+  const shiftedIds = new Set();
+  for (const c of ledger?.cruxes || []) {
+    for (const hStep of c.history || []) {
+      if (hStep.round !== displayRound) continue;
+      for (const pos of hStep.positions || []) {
+        if (pos.move === 'shifted' || pos.move === 'conceded') shiftedIds.add(pos.speakerId);
+      }
+    }
+  }
+
+  const repliedToUserCount = chords.filter(c => c.toId === 'user').length;
+  const userLine = `${t('youLabel')} · ${t('stageViewerRole')}`;
+  const layout = React.useMemo(() => solveStageLayout(arenaWidth, seats, userLine), [arenaWidth, seats, userLine]);
+
+  const chordList = spotlightId
+    ? chords.filter(c => c.fromId === spotlightId || c.toId === spotlightId)
+    : chords;
+  const activeChord = chordList.find(c => c.key === selectedChordKey)
+    || chordList[chordList.length - 1]
+    || null;
+  const activeChordIdx = activeChord ? chordList.findIndex(c => c.key === activeChord.key) : -1;
+
+  const pairKeySet = new Set(chords.map(c => `${c.fromId}->${c.toId}`));
+  const dimLimit = layout.isNarrow ? 6 : 8;
+  const showDimChords = !pairMode && chordList.length <= dimLimit;
+
+  const leadCrux = (ledger?.cruxes || []).find(c => c.status === 'open' || c.status === 'converging') || (ledger?.cruxes || [])[0] || null;
+  const activeSpeakerId = isViewingLive ? (effectiveLive?.activeSpeakerId || '') : '';
+  const activeSpeakingSet = new Set();
+  if (isViewingLive) {
+    if (activeSpeakerId) activeSpeakingSet.add(activeSpeakerId);
+    const stObj = effectiveLive?.speakerStates;
+    if (stObj && typeof stObj === 'object') {
+      for (const [sid, info] of Object.entries(stObj)) {
+        if (info?.phase === 'speaking' || info?.phase === 'fallback') activeSpeakingSet.add(sid);
+      }
+    }
+  }
+  const isParallelWave = Boolean(isViewingLive && (activeSpeakingSet.size > 1 || (effectiveLive?.mode === 'blind-audit' && activeSpeakingSet.size >= 1)));
+  const hostCoordinating = Boolean(isViewingLive && activeSpeakingSet.size === 0);
+
+  let liveArc = null;
+  if (isViewingLive && activeSpeakerId && activeSpeakingSet.size === 1 && effectiveLive?.mode !== 'blind-audit') {
+    const doneList = Array.isArray(effectiveLive?.statements) ? effectiveLive.statements : [];
+    const prevId = doneList.length > 0 ? doneList[doneList.length - 1].id : 'host';
+    const fromPt = prevId === 'host' ? { x: layout.cx, y: layout.cy } : layout.beacons[prevId];
+    const toPt = layout.beacons[activeSpeakerId];
+    if (fromPt && toPt && prevId !== activeSpeakerId) {
+      liveArc = { fromPt, toPt, accent: seatAccentFor(accentMap, activeSpeakerId, 0) };
+    }
+  }
+
+  const spotlightSeat = spotlightId ? seats.find(s => s.id === spotlightId) || null : null;
+  const spotlightStmt = spotlightId
+    ? (isViewingLive
+        ? (effectiveLive?.statements || []).find(s => s.id === spotlightId)
+        : (roundObj?.statements || []).find(s => s.id === spotlightId))
+    : null;
+  const spotlightLiveState = spotlightId && isViewingLive ? effectiveLive?.speakerStates?.[spotlightId] : null;
+  const spotlightChords = spotlightId ? chords.filter(c => c.fromId === spotlightId) : [];
+
+  const buildModeSuffix = () => {
+    if (selectedMode === 'free') return '';
+    return t('stageModeSuffix', { mode: t(`mode.${selectedMode}`) });
+  };
+
+  const composePrompt = () => {
+    const note = steerText.trim();
+    if (pairMode && pairIds.length === 2) {
+      const s1 = seats.find(s => s.id === pairIds[0]);
+      const s2 = seats.find(s => s.id === pairIds[1]);
+      if (!s1 || !s2) return '';
+      const focusTitle = leadCrux?.question || projection?.topic || '';
+      return note
+        ? t('stagePromptPairNote', { a: s1.name, b: s2.name, focus: focusTitle, note, modeSuffix: buildModeSuffix() })
+        : t('stagePromptPair', { a: s1.name, b: s2.name, focus: focusTitle, modeSuffix: buildModeSuffix() });
+    }
+    if (spotlightSeat) {
+      return note
+        ? t('stagePromptPassMicNote', { who: spotlightSeat.name, note, modeSuffix: buildModeSuffix() })
+        : t('stagePromptPassMic', { who: spotlightSeat.name, modeSuffix: buildModeSuffix() });
+    }
+    if (note) return `${note}${buildModeSuffix()}`;
+    if (selectedMode !== 'free') return t('stagePromptModeOnly', { mode: t(`mode.${selectedMode}`) });
+    return '';
+  };
+
+  const dispatchStagePrompt = (text) => {
+    if (!text || !text.trim()) return;
+    dispatchSteerText(inputActions, text.trim(), ({ prefilled, copied }) => {
+      setFilledNotice({
+        text: prefilled
+          ? t('stageFilledNotice')
+          : (copied ? t('stageCopiedNotice') : t('stageCopyFailedNotice')),
+        tone: prefilled ? 'is-ok' : (copied ? 'is-info' : 'is-warn'),
+      });
+      onToast?.(prefilled ? t('toastPrefilled') : (copied ? t('toastCopiedPrompt') : t('copyFailed')));
+    });
+  };
+
+  const handleSendQuickSteer = (e) => {
+    e?.preventDefault?.();
+    const prompt = composePrompt();
+    if (!prompt) return;
+    dispatchStagePrompt(prompt);
+    if (pairMode && pairIds.length === 2) {
+      setPairMode(false);
+      setPairIds([]);
+    }
+  };
+
+  const onSeatClick = (seatId) => {
+    setFilledNotice({ text: '', tone: 'is-ok' });
+    if (seatId === 'user') {
+      setSpotlightId('');
+      setPairMode(false);
+      setPairIds([]);
+      inputRef.current?.focus?.();
+      return;
+    }
+    if (pairMode) {
+      setSpotlightId('');
+      setPairIds((prev) => {
+        if (prev.includes(seatId)) return prev.filter(x => x !== seatId);
+        if (prev.length >= 2) return [prev[1], seatId];
+        return [...prev, seatId];
+      });
+      return;
+    }
+    setSpotlightId(prev => (prev === seatId ? '' : seatId));
+    setSelectedChordKey('');
+  };
+
+  const miniStageSummary = isLiveActive
+    ? (isParallelWave
+        ? `${t('roundShort', { n: liveRoundNum })} · ${t('stageParallelWave')} (${activeSpeakingSet.size})`
+        : t('stageMiniLive', {
+            round: liveRoundNum,
+            who: effectiveLive?.activeSpeakerName || effectiveLive?.activeSpeakerId || t('stageHostLabel'),
+          }))
+    : t('stageMiniIdle', {
+        seats: seats.length,
+        round: displayRound,
+      });
+
+  // Collapsed 40px Mini Strip
+  if (isCollapsed) {
+    return h('section', { className: 'iprs-stage is-collapsed', 'aria-label': t('stageLabel') },
+      h('div', { className: 'iprs-stage-minibar' },
+        h('div', { className: 'iprs-stage-minidots', 'aria-hidden': 'true' },
+          seats.map((seat, idx) => {
+            const acc = seatAccentFor(accentMap, seat.id, idx);
+            const isSpeak = activeSpeakingSet.has(seat.id);
+            const badgeChar = Array.from(shortSeatName(seat.name))[0] || '?';
+            return h('span', {
+              key: `md-${seat.id}`,
+              className: `iprs-mini-chip${isSpeak ? ' is-active' : ''}`,
+              style: { '--iprs-accent': acc },
+            }, badgeChar);
+          })),
+        h('span', { className: 'iprs-stage-mini-txt' }, miniStageSummary),
+        h('button', {
+          type: 'button',
+          className: 'iprs-stage-toggle',
+          'aria-expanded': 'false',
+          onClick: () => setCollapsedPref(false),
+        }, t('stageExpand'))));
+  }
+
+  const roundTabs = [...roundNums];
+  if (liveRoundNum && !roundTabs.includes(liveRoundNum)) roundTabs.push(liveRoundNum);
+
+  // Compute compact seat subline & status class
+  const describeSeatState = (seat) => {
+    const liveSt = isViewingLive ? effectiveLive?.speakerStates?.[seat.id] : null;
+    const isSpeaking = activeSpeakingSet.has(seat.id) || liveSt?.phase === 'speaking';
+    const isFallbackLive = Boolean(liveSt?.phase === 'fallback');
+    const usedFallback = Boolean(liveSt?.usedFallback || (roundObj?.statements || []).some(s => s.id === seat.id && s.usedFallback));
+    const outChords = chords.filter(c => c.fromId === seat.id);
+    const latestOut = outChords[outChords.length - 1] || null;
+    const isWaiting = Boolean(isViewingLive && !isSpeaking && !liveSt?.phase && !(effectiveLive?.statements || []).some(s => s.id === seat.id));
+
+    if (isSpeaking) return { text: t('stageStatusSpeaking'), cls: 'is-speaking', isSpeaking: true, isFallback: isFallbackLive || usedFallback };
+    if (isFallbackLive) return { text: t('stageStatusFallback'), cls: 'is-fallback', isSpeaking: false, isFallback: true };
+    if (latestOut?.kind === 'oppose') return { text: t('stageStatusOppose'), cls: 'is-oppose', isSpeaking: false, isFallback: usedFallback };
+    if (latestOut?.kind === 'concede') return { text: t('stageStatusConcede'), cls: 'is-concede', isSpeaking: false, isFallback: usedFallback };
+    if (latestOut?.toId === 'user') return { text: t('stageStatusReplyUser'), cls: 'is-reply-user', isSpeaking: false, isFallback: usedFallback };
+    if (usedFallback) return { text: t('stageStatusUsedFallback'), cls: 'is-fallback', isSpeaking: false, isFallback: true };
+    if (isWaiting) return { text: t('stageStatusWaiting'), cls: 'is-waiting', isSpeaking: false, isFallback: false };
+    if (seat.model) return { text: compactSeatModel(seat.model), cls: 'is-model', isSpeaking: false, isFallback: false };
+    if (stmtById.get(seat.id)?.status === 'ok') return { text: t('stageStatusDone'), cls: 'is-model', isSpeaking: false, isFallback: false };
+    return { text: '', cls: '', isSpeaking: false, isFallback: false };
+  };
+
+  const activeModeObj = STAGE_MODES.find(m => m.id === selectedMode) || STAGE_MODES[0];
+  const previewPrompt = composePrompt();
+  const canFill = Boolean(previewPrompt);
+  const fallbackActiveSeat = isViewingLive
+    ? seats.find(s => effectiveLive?.speakerStates?.[s.id]?.phase === 'fallback')
+    : null;
+
+  return h('section', { className: 'iprs-stage', 'aria-label': t('stageLabel') },
+    // 1. Header: round replay switcher + duel mode + collapse
+    h('div', { className: 'iprs-stage-head' },
+      h('div', { className: 'iprs-stage-rounds', role: 'group', 'aria-label': t('stageReplayLabel') },
+        roundTabs.map((rn) => {
+          const isLiveTab = rn === liveRoundNum;
+          const isSelected = rn === displayRound;
+          return h('button', {
+            key: `sr-${rn}`,
+            type: 'button',
+            className: `iprs-stage-rbtn${isSelected ? ' is-active' : ''}${isLiveTab ? ' is-live' : ''}`,
+            'aria-pressed': String(isSelected),
+            onClick: () => {
+              setSelectedRound(rn);
+              setSelectedChordKey('');
+              setSpotlightId('');
+            },
+          },
+          isLiveTab ? h('span', { className: 'iprs-live-pip', 'aria-hidden': 'true' }) : null,
+          isLiveTab ? `${t('roundShort', { n: rn })} · ${t('liveBadge')}` : t('roundShort', { n: rn }));
+        })),
+      h('div', { className: 'iprs-stage-head-acts' },
+        isParallelWave
+          ? h('span', { className: 'iprs-stage-wave-pill' }, t('stageParallelWave'))
+          : null,
+        seats.length >= 2
           ? h('button', {
               type: 'button',
-              className: 'iprs-live-banner',
-              onClick: () => onJumpToCrux?.(latestLedgerLead.id),
+              className: `iprs-stage-pairbtn${pairMode ? ' is-on' : ''}`,
+              'aria-pressed': String(pairMode),
+              onClick: () => {
+                setSpotlightId('');
+                setPairMode(prev => !prev);
+                setPairIds([]);
+                setFilledNotice({ text: '', tone: 'is-ok' });
+              },
             },
-            h('span', { className: 'iprs-live-banner-badge' }, t('viewLedger')),
-            h('span', { className: 'iprs-live-banner-text' },
-              `${t('cruxBadge', { code: latestLedgerLead.code || 'A' })} ${latestLedgerLead.question}`),
-            iconSvg('chev-right', 14))
+            stageIcon('duel'),
+            h('span', null, pairMode ? `${pairIds.length}/2` : t('stagePairBtn')))
           : null,
+        h('button', {
+          type: 'button',
+          className: 'iprs-stage-toggle',
+          'aria-expanded': 'true',
+          onClick: () => setCollapsedPref(true),
+        }, t('stageCollapse')))),
 
-        h('div', { className: 'iprs-tl-filterbar' },
-          h('div', { className: 'iprs-tl-chips' },
-            roundNumbers.length > 1 && setRoundFilter
+    // 2. Pixel-Solved Architectural Roundtable + Nameplate Arena (SVG + HTML share exact canvas box)
+    h('div', {
+      ref: arenaRef,
+      className: `iprs-stage-arena${layout.isNarrow ? ' is-narrow' : ''}`,
+    },
+    h('div', {
+      className: 'iprs-stage-canvas',
+      style: { width: `${layout.width}px`, height: `${layout.height}px` },
+    },
+    h('svg', {
+      viewBox: `0 0 ${layout.width} ${layout.height}`,
+      className: 'iprs-stage-svg',
+      'aria-hidden': 'true',
+    },
+    h('defs', null,
+      h('radialGradient', { id: `${svgUid}-tbl-grad`, cx: '50%', cy: '40%', r: '64%' },
+        h('stop', { offset: '0%', stopColor: 'var(--dsw-alias-bg-layer-1, var(--dsw-alias-bg-base))' }),
+        h('stop', { offset: '100%', stopColor: 'var(--dsw-alias-bg-layer-2, var(--dsw-alias-bg-base))' })),
+      h('marker', { id: `${svgUid}-term-oppose`, viewBox: '0 0 8 10', refX: '5', refY: '5', markerWidth: '6', markerHeight: '7', orient: 'auto' },
+        h('path', { d: 'M5 1.5v7', stroke: 'var(--dsw-alias-state-error-primary)', strokeWidth: 2, strokeLinecap: 'round' })),
+      h('marker', { id: `${svgUid}-term-concede`, viewBox: '0 0 8 8', refX: '4', refY: '4', markerWidth: '5.5', markerHeight: '5.5', orient: 'auto' },
+        h('circle', { cx: 4, cy: 4, r: 2.8, fill: 'var(--dsw-alias-state-success-primary)' })),
+      h('marker', { id: `${svgUid}-term-respond`, viewBox: '0 0 10 10', refX: '7', refY: '5', markerWidth: '5.5', markerHeight: '5.5', orient: 'auto' },
+        h('path', { d: 'M1.5 2L8 5L1.5 8Z', fill: 'var(--dsw-alias-brand-primary, var(--dsw-alias-state-business-primary))' })),
+      h('marker', { id: `${svgUid}-term-pair`, viewBox: '0 0 10 10', refX: '7', refY: '5', markerWidth: '5.5', markerHeight: '5.5', orient: 'auto-start-reverse' },
+        h('path', { d: 'M1.5 2L8 5L1.5 8Z', fill: 'var(--dsw-alias-state-warn-primary)' }))),
+
+    // Four-layer beveled architectural table
+    h('ellipse', { cx: layout.cx, cy: layout.cy + 12, rx: layout.rx + 4, ry: layout.ry + 2, className: 'iprs-tbl-shadow' }),
+    h('ellipse', { cx: layout.cx, cy: layout.cy + 6, rx: layout.rx, ry: layout.ry, className: 'iprs-tbl-bevel' }),
+    h('ellipse', { cx: layout.cx, cy: layout.cy, rx: layout.rx, ry: layout.ry, className: 'iprs-tbl-top', style: { fill: `url(#${svgUid}-tbl-grad)` } }),
+    h('ellipse', { cx: layout.cx, cy: layout.cy, rx: Math.max(40, layout.rx - 14), ry: Math.max(22, layout.ry - 9), className: 'iprs-tbl-inlay' }),
+
+    // Dim background chords rendered behind the center Host Hub
+    !pairMode
+      ? chordList.map((chord) => {
+          const b1 = layout.beacons[chord.fromId];
+          const b2 = layout.beacons[chord.toId];
+          if (!b1 || !b2) return null;
+          const isFocus = activeChord && chord.key === activeChord.key;
+          if (isFocus || !showDimChords) return null;
+          const spec = chordVisualSpec(chord, t);
+          const hasReverse = pairKeySet.has(`${chord.toId}->${chord.fromId}`);
+          const bias = hasReverse ? (chord.fromId < chord.toId ? 7 : -7) : 0;
+          const d = stageChordPath(b1, b2, layout.cx, layout.cy, layout.ry, bias);
+          return h('path', {
+            key: chord.key,
+            d,
+            fill: 'none',
+            stroke: spec.stroke,
+            strokeWidth: 1.1,
+            strokeDasharray: spec.dashed ? '5 3.5' : undefined,
+            opacity: 0.25,
+            className: 'iprs-chord-path',
+          });
+        })
+      : null,
+
+    // Plan A Center Host Coordinating Hub (sits cleanly over dim lines)
+    h('g', { className: `iprs-host-hub${hostCoordinating ? ' is-host-active' : ''}` },
+      h('circle', { cx: layout.cx, cy: layout.cy, r: layout.isNarrow ? 15 : 17, className: 'iprs-host-ring' }),
+      h('text', { x: layout.cx, y: layout.cy - 4, className: 'iprs-host-label' }, t('stageHostLabel')),
+      h('text', { x: layout.cx, y: layout.cy + 7, className: 'iprs-host-round' }, `R${displayRound}`)),
+
+    // Live handoff arc + comet
+    liveArc
+      ? h('g', { className: 'iprs-live-handoff' },
+          h('path', {
+            id: cometPathIdRef.current,
+            d: stageChordPath(liveArc.fromPt, liveArc.toPt, layout.cx, layout.cy, layout.ry, 4),
+            fill: 'none',
+            stroke: liveArc.accent,
+            strokeWidth: 1.8,
+            strokeDasharray: '4 4',
+          }),
+          h('circle', { r: 3.5, fill: liveArc.accent, className: 'iprs-live-comet' },
+            h('animateMotion', { dur: '0.8s', repeatCount: '1', fill: 'freeze' },
+              h('mpath', { href: `#${cometPathIdRef.current}` }))))
+      : null,
+
+    // Duel rope when 2 seats selected in pairMode
+    pairMode && pairIds.length === 2 && layout.beacons[pairIds[0]] && layout.beacons[pairIds[1]]
+      ? (() => {
+          const p1 = layout.beacons[pairIds[0]];
+          const p2 = layout.beacons[pairIds[1]];
+          return h('path', {
+            d: stageChordPath(p1, p2, layout.cx, layout.cy, layout.ry, 2),
+            fill: 'none',
+            stroke: 'var(--dsw-alias-state-warn-primary)',
+            strokeWidth: 2.2,
+            strokeDasharray: '5 3.5',
+            markerStart: `url(#${svgUid}-term-pair)`,
+            markerEnd: `url(#${svgUid}-term-pair)`,
+          });
+        })()
+      : null,
+
+    // Active focused chord raised with halo
+    !pairMode && activeChord
+      ? (() => {
+          const b1 = layout.beacons[activeChord.fromId];
+          const b2 = layout.beacons[activeChord.toId];
+          if (!b1 || !b2) return null;
+          const spec = chordVisualSpec(activeChord, t);
+          const markerId = spec.tone === 'error' ? `${svgUid}-term-oppose` : (spec.tone === 'success' ? `${svgUid}-term-concede` : `${svgUid}-term-respond`);
+          const hasReverse = pairKeySet.has(`${activeChord.toId}->${activeChord.fromId}`);
+          const bias = hasReverse ? (activeChord.fromId < activeChord.toId ? 7 : -7) : 0;
+          const d = stageChordPath(b1, b2, layout.cx, layout.cy, layout.ry, bias);
+
+          return h('g', { key: `${activeChord.key}-focus` },
+            h('path', {
+              d,
+              fill: 'none',
+              stroke: 'var(--dsw-alias-bg-layer-1, var(--dsw-alias-bg-base))',
+              strokeWidth: 5.5,
+              strokeLinecap: 'round',
+              opacity: 0.78,
+            }),
+            h('path', {
+              d,
+              fill: 'none',
+              stroke: spec.stroke,
+              strokeWidth: 2.2,
+              strokeDasharray: spec.dashed ? '5 3.5' : undefined,
+              markerEnd: `url(#${markerId})`,
+              className: `iprs-chord-path is-focus${spec.dashed ? ' is-flowing' : ''}`,
+            }));
+        })()
+      : null,
+
+    // Felt edge mic beacons
+    layout.cards.map((card) => {
+      const seat = seats[card.idx];
+      const b = layout.beacons[seat.id];
+      if (!b) return null;
+      const acc = seatAccentFor(accentMap, seat.id, card.idx);
+      const isSpeak = activeSpeakingSet.has(seat.id);
+      const isSpot = spotlightId === seat.id;
+      const isRel = activeChord && (activeChord.fromId === seat.id || activeChord.toId === seat.id);
+      const ledFill = isSpeak
+        ? 'var(--dsw-alias-state-success-primary)'
+        : (isSpot || isRel ? acc : 'var(--dsw-alias-label-tertiary)');
+      return h('g', { key: `bc-${seat.id}` },
+        isSpeak
+          ? h('circle', { cx: b.x, cy: b.y, r: 6.5, className: 'iprs-beacon-pulse', style: { stroke: ledFill } })
+          : null,
+        h('circle', { cx: b.x, cy: b.y, r: 4.5, className: 'iprs-beacon-housing' }),
+        h('circle', { cx: b.x, cy: b.y, r: isSpeak ? 3.2 : (isSpot ? 3.0 : 2.2), fill: ledFill }));
+    }),
+    h('g', null,
+      h('circle', { cx: layout.beacons.user.x, cy: layout.beacons.user.y, r: 4.3, className: 'iprs-beacon-housing' }),
+      h('circle', { cx: layout.beacons.user.x, cy: layout.beacons.user.y, r: repliedToUserCount > 0 ? 2.9 : 2.2, fill: 'var(--dsw-alias-brand-primary, var(--dsw-alias-state-business-primary))' }))),
+
+    // Guest Two-Line Nameplate Cards
+    layout.cards.map((card) => {
+      const seat = seats[card.idx];
+      const acc = seatAccentFor(accentMap, seat.id, card.idx);
+      const st = describeSeatState(seat);
+      const isSpotlit = spotlightId === seat.id;
+      const isPaired = pairIds.includes(seat.id);
+      const pairRank = pairIds.indexOf(seat.id);
+      const isShifted = shiftedIds.has(seat.id);
+      const isDim = (spotlightId && !isSpotlit) || (pairMode && pairIds.length === 2 && !isPaired);
+
+      const cls = [
+        'iprs-seat-card',
+        st.isSpeaking ? 'is-speaking' : '',
+        st.isFallback ? 'is-fallback' : '',
+        isSpotlit ? 'is-spotlit' : '',
+        isPaired ? 'is-paired' : '',
+        isDim ? 'is-dim' : '',
+      ].filter(Boolean).join(' ');
+
+      return h('button', {
+        key: `seat-${seat.id}`,
+        type: 'button',
+        className: cls,
+        'aria-pressed': String(isSpotlit || isPaired),
+        'aria-label': `${seat.name}${st.text ? ` · ${st.text}` : ''}${seat.stance ? ` · ${seat.stance}` : ''}`,
+        title: seat.model ? `${seat.name} · ${shortModelName(seat.model)}` : seat.name,
+        style: {
+          left: `${card.x}px`,
+          top: `${card.y}px`,
+          width: `${card.w}px`,
+          height: `${card.h}px`,
+          '--iprs-accent': acc,
+        },
+        onClick: () => onSeatClick(seat.id),
+      },
+      h('span', { className: 'iprs-card-bar', 'aria-hidden': 'true' }),
+      h('span', { className: 'iprs-card-body' },
+        h('span', { className: 'iprs-card-top' },
+          h('span', { className: 'iprs-card-name' }, shortSeatName(seat.name)),
+          st.isSpeaking
+            ? h('span', { className: 'iprs-eq', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'))
+            : null),
+        st.text
+          ? h('span', { className: `iprs-card-sub ${st.cls}` }, st.text)
+          : null),
+      isShifted
+        ? h('span', { className: 'iprs-seat-pin is-shift', title: t('stageShiftHint') }, '↻')
+        : null,
+      st.isFallback
+        ? h('span', { className: 'iprs-seat-pin is-fallback', title: t('modelFallback') }, '⇄')
+        : null,
+      isPaired
+        ? h('span', { className: 'iprs-seat-pin is-pair' }, String(pairRank + 1))
+        : null);
+    }),
+
+    // 6 o'clock Viewer Seat (You)
+    h('button', {
+      type: 'button',
+      className: `iprs-seat-card is-user${repliedToUserCount > 0 ? ' has-replies' : ''}`,
+      title: t('stageYouTitle'),
+      style: {
+        left: `${layout.userCard.x}px`,
+        top: `${layout.userCard.y}px`,
+        width: `${layout.userCard.w}px`,
+        height: `${layout.userCard.h}px`,
+      },
+      onClick: () => onSeatClick('user'),
+    },
+    h('span', { className: 'iprs-user-led', 'aria-hidden': 'true' }),
+    h('span', { className: 'iprs-card-body' },
+      h('span', { className: 'iprs-card-top' },
+        h('span', { className: 'iprs-card-name' }, userLine)),
+      h('span', { className: `iprs-card-sub${repliedToUserCount > 0 ? ' is-reply-user' : ''}` },
+        repliedToUserCount > 0 ? t('stageYouReplied', { n: repliedToUserCount }) : t('stageYouPrompt')))))),
+
+    // 3. Apron Region Below Table: Pair Hint / Spotlight Card / Exchange Caption
+    pairMode
+      ? h('div', { className: 'iprs-apron is-pair' },
+          h('div', { className: 'iprs-apron-row' },
+            h('div', { className: 'iprs-apron-main' },
+              h('span', { className: 'iprs-apron-pair' }, t('stagePairHeader')),
+              h('span', { className: 'iprs-apron-quote' }, t('stagePairHint', { count: pairIds.length }))),
+            h('button', {
+              type: 'button',
+              className: 'iprs-apron-btn',
+              onClick: () => { setPairMode(false); setPairIds([]); },
+            }, t('stageCancel'))))
+      : spotlightSeat
+        ? h('div', { className: 'iprs-apron is-spot', style: { '--iprs-accent': seatAccentFor(accentMap, spotlightSeat.id, 0) } },
+            h('div', { className: 'iprs-apron-row' },
+              h('div', { className: 'iprs-apron-main' },
+                h('div', { className: 'iprs-apron-meta' },
+                  h('span', { className: 'iprs-spot-dot' }),
+                  h('strong', { className: 'iprs-apron-pair' }, spotlightSeat.name),
+                  spotlightSeat.model
+                    ? h('span', { className: 'iprs-apron-model' }, shortModelName(spotlightSeat.model))
+                    : null,
+                  spotlightLiveState?.usedFallback || spotlightStmt?.usedFallback
+                    ? h('span', { className: 'iprs-rel-pill is-warn' }, t('stageStatusUsedFallback'))
+                    : null),
+                h('p', { className: 'iprs-apron-quote' },
+                  spotlightStmt?.tldr || spotlightSeat.stance || spotlightChords[0]?.snippet || '')),
+              h('button', {
+                type: 'button',
+                className: 'iprs-apron-btn',
+                onClick: () => setSpotlightId(''),
+              }, t('stageBackLive'))),
+            h('div', { className: 'iprs-spot-actions' },
+              h('button', {
+                type: 'button',
+                className: 'iprs-mini-btn is-primary',
+                onClick: () => {
+                  const prompt = composePrompt();
+                  if (prompt) dispatchStagePrompt(prompt);
+                  inputRef.current?.focus?.();
+                },
+              }, stageIcon('mic'), h('span', null, t('stagePassMic'))),
+              seats.length >= 2
+                ? h('button', {
+                    type: 'button',
+                    className: 'iprs-mini-btn',
+                    onClick: () => {
+                      setSpotlightId('');
+                      setPairMode(true);
+                      setPairIds([spotlightSeat.id]);
+                    },
+                  }, stageIcon('duel'), h('span', null, t('stagePullPair')))
+                : null,
+              h('button', {
+                type: 'button',
+                className: 'iprs-mini-btn',
+                onClick: () => onOpenSpeech?.(displayRound, spotlightSeat.id, ''),
+              }, t('stageViewSpeech'))))
+        : h('div', { className: 'iprs-apron', 'aria-live': 'polite' },
+            activeChord
+              ? (() => {
+                  const fromName = shortSeatName(speakerNameById.get(activeChord.fromId) || activeChord.fromId);
+                  const toName = activeChord.toId === 'user'
+                    ? t('youLabel')
+                    : shortSeatName(speakerNameById.get(activeChord.toId) || activeChord.toId);
+                  const spec = chordVisualSpec(activeChord, t);
+                  return h('div', { className: 'iprs-apron-row' },
+                    h('div', { className: 'iprs-apron-main' },
+                      h('div', { className: 'iprs-apron-meta' },
+                        h('span', { className: `iprs-rel-pill is-${spec.tone}` },
+                          stageIcon(activeChord.kind === 'oppose' ? 'oppose' : (activeChord.kind === 'concede' ? 'concede' : 'respond')),
+                          h('span', null, spec.badge)),
+                        h('span', { className: 'iprs-apron-pair' }, `${fromName} → ${toName}`)),
+                      activeChord.snippet
+                        ? h('p', { className: 'iprs-apron-quote' }, activeChord.snippet)
+                        : null),
+                    h('div', { className: 'iprs-apron-side' },
+                      chordList.length > 1
+                        ? h('button', {
+                            type: 'button',
+                            className: 'iprs-apron-btn',
+                            title: t('stageNextClash'),
+                            onClick: () => {
+                              const next = chordList[(activeChordIdx + 1) % chordList.length];
+                              if (next) setSelectedChordKey(next.key);
+                            },
+                          },
+                          stageIcon('cycle'),
+                          h('span', null, `${activeChordIdx + 1}/${chordList.length}`))
+                        : null,
+                      h('button', {
+                        type: 'button',
+                        className: 'iprs-apron-link',
+                        onClick: () => onOpenSpeech?.(activeChord.round, activeChord.fromId, activeChord.cruxId || ''),
+                      }, t('stageViewSpeech'))));
+                })()
+              : h('div', { className: 'iprs-apron-empty' },
+                  isParallelWave
+                    ? `${t('stageParallelWave')} (${activeSpeakingSet.size})`
+                    : (fallbackActiveSeat
+                        ? t('stageCapFallback', { who: fallbackActiveSeat.name })
+                        : (activeSpeakerId
+                            ? t('stageCapSpeaking', { who: speakerNameById.get(activeSpeakerId) || effectiveLive?.activeSpeakerName || activeSpeakerId })
+                            : t('stageCapEmpty'))))),
+
+    // 4. Bottom Console: Explicit Section Label + Single-Row 5-Equal-Key Rail + Target Tag + Input + Honest Preview
+    h('div', { className: `iprs-console${layout.isNarrow ? ' is-narrow' : ''}` },
+      h('div', { className: 'iprs-console-head' }, t('stageModesLabel')),
+      h('div', { className: 'iprs-mode-rail', role: 'group', 'aria-label': t('stageModesLabel') },
+        STAGE_MODES.map(m => h('button', {
+          key: m.id,
+          type: 'button',
+          className: `iprs-mode-key${selectedMode === m.id ? ' is-active' : ''}`,
+          'aria-pressed': String(selectedMode === m.id),
+          title: t(m.descKey),
+          onClick: () => {
+            setSelectedMode(m.id);
+            setFilledNotice({ text: '', tone: 'is-ok' });
+          },
+        }, t(m.shortKey)))),
+      h('div', { className: 'iprs-mode-desc' }, t(activeModeObj.descKey)),
+
+      h('form', { className: 'iprs-console-form', onSubmit: handleSendQuickSteer },
+        pairMode && pairIds.length === 2
+          ? h('span', { className: 'iprs-target-chip is-pair' },
+              `${shortSeatName(speakerNameById.get(pairIds[0]) || pairIds[0])} ⇄ ${shortSeatName(speakerNameById.get(pairIds[1]) || pairIds[1])}`)
+          : spotlightSeat
+            ? h('span', { className: 'iprs-target-chip' }, `@${shortSeatName(spotlightSeat.name)}`)
+            : null,
+        h('input', {
+          ref: inputRef,
+          type: 'text',
+          className: 'iprs-console-input',
+          value: steerText,
+          placeholder: pairMode
+            ? (pairIds.length === 2 ? t('stagePairInputReady') : t('stagePairInputPick'))
+            : (spotlightSeat ? t('stageInputSpot', { who: spotlightSeat.name }) : t('stageInputDefault')),
+          onChange: (e) => {
+            setSteerText(e.target.value);
+            setFilledNotice({ text: '', tone: 'is-ok' });
+          },
+        }),
+        h('button', {
+          type: 'submit',
+          className: 'iprs-console-send',
+          disabled: !canFill,
+        }, t('stageInsertBtn'))),
+
+      filledNotice.text
+        ? h('div', { className: `iprs-console-feedback ${filledNotice.tone}` }, filledNotice.text)
+        : previewPrompt
+          ? h('div', { className: 'iprs-console-feedback' },
+              h('span', { className: 'iprs-preview-lead' }, t('stagePreviewLead')),
+              previewPrompt)
+          : null));
+}
+
+// --- view-report.js ---
+function joinReportClauses(head, tail) {
+  const hStr = String(head || '').trim();
+  const tStr = String(tail || '').trim();
+  if (!hStr) return tStr;
+  if (!tStr) return hStr;
+  if (/[？。！；：:,.;!?]$/u.test(hStr)) {
+    return /[\u4e00-\u9fff]/u.test(hStr + tStr) ? `${hStr}${tStr}` : `${hStr} ${tStr}`;
+  }
+  return /[\u4e00-\u9fff]/u.test(hStr + tStr) ? `${hStr}：${tStr}` : `${hStr} ${tStr}`;
+}
+
+function synthesizeReportPreview(projection, ledger) {
+  const isExplore = projection?.questionType !== 'execute';
+  const cruxes = Array.isArray(ledger?.cruxes) ? ledger.cruxes : [];
+  const active = cruxes.filter(c => c.status === 'open' || c.status === 'converging');
+  const settled = cruxes.filter(c => c.status === 'settled');
+  const evidenceById = new Map((ledger?.evidence || []).map(ev => [ev.id || ev.key, ev]));
+
+  const refsForCrux = (c) => {
+    const refs = (c.positions || [])
+      .filter(p => p.speakerId !== 'user' && Number.isInteger(p.round))
+      .map(p => `r${p.round}-${p.speakerId}`);
+    for (const eid of c.evidence || []) {
+      const ev = evidenceById.get(normalizeClientCheckId(eid));
+      if (ev?.anchor) refs.push(ev.anchor);
+    }
+    return [...new Set([`crux:${c.id}`, ...refs])];
+  };
+
+  if (isExplore) {
+    return {
+      status: 'preview',
+      questionType: 'explore',
+      sections: {
+        agreements: settled.map(c => ({
+          text: joinReportClauses(c.question, c.resolution),
+          refs: refsForCrux(c),
+        })),
+        mechanisms: active.map(c => ({
+          text: `${c.question}${(c.positions || []).length ? `（${c.positions.map(p => `${p.text}`).slice(0, 2).join('；')}）` : ''}`,
+          refs: refsForCrux(c),
+        })),
+        discriminators: active.filter(c => c.settleBy).map(c => ({
+          text: c.settleBy,
+          refs: refsForCrux(c),
+        })),
+        openQuestions: [
+          ...(ledger?.blindSpots || []).map(b => ({ text: b.text, refs: [] })),
+          ...active.map(c => ({ text: c.question, refs: [`crux:${c.id}`] })),
+        ],
+      },
+    };
+  }
+  const latestBoard = projection?.boards?.at(-1);
+  return {
+    status: 'preview',
+    questionType: 'execute',
+    sections: {
+      recommendation: settled.length > 0
+        ? settled.map(c => ({ text: joinReportClauses(c.question, c.resolution), refs: refsForCrux(c) }))
+        : (latestBoard?.synthesis ? [{ text: latestBoard.synthesis, refs: [] }] : []),
+      actions: active.filter(c => c.settleBy).map(c => ({ text: c.settleBy, refs: refsForCrux(c) })),
+      disagreements: active.map(c => ({ text: c.question, refs: refsForCrux(c) })),
+    },
+  };
+}
+
+function ReportView({
+  inputActions,
+  projection,
+  ledger,
+  accentMap,
+  speakerNameById,
+  onBackToLedger,
+  onOpenSpeech,
+  onJumpToCrux,
+  onExportAction,
+  onExportMarkdown,
+  onExportWorksheet,
+  worksheetExportLabel,
+  onToast,
+  t,
+}) {
+  const [reportMode, setReportMode] = React.useState('deep');
+  const [showPreview, setShowPreview] = React.useState(false);
+  const saved = projection?.report;
+  const report = saved || synthesizeReportPreview(projection, ledger);
+  const previewHtml = React.useMemo(
+    () => (showPreview ? combinedHtmlReport({ ...projection, report: saved || report }, t) : ''),
+    [showPreview, projection, saved, report, t],
+  );
+  const isExplore = (report.questionType || projection?.questionType) !== 'execute';
+  const sectionOrder = isExplore
+    ? ['agreements', 'mechanisms', 'discriminators', 'openQuestions']
+    : ['recommendation', 'actions', 'risks', 'conditions', 'agreements', 'disagreements', 'validation'];
+
+  const rounds = Array.isArray(projection?.rounds) ? projection.rounds : [];
+  const boards = Array.isArray(projection?.boards) ? projection.boards : [];
+  const speechCount = rounds.reduce((n, r) => n + (r.statements || []).filter(s => s.status === 'ok').length, 0);
+  const evidenceList = Array.isArray(ledger?.evidence) ? ledger.evidence : [];
+  const coverage = resolveMetrics(projection).factCheckCoverage;
+  const authors = resolveReportAuthors(projection, report, t);
+  const suppressCoAuthors = resolveSuppressCoAuthors(projection, report);
+  const isEnReport = t('reportLang') === 'en';
+  const decision = saved && scenarioDecision({ ...projection, ledger }, saved, isEnReport);
+  const deepMd = resolveDeepReportMarkdown(projection, report, authors, t);
+  const cruxById = new Map((ledger?.cruxes || []).map(c => [c.id, c]));
+  const checkByRef = new Map();
+  for (const b of boards) {
+    (b.factChecks || []).forEach((fc, idx) => {
+      const anchor = `check-r${b.round}-${idx + 1}`;
+      const entry = { ...fc, round: b.round, anchor };
+      checkByRef.set(anchor, entry);
+      const rawId = typeof fc.id === 'string' ? fc.id.trim() : '';
+      if (rawId) checkByRef.set(rawId, entry);
+      const nid = normalizeClientCheckId(rawId);
+      if (nid) {
+        checkByRef.set(nid, entry);
+        checkByRef.set(`check:${nid}`, entry);
+      }
+    });
+  }
+
+  const renderRefChip = (ref, idx) => {
+    const spMatch = /^r(\d+)-([a-z0-9_-]+)$/iu.exec(ref);
+    if (spMatch) {
+      const rNum = Number(spMatch[1]);
+      const spId = spMatch[2];
+      const spName = speakerNameById.get(spId) || spId;
+      return h('button', {
+        key: `ref-${idx}`,
+        type: 'button',
+        className: 'iprs-ref-chip',
+        onClick: () => onOpenSpeech?.(rNum, spId),
+      }, `${spName} · ${t('roundShort', { n: rNum })}`);
+    }
+    if (ref.startsWith('crux:')) {
+      const cid = ref.slice(5);
+      const crux = cruxById.get(cid);
+      return h('button', {
+        key: `ref-${idx}`,
+        type: 'button',
+        className: 'iprs-ref-chip',
+        onClick: () => onJumpToCrux?.(cid),
+      }, crux ? t('cruxBadge', { code: crux.code || '?' }) : cid);
+    }
+    const fc = checkByRef.get(ref) || checkByRef.get(normalizeClientCheckId(ref.replace(/^check:/u, '')));
+    if (fc) {
+      const chip = sourceChip(fc.source);
+      const hasExtrap = hasEvidenceExtrapolationWarning(fc);
+      const prefix = fc.status === 'verified' ? (hasExtrap ? '⚠ ' : '✓ ') : '';
+      return h('button', {
+        key: `ref-${idx}`,
+        type: 'button',
+        className: `iprs-ref-chip ${fc.status === 'verified' && !hasExtrap ? 'is-ok' : ''}`,
+        onClick: () => onJumpToCrux?.('', normalizeClientCheckId(fc.id || '') || fc.anchor || ref),
+      }, `${prefix}${chip.label || ref}`);
+    }
+    return h('span', { key: `ref-${idx}`, className: 'iprs-ref-chip' }, ref);
+  };
+
+  const requestEditItem = (sectionTitle, itemNum, text) => {
+    const prompt = t('promptEditReportItem', { section: sectionTitle, n: itemNum, excerpt: text.slice(0, 48) });
+    dispatchSteerText(inputActions, prompt, ({ prefilled, copied }) => {
+      onToast?.(prefilled ? t('toastPrefilledEdit') : (copied ? t('toastCopiedEdit') : t('copyFailed')));
+    });
+  };
+
+  return h('div', { className: 'iprs-report-view' },
+    h('div', { className: `iprs-report-banner ${saved?.status === 'confirmed' ? 'is-confirmed' : 'is-draft'}` },
+      saved?.status === 'confirmed'
+        ? t('reportBannerConfirmed')
+        : (saved?.status === 'draft' ? t('reportBannerDraft') : t('reportBannerPreview'))),
+    report?.synthesisMode === 'deterministic_fallback' || report?.reusedDraft
+      ? h('div', { className: 'iprs-report-banner is-draft' }, reportNotice(report, t))
+      : null,
+
+    h('div', { className: 'iprs-wb-body iprs-report-body' },
+      h('header', { className: 'iprs-report-head' },
+        h('div', { className: 'iprs-report-kicker-row' },
+          h('div', { className: 'iprs-report-kicker' },
+            `${t(isExplore ? 'reportInsight' : 'reportAction')} · ${t(!saved ? 'reportPreview' : saved.status === 'confirmed' ? 'reportConfirmed' : 'reportDraft')}`),
+          h('div', { className: 'iprs-seg', role: 'group' },
+            h('button', {
+              type: 'button',
+              className: 'iprs-seg-btn',
+              'aria-pressed': String(reportMode === 'deep'),
+              onClick: () => setReportMode('deep'),
+            }, t('reportModeDeep')),
+            h('button', {
+              type: 'button',
+              className: 'iprs-seg-btn',
+              'aria-pressed': String(reportMode === 'brief'),
+              onClick: () => setReportMode('brief'),
+            }, t('reportModeBrief')))),
+        h('h1', { className: 'iprs-serif-h1' }, projection?.topic || t('tabTitle')),
+        h('div', { className: 'iprs-report-sub' },
+          t('reportMetaLine', { rounds: rounds.length, speeches: speechCount, verified: coverage.verifiedClaims, total: coverage.totalClaims, locatable: coverage.locatableVerified, sources: coverage.uniqueSources }))),
+
+      decision ? h('section', { className: 'iprs-report-sec' },
+        h('div', { className: 'iprs-sec-label' }, decision.title),
+        h('div', { className: 'iprs-audit-scope-note' }, decision.text)) : null,
+      suppressCoAuthors
+        ? h('section', { className: 'iprs-authors-card' },
+            h('div', { className: 'iprs-sec-label' }, t('reportAuditScopeTitle')),
+            h('div', { className: 'iprs-audit-scope-note' }, t('reportAuditScopeDisclaimer')))
+        : (authors.length > 0
+          ? h('section', { className: 'iprs-authors-card' },
+              h('div', { className: 'iprs-sec-label' }, t('reportAuthorsTitle')),
+              h('div', { className: 'iprs-authors-grid' },
+                authors.map((a, aIdx) => {
+                  const acc = seatAccentFor(accentMap, a.id, aIdx);
+                  return h('div', { key: `auth-${a.id}-${aIdx}`, className: 'iprs-author-chip', style: { '--iprs-accent': acc } },
+                    h('span', { className: 'iprs-mini-badge' }, a.kind === 'user' ? t('youLabel') : monogramOf(a.name)),
+                    h('div', { className: 'iprs-author-meta' },
+                      h('div', { className: 'iprs-author-name' },
+                        h('b', null, a.name),
+                        a.model ? h('span', { className: 'iprs-model-txt' }, shortModelName(a.model)) : null),
+                      a.role ? h('div', { className: 'iprs-author-role' }, a.role) : null));
+                })))
+          : null),
+
+      reportMode === 'deep' && deepMd
+        ? h('section', { className: 'iprs-report-sec iprs-deep-wrap' },
+            h('div', { className: 'iprs-sec-label' }, t('reportDeepHeading')),
+            h('div', { className: 'iprs-deep-md' },
+              h(RichBody, { text: deepMd, t })))
+        : null,
+
+      reportMode === 'deep' && sectionOrder.some(k => Array.isArray(report.sections?.[k]) && report.sections[k].length > 0)
+        ? h('div', { className: 'iprs-report-divider-label' }, t('reportKeyPointsHeading'))
+        : null,
+
+      sectionOrder.map((secKey) => {
+        const items = report.sections?.[secKey];
+        if (!Array.isArray(items) || items.length === 0) return null;
+        const secTitle = t(`reportSection.${secKey}`);
+        return h('section', { key: secKey, className: 'iprs-report-sec' },
+          h('div', { className: 'iprs-sec-label' }, secTitle),
+          h('div', { className: 'iprs-report-items' },
+            items.map((item, idx) => h('div', { key: `${secKey}-${idx}`, className: 'iprs-report-item' },
+              h('div', { className: 'iprs-report-num' }, String(idx + 1).padStart(2, '0')),
+              h('div', { className: 'iprs-report-item-main' },
+                item.revised ? h('small', null, revisionLabel(item,isEnReport)) : null,
+                h('div', { className: 'iprs-report-item-text' }, item.text),
+                h('div', { className: 'iprs-report-item-foot' },
+                  h('div', { className: 'iprs-report-refs' },
+                    (item.refs || []).map((r, rIdx) => renderRefChip(r, rIdx))),
+                  report.status !== 'confirmed'
+                    ? h('button', {
+                        type: 'button',
+                        className: 'iprs-edit-item-btn',
+                        onClick: () => requestEditItem(secTitle, idx + 1, item.text),
+                      }, t('editItemShort'))
+                    : null))))));
+      }),
+
+      reportMode === 'deep' && (evidenceList.length > 0 || authors.some(a => a.kind === 'panelist' && a.dossier))
+        ? h('section', { className: 'iprs-report-sec iprs-bib-sec' },
+            h('div', { className: 'iprs-sec-label' }, t('reportSourcesHeading')),
+            evidenceList.length > 0
+              ? h('div', { className: 'iprs-bib-list' },
+                  evidenceList.map((ev, evIdx) => {
+                    const chip = sourceChip(ev.source);
+                    const hasExtrap = hasEvidenceExtrapolationWarning(ev);
+                    const qual = formatEvidenceQualification(ev, isEnReport);
+                    return h('div', { key: ev.key || `bib-${evIdx}`, className: 'iprs-bib-row' },
+                      h('span', { className: 'iprs-bib-idx' }, `[S${evIdx + 1}]`),
+                      h('div', { className: 'iprs-bib-main' },
+                        h('div', { className: 'iprs-bib-head' },
+                          h('span', { className: 'iprs-tag', 'data-tone': hasExtrap && ev.status === 'verified' ? 'warn' : factToneOf(ev.status) }, evidenceLabel(ev, isEnReport)),
+                          qual ? h('span', { className: 'iprs-tag', 'data-tone': hasExtrap ? 'warn' : 'muted' }, qual) : null,
+                          h('span', { className: 'iprs-bib-claim' }, ev.claim)),
+                        ev.note ? h('div', { className: 'iprs-bib-note' }, ev.note) : null,
+                        ev.source
+                          ? (chip.href
+                              ? h('a', { className: 'iprs-fact-src iprs-bib-link', href: chip.href, target: '_blank', rel: 'noopener noreferrer' }, ev.source)
+                              : h('div', { className: 'iprs-bib-note' }, ev.source))
+                          : null));
+                  }))
+              : null,
+            authors.some(a => a.kind === 'panelist' && a.dossier)
+              ? h('details', { className: 'iprs-ledger-meta-details' },
+                  h('summary', null, t(suppressCoAuthors ? 'reportAuditDossierHeading' : 'reportDossierBibHeading')),
+                  h('div', { className: 'iprs-ledger' },
+                    authors.filter(a => a.kind === 'panelist' && a.dossier).map((a, dIdx) =>
+                      h('div', { key: `dos-${a.id}-${dIdx}`, className: 'iprs-ledger-row' },
+                        h('div', { className: 'iprs-tldr-name' }, a.name),
+                        h('div', { className: 'iprs-roster-dossier-body' }, a.dossier)))))
+              : null)
+        : null,
+
+      saved?.status === 'draft'
+        ? h('div', { className: 'iprs-report-confirm-bar' },
+            retryWriterControl(saved, inputActions, onToast, t),
+            h('button', {
+              type: 'button',
+              className: 'iprs-foot-btn is-primary',
+              onClick: () => {
+                dispatchSteerText(inputActions, confirmPrompt(saved, t), ({ prefilled, copied }) => {
+                  onToast?.(prefilled ? t('toastPrefilledConfirm') : (copied ? t('toastCopiedConfirm') : t('copyFailed')));
+                });
+              },
+            }, t('confirmReportAction')),
+            h('button', {
+              type: 'button',
+              className: 'iprs-foot-btn',
+              'aria-pressed': String(showPreview),
+              onClick: () => setShowPreview(v => !v),
+            }, t(showPreview ? 'reportPreviewCloseBtn' : 'reportPreviewHtmlBtn')),
+            h('button', {
+              type: 'button',
+              className: 'iprs-foot-btn',
+              onClick: () => onExportAction?.(),
+            }, t('reportCombinedDownload')),
+            onExportMarkdown
+              ? h('button', {
+                  type: 'button',
+                  className: 'iprs-foot-btn',
+                  onClick: () => onExportMarkdown(),
+                }, t('reportCombinedMdDownload'))
+              : null)
+        : h('div', { className: 'iprs-report-confirm-bar' },
+            h('button', {
+              type: 'button',
+              className: 'iprs-foot-btn',
+              'aria-pressed': String(showPreview),
+              onClick: () => setShowPreview(v => !v),
+            }, t(showPreview ? 'reportPreviewCloseBtn' : 'reportPreviewHtmlBtn')),
+            onExportAction
+              ? h('button', {
+                  type: 'button',
+                  className: 'iprs-foot-btn',
+                  onClick: () => onExportAction(),
+                }, t('reportCombinedDownload'))
+              : null,
+            onExportMarkdown
+              ? h('button', {
+                  type: 'button',
+                  className: 'iprs-foot-btn',
+                  onClick: () => onExportMarkdown(),
+                }, t('reportCombinedMdDownload'))
+              : null,
+            !saved && onExportWorksheet
+              ? h('button', {
+                  type: 'button',
+                  className: 'iprs-foot-btn',
+                  onClick: () => onExportWorksheet(),
+                }, worksheetExportLabel || t('exportWorksheetShort'))
+              : null),
+
+      showPreview && previewHtml
+        ? h('div', { className: 'iprs-preview-wrap' },
+            h('iframe', {
+              className: 'iprs-preview-frame',
+              sandbox: '',
+              referrerPolicy: 'no-referrer',
+              title: t('reportPreviewTitle'),
+              srcDoc: previewHtml,
+            }))
+        : null));
+}
+
+// --- tab-insights.js ---
+/** Exact 1:1 SVG + HTML layout supporting 1 col (<340px), 2 col (340-619px), and 3 col (>=620px). */
+function computeGraphLayout(nodes, edges, width) {
+  const safeW = Math.max(220, width);
+  const maxCols = safeW < 340 ? 1 : (safeW < 620 ? 2 : 3);
+  const byId = new Map(nodes.map(n => [n.id, n]));
+
+  const incoming = new Map();
+  for (const n of nodes) incoming.set(n.id, []);
+  for (const e of edges) {
+    if (!byId.has(e.from) || !byId.has(e.to) || e.kind === 'clashes' || e.from === e.to) continue;
+    incoming.get(e.to).push(e.from);
+  }
+
+  const layerOf = new Map();
+  const visiting = new Set();
+  function depth(id) {
+    if (layerOf.has(id)) return layerOf.get(id);
+    if (visiting.has(id)) return 1;
+    visiting.add(id);
+    const n = byId.get(id);
+    if (n?.kind === 'question' || n?.kind === 'assumption') {
+      visiting.delete(id);
+      layerOf.set(id, 0);
+      return 0;
+    }
+    const preds = incoming.get(id) || [];
+    let d = preds.length === 0 ? 1 : Math.max(...preds.map(p => depth(p) + 1));
+    if ((n?.kind === 'synthesis' || n?.kind === 'tension') && d < 2) d = 2;
+    visiting.delete(id);
+    layerOf.set(id, d);
+    return d;
+  }
+  for (const n of nodes) depth(n.id);
+
+  const maxBaseTier = Math.max(1, ...[...layerOf.values()]);
+  for (const n of nodes) {
+    if (n.kind === 'synthesis') layerOf.set(n.id, maxBaseTier);
+  }
+
+  const rawTiers = new Map();
+  for (const n of nodes) {
+    const t = layerOf.get(n.id) ?? 0;
+    if (!rawTiers.has(t)) rawTiers.set(t, []);
+    rawTiers.get(t).push(n);
+  }
+  const rows = [];
+  for (const t of [...rawTiers.keys()].sort((a, b) => a - b)) {
+    const list = rawTiers.get(t);
+    for (let i = 0; i < list.length; i += maxCols) {
+      rows.push(list.slice(i, i + maxCols));
+    }
+  }
+
+  const tempRowOf = new Map();
+  rows.forEach((row, rIdx) => row.forEach((n, cIdx) => tempRowOf.set(n.id, { rIdx, cIdx })));
+  const hasSameRowSkipClash = edges.some((e) => {
+    if (e.kind !== 'clashes') return false;
+    const a = tempRowOf.get(e.from);
+    const b = tempRowOf.get(e.to);
+    return a && b && a.rIdx === b.rIdx && Math.abs(a.cIdx - b.cIdx) >= 2;
+  });
+  const hasMultiRowSkipEdge = edges.some((e) => {
+    const a = tempRowOf.get(e.from);
+    const b = tempRowOf.get(e.to);
+    return a && b && Math.abs(a.rIdx - b.rIdx) >= 2;
+  });
+
+  const padLeft = hasMultiRowSkipEdge ? 30 : (safeW >= 620 ? 28 : (safeW < 340 ? 12 : 16));
+  const padRight = safeW >= 620 ? 28 : (safeW < 340 ? 12 : 16);
+  const padYTop = hasSameRowSkipClash ? 42 : 20;
+  const padYBot = 22;
+  const gapX = safeW >= 620 ? 24 : 14;
+  const gapY = safeW < 340 ? 38 : 44;
+  const nodeH = 84;
+  const availW = safeW - padLeft - padRight;
+  const positions = new Map();
+
+  let curY = padYTop;
+  rows.forEach((row, rowIdx) => {
+    const count = row.length;
+    const maxSingleW = maxCols === 1
+      ? availW
+      : (count === 1
+        ? Math.min(safeW >= 620 ? 290 : 252, availW)
+        : Math.max(120, Math.floor((availW - gapX * (count - 1)) / count)));
+    const nodeW = count === 1 ? Math.min(safeW >= 620 ? 290 : availW, availW) : Math.min(maxSingleW, safeW >= 620 ? 245 : 196);
+    const totalRowW = count * nodeW + Math.max(0, count - 1) * gapX;
+    const startX = padLeft + (availW - totalRowW) / 2;
+    const cy = curY + nodeH / 2;
+    row.forEach((n, colIdx) => {
+      const cx = startX + colIdx * (nodeW + gapX) + nodeW / 2;
+      positions.set(n.id, { cx, cy, w: nodeW, h: nodeH, rowIdx, colIdx, rowLen: count });
+    });
+    curY += nodeH + gapY;
+  });
+
+  const totalH = Math.max(170, curY - gapY + padYBot);
+  return { width: safeW, height: totalH, positions, gutterLeft: Math.max(12, Math.floor(padLeft / 2)), gapY };
+}
+
+function boxesIntersectCorridor(positions, fromBox, toBox, minY, maxY, x1, x2) {
+  const bandMin = Math.min(x1, x2) - 18;
+  const bandMax = Math.max(x1, x2) + 18;
+  for (const box of positions.values()) {
+    if (box === fromBox || box === toBox) continue;
+    if (box.cy <= minY || box.cy >= maxY) continue;
+    const bLeft = box.cx - box.w / 2;
+    const bRight = box.cx + box.w / 2;
+    if (bRight >= bandMin && bLeft <= bandMax) return true;
+  }
+  return false;
+}
+
+/** Obstacle-avoiding spline routing + overhead arches for non-adjacent same-row clashes. */
+function edgePathInfo(fromBox, toBox, edgeKind, layout) {
+  if (edgeKind === 'clashes' && fromBox.rowIdx === toBox.rowIdx) {
+    const left = fromBox.cx <= toBox.cx ? fromBox : toBox;
+    const right = fromBox.cx <= toBox.cx ? toBox : fromBox;
+    if (Math.abs(left.colIdx - right.colIdx) >= 2) {
+      const yTop = left.cy - left.h / 2;
+      const archY = Math.max(8, yTop - 30);
+      return {
+        d: `M ${left.cx} ${yTop} C ${left.cx} ${archY}, ${right.cx} ${archY}, ${right.cx} ${yTop}`,
+        midX: (left.cx + right.cx) / 2,
+        midY: archY + 8,
+      };
+    }
+    const x1 = left.cx + left.w / 2;
+    const x2 = right.cx - right.w / 2;
+    const y = left.cy;
+    const midX = (x1 + x2) / 2;
+    return {
+      d: `M ${x1} ${y} C ${midX} ${y - 12}, ${midX} ${y - 12}, ${x2} ${y}`,
+      midX,
+      midY: y - 14,
+    };
+  }
+
+  const goingDown = toBox.cy >= fromBox.cy;
+  const x1 = fromBox.cx;
+  const y1 = goingDown ? fromBox.cy + fromBox.h / 2 : fromBox.cy - fromBox.h / 2;
+  const x2 = toBox.cx;
+  const y2 = goingDown ? toBox.cy - toBox.h / 2 : toBox.cy + toBox.h / 2;
+  const minY = Math.min(fromBox.cy, toBox.cy);
+  const maxY = Math.max(fromBox.cy, toBox.cy);
+
+  const blocked = Math.abs(fromBox.rowIdx - toBox.rowIdx) >= 2
+    || boxesIntersectCorridor(layout.positions, fromBox, toBox, minY, maxY, x1, x2);
+
+  if (blocked) {
+    const gx = layout.gutterLeft || 14;
+    const entryGapY = goingDown ? (y2 - (layout.gapY || 40) * 0.45) : (y2 + (layout.gapY || 40) * 0.45);
+    const labelX = Math.max(48, Math.min(layout.width - 48, (gx + x2) / 2));
+    return {
+      d: `M ${x1} ${y1} C ${gx} ${y1 + (goingDown ? 18 : -18)}, ${gx} ${entryGapY}, ${x2} ${y2}`,
+      midX: labelX,
+      midY: entryGapY,
+    };
+  }
+
+  const dy = Math.max(22, Math.abs(y2 - y1) * 0.52);
+  const c1y = goingDown ? y1 + dy : y1 - dy;
+  const c2y = goingDown ? y2 - dy : y2 + dy;
+  return {
+    d: `M ${x1} ${y1} C ${x1} ${c1y}, ${x2} ${c2y}, ${x2} ${y2}`,
+    midX: (x1 + x2) / 2,
+    midY: (y1 + y2) / 2,
+  };
+}
+
+function edgeStrokeColor(kind) {
+  if (kind === 'clashes') return 'var(--dsw-alias-state-warn-primary)';
+  if (kind === 'shifts') return 'var(--dsw-alias-state-done-primary,var(--dsw-alias-state-success-primary))';
+  if (kind === 'supports') return 'var(--dsw-alias-state-success-primary)';
+  return 'color-mix(in srgb, var(--dsw-alias-label-secondary) 72%, transparent)';
+}
+
+function placeEdgeLabels(edges, paths, layout) {
+  const occupied = [...layout.positions.values()].map(({ cx, cy, w, h }) => ({
+    left: cx - w / 2 - 5, right: cx + w / 2 + 5, top: cy - h / 2 - 5, bottom: cy + h / 2 + 5,
+  }));
+  const placements = new Map();
+  const order = edges.map((edge, index) => ({ edge, index }))
+    .sort((a, b) => Number(b.edge.kind === 'clashes') - Number(a.edge.kind === 'clashes'));
+  for (const { edge, index } of order) {
+    const path = paths[index];
+    if (!path || !edge.label) continue;
+    const width = Math.min(154, Array.from(edge.label).length * 10 + 14);
+    const halfWidth = width / 2;
+    const offsets = [0, -21, 21, -42, 42, -63, 63];
+    const clampX = x => Math.max(halfWidth + 4, Math.min(layout.width - halfWidth - 4, x));
+    const xs = [path.midX, path.midX - halfWidth - 8, path.midX + halfWidth + 8].map(clampX);
+    const candidates = offsets.flatMap(offset => xs.map(x => ({ x, y: path.midY + offset })));
+    const fit = candidates.find(({ x, y }) => {
+      if (y < 12 || y > layout.height - 12) return false;
+      return !occupied.some(box => x + halfWidth + 2 > box.left && x - halfWidth - 2 < box.right
+        && y + 11 > box.top && y - 11 < box.bottom);
+    });
+    // The inspector still exposes every relationship when the canvas has no space for its label.
+    if (!fit) continue;
+    placements.set(index, { ...fit, width });
+    occupied.push({ left: fit.x - halfWidth, right: fit.x + halfWidth, top: fit.y - 9, bottom: fit.y + 9 });
+  }
+  return placements;
+}
+
+function graphViewport(frame, { zoom, width, height, viewportRef, dragRef, t }) {
+  return h('div', {
+    ref: viewportRef,
+    className: 'iprs-graph-viewport',
+    tabIndex: 0,
+    role: 'region',
+    'aria-label': t('knowledgeGraph'),
+    onPointerDown: (ev) => {
+      if (ev.pointerType !== 'mouse' || ev.button !== 0 || ev.target.closest('button')) return;
+      const el = ev.currentTarget;
+      if (el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight) return;
+      dragRef.current = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, left: el.scrollLeft, top: el.scrollTop };
+    },
+    onPointerMove: (ev) => {
+      const drag = dragRef.current;
+      if (!drag || drag.id !== ev.pointerId || ev.buttons !== 1) return;
+      const dx = ev.clientX - drag.x;
+      const dy = ev.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) < 4) return;
+      const el = ev.currentTarget;
+      if (!el.hasPointerCapture(ev.pointerId)) el.setPointerCapture(ev.pointerId);
+      el.scrollLeft = drag.left - dx;
+      el.scrollTop = drag.top - dy;
+    },
+    onPointerUp: () => { dragRef.current = null; },
+    onPointerCancel: () => { dragRef.current = null; },
+  }, h('div', { className: 'iprs-graph-stage', style: { width: width * zoom + 'px', height: height * zoom + 'px' } }, frame));
+}
+
+function DialecticalGraph({ nodes, edges, accentMap, speakerNameById, onFilterSpeaker, t, wide }) {
+  const containerRef = React.useRef(null);
+  const viewportRef = React.useRef(null);
+  const dragRef = React.useRef(null);
+  const svgUidRef = React.useRef(`iprs-g-${Math.random().toString(36).slice(2, 8)}`);
+  const [zoomPercent, setZoomPercent] = React.useState(100);
+  const [width, setWidth] = React.useState(wide ? 860 : 396);
+  const [hoveredId, setHoveredId] = React.useState('');
+  const [selectedId, setSelectedId] = React.useState('');
+
+  React.useEffect(() => {
+    if (selectedId && !nodes.some(n => n.id === selectedId)) setSelectedId('');
+    if (hoveredId && !nodes.some(n => n.id === hoveredId)) setHoveredId('');
+  }, [nodes, selectedId, hoveredId]);
+
+  React.useEffect(() => {
+    const el = wide ? viewportRef.current : containerRef.current;
+    if (!el || typeof ResizeObserver !== 'function') return undefined;
+    const measure = () => {
+      const w = el.clientWidth;
+      if (w >= 200) setWidth(w);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [wide]);
+
+  const defaultFocusId = React.useMemo(() => {
+    const target = nodes.find(n => n.kind === 'synthesis') || nodes.find(n => n.kind === 'tension') || nodes[0];
+    return target ? target.id : '';
+  }, [nodes]);
+
+  const activeId = hoveredId || selectedId;
+  const inspectedNode = nodes.find(n => n.id === (selectedId || hoveredId || defaultFocusId)) || null;
+  const nodeById = React.useMemo(() => new Map(nodes.map(n => [n.id, n])), [nodes]);
+
+  const connectedSet = React.useMemo(() => {
+    if (!activeId) return null;
+    const set = new Set([activeId]);
+    for (const e of edges) {
+      if (e.from === activeId) set.add(e.to);
+      if (e.to === activeId) set.add(e.from);
+    }
+    return set;
+  }, [activeId, edges]);
+
+  const layout = React.useMemo(
+    () => computeGraphLayout(nodes, edges, width),
+    [nodes, edges, width],
+  );
+  const paths = React.useMemo(() => edges.map(edge => {
+    const from = layout.positions.get(edge.from);
+    const to = layout.positions.get(edge.to);
+    return from && to ? edgePathInfo(from, to, edge.kind, layout) : null;
+  }), [edges, layout]);
+  const edgeLabels = React.useMemo(() => placeEdgeLabels(edges, paths, layout), [edges, paths, layout]);
+
+  const inspectedEdges = React.useMemo(() => {
+    if (!inspectedNode) return [];
+    return edges.filter(e => e.from === inspectedNode.id || e.to === inspectedNode.id);
+  }, [inspectedNode, edges]);
+
+  const markerSuffix = svgUidRef.current;
+
+  const zoom = zoomPercent / 100;
+  const frame = h('div', {
+      ref: containerRef,
+      className: 'iprs-graph-frame',
+      style: wide ? { width: layout.width + 'px', height: layout.height + 'px', transform: `scale(${zoom})` } : { height: layout.height + 'px' },
+      onClick: () => setSelectedId(''),
+    },
+    h('svg', {
+      className: 'iprs-graph-svg',
+      width: layout.width,
+      height: layout.height,
+      viewBox: `0 0 ${layout.width} ${layout.height}`,
+      style: { width: layout.width + 'px', height: layout.height + 'px' },
+    },
+    h('defs', null,
+      ['shifts', 'supports', 'derives'].map(k =>
+        h('marker', {
+          key: k,
+          id: `iprs-arr-${markerSuffix}-${k}`,
+          viewBox: '0 0 10 10',
+          refX: '8.5',
+          refY: '5',
+          markerWidth: '5.5',
+          markerHeight: '5.5',
+          orient: 'auto-start-reverse',
+        }, h('path', { d: 'M 0 1.5 L 8.5 5 L 0 8.5 z', fill: edgeStrokeColor(k) }))),
+      h('marker', {
+        id: `iprs-clash-dot-${markerSuffix}`,
+        viewBox: '0 0 8 8',
+        refX: '4',
+        refY: '4',
+        markerWidth: '5',
+        markerHeight: '5',
+      }, h('circle', { cx: '4', cy: '4', r: '3', fill: edgeStrokeColor('clashes') }))),
+    edges.map((e, i) => {
+      const path = paths[i];
+      if (!path) return null;
+      const isLinked = !activeId || e.from === activeId || e.to === activeId;
+      const dash = e.kind === 'clashes' ? '5 4' : (e.kind === 'shifts' ? '3 3' : undefined);
+      const isClash = e.kind === 'clashes';
+      return h('path', {
+        key: `edge-${i}`,
+        d: path.d,
+        fill: 'none',
+        stroke: edgeStrokeColor(e.kind),
+        strokeWidth: activeId && isLinked ? 2 : 1.5,
+        strokeDasharray: dash,
+        opacity: activeId ? (isLinked ? 0.96 : 0.2) : 0.88,
+        markerStart: isClash ? `url(#iprs-clash-dot-${markerSuffix})` : undefined,
+        markerEnd: isClash ? `url(#iprs-clash-dot-${markerSuffix})` : `url(#iprs-arr-${markerSuffix}-${e.kind})`,
+      });
+    })),
+    h('div', { className: 'iprs-graph-nodes' },
+      edges.map((e, i) => {
+        const label = edgeLabels.get(i);
+        const isLinked = !activeId || e.from === activeId || e.to === activeId;
+        if (!label || !isLinked) return null;
+        return h('span', {
+          key: `elabel-${i}`,
+          className: 'iprs-edge-pill',
+          'data-kind': e.kind,
+          style: { left: label.x + 'px', top: label.y + 'px', width: label.width + 'px' },
+          title: e.label,
+        }, e.label);
+      }),
+      nodes.map((node, i) => {
+        const box = layout.positions.get(node.id);
+        if (!box) return null;
+        const primarySp = Array.isArray(node.speakers) && node.speakers.length > 0 ? node.speakers[0] : '';
+        const accent = seatAccentFor(accentMap, primarySp, i);
+        const isSelected = selectedId === node.id;
+        const isDimmed = Boolean(connectedSet && !connectedSet.has(node.id));
+        return h('button', {
+          key: node.id,
+          type: 'button',
+          className: 'iprs-gnode',
+          'data-kind': node.kind,
+          'data-selected': String(isSelected),
+          'data-dimmed': String(isDimmed),
+          style: {
+            left: box.cx + 'px',
+            top: box.cy + 'px',
+            width: box.w + 'px',
+            height: box.h + 'px',
+            '--iprs-accent': accent,
+          },
+          onMouseEnter: () => setHoveredId(node.id),
+          onMouseLeave: () => setHoveredId(''),
+          onClick: (ev) => {
+            ev.stopPropagation();
+            setSelectedId(prev => (prev === node.id ? '' : node.id));
+          },
+        },
+        h('div', { className: 'iprs-gnode-top' },
+          h('span', { className: 'iprs-gnode-kind' }, t(`nodeKind.${node.kind || 'position'}`)),
+          node.status && node.status !== 'steady'
+            ? h('span', { className: 'iprs-gnode-status', 'data-status': node.status }, t(`nodeStatus.${node.status}`))
+            : null),
+        h('div', { className: 'iprs-gnode-label', title: node.label }, node.label),
+        h('div', { className: 'iprs-gnode-foot' },
+          (node.speakers || []).slice(0, 3).map(spId => {
+            const spName = speakerNameById.get(spId) || spId;
+            const spAcc = seatAccentFor(accentMap, spId, i);
+            return h('span', {
+              key: spId,
+              className: 'iprs-gnode-avatar',
+              style: { '--iprs-accent': spAcc },
+              title: spName,
+            }, monogramOf(spName));
+          })));
+      })));
+
+  return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
+    wide ? h('div', { className: 'iprs-zoom-controls', role: 'group', 'aria-label': t('graphZoom') },
+      h('button', {
+        type: 'button', className: 'iprs-link-btn', 'aria-label': t('zoomOut'),
+        'aria-disabled': zoomPercent === 75,
+        onClick: () => setZoomPercent(percent => Math.max(75, percent - 25)),
+      }, '−'),
+      h('button', {
+        type: 'button', className: 'iprs-link-btn', title: t('zoomReset'),
+        'aria-label': `${t('zoomReset')} · ${zoomPercent}%`,
+        onClick: () => {
+          setZoomPercent(100);
+          viewportRef.current?.scrollTo(0, 0);
+        },
+      }, `${zoomPercent}%`),
+      h('button', {
+        type: 'button', className: 'iprs-link-btn', 'aria-label': t('zoomIn'),
+        'aria-disabled': zoomPercent === 200,
+        onClick: () => setZoomPercent(percent => Math.min(200, percent + 25)),
+      }, '+')) : null,
+    wide ? graphViewport(frame, { zoom, width: layout.width, height: layout.height, viewportRef, dragRef, t }) : frame,
+
+    h('div', { className: 'iprs-graph-legend' },
+      h('div', { className: 'iprs-legend-items' },
+        h('span', { className: 'iprs-legend-item' }, h('span', { className: 'iprs-legend-line', 'data-kind': 'derives' }), t('edgeKind.derives')),
+        h('span', { className: 'iprs-legend-item' }, h('span', { className: 'iprs-legend-line', 'data-kind': 'supports' }), t('edgeKind.supports')),
+        h('span', { className: 'iprs-legend-item' }, h('span', { className: 'iprs-legend-line', 'data-kind': 'clashes' }), t('edgeKind.clashes')),
+        h('span', { className: 'iprs-legend-item' }, h('span', { className: 'iprs-legend-line', 'data-kind': 'shifts' }), t('edgeKind.shifts'))),
+      !selectedId && !hoveredId ? h('span', { className: 'iprs-hint-muted' }, t('inspectorDefaultHint')) : null),
+
+    inspectedNode
+      ? h('div', { className: 'iprs-inspector' },
+          h('div', { className: 'iprs-inspector-head' },
+            h('span', { className: 'iprs-inspector-title' }, inspectedNode.label),
+            h('span', { className: 'iprs-tag', 'data-tone': inspectedNode.kind === 'tension' ? 'warn' : (inspectedNode.kind === 'synthesis' ? 'done' : 'neutral') },
+              t(`nodeKind.${inspectedNode.kind || 'position'}`))),
+          inspectedNode.detail
+            ? h('p', { className: 'iprs-inspector-detail' }, inspectedNode.detail)
+            : null,
+          inspectedEdges.length > 0
+            ? h('div', { className: 'iprs-inspector-rels' },
+                inspectedEdges.map((e, idx) => {
+                  const otherId = e.from === inspectedNode.id ? e.to : e.from;
+                  const otherLabel = nodeById.get(otherId)?.label || otherId;
+                  const sym = e.kind === 'clashes' ? '⇄' : (e.from === inspectedNode.id ? '→' : '←');
+                  return h('div', { key: 'rel-' + idx },
+                    `${sym} ${t(`edgeKind.${e.kind}`)}${e.label ? ` (${e.label})` : ''}: ${otherLabel}`);
+                }))
+            : null,
+          Array.isArray(inspectedNode.speakers) && inspectedNode.speakers.length > 0
+            ? h('div', { className: 'iprs-inspector-links' },
+                inspectedNode.speakers.map((spId, idx) => {
+                  const spName = speakerNameById.get(spId) || spId;
+                  const acc = seatAccentFor(accentMap, spId, idx);
+                  return h('button', {
+                    key: spId,
+                    type: 'button',
+                    className: 'iprs-link-btn',
+                    style: { '--iprs-accent': acc },
+                    onClick: () => onFilterSpeaker(spId),
+                  }, `${spName} · ${t('filterBySpeaker')}`);
+                }))
+            : null)
+      : null);
+}
+
+// --- sheets.js ---
+function DialogSheet({ open, title, subtitle, closeLabel, onClose, wide, footer, children }) {
+  const sheetRef = React.useRef(null);
+  const closeBtnRef = React.useRef(null);
+
+  React.useEffect(() => {
+    if (!open || typeof window === 'undefined') return undefined;
+    setTimeout(() => closeBtnRef.current?.focus(), 0);
+    const onKey = (ev) => {
+      if (ev.key === 'Escape') {
+        ev.stopPropagation();
+        onClose?.();
+        return;
+      }
+      if (ev.key === 'Tab' && sheetRef.current) {
+        const focusables = sheetRef.current.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (ev.shiftKey && document.activeElement === first) {
+          ev.preventDefault();
+          last.focus();
+        } else if (!ev.shiftKey && document.activeElement === last) {
+          ev.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
+  if (!open) return null;
+  const node = h('div', {
+    className: 'iprs-sheet-backdrop',
+    role: 'dialog',
+    'aria-modal': 'true',
+    'aria-label': title,
+    onClick: () => onClose?.(),
+  },
+  h('div', {
+    ref: sheetRef,
+    className: `iprs-sheet-panel${wide ? ' is-wide' : ''}`,
+    onClick: ev => ev.stopPropagation(),
+  },
+  h('div', { className: 'iprs-sheet-handle', 'aria-hidden': 'true' }),
+  h('div', { className: 'iprs-sheet-head' },
+    h('div', { className: 'iprs-sheet-head-info' },
+      h('div', { className: 'iprs-sheet-title' }, title),
+      subtitle ? h('div', { className: 'iprs-sheet-sub' }, subtitle) : null),
+    h('button', {
+      ref: closeBtnRef,
+      type: 'button',
+      className: 'iprs-sheet-close',
+      'aria-label': closeLabel || 'Close',
+      onClick: () => onClose?.(),
+    }, '×')),
+  h('div', { className: 'iprs-sheet-body' }, children),
+  footer || null));
+
+  if (ReactDOM && typeof ReactDOM.createPortal === 'function' && typeof document !== 'undefined') {
+    return ReactDOM.createPortal(node, document.body);
+  }
+  return node;
+}
+
+function SpeechSheet({
+  target,
+  projection,
+  ledger,
+  accentMap,
+  speakerNameById,
+  onSelectTarget,
+  onJumpToCrux,
+  onClose,
+  t,
+}) {
+  if (!target) return null;
+  const rounds = Array.isArray(projection?.rounds) ? projection.rounds : [];
+  const roster = Array.isArray(projection?.roster) ? projection.roster : [];
+  const roundObj = rounds.find(r => r.round === target.round) || rounds.at(-1);
+  if (!roundObj) return null;
+  const statements = Array.isArray(roundObj.statements) ? roundObj.statements : [];
+  const spIdx = Math.max(0, statements.findIndex(s => s.id === target.speakerId));
+  const speech = statements[spIdx];
+  if (!speech) return null;
+
+  const seat = roster.find(r => r.id === speech.id);
+  const acc = seatAccentFor(accentMap, speech.id, spIdx);
+  const { thesis } = extractThesisAndPreview(speech);
+  const cruxes = Array.isArray(ledger?.cruxes) ? ledger.cruxes : [];
+  const cruxById = new Map(cruxes.map(c => [c.id, c]));
+  const roundEffects = Array.isArray(ledger?.effectsByRound?.[roundObj.round]) ? ledger.effectsByRound[roundObj.round] : [];
+  const speechEffects = roundEffects.filter(ef => ef.ref === `r${roundObj.round}-${speech.id}`);
+  const exchanges = parseExchanges(speech, roundObj, roster, speechEffects, cruxById, t);
+
+  const moveLines = [];
+  for (const ef of speechEffects) {
+    const c = cruxById.get(ef.crux);
+    if (c) moveLines.push(`${t(`effectKind.${ef.kind}`)} · ${t('cruxBadge', { code: c.code })}（${c.question}）`);
+  }
+  if (moveLines.length === 0) {
+    for (const c of cruxes) {
+      const p = (c.positions || []).find(pos => pos.speakerId === speech.id && pos.round === roundObj.round);
+      if (p) moveLines.push(`${t('cruxBadge', { code: c.code })} · ${t(`posMove.${p.move || 'new'}`)}：${p.text}`);
+    }
+  }
+
+  const prevSpeech = spIdx > 0 ? statements[spIdx - 1] : null;
+  const nextSpeech = spIdx < statements.length - 1 ? statements[spIdx + 1] : null;
+
+  const bodyText = String(speech.body || '').trim();
+  const bodyParas = bodyText.split(/\n\s*\n/u).map(p => p.trim()).filter(Boolean);
+  const hasLeadingBoldThesis = bodyParas.length > 1 && /^\*\*[^*\n]+\*\*$/u.test(bodyParas[0]);
+  const displayBody = hasLeadingBoldThesis ? bodyParas.slice(1).join('\n\n') : (speech.body || speech.tldr || t('absent'));
+
+  const pagerNode = h('div', { className: 'iprs-sheet-pager' },
+    h('button', {
+      type: 'button',
+      className: 'iprs-pill-btn',
+      disabled: !prevSpeech,
+      onClick: () => prevSpeech && onSelectTarget?.({ round: roundObj.round, speakerId: prevSpeech.id }),
+    }, `← ${prevSpeech ? prevSpeech.name : t('prevSpeaker')}`),
+    h('span', { className: 'iprs-pager-mid' }, t('sheetRoundPos', { idx: spIdx + 1, total: statements.length })),
+    h('button', {
+      type: 'button',
+      className: 'iprs-pill-btn',
+      disabled: !nextSpeech,
+      onClick: () => nextSpeech && onSelectTarget?.({ round: roundObj.round, speakerId: nextSpeech.id }),
+    }, `${nextSpeech ? nextSpeech.name : t('nextSpeaker')} →`));
+
+  return h(DialogSheet, {
+    open: true,
+    title: speech.name,
+    subtitle: `${t('round', { n: roundObj.round })}${speech.action ? ` · ${speech.action}` : ''}${seat?.stance ? ` · ${seat.stance.slice(0, 32)}${seat.stance.length > 32 ? '…' : ''}` : ''}`,
+    closeLabel: t('closeSheet'),
+    footer: pagerNode,
+    onClose,
+  },
+  h('div', { className: 'iprs-speech-sheet', style: { '--iprs-accent': acc } },
+    seat?.dossier
+      ? h('details', { className: 'iprs-roster-dossier' },
+          h('summary', null, t('speakerDossier')),
+          h('div', { className: 'iprs-roster-dossier-body' }, seat.dossier))
+      : null,
+
+    moveLines.length > 0
+      ? h('div', { className: 'iprs-impact-callout' },
+          h('div', { className: 'iprs-impact-head' }, t('speechImpactTitle')),
+          moveLines.map((line, i) => h('div', { key: i, className: 'iprs-impact-line' }, line)))
+      : null,
+
+    thesis ? h('div', { className: 'iprs-serif-h2' }, thesis) : null,
+
+    h('div', { className: 'iprs-speech' },
+      h(RichBody, { text: displayBody, t })),
+
+    exchanges.length > 0
+      ? h('div', { className: 'iprs-replying-box' },
+          h('div', { className: 'iprs-sec-label' }, t('speechRespondingTitle')),
+          h('div', { className: 'iprs-replying-chips' },
+            exchanges.map((ex, i) => {
+              const hasSpeakerReply = Boolean(ex.targetId && ex.targetId !== 'user' && statements.some(s => s.id === ex.targetId));
+              return hasSpeakerReply
+                ? h('button', {
+                    key: i,
+                    type: 'button',
+                    className: 'iprs-ref-chip',
+                    onClick: () => onSelectTarget?.({ round: roundObj.round, speakerId: ex.targetId }),
+                  }, `${ex.kind} · ${ex.target}`)
+                : h('span', { key: i, className: 'iprs-ref-chip' }, `${ex.kind} · ${ex.target}`);
+            })))
+      : null));
+}
+
+function DossierSheet({ open, roster, accentMap, onClose, t }) {
+  return h(DialogSheet, {
+    open,
+    title: t('rosterTitle'),
+    subtitle: t('reportSimulated'),
+    closeLabel: t('closeSheet'),
+    onClose,
+  },
+  h('div', { className: 'iprs-ledger' },
+    (roster || []).map((sp, i) => {
+      const acc = seatAccentFor(accentMap, sp.id, i);
+      const planned = sp.assignedRoute || (sp.assignedProvider ? `${sp.assignedProvider}/${sp.assignedModel}` : '');
+      const actual = sp.actualModel || sp.model || '';
+      let routeDisplay = shortModelName(actual || planned);
+      if (sp.lastStatus === 'failed') {
+        routeDisplay = `${planned ? shortModelName(planned) + ' · ' : ''}${t('rosterFailed')}`;
+      } else if (sp.usedFallback || (sp.assignedProvider && !actual)) {
+        routeDisplay = `${planned ? shortModelName(planned) + ' → ' : ''}${t('modelFallback')}`;
+      }
+      return h('div', { key: sp.id, className: 'iprs-ledger-row', style: { '--iprs-accent': acc } },
+        h('div', { className: 'iprs-ledger-top' },
+          h('div', { className: 'iprs-turn-id' },
+            h('span', { className: 'iprs-mini-badge' }, monogramOf(sp.name)),
+            h('span', { className: 'iprs-tldr-name' }, sp.name)),
+          routeDisplay ? h('span', { className: 'iprs-model-txt', title: planned || actual }, routeDisplay) : null),
+        sp.introduction ? h('div', { className: 'iprs-ledger-desc' }, sp.introduction) : null,
+        sp.stance ? h('div', { className: 'iprs-ledger-desc' }, sp.stance) : null,
+        sp.dossier
+          ? h('details', { className: 'iprs-roster-dossier', open: true },
+              h('summary', null, t('speakerDossier')),
+              h('div', { className: 'iprs-roster-dossier-body' }, sp.dossier))
+          : null);
+    })));
+}
+
+function MetricsGrid({ metrics, t }) {
+  const avgRound = formatDurationMs(metrics?.roundTiming?.avgRoundDurationMs) || t('metricNa');
+  const items = [
+    [t('metricClashRate'), formatMetricRate(metrics?.clashRate, 'clashedStatements', 'eligibleStatements', t)],
+    [t('metricUserParticipation'), formatMetricRate(metrics?.userParticipationRate, 'roundsWithUserInput', 'totalRounds', t)],
+    [t('metricUserResponse'), formatMetricRate(metrics?.userResponseRate, 'respondedRounds', 'roundsWithUserInput', t)],
+    [t('metricBoardRetry'), formatMetricRate(metrics?.boardRetryRate, 'failures', 'calls', t)],
+    [t('metricGuestFallback'), formatMetricRate(metrics?.guestFallbackRate, 'fallbackStatements', 'totalStatements', t)],
+    [t('metricRoundDuration'), avgRound],
+    [t('metricVerifiedShare'), formatMetricRate({ ...metrics?.factCheckCoverage, rate: metrics?.factCheckCoverage?.verifiedRate }, 'verifiedClaims', 'totalClaims', t)],
+    [t('metricUniqueSources'), String(metrics?.factCheckCoverage?.uniqueSources ?? 0)],
+    [t('metricFactCoverage'), formatMetricRate({
+      ...metrics?.factCheckCoverage,
+      rate: metrics?.factCheckCoverage?.locatableRate ?? null,
+    }, 'locatableVerified', 'verifiedClaims', t)],
+    [t('metricSearchGrounded'), formatMetricRate({
+      ...metrics?.factCheckCoverage,
+      rate: metrics?.factCheckCoverage?.searchGroundedRate ?? null,
+    }, 'searchGroundedVerified', 'verifiedClaims', t)],
+    [t('metricGoalInterrupt'), formatMetricRate(metrics?.goalInterruptionRate, 'goalsInterrupted', 'goalsCreated', t)],
+  ];
+  return h('div', { className: 'iprs-metrics-grid' },
+    items.map(([label, value], idx) => h('div', { key: idx, className: 'iprs-metric-card' },
+      h('span', { className: 'iprs-metric-label' }, label),
+      h('span', { className: 'iprs-metric-value' }, value))));
+}
+
+function MetricsSheet({ open, metrics, onClose, t }) {
+  return h(DialogSheet, {
+    open,
+    title: t('metricsTitle'),
+    closeLabel: t('closeSheet'),
+    onClose,
+  }, h(MetricsGrid, { metrics, t }));
+}
+
+function GraphSheet({
+  open,
+  boards,
+  accentMap,
+  speakerNameById,
+  onFilterSpeaker,
+  onClose,
+  t,
+}) {
+  const latestRound = boards?.at(-1)?.round || 0;
+  const [selectedRound, setSelectedRound] = React.useState(latestRound);
+  const [mode, setMode] = React.useState('graph');
+  const [copyState, setCopyState] = React.useState('idle');
+
+  React.useEffect(() => {
+    if (open) setSelectedRound(boards?.at(-1)?.round || 0);
+  }, [open, latestRound]);
+
+  const activeBoard = boards.find(b => b.round === selectedRound) || boards.at(-1);
+  const hasGraph = Boolean(activeBoard && Array.isArray(activeBoard.graphNodes) && activeBoard.graphNodes.length >= 2);
+
+  return h(DialogSheet, {
+    open,
+    wide: true,
+    title: t('knowledgeGraph'),
+    subtitle: activeBoard ? t('round', { n: activeBoard.round }) : undefined,
+    closeLabel: t('closeSheet'),
+    onClose,
+  },
+  activeBoard
+    ? h('div', { className: 'iprs-graph-sheet' },
+        h('div', { className: 'iprs-stepper-row' },
+          h('div', { className: 'iprs-stepper' },
+            boards.map((b, idx) => h('div', { key: b.round, className: 'iprs-step-item' },
+              idx > 0 ? h('span', { className: 'iprs-step-line' }) : null,
+              h('button', {
+                type: 'button',
+                className: 'iprs-step-btn',
+                'aria-current': activeBoard.round === b.round ? 'step' : undefined,
+                onClick: () => setSelectedRound(b.round),
+              }, t('roundShort', { n: b.round }))))),
+          h('div', { className: 'iprs-toolbar' },
+            hasGraph
               ? h('div', { className: 'iprs-seg', role: 'group' },
                   h('button', {
                     type: 'button',
                     className: 'iprs-seg-btn',
-                    'aria-pressed': String(activeRoundFilter === 'all'),
-                    onClick: () => setRoundFilter('all'),
-                  }, t('allRounds')),
-                  roundNumbers.map(rn => h('button', {
-                    key: `rf-${rn}`,
+                    'aria-pressed': String(mode === 'graph'),
+                    onClick: () => setMode('graph'),
+                  }, t('viewModeGraph')),
+                  h('button', {
                     type: 'button',
                     className: 'iprs-seg-btn',
-                    'aria-pressed': String(activeRoundFilter === rn),
-                    onClick: () => setRoundFilter(rn),
-                  }, t('roundShort', { n: rn }))))
-              : h('button', {
+                    'aria-pressed': String(mode === 'ascii'),
+                    onClick: () => setMode('ascii'),
+                  }, t('viewModeAscii')))
+              : null,
+            !hasGraph || mode === 'ascii'
+              ? h('button', {
                   type: 'button',
-                  className: `iprs-filter-pill${speakerFilter === 'all' ? ' is-active' : ''}`,
-                  onClick: () => setSpeakerFilter('all'),
-                }, t('allRounds')),
-            h('button', {
-              type: 'button',
-              className: `iprs-filter-pill is-user${speakerFilter === 'user' ? ' is-active' : ''}`,
-              onClick: () => setSpeakerFilter(prev => (prev === 'user' ? 'all' : 'user')),
-            }, t('youLabel')),
-            speakerPills.map((sp, i) => {
-              const acc = seatAccentFor(accentMap, sp.id, i);
-              const active = speakerFilter === sp.id;
+                  className: 'iprs-icon-btn',
+                  onClick: () => copyText(activeBoard.graph, (ok) => {
+                    setCopyState(ok ? 'copied' : 'error');
+                    setTimeout(() => setCopyState('idle'), 1500);
+                  }),
+                }, copyState === 'copied' ? t('copiedGraph') : t('copyGraph'))
+              : null)),
+        hasGraph && mode === 'graph'
+          ? h(DialecticalGraph, {
+              nodes: activeBoard.graphNodes,
+              edges: activeBoard.graphEdges || [],
+              accentMap,
+              speakerNameById,
+              onFilterSpeaker: spId => {
+                onClose?.();
+                onFilterSpeaker?.(activeBoard.round, spId);
+              },
+              t,
+              wide: true,
+            })
+          : h('pre', { className: 'iprs-graph-pre', tabIndex: 0 }, activeBoard.graph))
+    : h('div', { className: 'iprs-empty' }, t('noBoardYet')));
+}
+
+// --- reports.js ---
+const reportEscape = value => String(value ?? '').replace(/[&<>"']/gu,
+  char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+
+function reportLink(label, href) {
+  return `<a href="${reportEscape(href)}">${reportEscape(label)}</a>`;
+}
+
+function reportExternalLink(label, href) {
+  const url = URL.canParse(href) ? new URL(href) : null;
+  if (url?.protocol !== 'http:' && url?.protocol !== 'https:') return reportEscape(label);
+  return `<a href="${reportEscape(url.href)}" rel="noopener noreferrer" referrerpolicy="no-referrer">${reportEscape(label)}</a>`;
+}
+
+function buildBibliographyModel(projection) {
+  const ledger = ensureClientLedger(projection);
+  const items = Array.isArray(ledger?.evidence) ? ledger.evidence : [];
+  const tagMap = new Map();
+  const byRef = new Map();
+  items.forEach((ev, idx) => {
+    const tag = `[S${idx + 1}]`;
+    const domId = `bib-s${idx + 1}`;
+    const entry = { ev, index: idx + 1, tag, domId };
+    if (ev.id) {
+      const nid = normalizeClientCheckId(ev.id);
+      if (nid) {
+        tagMap.set(nid, tag);
+        tagMap.set(`check:${nid}`, tag);
+        byRef.set(nid, entry);
+        byRef.set(`check:${nid}`, entry);
+      }
+      tagMap.set(ev.id, tag);
+      byRef.set(ev.id, entry);
+    }
+    if (ev.key) {
+      const nk = normalizeClientCheckId(ev.key);
+      if (nk) {
+        tagMap.set(nk, tag);
+        byRef.set(nk, entry);
+      }
+      tagMap.set(ev.key, tag);
+      byRef.set(ev.key, entry);
+    }
+    if (ev.anchor) {
+      tagMap.set(ev.anchor, tag);
+      byRef.set(ev.anchor, entry);
+    }
+    for (const hStep of ev.history || []) {
+      if (hStep?.anchor) {
+        tagMap.set(hStep.anchor, tag);
+        byRef.set(hStep.anchor, entry);
+      }
+    }
+  });
+  return { ledger, items, tagMap, byRef };
+}
+
+function reportInline(text) {
+  const token = /(`[^`\n]+`|\*\*[^*\n]+\*\*|\*[^*\n]+\*|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\)|https?:\/\/(?:(?![,;]https?:\/\/)[^\s<>，；、。])+)/gu;
+  let end = 0;
+  let html = '';
+  for (const match of text.matchAll(token)) {
+    html += reportEscape(text.slice(end, match.index));
+    const part = match[0];
+    if (part[0] === '`') html += `<code>${reportEscape(part.slice(1, -1))}</code>`;
+    else if (part.startsWith('**')) html += `<strong>${reportEscape(part.slice(2, -2))}</strong>`;
+    else if (part[0] === '*') html += `<em>${reportEscape(part.slice(1, -1))}</em>`;
+    else if (part[0] === '[') {
+      const split = part.lastIndexOf('](');
+      html += reportExternalLink(part.slice(1, split), part.slice(split + 2, -1));
+    } else {
+      const url = sourceUrl(part);
+      html += reportExternalLink(url, url) + reportEscape(part.slice(url.length));
+    }
+    end = match.index + part.length;
+  }
+  return html + reportEscape(text.slice(end));
+}
+
+function reportMarkdown(text) {
+  return String(text ?? '').split(/^```[^\n]*\n([\s\S]*?)^```[ \t]*(?=\r?$)/gmu)
+    .map((part, index) => {
+      if (index % 2) return `<pre><code>${reportEscape(part)}</code></pre>`;
+      return part.split(/\r?\n\s*\r?\n/u).filter(block => block.trim()).map(block => {
+        const lines = block.trim().split(/\r?\n/u);
+        const heading = lines.length === 1 && /^(#{1,6})\s+(.+)$/u.exec(lines[0]);
+        if (heading) {
+          const lvl = Math.min(heading[1].length + 1, 5);
+          return `<h${lvl}>${reportInline(heading[2])}</h${lvl}>`;
+        }
+        if (lines.length === 1 && /^[-*_]{3,}$/u.test(lines[0].trim())) {
+          return '<hr>';
+        }
+        if (lines.length >= 2 && lines[0].includes('|') && isMarkdownTableSeparator(lines[1])) {
+          const headers = splitMarkdownTableRow(lines[0]);
+          const bodyRows = lines.slice(2).filter(l => l.includes('|')).map(splitMarkdownTableRow);
+          return `<div class="table-wrap"><table><thead><tr>${headers.map(hCell => `<th>${reportInline(hCell)}</th>`).join('')}</tr></thead><tbody>${bodyRows.map(row => `<tr>${headers.map((_, ci) => `<td>${reportInline(row[ci] || '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+        }
+        if (lines.every(line => /^\s*>\s?/u.test(line))) {
+          return `<blockquote>${lines.map(l => reportInline(l.replace(/^\s*>\s?/u, ''))).join('<br>')}</blockquote>`;
+        }
+        for (const [pattern, tag] of [[/^\s*[-*+]\s+/u, 'ul'], [/^\s*\d+[.)]\s+/u, 'ol']]) {
+          if (lines.every(line => pattern.test(line))) {
+            return `<${tag}>${lines.map(line => `<li>${reportInline(line.replace(pattern, ''))}</li>`).join('')}</${tag}>`;
+          }
+        }
+        return `<p>${lines.map(reportInline).join('<br>')}</p>`;
+      }).join('');
+    }).join('');
+}
+
+function reportGraphSvg(board, t, idPrefix = '') {
+  const nodes = board?.graphNodes || [];
+  const edges = board?.graphEdges || [];
+  if (!nodes.length) return '';
+  const layout = computeGraphLayout(nodes, edges, 900);
+  const colors = { supports: 'seagreen', clashes: 'firebrick', derives: 'slategray', shifts: 'royalblue' };
+  const paths = edges.map(edge => {
+    const from = layout.positions.get(edge.from);
+    const to = layout.positions.get(edge.to);
+    return from && to ? edgePathInfo(from, to, edge.kind, layout) : null;
+  });
+  const labels = placeEdgeLabels(edges, paths, layout);
+  const legend = Object.keys(colors).map((kind, index) =>
+    `<text x="${28 + index * 210}" y="${layout.height + 20}" fill="${colors[kind]}">${reportEscape(t(`edgeKind.${kind}`))}</text>`).join('');
+  const markerBase = `${idPrefix}arrow-${board.round}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${layout.width} ${layout.height + 42}" width="${layout.width}" height="${layout.height + 42}" role="img" aria-label="${reportEscape(t('knowledgeGraph'))}" font-family="system-ui, sans-serif" font-size="14">
+    <defs>${Object.entries(colors).map(([kind, color]) => `<marker id="${markerBase}-${kind}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="${color}"/></marker>`).join('')}</defs>
+    <rect width="100%" height="100%" fill="white"/>
+    ${edges.map((edge, i) => paths[i] ? `<path d="${paths[i].d}" fill="none" stroke="${colors[edge.kind] || 'slategray'}" stroke-width="2"${edge.kind === 'clashes' ? ' stroke-dasharray="5 4"' : ''} marker-end="url(#${markerBase}-${Object.hasOwn(colors, edge.kind) ? edge.kind : 'derives'})"><title>${reportEscape(edge.label || t(`edgeKind.${edge.kind}`))}</title></path>` : '').join('')}
+    ${nodes.map(node => {
+      const { cx, cy, w, h } = layout.positions.get(node.id);
+      const chars = Array.from(node.label);
+      const lines = [];
+      while (chars.length) lines.push(chars.splice(0, Math.floor((w - 18) / 15)).join(''));
+      return `<g><title>${reportEscape([node.label, node.detail].filter(Boolean).join(' · '))}</title><rect x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}" rx="9" fill="whitesmoke" stroke="slategray"/>
+      <text x="${cx}" y="${cy + 5 - (Math.min(3, lines.length) - 1) * 9}" text-anchor="middle" fill="black" font-weight="600">${lines.slice(0, 3).map((line, i) => `<tspan x="${cx}" dy="${i ? 18 : 0}">${reportEscape(line)}${i === 2 && lines.length > 3 ? '…' : ''}</tspan>`).join('')}</text></g>`;
+    }).join('')}
+    ${edges.map((edge, i) => {
+      const label = labels.get(i);
+      if (!label) return '';
+      const chars = Array.from(edge.label);
+      const max = Math.floor((label.width - 8) / 12);
+      const visible = chars.length > max ? chars.slice(0, max).join('') + '…' : edge.label;
+      return `<g><title>${reportEscape(edge.label)}</title><rect x="${label.x - label.width / 2}" y="${label.y - 9}" width="${label.width}" height="18" rx="8" fill="white" stroke="gainsboro"/><text x="${label.x}" y="${label.y + 4}" fill="black" text-anchor="middle" font-size="11">${reportEscape(visible)}</text></g>`;
+    }).join('')}${legend}</svg>`;
+}
+
+function reportDocument(title, content, t) {
+  return `<!doctype html><html lang="${reportEscape(t('reportLang'))}"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+    <title>${reportEscape(title)}</title><style>
+    body{font:16px/1.65 system-ui,sans-serif;color:black;background:white;max-width:60rem;padding:clamp(1rem,4vw,3rem);margin:auto;overflow-wrap:anywhere}
+    h1,h2,h3,h4{line-height:1.27} h2{border-bottom:1px solid gainsboro;padding-bottom:.35rem;margin-top:2rem}
+    h3{margin-top:1.35rem} .table-wrap{overflow-x:auto;margin:.9rem 0} table{border-collapse:collapse;width:100%;font-size:.93rem}
+    th,td{border:1px solid gainsboro;padding:.45rem .65rem;text-align:left;vertical-align:top} th{background:whitesmoke;font-weight:600}
+    .authors{display:grid;grid-template-columns:repeat(auto-fit,minmax(13.5rem,1fr));gap:.65rem;margin:1rem 0}
+    .author-card{padding:.65rem .8rem;border:1px solid gainsboro;border-radius:8px;background:snow}
+    .author-card h4{margin:0 0 .2rem;font-size:.98rem} .author-card small{display:block;margin-bottom:.3rem}
+    hr{border:0;border-top:1px solid gainsboro;margin:1.5rem 0}
+    p,ul,ol{margin:.65rem 0 1rem} nav,article,aside,details,.round{padding:.75rem 1rem;border:1px solid gainsboro;border-radius:8px;margin:1rem 0}
+    blockquote{white-space:pre-wrap;margin:.5rem 0;padding-inline-start:.75rem;border-inline-start:2px solid gainsboro}
+    small{color:dimgray} a{color:darkblue;text-underline-offset:.18em} summary{cursor:pointer;font-weight:600}
+    svg{display:block;max-width:100%;height:auto} pre{white-space:pre-wrap;background:whitesmoke;padding:.65rem}
+    nav a{display:inline-block;margin-inline-end:1rem} .meta{color:dimgray} :target{outline:2px solid darkblue;outline-offset:.25rem}
+    .appendix-fold{margin-top:2rem;border:1px solid gainsboro;border-radius:10px;padding:.75rem 1rem} .appendix-fold>summary{font-size:1.1rem}
+    @media print{body{padding:0} h2,h3,h4,summary{break-after:avoid} svg{break-inside:avoid}}
+    </style><main><h1>${reportEscape(title)}</h1>${content}</main></html>`;
+}
+
+function archiveReport(projection, t) {
+  const { topic, rounds, boards } = projection;
+  const metrics = resolveMetrics(projection);
+  const boardFor = new Map(boards.map(board => [board.round, board]));
+  const latest = boards.at(-1);
+  const heading = (key, id) => `<h2 id="${id}">${reportEscape(t(key))}</h2>`;
+  const sections = [['reportPanel', 'panel'], ['reportStanceHistory', 'stances'], ['tabStream', 'rounds'], ['knowledgeGraph', 'graph'], ['factChecksTitle', 'checks']];
+  const roundsNav = rounds.map(r => reportLink(t('round', { n: r.round }), `#r${r.round}`)).join(' ');
+  const nav = `<nav>${sections.map(([key, id]) => reportLink(t(key), '#' + id)).join(' ')}<div>${roundsNav}</div></nav>`;
+  const seats = new Map();
+  for (const r of rounds) {
+    for (const s of r.panel || r.statements) if (!seats.has(s.id)) seats.set(s.id, { ...s, round: r.round });
+  }
+  const panel = heading('reportPanel', 'panel') + `<p class="meta">${reportEscape(t('reportSimulated'))}</p>` +
+    [...seats.values()].map(s => `<article><h3>${reportEscape(s.name)}</h3>${reportMarkdown(s.introduction || '')}
+    ${reportMarkdown(s.stance)}${s.dossier ? `<details><summary>${reportEscape(t('speakerDossier'))}</summary>${reportMarkdown(s.dossier)}</details>` : ''}${reportLink(t('round', { n: s.round }), `#r${s.round}-${s.id}`)}</article>`).join('');
+  const stanceHistory = heading('reportStanceHistory', 'stances') + [...seats.values()].map(seat => {
+    const entries = boards.flatMap(board => (board.stances || []).filter(s => s.id ? s.id === seat.id : s.name === seat.name)
+      .map(s => {
+        const speechRound = rounds.find(r => r.round === board.round);
+        const suffix = speechRound?.statements.some(st => st.id === seat.id) ? '-' + seat.id : '';
+        return `<li>${reportLink(t('round', { n: board.round }), `#r${board.round}${suffix}`)} · ${reportEscape(t(`shift.${s.shift || 'unchanged'}`))}
+          ${Number.isFinite(s.position) && board.tensionAxis ? `<small>(${s.position}/100 · ${reportEscape(board.tensionAxis.left)} ↔ ${reportEscape(board.tensionAxis.right)})</small>` : ''}
+          ${reportMarkdown(s.stance)}${reportMarkdown(s.delta)}</li>`;
+      }));
+    const ending = [...boards].reverse().flatMap(board => board.stances || [])
+      .find(s => s.id ? s.id === seat.id : s.name === seat.name);
+    return `<details><summary>${reportEscape(seat.name)}${ending ? ' · ' + reportEscape(ending.stance) : ''}</summary>
+      <p><strong>${reportEscape(t('reportOpeningStance'))}</strong> ${reportEscape(seat.stance)}</p>
+      ${entries.length ? `<ol>${entries.join('')}</ol>` : `<p>${reportEscape(t('reportUnavailable'))}</p>`}</details>`;
+  }).join('');
+  const speeches = heading('tabStream', 'rounds') + rounds.map(r => {
+    const board = boardFor.get(r.round);
+    const context = r.context || {};
+    return `<section class="round" id="r${r.round}"><h3>${reportEscape(t('round', { n: r.round }))} · ${reportEscape(r.question)}</h3>
+      ${context.rosterDecision ? `<h4>${reportEscape(t('reportRosterDecision'))}</h4>${reportMarkdown(context.rosterDecision)}` : ''}
+      ${context.direction ? `<h4>${reportEscape(t('reportDirection'))}</h4>${reportMarkdown(context.direction)}` : ''}
+      ${reportContribution(context.userInput) ? `<aside><strong>${reportEscape(t('reportUserInput'))}</strong><blockquote>${reportEscape(reportContribution(context.userInput))}</blockquote></aside>` : ''}
+      ${board ? `${reportMarkdown(board.synthesis)}${reportMarkdown(board.coreContradiction)}
+        ${board.blindSpots?.length ? `<h4>${reportEscape(t('blindSpots'))}</h4>${board.blindSpots.map(reportMarkdown).join('')}` : ''}
+        ${board.nextQuestion ? `<h4>${reportEscape(t('reportNextQuestion'))}</h4>${reportMarkdown(board.nextQuestion)}` : ''}
+        ${reportLink(t('knowledgeGraph'), `#graph-r${r.round}`)}` : `<p class="meta">${reportEscape(t('reportBoardPending'))}</p>`}
+      ${r.statements.map(s => {
+        const model = s.model || (s.status === 'failed' ? t('rosterFailed') : (s.assignedProvider ? t('modelFallback') : t('reportModelUnknown')));
+        return `<article id="r${r.round}-${reportEscape(s.id)}"><h4>${reportEscape(s.name)} <small>${reportEscape(s.action)}</small></h4>
+          <p class="meta">${reportEscape(model)}</p>${s.tldr ? `<strong>${reportEscape(s.tldr)}</strong>` : ''}${reportMarkdown(s.body)}
+          ${s.body ? `<details><summary>${reportEscape(t('reportOriginal'))}</summary><pre>${reportEscape(s.body)}</pre></details>` : ''}</article>`;
+      }).join('')}</section>`;
+  }).join('') + (reportContribution(projection.report?.userInput) ? `<aside><strong>${reportEscape(t('reportClosingInput'))}</strong><blockquote>${reportEscape(reportContribution(projection.report.userInput))}</blockquote></aside>` : '');
+  const graphs = heading('knowledgeGraph', 'graph') + (latest ? [latest, ...boards.slice(0, -1)].map(board => {
+    const svg = reportGraphSvg(board, t);
+    const byId = new Map((board.graphNodes || []).map(node => [node.id, node]));
+    return `<details id="graph-r${board.round}"${board === latest ? ' open' : ''}><summary>${reportEscape(t('round', { n: board.round }))}${board === latest ? ' · ' + reportEscape(t('reportLatestGraph')) : ''}</summary>
+      ${svg || `<pre>${reportEscape(board.graph)}</pre>`}
+      ${[...byId.values()].map(node => `<p><strong>${reportEscape(node.label)}</strong> ${reportEscape(node.detail)}</p>`).join('')}
+      ${(board.graphEdges || []).map(edge => `<p>${reportEscape(byId.get(edge.from)?.label || edge.from)} → ${reportEscape(byId.get(edge.to)?.label || edge.to)} · ${reportEscape(t(`edgeKind.${edge.kind}`))} ${reportEscape(edge.label)}</p>`).join('')}</details>`;
+  }).join('') : `<p>${reportEscape(t('reportUnavailable'))}</p>`);
+  const ledger = new Map();
+  for (const b of boards) {
+    (b.factChecks || []).forEach((fc, i) => {
+      const nid = normalizeClientCheckId(fc.id || '');
+      const normClaim = String(fc.claim || '').trim().toLowerCase().replace(/\s+/gu, ' ');
+      const key = nid ? `id:${nid}` : `claim:${normClaim}`;
+      if (!ledger.has(key)) ledger.set(key, { nid, revisions: [] });
+      ledger.get(key).revisions.push({ ...fc, round: b.round, anchor: `check-r${b.round}-${i + 1}` });
+    });
+  }
+  const checks = heading('factChecksTitle', 'checks') + ([...ledger.values()].map(({ nid, revisions }) => {
+    const last = revisions.at(-1);
+    const articleAttr = nid ? ` id="check-${reportEscape(nid)}"` : '';
+    const lastQual = formatEvidenceQualification(last, t('reportLang') === 'en');
+    return `<article${articleAttr}><h3>${reportEscape(last.claim)}</h3><p><strong>${reportEscape(t(`fact.${last.status}`))}</strong>${lastQual ? ` · <span>${reportEscape(lastQual)}</span>` : ''}
+      · ${reportLink(t('round', { n: last.round }), '#' + last.anchor)}</p>
+      ${revisions.map((fc) => {
+        const fcQual = formatEvidenceQualification(fc, t('reportLang') === 'en');
+        return `<section id="${fc.anchor}"><h4>${reportEscape(t('round', { n: fc.round }))} · ${reportEscape(t(`fact.${fc.status}`))}${fcQual ? ` · ${reportEscape(fcQual)}` : ''}</h4>
+        ${reportMarkdown(fc.claim)}${reportMarkdown(fc.note)}${reportMarkdown(fc.source)}</section>`;
+      }).join('')}</article>`;
+  }).join('') || `<p>${reportEscape(t('reportUnavailable'))}</p>`);
+  const metricRows = [
+    [t('metricClashRate'), formatMetricRate(metrics.clashRate, 'clashedStatements', 'eligibleStatements', t)],
+    [t('metricUserParticipation'), formatMetricRate(metrics.userParticipationRate, 'roundsWithUserInput', 'totalRounds', t)],
+    [t('metricUserResponse'), formatMetricRate(metrics.userResponseRate, 'respondedRounds', 'roundsWithUserInput', t)],
+    [t('metricBoardRetry'), formatMetricRate(metrics.boardRetryRate, 'failures', 'calls', t)],
+    [t('metricGuestFallback'), formatMetricRate(metrics.guestFallbackRate, 'fallbackStatements', 'totalStatements', t)],
+    [t('metricRoundDuration'), formatDurationMs(metrics.roundTiming?.avgRoundDurationMs) || t('metricNa')],
+    [t('metricVerifiedShare'), formatMetricRate({ ...metrics?.factCheckCoverage, rate: metrics?.factCheckCoverage?.verifiedRate }, 'verifiedClaims', 'totalClaims', t)],
+    [t('metricUniqueSources'), String(metrics?.factCheckCoverage?.uniqueSources ?? 0)],
+    [t('metricFactCoverage'), formatMetricRate({ ...metrics.factCheckCoverage, rate: metrics.factCheckCoverage?.locatableRate ?? null }, 'locatableVerified', 'verifiedClaims', t)],
+    [t('metricSearchGrounded'), formatMetricRate({ ...metrics.factCheckCoverage, rate: metrics.factCheckCoverage?.searchGroundedRate ?? null }, 'searchGroundedVerified', 'verifiedClaims', t)],
+    [t('metricGoalInterrupt'), formatMetricRate(metrics.goalInterruptionRate, 'goalsInterrupted', 'goalsCreated', t)],
+  ];
+  const metricsBox = `<details id="metrics"><summary>${reportEscape(t('metricsTitle'))}</summary><ul>${metricRows.map(([k, v]) => `<li><strong>${reportEscape(k)}</strong>: ${reportEscape(v)}</li>`).join('')}</ul></details>`;
+  const overviewType = projection.questionType ? ` · ${t(`questionType.${projection.questionType}`)}` : '';
+  const overview = heading('reportOverview', 'overview') +
+    `<p class="meta">${reportEscape(t('reportCount', {
+      rounds: rounds.length,
+      speeches: rounds.reduce((n, r) => n + r.statements.filter(s => s.status === 'ok').length, 0),
+    }) + overviewType)}</p>` + (latest ? reportMarkdown(latest.synthesis) + reportMarkdown(latest.coreContradiction) : '') + metricsBox;
+  const cruxLedger = ensureClientLedger(projection);
+  const cruxSection = cruxLedger.cruxes?.length > 0
+    ? `<h2 id="cruxes">${reportEscape(t('ledgerStillDebating'))} / ${reportEscape(t('ledgerSettled'))}</h2>` + cruxLedger.cruxes.map(c =>
+        `<article id="crux-${reportEscape(c.id)}"><h3>${reportEscape(t('cruxBadge', { code: c.code || '?' }))} · ${reportEscape(c.question)}</h3>
+          <p class="meta">${reportEscape(t(`cruxStatus.${c.status === 'converging' ? 'converging' : (c.status === 'settled' ? 'settled' : 'open')}`))} · ${reportEscape(t('roundShort', { n: c.firstRound }))}</p>
+          ${c.resolution ? reportMarkdown(c.resolution) : ''}${c.settleBy ? `<p><strong>${reportEscape(t('howToSettle'))}:</strong> ${reportEscape(c.settleBy)}</p>` : ''}</article>`).join('')
+    : '';
+  return reportDocument(`${topic} · ${t('reportArchive')}`, nav + overview + cruxSection + panel + stanceHistory + speeches + graphs + checks, t);
+}
+
+function resolveReportAuthors(projection, report, t) {
+  if (Array.isArray(report?.authors) && report.authors.length > 0) {
+    return report.authors.flatMap(author => {
+      if (author.kind !== 'user') return [author];
+      const dossier = reportContributorNotes(projection?.rounds, report.userInput);
+      return dossier ? [{ ...author, dossier }] : [];
+    });
+  }
+  const rounds = Array.isArray(projection?.rounds) ? projection.rounds : [];
+  const seats = new Map();
+  if (Array.isArray(projection?.roster) && projection.roster.length > 0) {
+    for (const r of projection.roster) {
+      seats.set(r.id, {
+        id: r.id,
+        name: r.name,
+        role: r.introduction || r.stance || t('reportAuthorPanelRole'),
+        model: r.actualModel || r.assignedRoute || '',
+        dossier: r.dossier || '',
+        kind: 'panelist',
+      });
+    }
+  } else {
+    for (const r of rounds) {
+      for (const st of r.panel || r.statements || []) {
+        if (!st?.id) continue;
+        const prev = seats.get(st.id);
+        seats.set(st.id, {
+          id: st.id,
+          name: st.name || prev?.name || st.id,
+          role: st.introduction || st.stance || prev?.role || t('reportAuthorPanelRole'),
+          model: st.model || prev?.model || '',
+          dossier: st.dossier || prev?.dossier || '',
+          kind: 'panelist',
+        });
+      }
+    }
+  }
+  const list = [...seats.values()];
+  const userNotes = reportContributorNotes(rounds, report?.userInput);
+  if (userNotes) {
+    list.push({
+      id: 'user',
+      name: t('youLabel'),
+      role: t('reportAuthorUserRole'),
+      model: '',
+      dossier: userNotes,
+      kind: 'user',
+    });
+  }
+  return list;
+}
+
+function resolveDeepReportMarkdown(projection, report, authors, t) {
+  if (typeof report?.deepMarkdown === 'string' && report.deepMarkdown.trim() !== '') {
+    return report.deepMarkdown.trim();
+  }
+  const isEn = t('reportLang') === 'en';
+  const rounds = Array.isArray(projection?.rounds) ? projection.rounds : [];
+  const boards = Array.isArray(projection?.boards) ? projection.boards : [];
+  const ledger = ensureClientLedger(projection);
+  const cruxes = Array.isArray(ledger?.cruxes) ? ledger.cruxes : [];
+  const evidence = Array.isArray(ledger?.evidence) ? ledger.evidence : [];
+  const latestBoard = boards.at(-1);
+  const isExplore = (report?.questionType || projection?.questionType) !== 'execute';
+  const speakerNameById = new Map(authors.map(a => [a.id, a.name]));
+  const tagMap = new Map();
+  evidence.forEach((ev, idx) => {
+    const tag = `[S${idx + 1}]`;
+    if (ev.id) tagMap.set(normalizeClientCheckId(ev.id), tag);
+    if (ev.key) tagMap.set(normalizeClientCheckId(ev.key), tag);
+    if (ev.anchor) tagMap.set(ev.anchor, tag);
+  });
+  const citeLabel = (ref) => {
+    const sp = /^r(\d+)-([a-z0-9_-]+)$/iu.exec(ref || '');
+    if (sp) return `${speakerNameById.get(sp[2]) || sp[2]} · ${t('roundShort', { n: Number(sp[1]) })}`;
+    const nk = normalizeClientCheckId(String(ref || '').replace(/^check:/u, ''));
+    return tagMap.get(ref) || tagMap.get(nk) || '';
+  };
+
+  const out = [];
+  out.push(isEn ? '## 1. Executive Synthesis' : '## 一、核心结论与总体判断', '');
+  const leadItems = isExplore ? report?.sections?.agreements : report?.sections?.recommendation;
+  if (Array.isArray(leadItems) && leadItems.length > 0) {
+    leadItems.forEach((item) => {
+      const tags = (item.refs || []).map(citeLabel).filter(Boolean);
+      out.push(`- ${item.text}${tags.length ? `（${tags.join('，')}）` : ''}`);
+    });
+    out.push('');
+  }
+  if (latestBoard?.synthesis) out.push(latestBoard.synthesis, '');
+  if (latestBoard?.coreContradiction) {
+    out.push(`**${t('coreContradiction')}**：${latestBoard.coreContradiction}`, '');
+  }
+
+  if (cruxes.length > 0) {
+    out.push(isEn ? '## 2. Focus-by-Focus Analysis' : '## 二、核心焦点深度研判', '');
+    cruxes.filter(c => c.status !== 'dropped').forEach((c, idx) => {
+      out.push(`### ${idx + 1}. ${c.question}`, '');
+      for (const pos of c.positions || []) {
+        const who = speakerNameById.get(pos.speakerId) || (pos.speakerId === 'user' ? t('youLabel') : pos.speakerId);
+        out.push(`- **${who}**${pos.round ? `（${t('roundShort', { n: pos.round })}）` : ''}：${pos.text}`);
+      }
+      if (c.resolution) out.push('', `**${t('cruxStatus.settled')}**：${c.resolution}`);
+      if (c.settleBy) out.push('', `**${t('howToSettle')}**：${c.settleBy}`);
+      out.push('');
+    });
+  } else if (rounds.length > 0) {
+    out.push(isEn ? '## 2. Argument Synthesis Across Rounds' : '## 二、各方核心论证梳理', '');
+    for (const r of rounds) {
+      out.push(`### ${t('round', { n: r.round })}：${r.question}`, '');
+      for (const st of (r.statements || []).filter(s => s.status === 'ok')) {
+        out.push(`- **${st.name}**：${st.tldr || st.body.split(/\n{2,}/u)[0] || ''}`);
+      }
+      out.push('');
+    }
+  }
+
+  if (cruxes.length > 0) {
+    out.push(
+      isEn ? '## 3. Comparative Evidence Matrix' : '## 三、观点、依据与验证条件对比',
+      '',
+      isEn ? '| Focus | Positions | Verified sources | Verification |' : '| 核心焦点 | 主要立场 | 核实依据 | 检验条件与结论 |',
+      '| --- | --- | --- | --- |',
+    );
+    for (const c of cruxes.filter(x => x.status !== 'dropped').slice(0, 8)) {
+      const posText = (c.positions || []).slice(0, 3).map(p => `${speakerNameById.get(p.speakerId) || p.speakerId}: ${p.text}`).join('；') || '—';
+      const evText = (c.evidence || []).map(eid => citeLabel(eid) || eid).filter(Boolean).join('、') || (isEn ? 'Pending' : '待补充');
+      const verText = c.resolution || c.settleBy || '—';
+      const clean = s => String(s || '').replace(/\|/gu, '｜').replace(/\s+/gu, ' ').trim();
+      out.push(`| ${clean(c.question)} | ${clean(posText)} | ${clean(evText)} | ${clean(verText)} |`);
+    }
+    out.push('');
+  }
+  return out.join('\n').trim();
+}
+
+function combinedHtmlReport(projection, t) {
+  const rounds = Array.isArray(projection?.rounds) ? projection.rounds : [];
+  const boards = Array.isArray(projection?.boards) ? projection.boards : [];
+  const report = projection?.report || null;
+  const topic = projection?.topic || t('tabTitle');
+  const isEn = t('reportLang') === 'en';
+  const isExplore = ((report?.questionType || projection?.questionType) !== 'execute');
+  const bib = buildBibliographyModel(projection);
+  const ledger = bib.ledger;
+  const metrics = resolveMetrics(projection);
+  const boardFor = new Map(boards.map(b => [b.round, b]));
+  const latest = boards.at(-1);
+  const usedIds = new Set();
+  const claimId = (raw) => {
+    const clean = String(raw || '').replace(/[^a-zA-Z0-9_-]/g, '-');
+    if (!clean || usedIds.has(clean)) return '';
+    usedIds.add(clean);
+    return clean;
+  };
+  const idAttr = (raw) => {
+    const id = claimId(raw);
+    return id ? ` id="${reportEscape(id)}"` : '';
+  };
+
+  const sectionOrder = isExplore
+    ? ['agreements', 'mechanisms', 'discriminators', 'openQuestions']
+    : ['recommendation', 'actions', 'risks', 'conditions', 'agreements', 'disagreements', 'validation'];
+  const authors = resolveReportAuthors(projection, report, t);
+  const suppressCoAuthors = resolveSuppressCoAuthors(projection, report);
+  const deepMd = report ? resolveDeepReportMarkdown(projection, report, authors, t) : '';
+  const decision = report ? scenarioDecision(projection, report, isEn) : null;
+
+  let topGraphSvg = '';
+  if (latest?.graphNodes?.length) {
+    const filterIds = Array.isArray(report?.graphNodeIds) ? report.graphNodeIds : [];
+    const picked = filterIds.length > 0
+      ? latest.graphNodes.filter(n => filterIds.includes(n.id))
+      : [];
+    const gNodes = picked.length >= 2 ? picked : latest.graphNodes;
+    const gNodeIds = new Set(gNodes.map(n => n.id));
+    const gEdges = (latest.graphEdges || []).filter(e => gNodeIds.has(e.from) && gNodeIds.has(e.to));
+    topGraphSvg = reportGraphSvg({ ...latest, graphNodes: gNodes, graphEdges: gEdges }, t, 'top-');
+  }
+
+  const topParts = [];
+  const navEntries = [];
+  if (report) {
+    const status = t(report.status === 'confirmed' ? 'reportConfirmed' : 'reportDraft');
+    const fallbackNote = report.synthesisMode === 'deterministic_fallback'
+      ? `<p class="meta">${reportEscape(reportNotice(report, t))}</p>`
+      : '';
+    topParts.push(`<p class="meta">${reportEscape(status)} · ${reportEscape(t('round', { n: report.round || rounds.length || 1 }))} · ${reportEscape(t('reportMetaLine', {
+      rounds: rounds.length,
+      speeches: rounds.reduce((n, r) => n + (r.statements || []).filter(s => s.status === 'ok').length, 0),
+      verified: metrics.factCheckCoverage.verifiedClaims,
+      total: metrics.factCheckCoverage.totalClaims,
+      locatable: metrics.factCheckCoverage.locatableVerified,
+      sources: metrics.factCheckCoverage.uniqueSources,
+    }))}</p>${fallbackNote}`);
+  }
+  if (decision) {
+    topParts.push(`<section><h2>${reportEscape(decision.title)}</h2>${reportMarkdown(decision.text)}</section>`);
+  }
+  if (suppressCoAuthors) {
+    const secId = claimId('audit-scope');
+    if (secId) navEntries.push([t('reportAuditScopeTitle'), `#${secId}`]);
+    topParts.push(`<section${secId ? ` id="${secId}"` : ''}><h2>${reportEscape(t('reportAuditScopeTitle'))}</h2><p class="meta">${reportEscape(t('reportAuditScopeDisclaimer'))}</p>${authors.length > 0 ? `<ul>${authors.map(a => `<li><strong>${reportEscape(a.name)}</strong>${a.role ? ` — ${reportEscape(String(a.role).replace(/[。.]+$/u, ''))}` : ''}${a.model ? ` <small>(${reportEscape(shortModelName(a.model))})</small>` : ''}</li>`).join('')}</ul>` : ''}</section>`);
+  } else if (authors.length > 0) {
+    const secId = claimId('authors');
+    if (secId) navEntries.push([t('reportAuthorsTitle'), `#${secId}`]);
+    topParts.push(`<section${secId ? ` id="${secId}"` : ''}><h2>${reportEscape(t('reportAuthorsTitle'))}</h2><div class="authors">${authors.map((a) => {
+      const cleanRole = String(a.role || '').replace(/[。.]+$/u, '');
+      const metaLine = [cleanRole, a.model ? shortModelName(a.model) : ''].filter(Boolean).join(' · ');
+      return `<article class="author-card"><h4>${reportEscape(a.name)}</h4>${metaLine ? `<small>${reportEscape(metaLine)}</small>` : ''}${a.dossier ? reportMarkdown(a.dossier) : ''}</article>`;
+    }).join('')}</div></section>`);
+  }
+  if (deepMd) {
+    const secId = claimId('deep-research');
+    if (secId) navEntries.push([t('reportDeepHeading'), `#${secId}`]);
+    topParts.push(`<section${secId ? ` id="${secId}"` : ''}><h2>${reportEscape(t('reportDeepHeading'))}</h2>${reportMarkdown(deepMd)}</section>`);
+  }
+
+  const sections = report
+    ? sectionOrder.filter(k => Array.isArray(report.sections?.[k]) && report.sections[k].length > 0).map(k => [k, report.sections[k]])
+    : [];
+  const refTargetMap = new Map();
+  const checkLedger = new Map();
+  for (const b of boards) {
+    (b.factChecks || []).forEach((fc, i) => {
+      const rawId = typeof fc.id === 'string' ? fc.id.trim() : '';
+      const nid = normalizeClientCheckId(rawId);
+      const normClaim = String(fc.claim || '').trim().toLowerCase().replace(/\s+/gu, ' ');
+      const key = nid ? `id:${nid}` : `claim:${normClaim}`;
+      if (!checkLedger.has(key)) checkLedger.set(key, { nid, revisions: [] });
+      const anchor = `check-r${b.round}-${i + 1}`;
+      checkLedger.get(key).revisions.push({ ...fc, round: b.round, anchor });
+    });
+  }
+  const checkDomByKey = new Map();
+  const checkRevIdMap = new Map();
+  const preReserved = new Set();
+  const reserveRefId = (raw) => {
+    const clean = String(raw || '').replace(/[^a-zA-Z0-9_-]/g, '-');
+    if (!clean || usedIds.has(clean) || preReserved.has(clean)) return '';
+    preReserved.add(clean);
+    return clean;
+  };
+  // Pre-build deterministic anchor map so section links point straight into the single-file appendix.
+  const cruxDomById = new Map();
+  for (const c of ledger.cruxes || []) {
+    const id = reserveRefId(`crux-${c.id}`);
+    if (id) {
+      cruxDomById.set(c.id, id);
+      refTargetMap.set(`crux:${c.id}`, id);
+    }
+  }
+  for (const r of rounds) {
+    for (const s of r.statements || []) {
+      const spDom = reserveRefId(`r${r.round}-${s.id}`);
+      if (spDom) refTargetMap.set(`r${r.round}-${s.id}`, spDom);
+    }
+  }
+  for (const [key, { nid, revisions }] of checkLedger.entries()) {
+    const artId = nid ? reserveRefId(`check-${nid}`) : '';
+    if (artId) checkDomByKey.set(key, artId);
+    for (const rev of revisions) {
+      const revId = reserveRefId(rev.anchor);
+      if (revId) {
+        checkRevIdMap.set(rev.anchor, revId);
+        refTargetMap.set(rev.anchor, revId);
+      }
+      const rawId = typeof rev.id === 'string' ? rev.id.trim() : '';
+      const fallbackTarget = artId || revId;
+      if (fallbackTarget) {
+        if (rawId && !refTargetMap.has(rawId)) refTargetMap.set(rawId, fallbackTarget);
+        if (nid) {
+          if (!refTargetMap.has(nid)) refTargetMap.set(nid, fallbackTarget);
+          if (!refTargetMap.has(`check:${nid}`)) refTargetMap.set(`check:${nid}`, fallbackTarget);
+        }
+      }
+    }
+  }
+  // Mark pre-reserved IDs as used once appendix emits them.
+  for (const pid of preReserved) usedIds.add(pid);
+
+  if (sections.length > 0) {
+    const secId = claimId('keypoints');
+    if (secId) navEntries.push([t('reportKeyPointsHeading'), `#${secId}`]);
+    const renderedSections = sections.map(([key, items]) =>
+      `<section><h3>${reportEscape(t(`reportSection.${key}`))}</h3><ol>${items.map(item => `<li>${item.revised ? `<small>${reportEscape(revisionLabel(item, isEn))}</small> ` : ''}${reportMarkdown(item.text)}${Array.isArray(item.refs) && item.refs.length ? `<small>${item.refs.map((ref) => {
+        const targetId = refTargetMap.get(ref) || refTargetMap.get(normalizeClientCheckId(String(ref || '').replace(/^check:/u, '')));
+        const bibTag = bib.tagMap.get(ref) || bib.tagMap.get(normalizeClientCheckId(String(ref || '').replace(/^check:/u, '')));
+        const label = bibTag ? `${bibTag} ${ref}` : ref;
+        return targetId ? reportLink(label, `#${targetId}`) : reportEscape(label);
+      }).join(' · ')}</small>` : ''}</li>`).join('')}</ol></section>`).join('');
+    topParts.push(`<div${secId ? ` id="${secId}"` : ''}><h2>${reportEscape(t('reportKeyPointsHeading'))}</h2>${renderedSections}</div>`);
+  }
+
+  if (topGraphSvg) {
+    const secId = claimId('graph');
+    if (secId) navEntries.push([t('knowledgeGraph'), `#${secId}`]);
+    topParts.push(`<section${secId ? ` id="${secId}"` : ''}><h2>${reportEscape(t('knowledgeGraph'))}</h2>${topGraphSvg}</section>`);
+  }
+
+  if (bib.items.length > 0) {
+    const secId = claimId('bibliography');
+    if (secId) navEntries.push([t('reportVerifiedBibHeading'), `#${secId}`]);
+    topParts.push(`<section${secId ? ` id="${secId}"` : ''}><h2>${reportEscape(t('reportVerifiedBibHeading'))}</h2><ol>${bib.items.map((ev, idx) => {
+      const qual = formatEvidenceQualification(ev, isEn);
+      const checkRef = refTargetMap.get(ev.id) || refTargetMap.get(ev.anchor) || (ev.history?.[0]?.anchor ? refTargetMap.get(ev.history[0].anchor) : '');
+      return `<li${idAttr(`bib-s${idx + 1}`)}><strong>[S${idx + 1}] ${reportEscape(evidenceLabel(ev, isEn))}</strong>${qual ? ` <small>[${reportEscape(qual)}]</small>` : ''} — ${reportInline(ev.claim)}${ev.note ? `<br><small>${reportInline(ev.note)}</small>` : ''}${ev.source ? `<br><small>${reportInline(ev.source)}</small>` : ''}${checkRef ? ` · ${reportLink(t('round', { n: ev.latestRound || ev.firstRound || 1 }), `#${checkRef}`)}` : ''}</li>`;
+    }).join('')}</ol></section>`);
+  }
+
+  const appId = claimId('appendix');
+  if (appId) navEntries.push([t('reportFullAppendixHeading'), `#${appId}`]);
+
+  const metricRows = [
+    [t('metricClashRate'), formatMetricRate(metrics.clashRate, 'clashedStatements', 'eligibleStatements', t)],
+    [t('metricUserParticipation'), formatMetricRate(metrics.userParticipationRate, 'roundsWithUserInput', 'totalRounds', t)],
+    [t('metricUserResponse'), formatMetricRate(metrics.userResponseRate, 'respondedRounds', 'roundsWithUserInput', t)],
+    [t('metricBoardRetry'), formatMetricRate(metrics.boardRetryRate, 'failures', 'calls', t)],
+    [t('metricGuestFallback'), formatMetricRate(metrics.guestFallbackRate, 'fallbackStatements', 'totalStatements', t)],
+    [t('metricRoundDuration'), formatDurationMs(metrics.roundTiming?.avgRoundDurationMs) || t('metricNa')],
+    [t('metricVerifiedShare'), formatMetricRate({ ...metrics?.factCheckCoverage, rate: metrics?.factCheckCoverage?.verifiedRate }, 'verifiedClaims', 'totalClaims', t)],
+    [t('metricUniqueSources'), String(metrics?.factCheckCoverage?.uniqueSources ?? 0)],
+    [t('metricFactCoverage'), formatMetricRate({ ...metrics.factCheckCoverage, rate: metrics.factCheckCoverage?.locatableRate ?? null }, 'locatableVerified', 'verifiedClaims', t)],
+    [t('metricSearchGrounded'), formatMetricRate({ ...metrics.factCheckCoverage, rate: metrics.factCheckCoverage?.searchGroundedRate ?? null }, 'searchGroundedVerified', 'verifiedClaims', t)],
+    [t('metricGoalInterrupt'), formatMetricRate(metrics.goalInterruptionRate, 'goalsInterrupted', 'goalsCreated', t)],
+  ];
+  const overviewType = projection.questionType ? ` · ${t(`questionType.${projection.questionType}`)}` : '';
+  const appOverview = `<h2${idAttr('overview')}>${reportEscape(t('reportOverview'))}</h2>` +
+    `<p class="meta">${reportEscape(t('reportCount', {
+      rounds: rounds.length,
+      speeches: rounds.reduce((n, r) => n + (r.statements || []).filter(s => s.status === 'ok').length, 0),
+    }) + overviewType)}</p>` +
+    (latest ? reportMarkdown(latest.synthesis) + reportMarkdown(latest.coreContradiction) : '') +
+    `<details${idAttr('metrics')}><summary>${reportEscape(t('metricsTitle'))}</summary><ul>${metricRows.map(([k, v]) => `<li><strong>${reportEscape(k)}</strong>: ${reportEscape(v)}</li>`).join('')}</ul></details>`;
+
+  const cruxSection = ledger.cruxes?.length > 0
+    ? `<h2${idAttr('cruxes')}>${reportEscape(t('ledgerStillDebating'))} / ${reportEscape(t('ledgerSettled'))}</h2>` + ledger.cruxes.map(c => {
+        const cId = cruxDomById.get(c.id);
+        return `<article${cId ? ` id="${reportEscape(cId)}"` : ''}><h3>${reportEscape(t('cruxBadge', { code: c.code || '?' }))} · ${reportEscape(c.question)}</h3><p class="meta">${reportEscape(t(`cruxStatus.${c.status === 'converging' ? 'converging' : (c.status === 'settled' ? 'settled' : 'open')}`))} · ${reportEscape(t('roundShort', { n: c.firstRound }))}</p>${c.resolution ? reportMarkdown(c.resolution) : ''}${c.settleBy ? `<p><strong>${reportEscape(t('howToSettle'))}:</strong> ${reportEscape(c.settleBy)}</p>` : ''}</article>`;
+      }).join('')
+    : '';
+
+  const seats = new Map();
+  for (const r of rounds) {
+    for (const s of r.panel || r.statements || []) if (!seats.has(s.id)) seats.set(s.id, { ...s, round: r.round });
+  }
+  const panelHtml = `<h2${idAttr('panel')}>${reportEscape(t('reportPanel'))}</h2><p class="meta">${reportEscape(t('reportSimulated'))}</p>` +
+    [...seats.values()].map(s => {
+      const spTarget = refTargetMap.get(`r${s.round}-${s.id}`);
+      return `<article><h3>${reportEscape(s.name)}</h3>${reportMarkdown(s.introduction || '')}${reportMarkdown(s.stance)}${s.dossier ? `<details><summary>${reportEscape(t('speakerDossier'))}</summary>${reportMarkdown(s.dossier)}</details>` : ''}${spTarget ? reportLink(t('round', { n: s.round }), `#${spTarget}`) : ''}</article>`;
+    }).join('');
+
+  const stanceHtml = `<h2${idAttr('stances')}>${reportEscape(t('reportStanceHistory'))}</h2>` + [...seats.values()].map(seat => {
+    const entries = boards.flatMap(board => (board.stances || []).filter(s => s.id ? s.id === seat.id : s.name === seat.name)
+      .map(s => {
+        const spTarget = refTargetMap.get(`r${board.round}-${seat.id}`);
+        const rLink = spTarget ? reportLink(t('round', { n: board.round }), `#${spTarget}`) : reportEscape(t('round', { n: board.round }));
+        return `<li>${rLink} · ${reportEscape(t(`shift.${s.shift || 'unchanged'}`))}${Number.isFinite(s.position) && board.tensionAxis ? ` <small>(${s.position}/100 · ${reportEscape(board.tensionAxis.left)} ↔ ${reportEscape(board.tensionAxis.right)})</small>` : ''}${reportMarkdown(s.stance)}${reportMarkdown(s.delta)}</li>`;
+      }));
+    const ending = [...boards].reverse().flatMap(board => board.stances || []).find(s => s.id ? s.id === seat.id : s.name === seat.name);
+    return `<details><summary>${reportEscape(seat.name)}${ending ? ' · ' + reportEscape(ending.stance) : ''}</summary><p><strong>${reportEscape(t('reportOpeningStance'))}</strong> ${reportEscape(seat.stance)}</p>${entries.length ? `<ol>${entries.join('')}</ol>` : `<p>${reportEscape(t('reportUnavailable'))}</p>`}</details>`;
+  }).join('');
+
+  const priorGraphIds = new Map();
+  const priorBoards = boards.slice(0, -1);
+  for (const b of priorBoards) {
+    const gid = claimId(`graph-r${b.round}`);
+    if (gid) priorGraphIds.set(b.round, gid);
+  }
+
+  const speechesHtml = `<h2${idAttr('rounds')}>${reportEscape(t('tabStream'))}</h2>` + rounds.map(r => {
+    const board = boardFor.get(r.round);
+    const context = r.context || {};
+    const graphRef = priorGraphIds.get(r.round) || (board && board === latest && topGraphSvg ? 'graph' : '');
+    return `<section class="round"${idAttr(`r${r.round}`)}><h3>${reportEscape(t('round', { n: r.round }))} · ${reportEscape(r.question)}</h3>${context.rosterDecision ? `<h4>${reportEscape(t('reportRosterDecision'))}</h4>${reportMarkdown(context.rosterDecision)}` : ''}${context.direction ? `<h4>${reportEscape(t('reportDirection'))}</h4>${reportMarkdown(context.direction)}` : ''}${reportContribution(context.userInput) ? `<aside><strong>${reportEscape(t('reportUserInput'))}</strong><blockquote>${reportEscape(reportContribution(context.userInput))}</blockquote></aside>` : ''}${board ? `${reportMarkdown(board.synthesis)}${reportMarkdown(board.coreContradiction)}${board.blindSpots?.length ? `<h4>${reportEscape(t('blindSpots'))}</h4>${board.blindSpots.map(reportMarkdown).join('')}` : ''}${board.nextQuestion ? `<h4>${reportEscape(t('reportNextQuestion'))}</h4>${reportMarkdown(board.nextQuestion)}` : ''}${graphRef ? reportLink(t('knowledgeGraph'), `#${graphRef}`) : ''}` : `<p class="meta">${reportEscape(t('reportBoardPending'))}</p>`}${(r.statements || []).map(s => {
+      const model = s.model || (s.status === 'failed' ? t('rosterFailed') : (s.assignedProvider ? t('modelFallback') : t('reportModelUnknown')));
+      const spId = refTargetMap.get(`r${r.round}-${s.id}`);
+      return `<article${spId ? ` id="${reportEscape(spId)}"` : ''}><h4>${reportEscape(s.name)} <small>${reportEscape(s.action)}</small></h4><p class="meta">${reportEscape(model)}</p>${s.tldr ? `<strong>${reportEscape(s.tldr)}</strong>` : ''}${reportMarkdown(s.body)}${s.body ? `<details><summary>${reportEscape(t('reportOriginal'))}</summary><pre>${reportEscape(s.body)}</pre></details>` : ''}</article>`;
+    }).join('')}</section>`;
+  }).join('') + (reportContribution(report?.userInput) ? `<aside><strong>${reportEscape(t('reportClosingInput'))}</strong><blockquote>${reportEscape(reportContribution(report.userInput))}</blockquote></aside>` : '');
+
+  const graphHistHtml = priorBoards.length > 0
+    ? `<h2${idAttr('graph-history')}>${reportEscape(t('knowledgeGraph'))} · ${reportEscape(t('reportStanceHistory'))}</h2>` + priorBoards.map(b => {
+        const gid = priorGraphIds.get(b.round);
+        const svg = reportGraphSvg(b, t, `hist-${b.round}-`);
+        return `<details${gid ? ` id="${reportEscape(gid)}"` : ''}><summary>${reportEscape(t('round', { n: b.round }))}</summary>${svg || `<pre>${reportEscape(b.graph || '')}</pre>`}</details>`;
+      }).join('')
+    : '';
+
+  const checksHtml = `<h2${idAttr('checks')}>${reportEscape(t('factChecksTitle'))}</h2>` + ([...checkLedger.entries()].map(([key, { nid, revisions }]) => {
+    const last = revisions.at(-1);
+    const artId = checkDomByKey.get(key) || '';
+    const lastRevId = checkRevIdMap.get(last.anchor) || '';
+    const lastQual = formatEvidenceQualification(last, isEn);
+    const bibEntry = bib.byRef.get(nid) || bib.byRef.get(last.anchor);
+    return `<article${artId ? ` id="${reportEscape(artId)}"` : ''}><h3>${bibEntry ? `${reportEscape(bibEntry.tag)} ` : ''}${reportEscape(last.claim)}</h3><p><strong>${reportEscape(t(`fact.${last.status}`))}</strong>${lastQual ? ` · <span>${reportEscape(lastQual)}</span>` : ''}${lastRevId ? ` · ${reportLink(t('round', { n: last.round }), `#${lastRevId}`)}` : ''}</p>${revisions.map((fc) => {
+      const fcQual = formatEvidenceQualification(fc, isEn);
+      const revId = checkRevIdMap.get(fc.anchor) || '';
+      return `<section${revId ? ` id="${reportEscape(revId)}"` : ''}><h4>${reportEscape(t('round', { n: fc.round }))} · ${reportEscape(t(`fact.${fc.status}`))}${fcQual ? ` · ${reportEscape(fcQual)}` : ''}</h4>${reportMarkdown(fc.claim)}${reportMarkdown(fc.note)}${reportMarkdown(fc.source)}</section>`;
+    }).join('')}</article>`;
+  }).join('') || `<p>${reportEscape(t('reportUnavailable'))}</p>`);
+
+  const navHtml = navEntries.length > 0
+    ? `<nav>${navEntries.map(([lbl, href]) => reportLink(lbl, href)).join(' ')}</nav>`
+    : '';
+  const appendixHtml = `<details open${appId ? ` id="${appId}"` : ''} class="appendix-fold"><summary>${reportEscape(t('reportFullAppendixHeading'))}</summary>${appOverview}${cruxSection}${panelHtml}${stanceHtml}${speechesHtml}${graphHistHtml}${checksHtml}</details>`;
+  const titleSuffix = report ? t(isExplore ? 'reportInsight' : 'reportAction') : t('reportArchive');
+  return reportDocument(`${topic} · ${titleSuffix}`, navHtml + topParts.join('') + appendixHtml, t);
+}
+
+function actionReport(projection, archiveName, t) {
+  if (!archiveName) return combinedHtmlReport(projection, t);
+  const { report, topic } = projection;
+  const isExplore = (report.questionType || projection.questionType) === 'explore';
+  const sectionOrder = isExplore
+    ? ['agreements', 'mechanisms', 'discriminators', 'openQuestions']
+    : ['recommendation', 'actions', 'risks', 'conditions', 'agreements', 'disagreements', 'validation'];
+  const authors = resolveReportAuthors(projection, report, t);
+  const deepMd = resolveDeepReportMarkdown(projection, report, authors, t);
+  const board = Array.isArray(projection?.boards) ? projection.boards.at(-1) : undefined;
+  const nodes = (board?.graphNodes || []).filter(node => (report.graphNodeIds || []).includes(node.id));
+  const edges = (board?.graphEdges || []).filter(edge => nodes.some(node => node.id === edge.from) && nodes.some(node => node.id === edge.to));
+  const graph = nodes.length ? reportGraphSvg({ ...board, graphNodes: nodes, graphEdges: edges }, t) : '';
+  const sections = sectionOrder
+    .filter(key => Array.isArray(report.sections?.[key]) && report.sections[key].length > 0)
+    .map(key => [key, report.sections[key]]);
+  const references = [...new Set(sections.flatMap(([, items]) => items.flatMap(item => item.refs)))];
+  const evidence = new Map();
+  for (const round of projection.rounds || []) {
+    for (const speech of round.statements || []) {
+      const ref = `r${round.round}-${speech.id}`;
+      if (references.includes(ref)) {
+        evidence.set(ref, `<h3>${reportEscape(speech.name)} · ${reportEscape(t('round', { n: round.round }))}</h3>
+          ${reportMarkdown(speech.tldr || speech.body.split(/\n{2,}/u)[0])}`);
+      }
+    }
+  }
+  const ledger = ensureClientLedger(projection);
+  for (const b of projection.boards || []) {
+    (b.factChecks || []).forEach((check, index) => {
+      const ref = `check-r${b.round}-${index + 1}`;
+      const rawId = typeof check.id === 'string' ? check.id.trim() : '';
+      const nid = normalizeClientCheckId(rawId);
+      const html = `<h3>${reportEscape(check.claim)}</h3>
+          <p>${reportEscape(t('round', { n: b.round }))} · ${reportEscape(t(`fact.${check.status}`))}</p>
+          ${reportMarkdown(check.note)}${reportMarkdown(check.source)}`;
+      const entry = { html, archiveRef: ref };
+      if (references.includes(ref)) evidence.set(ref, entry);
+      if (rawId && references.includes(rawId)) evidence.set(rawId, entry);
+      if (nid && references.includes(nid)) evidence.set(nid, entry);
+      if (nid && references.includes(`check:${nid}`)) evidence.set(`check:${nid}`, entry);
+    });
+  }
+  for (const c of ledger.cruxes || []) {
+    const ref = `crux:${c.id}`;
+    if (references.includes(ref)) {
+      evidence.set(ref, {
+        html: `<h3>${reportEscape(t('cruxBadge', { code: c.code || '?' }))} · ${reportEscape(c.question)}</h3>
+          ${c.resolution ? reportMarkdown(c.resolution) : (c.settleBy ? reportMarkdown(c.settleBy) : '')}`,
+        archiveRef: `crux-${c.id}`,
+      });
+    }
+  }
+  const refToDomId = new Map();
+  const usedDomIds = new Set();
+  for (const ref of references) {
+    const base = 'evidence-' + ref.replace(/[^a-zA-Z0-9_-]/g, '-');
+    let domId = base;
+    let suffix = 2;
+    while (usedDomIds.has(domId)) {
+      domId = `${base}-${suffix}`;
+      suffix += 1;
+    }
+    usedDomIds.add(domId);
+    refToDomId.set(ref, domId);
+  }
+  const isEn = t('reportLang') === 'en';
+  const suppressCoAuthors = resolveSuppressCoAuthors(projection, report);
+  const authorsHtml = suppressCoAuthors
+    ? `<section id="audit-scope"><h2>${reportEscape(t('reportAuditScopeTitle'))}</h2><p class="meta">${reportEscape(t('reportAuditScopeDisclaimer'))}</p>${authors.length > 0 ? `<ul>${authors.map(a => `<li><strong>${reportEscape(a.name)}</strong>${a.role ? ` — ${reportEscape(String(a.role).replace(/[。.]+$/u, ''))}` : ''}${a.model ? ` <small>(${reportEscape(shortModelName(a.model))})</small>` : ''}</li>`).join('')}</ul>` : ''}</section>`
+    : (authors.length > 0
+      ? `<section id="authors"><h2>${reportEscape(t('reportAuthorsTitle'))}</h2><div class="authors">${authors.map((a) => {
+          const cleanRole = String(a.role || '').replace(/[。.]+$/u, '');
+          const metaLine = [cleanRole, a.model ? shortModelName(a.model) : ''].filter(Boolean).join(' · ');
+          return `<article class="author-card"><h4>${reportEscape(a.name)}</h4>${metaLine ? `<small>${reportEscape(metaLine)}</small>` : ''}${a.dossier ? reportMarkdown(a.dossier) : ''}</article>`;
+        }).join('')}</div></section>`
+      : '');
+  const deepSectionHtml = deepMd
+    ? `<section id="deep-research"><h2>${reportEscape(t('reportDeepHeading'))}</h2>${reportMarkdown(deepMd)}</section>`
+    : '';
+  const renderedSections = sections.map(([key, items]) =>
+    `<section><h2>${reportEscape(t(`reportSection.${key}`))}</h2><ol>${items.map(item => `<li>${item.revised ? '<small>' + reportEscape(revisionLabel(item,isEn)) + '</small>' : ''}${reportMarkdown(item.text)}
+      ${item.refs.length ? `<small>${item.refs.map(ref => reportLink(ref, '#' + refToDomId.get(ref))).join(' · ')}</small>` : ''}</li>`).join('')}</ol></section>`).join('');
+  const bibItems = ledger.evidence || [];
+  const bibHtml = bibItems.length > 0
+    ? `<section id="bibliography"><h2>${reportEscape(t('reportVerifiedBibHeading'))}</h2><ol>${bibItems.map((ev, idx) => {
+        const qual = formatEvidenceQualification(ev, isEn);
+        return `<li id="bib-s${idx + 1}"><strong>[S${idx + 1}] ${reportEscape(evidenceLabel(ev, isEn))}</strong>${qual ? ` <small>[${reportEscape(qual)}]</small>` : ''} — ${reportInline(ev.claim)}${ev.note ? `<br><small>${reportInline(ev.note)}</small>` : ''}${ev.source ? `<br><small>${reportInline(ev.source)}</small>` : ''}</li>`;
+      }).join('')}</ol></section>`
+    : '';
+  const citations = references.length ? `<h2 id="provenance">${reportEscape(t(isExplore ? 'reportEvidenceExplore' : 'reportEvidence'))}</h2>` + references.map(ref => {
+    const entry = evidence.get(ref);
+    const evHtml = typeof entry === 'string' ? entry : (entry?.html || '');
+    const archiveRef = typeof entry === 'object' && entry?.archiveRef ? entry.archiveRef : ref;
+    const evId = refToDomId.get(ref);
+    return `<article id="${reportEscape(evId)}">${evHtml}
+      ${reportLink(t('reportEvidenceArchive'), encodeURIComponent(archiveName) + '#' + archiveRef)}</article>`;
+  }).join('') : '';
+  const status = t(report.status === 'confirmed' ? 'reportConfirmed' : 'reportDraft');
+  const titleLabel = t(isExplore ? 'reportInsight' : 'reportAction');
+  const navLinks = [
+    suppressCoAuthors
+      ? reportLink(t('reportAuditScopeTitle'), '#audit-scope')
+      : (authors.length ? reportLink(t('reportAuthorsTitle'), '#authors') : ''),
+    deepMd ? reportLink(t('reportDeepHeading'), '#deep-research') : '',
+    reportLink(t('reportKeyPointsHeading'), '#keypoints'),
+    bibItems.length ? reportLink(t('reportVerifiedBibHeading'), '#bibliography') : '',
+    references.length ? reportLink(t(isExplore ? 'reportEvidenceExplore' : 'reportEvidence'), '#provenance') : '',
+  ].filter(Boolean).join(' ');
+  const decision = scenarioDecision(projection, report, t('reportLang') === 'en');
+  const fallbackNoteHtml = report.synthesisMode === 'deterministic_fallback'
+    ? `<p class="meta">${reportEscape(reportNotice(report, t))}</p>`
+    : '';
+  return reportDocument(`${topic} · ${titleLabel}`,
+    `<p class="meta">${reportEscape(status)} · ${reportEscape(t('round', { n: report.round }))} · ${reportLink(t('reportArchive'), encodeURIComponent(archiveName))}</p>` +
+    fallbackNoteHtml +
+    (navLinks ? `<nav>${navLinks}</nav>` : '') +
+    (decision ? '<section><h2>' + reportEscape(decision.title) + '</h2>' + reportMarkdown(decision.text) + '</section>' : '') +
+    authorsHtml + deepSectionHtml +
+    `<div id="keypoints"><h2>${reportEscape(t('reportKeyPointsHeading'))}</h2>${renderedSections}</div>` +
+    (graph ? `<h2>${reportEscape(t('knowledgeGraph'))}</h2>${graph}` : '') + bibHtml + citations, t);
+}
+
+function researchMarkdownReport(projection, t) {
+  const report = projection?.report || {};
+  const topic = projection?.topic || t('tabTitle');
+  const isExplore = (report.questionType || projection?.questionType) !== 'execute';
+  const authors = resolveReportAuthors(projection, report, t);
+  const deepMd = resolveDeepReportMarkdown(projection, report, authors, t);
+  const ledger = ensureClientLedger(projection);
+  const sectionOrder = isExplore
+    ? ['agreements', 'mechanisms', 'discriminators', 'openQuestions']
+    : ['recommendation', 'actions', 'risks', 'conditions', 'agreements', 'disagreements', 'validation'];
+  const isEn = t('reportLang') === 'en';
+  const suppressCoAuthors = resolveSuppressCoAuthors(projection, report);
+  const lines = [`# ${topic}`, ''];
+  const decision = scenarioDecision(projection, report, isEn);
+  lines.push(`> ${t(isExplore ? 'reportInsight' : 'reportAction')} · ${t(report.status === 'confirmed' ? 'reportConfirmed' : 'reportDraft')} · ${t('round', { n: report.round || projection?.rounds?.length || 1 })}`, '');
+  if (report.synthesisMode === 'deterministic_fallback') {
+    lines.push(`> ${reportNotice(report, t)}`, '');
+  }
+  if (decision) lines.push('## ' + decision.title, '', decision.text, '');
+  if (suppressCoAuthors) {
+    lines.push(`## ${t('reportAuditScopeTitle')}`, '', `> ${t('reportAuditScopeDisclaimer')}`, '');
+    for (const a of authors) {
+      lines.push(`- **${a.name}** — ${a.role}${a.model ? ` (${shortModelName(a.model)})` : ''}`);
+    }
+    lines.push('');
+  } else if (authors.length > 0) {
+    lines.push(`## ${t('reportAuthorsTitle')}`, '');
+    for (const a of authors) {
+      lines.push(`- **${a.name}** — ${a.role}${a.model ? ` (${shortModelName(a.model)})` : ''}`);
+      if (a.dossier) lines.push(`  - ${a.dossier.replace(/\n+/gu, ' / ')}`);
+    }
+    lines.push('');
+  }
+  if (deepMd) {
+    lines.push(deepMd, '');
+  }
+  const populated = sectionOrder.filter(k => Array.isArray(report.sections?.[k]) && report.sections[k].length > 0);
+  if (populated.length > 0) {
+    lines.push(`## ${t('reportKeyPointsHeading')}`, '');
+    for (const k of populated) {
+      lines.push(`### ${t(`reportSection.${k}`)}`, '');
+      report.sections[k].forEach((item, i) => {
+        lines.push(`${i + 1}. ${item.revised ? '[' + revisionLabel(item,isEn) + '] ' : ''}${item.text}${item.refs?.length ? ` \`[${item.refs.join(', ')}]\`` : ''}`);
+      });
+      lines.push('');
+    }
+  }
+  if (Array.isArray(ledger?.evidence) && ledger.evidence.length > 0) {
+    lines.push(`## ${t('reportVerifiedBibHeading')}`, '');
+    ledger.evidence.forEach((ev, idx) => {
+      const qual = formatEvidenceQualification(ev, isEn);
+      lines.push(`[S${idx + 1}] [${evidenceLabel(ev, isEn)}${qual ? ` · ${qual}` : ''}] ${ev.claim}${ev.note ? ` — ${ev.note}` : ''}${ev.source ? ` (${ev.source})` : ''}`);
+    });
+    lines.push('');
+  }
+  return lines.join('\n').trim() + '\n';
+}
+
+function templateWorksheetReport(projection, t) {
+  const tplId = resolveEffectiveTemplateId(projection, projection?.report);
+  if (!tplId) return '';
+  return buildTemplateWorksheetMarkdown(projection, tplId, t('reportLang') === 'en');
+}
+
+function combinedMarkdownReport(projection, t) {
+  const base = researchMarkdownReport(projection, t).trimEnd();
+  const wsRaw = templateWorksheetReport(projection, t).trim();
+  if (!wsRaw) return base + '\n';
+  const wsClean = wsRaw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n+/u, '').trim();
+  if (!wsClean) return base + '\n';
+  return `${base}\n\n---\n\n${wsClean}\n`;
+}
+
+function downloadReport(filename, contents, type) {
+  const url = URL.createObjectURL(new Blob([contents], { type }));
+  const a = document.createElement('a');
+  try {
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+  } finally {
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+}
+
+// --- cards.js ---
+function RoundAnchorCard(props) {
+  const projHook = typeof props.useProjection === 'function' ? props.useProjection : NOOP_HOOK;
+  const projection = projHook(PROJECTION_KEY) || props.projection;
+
+  const [liveUpdate, setLiveUpdate] = React.useState(null);
+  const [expandedTldr, setExpandedTldr] = React.useState(false);
+  const rpcRef = React.useRef(null);
+  rpcRef.current = props.connection && props.connection.rpc && typeof props.connection.rpc.call === 'function'
+    ? props.connection.rpc
+    : null;
+  const srRef = React.useRef(null);
+  srRef.current = props.sidebarRight || null;
+  const autoOpenedRef = React.useRef('');
+  const hasRpc = rpcRef.current !== null;
+  const sessionId = typeof props.sessionId === 'string' ? props.sessionId : '';
+  const callId = props.callId;
+  const live = liveUpdate?.sessionId === sessionId && liveUpdate.callId === callId
+    ? liveUpdate.snapshot : null;
+
+  React.useEffect(() => {
+    if (props.phase !== 'start' || !props.callId) return undefined;
+    if (autoOpenedRef.current?.sessionId !== sessionId || autoOpenedRef.current?.callId !== callId) {
+      autoOpenedRef.current = { sessionId, callId };
+      const sr = srRef.current;
+      try {
+        if (sr && typeof sr.openTab === 'function') {
+          const mounted = sr.mounted && typeof sr.mounted.getSnapshot === 'function'
+            ? sr.mounted.getSnapshot()
+            : true;
+          if (mounted) sr.openTab(TAB_KIND, { params: { view: 'timeline', liveCallId: props.callId } });
+        }
+      } catch {}
+    }
+    return undefined;
+  }, [props.phase, props.callId, sessionId]);
+
+  useWatchPoller({
+    enabled: Boolean(props.phase === 'start' && props.callId && hasRpc),
+    rpcRef,
+    payload: { sessionId, callId: props.callId },
+    intervalMs: 750,
+    stopWhenSettled: true,
+    deps: [props.phase, props.callId, sessionId, hasRpc],
+    onSnapshot: (value) => {
+      if (value?.snapshot) setLiveUpdate({ sessionId, callId, snapshot: value.snapshot });
+    },
+  });
+
+  const t = props.t;
+  const rootRef = React.useRef(null);
+  const style = useRootStyle(rootRef);
+  const { accentMap } = React.useMemo(
+    () => buildAccentMap(projection?.roster, projection?.rounds, null),
+    [projection?.roster, projection?.rounds],
+  );
+
+  const openWorkbench = (params) => {
+    publishFocus({
+      sessionId,
+      view: params.view || 'timeline',
+      round: params.round ?? null,
+      turnKey: params.speakerId && params.round ? `r${params.round}-${params.speakerId}` : '',
+      cruxId: '',
+      checkId: '',
+      origin: 'left-round',
+    });
+    try {
+      srRef.current?.openTab?.(TAB_KIND, { params });
+    } catch {}
+  };
+
+  if (props.phase === 'preparing') {
+    return h('section', { ref: rootRef, className: 'iprs-anchor', 'data-tool': ROUND_TOOL }, style,
+      h('div', { className: 'iprs-meta-line' }, t('preparing')));
+  }
+
+  if (props.phase === 'start') {
+    const args = parseArgs(props.block?.argsRaw) ?? {};
+    const speakers = Array.isArray(args.speakers)
+      ? args.speakers.filter(s => s && typeof s.name === 'string')
+      : [];
+    const liveStatements = live && Array.isArray(live.statements) ? live.statements : [];
+    const byId = new Map(liveStatements.map(s => [s.id, s]));
+    const activeId = live && typeof live.activeSpeakerId === 'string' ? live.activeSpeakerId : '';
+    const mode = (live && live.mode) || args.mode || 'free';
+    const roundLabel = live && typeof live.round === 'number'
+      ? t('round', { n: live.round })
+      : t('roundPending');
+
+    return h('section', { ref: rootRef, className: 'iprs-anchor', 'data-tool': ROUND_TOOL }, style,
+      h('div', { className: 'iprs-anchor-head' },
+        h('div', { className: 'iprs-meta-line' },
+          h('span', { className: 'iprs-live-dot' }),
+          h('span', null, `${t('liveBadge')} · ${roundLabel} · ${t(`mode.${mode}`)}${speakers.length > 0 ? ` · ${t('progressCount', { done: liveStatements.length, total: speakers.length })}` : ''}`)),
+        h('button', {
+          type: 'button',
+          className: 'iprs-link-btn',
+          onClick: () => openWorkbench({ view: 'timeline', round: live?.round }),
+        }, t('openLiveSidebar'))),
+      (live?.question || args.question)
+        ? h('div', { className: 'iprs-question-sm' }, live?.question || args.question)
+        : null,
+      speakers.length > 0
+        ? h('div', { className: 'iprs-tldr-list' },
+            speakers.map((s, i) => {
+              const st = byId.get(s.id);
+              const accent = seatAccentFor(accentMap, s.id, i);
+              const phase = live?.speakerStates?.[s.id]?.phase;
+              const speaking = !st && (phase === 'speaking' || phase === 'fallback' || (activeId !== '' && s.id === activeId));
               return h('button', {
-                key: sp.id,
+                key: (s.id || 's') + ':' + i,
                 type: 'button',
-                className: `iprs-avatar-pill${active ? ' is-active' : ''}`,
-                style: { '--iprs-accent': acc },
-                title: sp.name,
-                onClick: () => setSpeakerFilter(prev => (prev === sp.id ? 'all' : sp.id)),
-              }, monogramOf(sp.name));
-            })),
-          h('button', {
-            type: 'button',
-            className: `iprs-toggle-btn${conclusionsOnly ? ' is-active' : ''}`,
-            'aria-pressed': String(conclusionsOnly),
-            onClick: () => setConclusionsOnly(v => !v),
-          }, t('conclusionsOnly'))),
-
-        h('div', { ref: bodyRef, className: 'iprs-wb-body iprs-tl-body', onScroll: onScrollContainer },
-          showCollapsedPrior
-            ? h('button', {
-                type: 'button',
-                className: 'iprs-prior-collapse',
-                onClick: () => setExpandPriorInLive(true),
+                className: 'iprs-tldr-row',
+                style: { '--iprs-accent': accent },
+                onClick: () => openWorkbench({ view: 'timeline', round: live?.round, speakerId: s.id }),
               },
-              h('span', { className: 'iprs-prior-rounds' }, rounds.map(r => t('roundShort', { n: r.round })).join('、')),
-              h('span', { className: 'iprs-prior-meta' }, t('priorSummary', { speeches: priorSpeechCount, userInputs: priorUserCount })),
-              h('span', { className: 'iprs-flex-spacer' }),
-              h('span', { className: 'iprs-prior-act' }, t('expandTurn')))
-            : null,
+              h('span', { className: 'iprs-mini-badge', 'data-speaking': speaking ? 'true' : undefined }, monogramOf(s.name)),
+              h('div', { className: 'iprs-tldr-text' },
+                h('span', { className: 'iprs-tldr-name' }, s.name),
+                st && st.action ? h('span', { className: 'iprs-tag', 'data-tone': actionToneOf(st.action) }, st.action) : null,
+                st
+                  ? (st.status === 'ok' ? snippetTldr(st) : t('absent'))
+                  : (speaking ? h(ShimmerLabel, { text: t('thinking') }) : s.stance)));
+            }))
+        : h('div', { className: 'iprs-tldr-text' }, h(ShimmerLabel, { text: t('gathering') })));
+  }
 
-          !showCollapsedPrior && speakerPills.length > 0 && speakerFilter === 'all'
-            ? h('button', {
-                type: 'button',
-                className: 'iprs-opening-card',
-                onClick: () => onOpenDossiers?.(),
-              },
-              h('span', { className: 'iprs-opening-head' }, t('openingInvited', { n: speakerPills.length })),
-              h('div', { className: 'iprs-opening-roster' },
-                speakerPills.map((sp, i) => h('span', {
-                  key: sp.id,
-                  className: 'iprs-opening-seat',
-                  style: { '--iprs-accent': seatAccentFor(accentMap, sp.id, i) },
-                },
-                h('b', { className: 'iprs-opening-name' }, sp.name),
-                sp.stance ? h('span', { className: 'iprs-opening-stance' }, `· ${sp.stance.slice(0, 26)}${sp.stance.length > 26 ? '…' : ''}`) : null))))
-            : null,
+  const meta = extractMeta(props.block, ROUND_META_KIND);
+  if (meta === null) {
+    const args = parseArgs(props.block?.call?.argsRaw) ?? {};
+    return h('section', { className: 'iprs-anchor', 'data-tool': ROUND_TOOL }, style,
+      h('div', { className: 'iprs-meta-line' },
+        `${props.block?.isError ? t('failed') : t('roundPending')}${args.mode ? ` · ${t(`mode.${args.mode}`)}` : ''}`),
+      h('div', { className: 'iprs-tldr-text' }, resultText(props.block)));
+  }
 
-          visibleRounds.map((rnd) => {
-            const board = boardByRound.get(rnd.round);
-            const diff = diffByRound.get(rnd.round);
-            const roundEffects = Array.isArray(effectsByRound[rnd.round]) ? effectsByRound[rnd.round] : [];
-            const userRaisedCrux = cruxes.find(c => c.raisedBy === 'user' && c.firstRound === rnd.round);
-            const hasUserInput = Boolean(rnd.context?.userInput && rnd.context.userInput.trim() !== '');
-            const filteredStatements = (rnd.statements || []).filter((st) => {
-              if (speakerFilter === 'all') return true;
-              if (speakerFilter === 'user') return /(?:【你】|【You】|你的|反例|预算)/iu.test(st.body || '');
-              return st.id === speakerFilter;
-            });
-            const showUserCard = hasUserInput && (speakerFilter === 'all' || speakerFilter === 'user');
-            if (!showUserCard && filteredStatements.length === 0) return null;
+  const boardSyncedForRound = Boolean(projection?.boards?.some(b => b.round === meta.round));
+  const compactView = boardSyncedForRound && !expandedTldr;
 
-            const diffLine = renderRoundDiffLine(diff, rnd.round);
-
-            return h('section', { key: `tl-r-${rnd.round}`, className: 'iprs-tl-round' },
-              h('div', { className: 'iprs-tl-round-divider' },
-                h('span', { className: 'iprs-tl-round-label' },
-                  `${t('round', { n: rnd.round })} · ${t(`mode.${rnd.mode || 'free'}`)}${showUserCard ? ` · ${t('triggeredByUser')}` : ''}`)),
-
-              showUserCard
-                ? h('div', { className: 'iprs-user-interjection' },
-                    h('div', { className: 'iprs-user-int-head' },
-                      h('span', { className: 'iprs-user-badge' }, t('youLabel')),
-                      h('span', { className: 'iprs-user-int-sub' }, t('userInterjectionRound', { n: rnd.round }))),
-                    h('div', { className: 'iprs-user-int-text' }, rnd.context.userInput),
-                    userRaisedCrux
-                      ? h('button', {
-                          type: 'button',
-                          className: 'iprs-user-int-crux',
-                          onClick: () => onJumpToCrux?.(userRaisedCrux.id),
-                        }, `${t('ledgerLabel')}：${t('raisedCruxShort', { code: userRaisedCrux.code, question: userRaisedCrux.question })}`)
-                      : null)
-                : null,
-
-              rnd.question
-                ? h('div', { className: 'iprs-tl-question' }, rnd.question)
-                : null,
-
-              filteredStatements.map((st, idx) => {
-                const turnKey = `r${rnd.round}-${st.id}`;
-                const acc = seatAccentFor(accentMap, st.id, idx);
-                const speechEffects = roundEffects.filter(ef => ef.ref === turnKey);
-                const { thesis } = extractThesisAndPreview(st);
-                const headline = distinctHeadlineOf(st, thesis);
-                const exchanges = parseExchanges(st, rnd, roster, speechEffects, cruxById, t);
-                const isFocused = sameFocusSession && focusSnap?.turnKey === turnKey;
-                const replyTargets = exchanges.map(ex => ex.target).filter(Boolean).slice(0, 2);
-                const panelSeat = Array.isArray(rnd.panel) ? rnd.panel.find(p => p.id === st.id) : null;
-                const speakerDossier = panelSeat?.dossier || rosterById.get(st.id)?.dossier || '';
-
-                return h('article', {
-                  key: turnKey,
-                  ref: (node) => {
-                    if (node) turnRefs.current.set(turnKey, node);
-                    else turnRefs.current.delete(turnKey);
-                  },
-                  className: 'iprs-tl-speech',
-                  'data-focused': isFocused ? 'true' : undefined,
-                  style: { '--iprs-accent': acc },
-                },
-                h('div', { className: 'iprs-tl-rail' },
-                  h('span', { className: 'iprs-tl-avatar' }, monogramOf(st.name)),
-                  h('span', { className: 'iprs-tl-stem' })),
-                h('div', { className: 'iprs-tl-main' },
-                  h('div', { className: 'iprs-tl-shead' },
-                    h('span', { className: 'iprs-tl-sname' }, st.name),
-                    st.action ? h('span', { className: 'iprs-tag', 'data-tone': actionToneOf(st.action) }, st.action) : null,
-                    replyTargets.length > 0 ? h('span', { className: 'iprs-tl-replying' }, `${t('respondingTo')} ${replyTargets.join('、')}`) : null,
-                    isFocused ? h('span', { className: 'iprs-focus-pill' }, t('focusedFromLeft')) : null),
-                  speakerDossier
-                    ? h('details', { className: 'iprs-roster-dossier iprs-tl-dossier' },
-                        h('summary', null, t('speakerDossier')),
-                        h('div', { className: 'iprs-roster-dossier-body' }, speakerDossier))
-                    : null,
-                  st.status !== 'ok'
-                    ? h('div', { className: 'iprs-tl-absent' }, `${t('absent')}${st.body ? `：${st.body}` : ''}`)
-                    : h(React.Fragment, null,
-                        headline ? h('div', { className: 'iprs-tl-thesis' }, headline) : null,
-                        exchanges.length > 0
-                          ? h('div', { className: 'iprs-exchange-list' },
-                              exchanges.map((ex, eIdx) => h('div', { key: eIdx, className: 'iprs-exchange-row' },
-                                h('span', { className: 'iprs-exchange-tag' }, `↩ ${ex.kind} · ${ex.target}`),
-                                ex.snippet ? h('span', { className: 'iprs-exchange-snip' }, ex.snippet) : null)))
-                          : null,
-                        !conclusionsOnly && st.body
-                          ? h('div', { className: 'iprs-speech' }, h(RichBody, { text: st.body, t }))
-                          : null,
-                        speechEffects.length > 0
-                          ? h('div', { className: 'iprs-tl-foot' },
-                              speechEffects.map((ef, efIdx) => h('button', {
-                                key: efIdx,
-                                type: 'button',
-                                className: 'iprs-effect-chip',
-                                onClick: () => {
-                                  if (cruxById.has(ef.crux)) onJumpToCrux?.(ef.crux);
-                                  else {
-                                    const cid = resolveCheckId(ef.crux);
-                                    if (cid && evidenceById.has(cid)) onJumpToCrux?.('', cid);
-                                  }
-                                },
-                              }, renderEffectLabel(ef))))
-                          : null)));
-              }),
-
-              board && speakerFilter === 'all'
-                ? h('div', { className: 'iprs-mod-summary' },
-                    h('div', { className: 'iprs-mod-head' }, t('moderatorSummary')),
-                    h('div', { className: 'iprs-mod-text' }, board.synthesis),
-                    diffLine ? h('div', { className: 'iprs-mod-diff' }, `${t('ledgerLabel')}：${diffLine}`) : null)
-                : null);
-          }),
-
-          showLiveBlock
-            ? h('section', { className: 'iprs-tl-round is-live' },
-                h('div', { className: 'iprs-tl-round-divider' },
-                  h('span', { className: 'iprs-live-dot' }),
-                  h('span', { className: 'iprs-tl-round-label' },
-                    `${t('round', { n: effectiveLive.round || rounds.length + 1 })} · ${t(`mode.${effectiveLive.mode || 'free'}`)} · ${t('liveBadge')}`)),
-                effectiveLive.question ? h('div', { className: 'iprs-tl-question' }, effectiveLive.question) : null,
-                (effectiveLive.statements || []).map((st, idx) => {
-                  const acc = seatAccentFor(accentMap, st.id, idx);
-                  const { thesis } = extractThesisAndPreview(st);
-                  const headline = distinctHeadlineOf(st, thesis);
-                  return h('article', {
-                    key: `live-${st.id}`,
-                    className: 'iprs-tl-speech',
-                    style: { '--iprs-accent': acc },
-                  },
-                  h('div', { className: 'iprs-tl-rail' },
-                    h('span', { className: 'iprs-tl-avatar' }, monogramOf(st.name)),
-                    h('span', { className: 'iprs-tl-stem' })),
-                  h('div', { className: 'iprs-tl-main' },
-                    h('div', { className: 'iprs-tl-shead' },
-                      h('span', { className: 'iprs-tl-sname' }, st.name),
-                      st.action ? h('span', { className: 'iprs-tag', 'data-tone': actionToneOf(st.action) }, st.action) : null),
-                    headline ? h('div', { className: 'iprs-tl-thesis' }, headline) : null,
-                    !conclusionsOnly && st.body ? h('div', { className: 'iprs-speech' }, h(RichBody, { text: st.body, t })) : null));
-                }),
-                effectiveLive.activeSpeakerId
-                  ? h('article', {
-                      className: 'iprs-tl-speech is-speaking',
-                      style: { '--iprs-accent': seatAccentFor(accentMap, effectiveLive.activeSpeakerId, 0) },
-                    },
-                    h('div', { className: 'iprs-tl-rail' },
-                      h('span', { className: 'iprs-tl-avatar is-speaking' }, monogramOf(effectiveLive.activeSpeakerName || effectiveLive.activeSpeakerId))),
-                    h('div', { className: 'iprs-tl-main' },
-                      h('div', { className: 'iprs-tl-shead' },
-                        h('span', { className: 'iprs-tl-sname' }, effectiveLive.activeSpeakerName || effectiveLive.activeSpeakerId),
-                        h('span', { className: 'iprs-speaking-sec' }, h(ShimmerLabel, { text: `${t('speakingNow')} · ${liveSec}s` }))),
-                      h('div', { className: 'iprs-skel-stack' },
-                        h('span', { className: 'iprs-skel-line' }),
-                        h('span', { className: 'iprs-skel-line', style: { width: '74%' } }))))
-                  : null)
-            : null),
-
-        isLiveActive && !pinnedFollow
+  return h('section', { className: `iprs-anchor${compactView ? ' is-compact' : ''}`, 'data-tool': ROUND_TOOL }, style,
+    h('div', { className: 'iprs-anchor-head' },
+      h('div', { className: 'iprs-meta-line' },
+        `${t('round', { n: meta.round })} · ${t(`mode.${meta.mode}`)} · ${t('speakersCount', { n: meta.statements.length })}`),
+      h('div', { className: 'iprs-toolbar' },
+        boardSyncedForRound
           ? h('button', {
               type: 'button',
-              className: 'iprs-follow-float',
-              onClick: () => {
-                setPinnedFollow(true);
-                if (bodyRef.current) bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
-              },
-            }, t('followLiveBtn'))
-          : null);
-    }
+              className: 'iprs-icon-btn',
+              onClick: () => setExpandedTldr(v => !v),
+            }, expandedTldr ? t('collapseTurn') : t('expandTurn'))
+          : null,
+        h('button', {
+          type: 'button',
+          className: 'iprs-link-btn',
+          onClick: () => openWorkbench({ round: meta.round, view: 'timeline' }),
+        }, t('openSidebar')))),
+    !compactView && meta.question ? h('div', { className: 'iprs-question-sm' }, meta.question) : null,
+    !compactView
+      ? h('div', { className: 'iprs-tldr-list' },
+          meta.statements.map((st, i) => {
+            const accent = seatAccentFor(accentMap, st.id, i);
+            return h('button', {
+              key: (st.id || 's') + ':' + i,
+              type: 'button',
+              className: 'iprs-tldr-row',
+              style: { '--iprs-accent': accent },
+              onClick: () => openWorkbench({ round: meta.round, view: 'timeline', speakerId: st.id }),
+            },
+            h('span', { className: 'iprs-mini-badge' }, monogramOf(st.name)),
+            h('div', { className: 'iprs-tldr-text' },
+              h('span', { className: 'iprs-tldr-name' }, st.name),
+              st.action ? h('span', { className: 'iprs-tag', 'data-tone': actionToneOf(st.action) }, st.action) : null,
+              st.status === 'ok' ? snippetTldr(st) : t('absent')));
+          }))
+      : null);
+}
 
-    // --- stage.js ---
-    const STAGE_MODES = [
-      { id: 'free', shortKey: 'stageModeShortFree', descKey: 'stageModeDescFree' },
-      { id: 'steelman', shortKey: 'stageModeShortSteelman', descKey: 'stageModeDescSteelman' },
-      { id: 'assumptions', shortKey: 'stageModeShortAssumptions', descKey: 'stageModeDescAssumptions' },
-      { id: 'stress', shortKey: 'stageModeShortStress', descKey: 'stageModeDescStress' },
-      { id: 'so-what', shortKey: 'stageModeShortSoWhat', descKey: 'stageModeDescSoWhat' },
-    ];
+function RoundDiffCard(props) {
+  const projHook = typeof props.useProjection === 'function' ? props.useProjection : NOOP_HOOK;
+  const projection = projHook(PROJECTION_KEY) || props.projection;
+  const focusSnap = useFocusStore();
+  const srRef = React.useRef(null);
+  srRef.current = props.sidebarRight || null;
+  const sessionId = typeof props.sessionId === 'string' ? props.sessionId : '';
+  const t = props.t;
+  const rootRef = React.useRef(null);
+  const style = useRootStyle(rootRef);
 
-    const STAGE_ANGLES = {
-      1: [270],
-      2: [220, 320],
-      3: [200, 270, 340],
-      4: [186, 242, 298, 354],
-      5: [182, 229, 270, 311, 358],
-    };
+  if (props.phase === 'preparing' || props.phase === 'start') {
+    return h('section', { ref: rootRef, className: 'iprs-board-strip', 'data-tool': BOARD_TOOL }, style,
+      h('span', { className: 'iprs-board-strip-title' }, t('preparing')));
+  }
+  const meta = extractMeta(props.block, BOARD_META_KIND);
+  if (meta === null) {
+    return h('section', { ref: rootRef, className: 'iprs-board-strip', 'data-tool': BOARD_TOOL, 'data-tone': 'error' }, style,
+      h('div', { className: 'iprs-board-strip-info' },
+        h('span', { className: 'iprs-board-strip-title' }, t('boardFailed')),
+        resultText(props.block)
+          ? h('span', { className: 'iprs-board-strip-sub' }, resultText(props.block))
+          : null));
+  }
 
-    function shortSeatName(name) {
-      const cleaned = String(name || '').trim();
-      const chars = Array.from(cleaned);
-      if (chars.length <= 5) return cleaned;
-      const words = cleaned.split(/\s+/u).filter(Boolean);
-      if (words.length >= 2) {
-        const last = words[words.length - 1];
-        if (last.length <= 8) return last;
-      }
-      const cjkCount = chars.filter(ch => /[\u4e00-\u9fff]/u.test(ch)).length;
-      if (cjkCount >= 3) return chars.slice(0, 4).join('') + '…';
-      return chars.length <= 8 ? cleaned : chars.slice(0, 7).join('') + '…';
-    }
+  const ledger = ensureClientLedger(projection);
+  const cruxById = new Map((ledger.cruxes || []).map(c => [c.id, c]));
+  const evByKey = new Map((ledger.evidence || []).map(e => [e.id || e.key, e]));
+  const roundDiff = (ledger.roundDiffs || []).find(d => d.round === meta.round);
+  const speakerNameById = new Map((projection?.roster || []).map(r => [r.id, r.name]));
 
-    function measureTextPx(text) {
-      let width = 0;
-      for (const ch of Array.from(String(text || ''))) {
-        width += /[\u2e80-\u9fff\uff00-\uffef]/u.test(ch) ? 12.2 : 7.0;
-      }
-      return width;
-    }
-
-    function rectsOverlap(a, b, pad = 6) {
-      return !(
-        a.x + a.w / 2 + pad <= b.x - b.w / 2 ||
-        b.x + b.w / 2 + pad <= a.x - a.w / 2 ||
-        a.y + a.h / 2 + pad <= b.y - b.h / 2 ||
-        b.y + b.h / 2 + pad <= a.y - a.h / 2
-      );
-    }
-
-    function pointInsideRect(px, py, rect, margin = 7) {
-      return (
-        px >= rect.x - rect.w / 2 - margin &&
-        px <= rect.x + rect.w / 2 + margin &&
-        py >= rect.y - rect.h / 2 - margin &&
-        py <= rect.y + rect.h / 2 + margin
-      );
-    }
-
-    /**
-     * Pure pixel-space solver for the tabletop nameplate arena.
-     * Guarantees non-overlapping cards, bounds containment in [0, width],
-     * and visible edge mic beacons inside the felt surface.
-     */
-    function solveStageLayout(rawWidth, seats, userLabel = '你 · 围观席') {
-      const width = Math.max(196, Math.min(520, Math.round(Number(rawWidth) || 380)));
-      const ultraNarrow = width < 240;
-      const veryNarrow = width < 280;
-      const isNarrow = width < 350;
-      const list = Array.isArray(seats) ? seats.slice(0, 5) : [];
-      const cardH = isNarrow ? 34 : 36;
-      const minW = ultraNarrow ? 44 : (veryNarrow ? 54 : (isNarrow ? 64 : 74));
-      const maxW = ultraNarrow ? 56 : (veryNarrow ? 70 : (isNarrow ? 86 : 108));
-
-      const cardDims = list.map((seat) => {
-        const label = shortSeatName(seat?.name || seat?.id || '');
-        const w = Math.max(minW, Math.min(maxW, Math.ceil(measureTextPx(label) + (isNarrow ? 18 : 26))));
-        return { w, h: cardH };
-      });
-      const avgMaxW = cardDims.length > 0 ? Math.max(...cardDims.map(d => d.w)) : maxW;
-      const userW = Math.max(ultraNarrow ? 72 : (veryNarrow ? 84 : (isNarrow ? 94 : 104)), Math.min(134, Math.ceil(measureTextPx(userLabel) + 22)));
-
-      const cx = width / 2;
-      const rx = Math.max(44, Math.min(134, (width - avgMaxW * 1.14) / 2));
-      const ry = Math.max(34, Math.min(54, rx * 0.46));
-      let cy = ry + cardH + 20;
-
-      const angles = STAGE_ANGLES[list.length] || STAGE_ANGLES[5];
-      const cards = list.map((seat, idx) => {
-        const deg = angles[idx] ?? 270;
-        const rad = (deg * Math.PI) / 180;
-        const { w, h } = cardDims[idx];
-        const orbitX = rx + w * 0.34;
-        const orbitY = ry + h * 0.68;
-        let x = cx + orbitX * Math.cos(rad);
-        let y = cy + orbitY * Math.sin(rad);
-        x = Math.max(w / 2 + 2, Math.min(width - w / 2 - 2, x));
-        return { id: seat.id, idx, deg, w, h, x, y };
-      });
-
-      // Push upper card upward if any two guest cards get too close horizontally/vertically
-      for (let pass = 0; pass < 6; pass += 1) {
-        let moved = false;
-        for (let i = 0; i < cards.length; i += 1) {
-          for (let j = i + 1; j < cards.length; j += 1) {
-            if (rectsOverlap(cards[i], cards[j], isNarrow ? 4 : 6)) {
-              const upper = cards[i].y <= cards[j].y ? cards[i] : cards[j];
-              upper.y -= 6;
-              moved = true;
-            }
-          }
-        }
-        if (!moved) break;
-      }
-
-      // Normalize vertical origin so highest card sits cleanly at top >= 6px
-      const minTop = cards.length > 0 ? Math.min(...cards.map(c => c.y - c.h / 2)) : 6;
-      const shiftY = 6 - minTop;
-      cy += shiftY;
-      for (const c of cards) c.y += shiftY;
-
-      const userCard = {
-        id: 'user',
-        deg: 90,
-        w: userW,
-        h: cardH,
-        x: cx,
-        y: cy + ry + cardH * 0.56 + 6,
-      };
-
-      const allCards = [...cards, userCard];
-      const placeBeacon = (deg) => {
-        const rad = (deg * Math.PI) / 180;
-        let t = 0.84;
-        for (let step = 0; step < 12; step += 1) {
-          const bx = cx + rx * t * Math.cos(rad);
-          const by = cy + ry * t * Math.sin(rad);
-          const blocked = allCards.some(c => pointInsideRect(bx, by, c, isNarrow ? 5 : 7));
-          if (!blocked) return { x: Math.round(bx), y: Math.round(by) };
-          t -= 0.045;
-        }
-        return {
-          x: Math.round(cx + rx * 0.45 * Math.cos(rad)),
-          y: Math.round(cy + ry * 0.45 * Math.sin(rad)),
-        };
-      };
-
-      const beacons = {};
-      for (const c of cards) beacons[c.id] = placeBeacon(c.deg);
-      beacons.user = {
-        x: Math.round(cx),
-        y: Math.round(Math.min(cy + ry * 0.80, userCard.y - userCard.h / 2 - 8)),
-      };
-
-      const height = Math.ceil(userCard.y + userCard.h / 2 + 6);
-      return {
-        width,
-        height,
-        isNarrow,
-        cx: Math.round(cx),
-        cy: Math.round(cy),
-        rx: Math.round(rx),
-        ry: Math.round(ry),
-        cards,
-        userCard,
-        beacons,
-      };
-    }
-
-    function stageIcon(kind) {
-      const common = { width: 12, height: 12, viewBox: '0 0 16 16', className: 'iprs-stage-ico', 'aria-hidden': 'true' };
-      if (kind === 'duel') {
-        return h('svg', { ...common, fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' },
-          h('path', { d: 'M2 5h10M9 2l3 3-3 3M14 11H4M7 8l-3 3 3 3' }));
-      }
-      if (kind === 'mic') {
-        return h('svg', { ...common, fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' },
-          h('rect', { x: 5.5, y: 2, width: 5, height: 8, rx: 2.5 }),
-          h('path', { d: 'M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5M6 14.5h4' }));
-      }
-      if (kind === 'oppose') {
-        return h('svg', { ...common, fill: 'currentColor' },
-          h('path', { d: 'M9.2 1.5L3.8 8.8h4L6.8 14.5l5.4-7.3h-4l1-5.7z' }));
-      }
-      if (kind === 'concede' || kind === 'cycle') {
-        return h('svg', { ...common, fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' },
-          h('path', { d: 'M13 7A5 5 0 1 0 11.7 11.2' }),
-          h('path', { d: 'M13 3.5V7h-3.5' }));
-      }
-      return h('svg', { ...common, fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' },
-        h('path', { d: 'M6.5 4.5L3 8l3.5 3.5' }),
-        h('path', { d: 'M3 8h6.5a3.5 3.5 0 0 1 3.5 3.5v1' }));
-    }
-
-    function deriveStageChords({ roundObj, liveObj, isLiveTarget, seats, ledger, accentMap, t }) {
-      const chords = [];
-      const seen = new Set();
-      const seatById = new Map(seats.map(s => [s.id, s]));
-      const cruxById = new Map((ledger?.cruxes || []).map(c => [c.id, c]));
-      const roundNum = isLiveTarget ? (liveObj?.round || 1) : (roundObj?.round || 1);
-      const roundEffects = ledger?.effectsByRound?.[roundNum] || [];
-      const statements = isLiveTarget
-        ? (Array.isArray(liveObj?.statements) ? liveObj.statements : [])
-        : (Array.isArray(roundObj?.statements) ? roundObj.statements : []);
-
-      const pushChord = (fromId, toId, kind, snippet, cruxId = '') => {
-        if (!fromId || !toId || fromId === toId) return;
-        if (!seatById.has(fromId)) return;
-        if (toId !== 'user' && !seatById.has(toId)) return;
-        const stableKey = `r${roundNum}:${fromId}->${toId}:${kind}`;
-        if (seen.has(stableKey)) return;
-        seen.add(stableKey);
-        chords.push({
-          key: stableKey,
-          round: roundNum,
-          fromId,
-          toId,
-          kind,
-          snippet: String(snippet || '').trim(),
-          cruxId,
-          accent: seatAccentFor(accentMap, fromId, 0),
+  const rows = [];
+  if (roundDiff) {
+    const pushCruxRows = (ids, labelKey) => {
+      for (const id of ids || []) {
+        const c = cruxById.get(id);
+        if (!c) continue;
+        const latestPos = (c.positions || []).slice(-1)[0];
+        const summary = c.resolution
+          ? c.resolution
+          : (latestPos ? `${speakerNameById.get(latestPos.speakerId) || t('youLabel')}：${latestPos.text}` : c.question);
+        rows.push({
+          kind: t(labelKey),
+          cruxId: c.id,
+          checkId: '',
+          badge: t('cruxBadge', { code: c.code || '?' }),
+          text: summary,
+          tone: labelKey === 'diffSettled' ? 'ok' : '',
         });
-      };
+      }
+    };
+    pushCruxRows(roundDiff.settled, 'diffSettled');
+    pushCruxRows(roundDiff.converged, 'diffConverged');
+    pushCruxRows(roundDiff.moved, 'diffMoved');
+    pushCruxRows(roundDiff.raised, 'diffRaised');
+    for (const evKey of roundDiff.newEvidence || []) {
+      const ev = evByKey.get(evKey);
+      if (!ev) continue;
+      rows.push({
+        kind: t('diffNewEvidence'),
+        cruxId: '',
+        checkId: ev.id || ev.key,
+        badge: ev.status === 'verified' ? t('fact.verified') : t('fact.unverified'),
+        text: ev.claim,
+        tone: ev.status === 'verified' ? 'ok' : 'warn',
+      });
+    }
+  }
 
-      for (const st of statements) {
-        if (!st || (st.status && st.status !== 'ok')) continue;
-        const turnKey = `r${roundNum}-${st.id}`;
-        const speechEffects = roundEffects.filter(ef => ef.ref === turnKey);
-        const parsed = parseExchanges(st, roundObj, seats, speechEffects, cruxById, t);
+  const jumpToLedger = (cruxId = '', checkId = '') => {
+    publishFocus({
+      sessionId,
+      view: 'ledger',
+      round: meta.round,
+      turnKey: '',
+      cruxId,
+      checkId,
+      origin: 'left-diff',
+    });
+    try {
+      srRef.current?.openTab?.(TAB_KIND, { params: { view: 'ledger', round: meta.round, cruxId, checkId } });
+    } catch {}
+  };
 
-        for (const ex of parsed) {
-          if (ex.targetId) {
-            pushChord(st.id, ex.targetId, ex.kindCode || 'respond', ex.snippet || st.tldr || '');
+  const sameFocusSession = !focusSnap.sessionId || !sessionId || focusSnap.sessionId === sessionId;
+  const isWatchingThisRound = sameFocusSession && focusSnap.view !== '' && (focusSnap.round === meta.round || (!focusSnap.round && projection?.rounds?.at(-1)?.round === meta.round));
+
+  if (rows.length === 0) {
+    return h('section', { className: 'iprs-diff-card', 'data-tool': BOARD_TOOL }, style,
+      h('div', { className: 'iprs-diff-head' },
+        h('span', { className: 'iprs-diff-title' }, t('boardSynced', { n: meta.round })),
+        h('span', { className: 'iprs-flex-spacer' }),
+        h('button', {
+          type: 'button',
+          className: 'iprs-link-btn',
+          onClick: () => jumpToLedger('', ''),
+        }, t('openLedgerBtn'))),
+      meta.coreContradiction ? h('div', { className: 'iprs-diff-legacy' }, meta.coreContradiction) : null);
+  }
+
+  return h('section', { className: 'iprs-diff-card', 'data-tool': BOARD_TOOL }, style,
+    h('div', { className: 'iprs-diff-head' },
+      h('span', { className: 'iprs-diff-title' }, t('diffCardTitle', { n: meta.round, count: rows.length })),
+      h('span', { className: 'iprs-flex-spacer' }),
+      isWatchingThisRound
+        ? h('span', { className: 'iprs-diff-watching' },
+            h('span', { className: 'iprs-diff-watch-dot' }),
+            t('sidebarWatching'))
+        : h('button', {
+            type: 'button',
+            className: 'iprs-link-btn',
+            onClick: () => jumpToLedger(rows[0]?.cruxId || '', rows[0]?.checkId || ''),
+          }, t('openLedgerBtn'))),
+    h('div', { className: 'iprs-diff-rows' },
+      rows.slice(0, 5).map((r, i) => h('button', {
+        key: `drow-${i}`,
+        type: 'button',
+        className: 'iprs-diff-row',
+        onClick: () => jumpToLedger(r.cruxId, r.checkId),
+      },
+      h('span', { className: 'iprs-diff-kind' }, r.kind),
+      h('span', { className: 'iprs-diff-body' },
+        h('b', { className: `iprs-diff-badge${r.tone ? ` is-${r.tone}` : ''}` }, r.badge),
+        ' ',
+        r.text)))));
+}
+
+function ReportCard(props) {
+  const projHook = typeof props.useProjection === 'function' ? props.useProjection : NOOP_HOOK;
+  const projection = projHook(PROJECTION_KEY) || props.projection;
+  const srRef = React.useRef(null);
+  srRef.current = props.sidebarRight || null;
+  const rpcRef = React.useRef(null);
+  rpcRef.current = props.connection && props.connection.rpc && typeof props.connection.rpc.call === 'function'
+    ? props.connection.rpc
+    : null;
+  const hasRpc = rpcRef.current !== null;
+  const sessionId = typeof props.sessionId === 'string' ? props.sessionId : '';
+  const callId = props.callId;
+  const t = props.t;
+  const rootRef = React.useRef(null);
+  const style = useRootStyle(rootRef);
+  const [toastMsg, setToastMsg] = React.useState('');
+  const [reportLiveUpdate, setReportLiveUpdate] = React.useState(null);
+  const isRunning = props.phase === 'preparing' || props.phase === 'start';
+
+  useWatchPoller({
+    enabled: Boolean(props.phase === 'start' && callId && hasRpc),
+    rpcRef,
+    payload: { sessionId, callId },
+    intervalMs: 750,
+    stopWhenSettled: true,
+    acceptSnapshot: snap => snap?.kind === 'report',
+    deps: [props.phase, callId, sessionId, hasRpc],
+    onSnapshot: (value) => {
+      if (value?.snapshot?.kind === 'report') {
+        setReportLiveUpdate({ sessionId, callId, snapshot: value.snapshot });
+      }
+    },
+  });
+
+  const reportLive = reportLiveUpdate?.sessionId === sessionId && reportLiveUpdate.callId === callId
+    ? reportLiveUpdate.snapshot
+    : null;
+
+  if (isRunning) {
+    return h('section', { ref: rootRef, className: 'iprs-report-card', 'data-tool': REPORT_TOOL }, style,
+      reportLive?.stage === 'finalizing'
+        ? h('span', { className: 'iprs-meta-line' }, t('reportFinalizing'))
+        : h(ElapsedBadge, {
+            active: isRunning,
+            startedAt: reportLive?.startedAt,
+            format: sec => h('span', { className: 'iprs-meta-line' },
+              sec > 0 ? t('reportSynthesizingElapsed', { sec }) : t('reportSynthesizing')),
+          }));
+  }
+  const meta = props.block?.isError ? null : (extractMeta(props.block, REPORT_META_KIND) || projection?.report);
+  if (!meta) {
+    return h('section', { ref: rootRef, className: 'iprs-report-card', 'data-tool': REPORT_TOOL }, style,
+      h('div', { className: 'iprs-meta-line' }, resultText(props.block) || t('reportUnavailable')));
+  }
+
+  const ledger = ensureClientLedger(projection);
+  const isExplore = (meta.questionType || projection?.questionType) !== 'execute';
+  const settledCount = (ledger.cruxes || []).filter(c => c.status === 'settled').length;
+  const activeCount = (ledger.cruxes || []).filter(c => c.status === 'open' || c.status === 'converging').length;
+  const blindCount = (ledger.blindSpots || []).length;
+  const actionsCount = Array.isArray(meta.sections?.actions) ? meta.sections.actions.length : 0;
+  const risksCount = Array.isArray(meta.sections?.risks) ? meta.sections.risks.length : 0;
+  const recCount = Array.isArray(meta.sections?.recommendation) ? meta.sections.recommendation.length : 0;
+  const isConfirmed = meta.status === 'confirmed';
+  const historical = !isConfirmed && (meta.reviewVersion || projection?.report?.reviewVersion) &&
+    (projection?.report?.status !== 'draft' || projection.report.reviewVersion !== meta.reviewVersion || projection.report.round !== meta.round);
+
+  const openReportInSidebar = () => {
+    publishFocus({
+      sessionId,
+      view: 'report',
+      round: meta.round,
+      turnKey: '',
+      cruxId: '',
+      checkId: '',
+      origin: 'left-report',
+    });
+    try {
+      srRef.current?.openTab?.(TAB_KIND, { params: { view: 'report', round: meta.round } });
+    } catch {}
+  };
+
+  const downloadReportHtml = () => {
+    try {
+      const topic = projection?.topic || 'roundtable';
+      const safeTopic = topic.toWellFormed().replace(/[<>:"/\\|?*%#\p{Cc}\p{Cf}]/gu, '_').replace(/^[.\s]+|[.\s]+$/gu, '') || 'roundtable';
+      const fileBase = Array.from(safeTopic).slice(0, 48).join('');
+      const reportProj = { ...(projection || {}), boards: Array.isArray(projection?.boards) ? projection.boards : [], topic, report: meta };
+      downloadReport(`${fileBase}-roundtable.html`, combinedHtmlReport(reportProj, t), 'text/html;charset=utf-8');
+    } catch {
+      setToastMsg(t('reportDownloadFailed'));
+    }
+  };
+
+  return h('section', { ref: rootRef, className: 'iprs-report-card', 'data-tool': REPORT_TOOL }, style,
+    h('div', { className: 'iprs-report-card-head' },
+      iconSvg('doc', 15),
+      h('span', null, `${t(isExplore ? 'reportInsight' : 'reportAction')} · ${t('generatedFromLedger')}`),
+      h('span', { className: 'iprs-flex-spacer' }),
+      h('span', { className: `iprs-report-status ${isConfirmed ? 'is-ok' : 'is-warn'}` },
+        t(isConfirmed ? 'reportConfirmed' : historical ? 'oldDraft' : 'pendingConfirm'))),
+    h('div', { className: 'iprs-serif-h2' }, projection?.topic || t('tabTitle')),
+    isExplore
+      ? h('div', { className: 'iprs-report-stats' },
+          h('div', { className: 'iprs-stat-cell' }, h('b', null, String(settledCount)), h('span', null, t('statSettled'))),
+          h('div', { className: 'iprs-stat-cell' }, h('b', null, String(activeCount)), h('span', null, t('statActiveDisc'))),
+          h('div', { className: 'iprs-stat-cell' }, h('b', null, String(blindCount)), h('span', null, t('statBlindSpots'))))
+      : h('div', { className: 'iprs-report-stats' },
+          h('div', { className: 'iprs-stat-cell' }, h('b', null, String(recCount)), h('span', null, t('reportSection.recommendation'))),
+          h('div', { className: 'iprs-stat-cell' }, h('b', null, String(actionsCount)), h('span', null, t('reportSection.actions'))),
+          h('div', { className: 'iprs-stat-cell' }, h('b', null, String(risksCount)), h('span', null, t('reportSection.risks')))),
+    h('div', { className: 'iprs-report-card-sub' }, t(historical ? 'reportHistory' : 'reportCardSyncHint')),
+    meta.synthesisMode === 'deterministic_fallback' || meta.reusedDraft
+      ? h('div', { className: 'iprs-report-card-sub' }, reportNotice(meta, t))
+      : null,
+    h('div', { className: 'iprs-report-card-btns' },
+      h('button', {
+        type: 'button',
+        className: 'iprs-foot-btn is-primary',
+        onClick: openReportInSidebar,
+      }, t('readReportSidebar')),
+      historical ? null : retryWriterControl(meta, props.inputActions, msg => {
+        setToastMsg(msg);
+        setTimeout(() => setToastMsg(''), 2000);
+      }, t),
+      historical ? null : !isConfirmed
+        ? h('button', {
+            type: 'button',
+            className: 'iprs-foot-btn',
+            onClick: () => dispatchSteerText(props.inputActions, confirmPrompt(meta, t), ({ prefilled, copied }) => {
+              setToastMsg(prefilled ? t('toastPrefilledConfirm') : (copied ? t('toastCopiedConfirm') : t('copyFailed')));
+              setTimeout(() => setToastMsg(''), 2000);
+            }),
+          }, t('confirmReportDirect'))
+        : h('button', {
+            type: 'button',
+            className: 'iprs-foot-btn',
+            onClick: downloadReportHtml,
+          }, t('reportCombinedDownload')),
+      h('button', {
+        type: 'button',
+        className: 'iprs-foot-btn',
+        onClick: () => {
+          try {
+            const topic = projection?.topic || 'roundtable';
+            const safeTopic = topic.toWellFormed().replace(/[<>:"/\\|?*%#\p{Cc}\p{Cf}]/gu, '_').replace(/^[.\s]+|[.\s]+$/gu, '') || 'roundtable';
+            const fileBase = Array.from(safeTopic).slice(0, 48).join('');
+            downloadReport(`${fileBase}-roundtable.md`, combinedMarkdownReport({ ...(projection || {}), topic, report: meta }, t), 'text/markdown;charset=utf-8');
+          } catch {
+            setToastMsg(t('reportDownloadFailed'));
           }
-        }
-        if (Array.isArray(st.replyTo)) {
-          const kind = st.interactionKind === 'oppose' || st.interactionKind === 'concede'
-            ? st.interactionKind
-            : 'respond';
-          for (const targetId of st.replyTo) {
-            pushChord(st.id, targetId, kind, st.tldr || '');
-          }
-        }
-      }
+        },
+      }, t('reportCombinedMdDownload'))),
+    toastMsg ? h('div', { className: 'iprs-meta-line' }, toastMsg) : null);
+}
 
-      const liveStates = isLiveTarget && liveObj?.speakerStates && typeof liveObj.speakerStates === 'object'
-        ? liveObj.speakerStates
-        : null;
-      if (liveStates) {
-        for (const [sid, stInfo] of Object.entries(liveStates)) {
-          if (!stInfo || !Array.isArray(stInfo.replyTo) || stInfo.replyTo.length === 0) continue;
-          const kind = stInfo.interactionKind === 'oppose' || stInfo.interactionKind === 'concede'
-            ? stInfo.interactionKind
-            : 'respond';
-          for (const targetId of stInfo.replyTo) {
-            pushChord(sid, targetId, kind, '');
-          }
-        }
-      }
+function HeaderBoardButton(props) {
+  const projHook = typeof props.useProjection === 'function' ? props.useProjection : NOOP_HOOK;
+  const projection = projHook(PROJECTION_KEY) || props.projection;
+  const rounds = projection && Array.isArray(projection.rounds) ? projection.rounds : [];
+  const btnRef = React.useRef(null);
+  const style = useRootStyle(btnRef);
+  if (rounds.length === 0) return null;
+  const latestRound = rounds[rounds.length - 1]?.round || rounds.length;
+  return h(React.Fragment, null,
+    style,
+    h('button', {
+      ref: btnRef,
+      type: 'button',
+      className: 'iprs-header-pill',
+      onClick: () => props.openBoard?.(latestRound),
+    }, props.t('headerPill', { n: latestRound })));
+}
 
-      return chords;
+function WorkbenchTitle(props) {
+  const projHook = typeof props.useProjection === 'function' ? props.useProjection : NOOP_HOOK;
+  const projection = projHook(PROJECTION_KEY) || props.projection;
+  const rounds = projection && Array.isArray(projection.rounds) ? projection.rounds : [];
+  const latestRound = rounds.length > 0 ? (rounds[rounds.length - 1]?.round || rounds.length) : 0;
+  return h('span', null, latestRound > 0 ? props.t('tabTitleRound', { n: latestRound }) : props.t('tabTitle'));
+}
+
+// --- workbench.js ---
+function ScenarioStarter({ inputActions, sessionId, en, t, onToast }) {
+  const [selected, select] = React.useState('');
+  const [drafts, setDrafts] = React.useState({});
+  const template = getScientificTemplate(selected);
+  const brief = scenarioBrief(selected, en);
+  const draft = drafts[selected] || {};
+  const edit = (key, value) => setDrafts(prev => ({ ...prev, [selected]: { ...prev[selected], [key]: value } }));
+  const field = (key, label, rows) => h('label', { className: 'iprs-scenario-field' }, label,
+    h('textarea', { rows, value: draft[key] || '', placeholder: en ? 'Unknown is OK' : '不确定的地方可以留空',
+      onChange: event => edit(key, event.target.value) }));
+  return h('div', { className: 'iprs-tpl-section' },
+    h('div', { className: 'iprs-tpl-heading' }, t('emptyTemplatesHeading')),
+    SCIENTIFIC_TEMPLATES.map(tpl => {
+      const pack = en ? tpl.en : tpl.zh;
+      return h('button', {
+        key: tpl.id, type: 'button', className: 'iprs-tpl-btn',
+        'aria-pressed': selected === tpl.id,
+        onClick: () => select(selected === tpl.id ? '' : tpl.id),
+      }, h('span', { className: 'iprs-tpl-btn-title' }, pack.name),
+      !selected || tpl.id === selected ? h('span', { className: 'iprs-tpl-btn-desc' }, pack.summary) : null);
+    }),
+    !template ? null : h('div', { className: 'iprs-scenario' },
+      field('material', brief.material, 3), field('limit', brief.limit, 2),
+      !draft.material?.trim() || !draft.limit?.trim() ? h('div', { className: 'iprs-tpl-btn-desc', role:'status' },
+        (en ? 'Still missing · ' : '尚未提供 · ') + [!draft.material?.trim() && brief.material, !draft.limit?.trim() && brief.limit].filter(Boolean).join(' / '),
+        en ? '. Supply at least one field.' : '。至少填写一项，其余按未知处理。') : null,
+      h('label', { className: 'iprs-tpl-btn-desc' },
+        h('input', { type: 'checkbox', checked: !!draft.search, onChange: e => edit('search', e.target.checked) }),
+        en ? 'Allow public searches' : '允许检索公开资料'),
+      h('div', { className: 'iprs-tpl-btn-desc' }, en ?
+        'Your host model will see this material. All four AI seats read it unless scoped. Shared conclusions can quote it. Review before sending.' :
+        '材料会交给宿主模型，默认四席都能看到。可以在发送前指定哪些席位看原文，讨论结论仍可能引用材料。'),
+      h('details', null, h('summary', null, en ? 'Preview four AI seats' : '查看默认接收材料的四个 AI 席位'),
+        (en ? template.en : template.zh).speakers.map(s => h('p', { key:s.id }, h('b', null, s.name), ' · ', s.stance))),
+      h('button', { className: 'iprs-foot-btn', type: 'button', disabled: !draft.material?.trim() && !draft.limit?.trim(), onClick: () =>
+        dispatchSteerText(inputActions, scenarioPrompt(selected, draft, en),
+          ({ prefilled, copied }) => onToast(prefilled ? t('toastPrefilled') : copied ? t('toastCopiedPrompt') : t('copyFailed'))) },
+        en ? 'Insert into chat for review' : '填入对话框，发送前可修改')));
+}
+
+function WorkbenchTab(props) {
+  const t = props.t;
+  const projHook = typeof props.useProjection === 'function' ? props.useProjection : NOOP_HOOK;
+  const tabInfoHook = typeof props.useTabInfo === 'function' ? props.useTabInfo : NOOP_HOOK;
+  const projection = projHook(PROJECTION_KEY) || props.projection || { topic: '', roster: [], rounds: [], boards: [] };
+  const tabInfo = tabInfoHook();
+
+  const navParams = tabInfo?.tab?.navigation?.params;
+  const navRevision = tabInfo?.tab?.navigation?.revision;
+  const tabVisible = tabInfo?.tab?.visible !== false;
+  const sessionId = typeof props.sessionId === 'string' ? props.sessionId : '';
+
+  const focusSnap = useFocusStore();
+  const [liveState, setLiveState] = React.useState(null);
+  const [activeView, setActiveView] = React.useState(() => {
+    if (navParams?.view) return navParams.view;
+    if (navParams?.tab === 'stream') return 'timeline';
+    if (navParams?.tab === 'insights' || navParams?.tab === 'checks') return 'ledger';
+    return derivePhase(projection, Boolean(props.liveSnapshot)).defaultView;
+  });
+  const [userPinned, setUserPinned] = React.useState(Boolean(navParams?.view || navParams?.tab));
+  const [roundFilter, setRoundFilter] = React.useState(
+    typeof navParams?.round === 'number' ? navParams.round : 'all',
+  );
+  const [speechTarget, setSpeechTarget] = React.useState(null);
+  const [activeSheet, setActiveSheet] = React.useState('');
+  const [toastMsg, setToastMsg] = React.useState('');
+  const [scrollCollapsed, setScrollCollapsed] = React.useState(false);
+
+  const rootRef = React.useRef(null);
+  const rpcRef = React.useRef(null);
+  const toastTimerRef = React.useRef(null);
+  const moreMenuRef = React.useRef(null);
+  React.useEffect(() => () => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+  }, []);
+  React.useEffect(() => {
+    if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') return undefined;
+    const onPointerDown = (ev) => {
+      const el = moreMenuRef.current;
+      if (el?.open && ev?.target && !el.contains(ev.target)) el.open = false;
+    };
+    const onKeyDown = (ev) => {
+      const el = moreMenuRef.current;
+      if (el?.open && ev?.key === 'Escape') el.open = false;
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
+  rpcRef.current = props.connection && props.connection.rpc && typeof props.connection.rpc.call === 'function'
+    ? props.connection.rpc
+    : null;
+  const hasRpc = rpcRef.current !== null;
+
+  const rounds = Array.isArray(projection.rounds) ? projection.rounds : EMPTY_LIST;
+  const boards = Array.isArray(projection.boards) ? projection.boards : EMPTY_LIST;
+  const roster = Array.isArray(projection.roster) ? projection.roster : [];
+  const ledger = React.useMemo(() => ensureClientLedger(projection), [projection]);
+
+  const navLiveCallId = typeof navParams?.liveCallId === 'string' ? navParams.liveCallId : '';
+  const confirmedAtNavRef = React.useRef(null);
+  const settledLiveCallIdsRef = React.useRef(new Set());
+  const [, forcePollTick] = React.useState(0);
+  const isReportConfirmed = rounds.length > 0 && projection?.report?.status === 'confirmed' && !props.liveSnapshot;
+  if (isReportConfirmed && confirmedAtNavRef.current === null) {
+    confirmedAtNavRef.current = { callId: navLiveCallId, navRev: navRevision };
+  } else if (!isReportConfirmed && confirmedAtNavRef.current !== null) {
+    confirmedAtNavRef.current = null;
+  }
+  const isStaleConfirmedNav = Boolean(
+    isReportConfirmed && confirmedAtNavRef.current !== null
+    && navLiveCallId === confirmedAtNavRef.current.callId
+    && navRevision === confirmedAtNavRef.current.navRev,
+  );
+  const hasUnsettledNewCall = Boolean(
+    navLiveCallId && !settledLiveCallIdsRef.current.has(navLiveCallId) && !isStaleConfirmedNav,
+  );
+  const shouldPollSession = Boolean(
+    hasRpc && sessionId && tabVisible
+    && !(isReportConfirmed && !hasUnsettledNewCall),
+  );
+
+  useWatchPoller({
+    enabled: shouldPollSession,
+    rpcRef,
+    payload: { sessionId },
+    intervalMs: 900,
+    listenUnload: true,
+    acceptSnapshot: snap => snap?.kind !== 'report',
+    deps: [sessionId, shouldPollSession, navLiveCallId, rounds.length],
+    onReset: () => setLiveState(null),
+    onSnapshot: (value) => {
+      const active = value.state === 'active' || (value.state === undefined && value.active);
+      setLiveState(active && value.snapshot ? { sessionId, snapshot: value.snapshot } : null);
+      if (value.state === 'settled' && navLiveCallId && value.snapshot?.callId === navLiveCallId
+          && !settledLiveCallIdsRef.current.has(navLiveCallId)) {
+        settledLiveCallIdsRef.current.add(navLiveCallId);
+        forcePollTick(n => n + 1);
+      }
+    },
+  });
+
+  const sessionLive = liveState?.sessionId === sessionId ? liveState.snapshot : null;
+  const effectiveLive = props.liveSnapshot || sessionLive;
+  const roundNumbers = rounds.map(r => r.round);
+  const hasActiveSpeakerState = Boolean(effectiveLive?.speakerStates && typeof effectiveLive.speakerStates === 'object'
+    && Object.values(effectiveLive.speakerStates).some(s => s?.phase === 'speaking' || s?.phase === 'fallback'));
+  const isLiveActive = Boolean(effectiveLive && !roundNumbers.includes(effectiveLive.round)
+    && (effectiveLive.activeSpeakerId || hasActiveSpeakerState || (Array.isArray(effectiveLive.statements) && effectiveLive.statements.length > 0)));
+
+  const phaseInfo = React.useMemo(
+    () => derivePhase(projection, isLiveActive),
+    [projection, isLiveActive],
+  );
+  const prevPhaseRef = React.useRef(phaseInfo.phase);
+
+  React.useEffect(() => {
+    if (phaseInfo.phase !== prevPhaseRef.current) {
+      prevPhaseRef.current = phaseInfo.phase;
+      setUserPinned(false);
+      setActiveView(phaseInfo.defaultView);
+    } else if (!userPinned && activeView !== phaseInfo.defaultView) {
+      setActiveView(phaseInfo.defaultView);
     }
+  }, [phaseInfo.phase, phaseInfo.defaultView, userPinned]);
 
-    function chordVisualSpec(chord, t) {
-      if (chord.kind === 'oppose') {
-        return {
-          stroke: 'var(--dsw-alias-state-error-primary)',
-          dashed: true,
-          badge: t('stageStatusOppose'),
-          tone: 'error',
-        };
-      }
-      if (chord.kind === 'concede') {
-        return {
-          stroke: 'var(--dsw-alias-state-success-primary)',
-          dashed: false,
-          badge: t('stageStatusConcede'),
-          tone: 'success',
-        };
-      }
-      return {
-        stroke: 'var(--dsw-alias-brand-primary, var(--dsw-alias-state-business-primary))',
-        dashed: false,
-        badge: chord.toId === 'user' ? t('stageStatusReplyUser') : t('stageBubbleReply'),
-        tone: 'business',
-      };
+  React.useEffect(() => {
+    if (!navParams) return;
+    if (navParams.view) {
+      setActiveView(navParams.view);
+      setUserPinned(true);
+    } else if (navParams.tab === 'stream') {
+      setActiveView('timeline');
+      setUserPinned(true);
+    } else if (navParams.tab === 'insights' || navParams.tab === 'checks') {
+      setActiveView('ledger');
+      setUserPinned(true);
     }
+    if (typeof navParams.round === 'number') setRoundFilter(navParams.round);
+    else if (navParams.tab === 'stream' && navParams.round === undefined) setRoundFilter('all');
+    if (navParams.expandGraph) setActiveSheet('graph');
+  }, [navRevision, navParams?.view, navParams?.tab, navParams?.round, navParams?.speakerId, navParams?.cruxId, navParams?.expandGraph]);
 
-    function compactSeatModel(modelStr) {
-      const s = String(modelStr || '').trim();
-      if (!s) return '';
-      if (/deepseek/i.test(s)) return 'DeepSeek';
-      if (/claude/i.test(s)) return 'Claude';
-      if (/gemini/i.test(s)) return 'Gemini';
-      if (/gpt/i.test(s)) return 'GPT';
-      if (/qwen/i.test(s)) return 'Qwen';
-      if (/kimi|moonshot/i.test(s)) return 'Kimi';
-      if (/grok/i.test(s)) return 'Grok';
-      const short = shortModelName(s);
-      return short.length <= 9 ? short : short.slice(0, 8) + '…';
+  React.useEffect(() => {
+    if (!focusSnap?.ts || (focusSnap.sessionId && sessionId && focusSnap.sessionId !== sessionId)) return;
+    if (focusSnap.view && focusSnap.origin?.startsWith('left-')) {
+      setActiveView(focusSnap.view);
+      setUserPinned(true);
     }
+  }, [focusSnap?.ts, focusSnap?.view, focusSnap?.origin, focusSnap?.sessionId, sessionId]);
 
-    function stageChordPath(a, b, cx, cy, ry = 46, curveBias = 0) {
-      const mx = (a.x + b.x) / 2;
-      const my = (a.y + b.y) / 2;
-      const vx = b.x - a.x;
-      const vy = b.y - a.y;
-      const segLen = Math.hypot(vx, vy) || 1;
-      const distToCenter = Math.abs(vx * (a.y - cy) - (a.x - cx) * vy) / segLen;
-      if (distToCenter < 24) {
-        // Arc smoothly around the center Host Hub so chords never strike through the Host text
-        const archDir = my > cy + 8 ? 1 : -1;
-        const archLift = Math.max(36, Math.round(ry * 0.94));
-        const qx = mx + (curveBias * 0.6);
-        const qy = cy + archDir * archLift + curveBias;
-        return `M ${a.x} ${a.y} Q ${qx.toFixed(1)} ${qy.toFixed(1)} ${b.x} ${b.y}`;
-      }
-      const dx = cx - mx;
-      const dy = cy - my;
-      const len = Math.hypot(dx, dy) || 1;
-      const pull = Math.min(18, Math.max(7, len * 0.30)) + curveBias;
-      const qx = mx + (dx / len) * pull;
-      const qy = my + (dy / len) * pull;
-      return `M ${a.x} ${a.y} Q ${qx.toFixed(1)} ${qy.toFixed(1)} ${b.x} ${b.y}`;
+  const { accentMap, speakerNameById } = React.useMemo(
+    () => buildAccentMap(roster, rounds, effectiveLive?.statements),
+    [roster, rounds, effectiveLive?.statements],
+  );
+
+  const showToast = (msg) => {
+    if (!msg) return;
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToastMsg(msg);
+    toastTimerRef.current = setTimeout(() => {
+      toastTimerRef.current = null;
+      setToastMsg(prev => (prev === msg ? '' : prev));
+    }, 2400);
+  };
+
+  const topicTitle = projection.topic || effectiveLive?.topic || t('tabTitle');
+  const style = useRootStyle(rootRef);
+
+  const [guestSeat, setGuestSeat] = React.useState(1);
+  const [guestRoute, setGuestRoute] = React.useState('');
+  const choices = projection.gates?.scixModels || [];
+  const isEnUi = t('reportLang') === 'en';
+  if (rounds.length === 0 && !isLiveActive) {
+    return h('aside', { ref: rootRef, className: 'iprs-wb' }, style,
+      h('div', { className: 'iprs-empty' },
+        h('div', { className: 'iprs-empty-title' }, t('emptyTitle')),
+        h('div', { className: 'iprs-empty-desc' }, t('emptyDesc')),
+        h(ScenarioStarter, { key: sessionId, sessionId, inputActions: props.inputActions, en: isEnUi, t, onToast: showToast }),
+        choices.length ? h('div', { className: 'iprs-report-confirm-bar' },
+          h('select', { value: guestSeat, onChange: e => setGuestSeat(Number(e.target.value)), 'aria-label': t('chooseSeat', { n: guestSeat }) },
+            [1, 2, 3, 4, 5].map(n => h('option', { key: n, value: n }, t('chooseSeat', { n })))),
+          h('select', { value: choices.includes(guestRoute) ? guestRoute : '', onChange: e => setGuestRoute(e.target.value), 'aria-label': t('chooseModel'), style: { maxWidth: '100%' } },
+            h('option', { value: '' }, t('chooseModel')),
+            choices.map(m => h('option', { key: m, value: m }, m))),
+          h('button', { type: 'button', className: 'iprs-foot-btn', disabled: !choices.includes(guestRoute),
+            onClick: () => dispatchSteerText(props.inputActions, t('pinSeat', { n: guestSeat, model: guestRoute }),
+              ({ prefilled, copied }) => showToast(prefilled ? t('toastPrefilled') : copied ? t('toastCopiedPrompt') : t('copyFailed')))
+          }, t('chooseModel')),
+          h('div', { className: 'iprs-empty-desc' }, t('pinHint'))) : null),
+      toastMsg ? h('div', { className: 'iprs-toast', role: 'status' }, toastMsg) : null);
+  }
+
+  const metrics = resolveMetrics({ ...projection, topic: topicTitle, rounds, boards });
+  const reportProjection = { ...projection, topic: topicTitle, rounds, boards };
+  const safeTopic = topicTitle.toWellFormed().replace(/[<>:"/\\|?*%#\p{Cc}\p{Cf}]/gu, '_')
+    .replace(/^[.\s]+|[.\s]+$/gu, '');
+  const nameBase = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/iu.test(safeTopic) ? '_' + safeTopic : safeTopic;
+  const fileBase = Array.from(nameBase || 'roundtable').slice(0, 48).join('');
+  const combinedHtmlName = `${fileBase}-roundtable.html`;
+  const combinedMdName = `${fileBase}-roundtable.md`;
+  const latestGraph = boards.at(-1);
+
+  const closeMoreMenu = () => {
+    if (moreMenuRef.current) moreMenuRef.current.open = false;
+  };
+  const doExport = (filename, contentsOrBuilder, type) => {
+    closeMoreMenu();
+    try {
+      const contents = typeof contentsOrBuilder === 'function' ? contentsOrBuilder() : contentsOrBuilder;
+      downloadReport(filename, contents, type);
+    } catch {
+      showToast(t('reportDownloadFailed'));
     }
+  };
+  const activeTemplateId = resolveEffectiveTemplateId(reportProjection, projection.report);
+  const activeTemplate = getScientificTemplate(activeTemplateId);
+  const activeTemplatePack = activeTemplate ? (isEnUi ? activeTemplate.en : activeTemplate.zh) : null;
+  const canExportWorksheet = Boolean(activeTemplate && hasTemplateWorksheetData(reportProjection, projection.report));
+  const handleExportWorksheet = () => {
+    if (!activeTemplate || !canExportWorksheet) return;
+    doExport(
+      `${fileBase}-${activeTemplate.worksheetSuffix}.md`,
+      () => templateWorksheetReport(reportProjection, t),
+      'text/markdown;charset=utf-8',
+    );
+  };
 
-    function RoundtableStage({
-      inputActions,
+  const switchManualView = (view) => {
+    setActiveView(view);
+    setUserPinned(true);
+    publishFocus({
+      sessionId,
+      view,
+      round: rounds.at(-1)?.round || null,
+      turnKey: '',
+      cruxId: '',
+      checkId: '',
+      origin: 'topbar',
+    });
+  };
+
+  const goalProgress = projection.goalProgress && Number.isInteger(projection.goalProgress.maxGoalRounds) && projection.goalProgress.maxGoalRounds >= 1
+    ? projection.goalProgress
+    : null;
+  const latestRoundNum = rounds.at(-1)?.round || 0;
+  const liveDone = Array.isArray(effectiveLive?.statements) ? effectiveLive.statements.length : 0;
+  const liveTotal = effectiveLive?.roster?.length || roster.length || Math.max(liveDone + (effectiveLive?.activeSpeakerId ? 1 : 0), 3);
+
+  const handleOpenSpeech = (roundNum, speakerId, cruxId = '') => {
+    setSpeechTarget({ round: roundNum, speakerId, cruxId });
+  };
+
+  const handleJumpToCrux = (cruxId, checkId = '') => {
+    setActiveView('ledger');
+    setUserPinned(true);
+    setSpeechTarget(null);
+    publishFocus({
+      sessionId,
+      view: 'ledger',
+      round: latestRoundNum || null,
+      turnKey: '',
+      cruxId: cruxId || '',
+      checkId: checkId || '',
+      origin: 'right-jump',
+    });
+  };
+
+  const exportMenuItems = [
+    h('button', {
+      key: 'exp-html',
+      type: 'button',
+      className: 'iprs-menu-item',
+      onClick: () => doExport(combinedHtmlName, () => combinedHtmlReport(reportProjection, t), 'text/html;charset=utf-8'),
+    }, projection.report ? `${t('reportCombinedDownload')} · ${t(projection.report.status === 'confirmed' ? 'reportConfirmed' : 'reportDraft')}` : t('reportCombinedDownload')),
+    rounds.length > 0 && projection.report
+      ? h('button', {
+          key: 'exp-md',
+          type: 'button',
+          className: 'iprs-menu-item',
+          onClick: () => doExport(combinedMdName, () => combinedMarkdownReport(reportProjection, t), 'text/markdown;charset=utf-8'),
+        }, t('reportCombinedMdDownload'))
+      : null,
+    !projection.report && canExportWorksheet && activeTemplatePack
+      ? h('button', {
+          key: 'exp-worksheet',
+          type: 'button',
+          className: 'iprs-menu-item',
+          onClick: handleExportWorksheet,
+        }, activeTemplatePack.exportLabel)
+      : null,
+    latestGraph?.graphNodes?.length
+      ? h('button', {
+          key: 'exp-svg',
+          type: 'button',
+          className: 'iprs-menu-item',
+          onClick: () => doExport(`${fileBase}-graph.svg`, reportGraphSvg(latestGraph, t), 'image/svg+xml'),
+        }, t('reportSvgDownload'))
+      : null,
+    latestGraph
+      ? h('button', {
+          key: 'exp-json',
+          type: 'button',
+          className: 'iprs-menu-item',
+          onClick: () => doExport(`${fileBase}-graph.json`, JSON.stringify({
+            schemaVersion: 1, topic: topicTitle, report: combinedHtmlName, metrics,
+            rounds: boards.map(board => ({
+              round: board.round, graph: board.graph, nodes: board.graphNodes, edges: board.graphEdges,
+              refs: Object.fromEntries((board.graphNodes || []).map(node => [node.id,
+                rounds.filter(r => r.round <= board.round).flatMap(r => r.statements
+                  .filter(s => s.status === 'ok' && node.speakers?.includes(s.id))
+                  .map(s => `r${r.round}-${s.id}`))])),
+            })),
+          }, null, 2), 'application/json'),
+        }, t('reportJsonDownload'))
+      : null,
+  ];
+
+  return h('aside', { ref: rootRef, className: 'iprs-wb' }, style,
+    h('header', { className: 'iprs-topbar' },
+      h('div', { className: 'iprs-topbar-status' },
+        isLiveActive
+          ? h(React.Fragment, null,
+              h('span', { className: 'iprs-live-dot' }),
+              h('span', { className: 'iprs-phase-txt is-live' },
+                t('liveHeaderStatus', { round: effectiveLive?.round || latestRoundNum + 1, done: liveDone, total: liveTotal })))
+          : h(React.Fragment, null,
+              rounds.length > 0
+                ? h('div', { className: 'iprs-round-ticks', 'aria-label': t('round', { n: latestRoundNum }) },
+                    rounds.slice(-6).map(r => h('span', { key: r.round, className: 'iprs-round-tick' })))
+                : null,
+              h('span', { className: 'iprs-phase-txt' },
+                phaseInfo.phase === 'replay'
+                  ? t('phaseReplay', { n: latestRoundNum })
+                  : (boards.length > 0
+                      ? t('phaseBetween', { n: latestRoundNum })
+                      : t('round', { n: latestRoundNum }))),
+              phaseInfo.phase === 'between' && boards.length > 0 && !goalProgress && boards.at(-1)?.round === latestRoundNum && !(projection.gates?.scixThrough > latestRoundNum)
+                ? h('span', { className: 'iprs-phase-att' }, `· ${t('waitingDecision')}`)
+                : null),
+        projection.questionType === 'explore' || projection.questionType === 'execute'
+          ? h('span', { className: 'iprs-tag', 'data-tone': projection.questionType === 'explore' ? 'business' : 'done' }, t(`questionType.${projection.questionType}`))
+          : null,
+        goalProgress
+          ? h('span', {
+              className: 'iprs-tag',
+              'data-goal-progress': `${goalProgress.currentRound}/${goalProgress.maxGoalRounds}`,
+              'data-tone': goalProgress.phase === 'blocked' ? 'error' : (goalProgress.phase === 'paused' ? 'warn' : (goalProgress.phase === 'complete' ? 'success' : 'business')),
+              title: goalProgress.objective || undefined,
+            }, t(`goalProgress.${goalProgress.phase || 'active'}`, { current: goalProgress.currentRound, max: goalProgress.maxGoalRounds }))
+          : null),
+      h('div', { className: 'iprs-view-seg', role: 'tablist', 'aria-label': t('viewSwitchLabel') },
+        h('button', {
+          type: 'button',
+          role: 'tab',
+          'aria-selected': String(activeView === 'ledger'),
+          className: 'iprs-view-btn',
+          onClick: () => switchManualView('ledger'),
+        }, t('viewLedger')),
+        h('button', {
+          type: 'button',
+          role: 'tab',
+          'aria-selected': String(activeView === 'timeline'),
+          className: 'iprs-view-btn',
+          onClick: () => switchManualView('timeline'),
+        }, t('viewTimeline')),
+        h('button', {
+          type: 'button',
+          role: 'tab',
+          'aria-selected': String(activeView === 'report'),
+          className: 'iprs-view-btn',
+          onClick: () => switchManualView('report'),
+        },
+        t('viewReport'),
+        projection.report?.status === 'draft' ? h('span', { className: 'iprs-tab-dot', 'aria-hidden': 'true' }) : null)),
+      h('div', { className: 'iprs-topbar-more' },
+        h('details', { className: 'iprs-more-details', ref: moreMenuRef },
+          h('summary', {
+            className: 'iprs-more-btn',
+            'aria-label': t('moreMenuLabel'),
+          }, iconSvg('more', 16)),
+          h('div', { className: 'iprs-popover-menu' },
+            h('button', {
+              type: 'button',
+              className: 'iprs-menu-item',
+              onClick: () => { closeMoreMenu(); setActiveSheet('graph'); },
+            }, t('knowledgeGraph')),
+            h('button', {
+              type: 'button',
+              className: 'iprs-menu-item',
+              onClick: () => { closeMoreMenu(); setActiveSheet('dossiers'); },
+            }, t('rosterTitle')),
+            h('button', {
+              type: 'button',
+              className: 'iprs-menu-item',
+              onClick: () => { closeMoreMenu(); setActiveSheet('metrics'); },
+            }, t('metricsTitle')),
+            h('div', { className: 'iprs-menu-sep' }),
+            exportMenuItems)))),
+
+    h(RoundtableStage, {
+      inputActions: props.inputActions,
       projection,
       ledger,
       roster,
@@ -4536,3661 +7655,192 @@ window.__ModuleLoader__.load({
       isLiveActive,
       effectiveLive,
       activeView,
+      autoCollapsed: scrollCollapsed && activeView === 'timeline',
       accentMap,
       speakerNameById,
-      onOpenSpeech,
-      onJumpToCrux,
-      onToast,
+      onOpenSpeech: handleOpenSpeech,
+      onJumpToCrux: handleJumpToCrux,
+      onToast: showToast,
       t,
-    }) {
-      const [collapsedPref, setCollapsedPref] = React.useState(null);
-      const [selectedRound, setSelectedRound] = React.useState(null);
-      const [spotlightId, setSpotlightId] = React.useState('');
-      const [selectedChordKey, setSelectedChordKey] = React.useState('');
-      const [pairMode, setPairMode] = React.useState(false);
-      const [pairIds, setPairIds] = React.useState([]);
-      const [selectedMode, setSelectedMode] = React.useState(() => {
-        const lastMode = rounds.at(-1)?.mode || effectiveLive?.mode || 'free';
-        return STAGE_MODES.some(m => m.id === lastMode) ? lastMode : 'free';
-      });
-      const [steerText, setSteerText] = React.useState('');
-      const [filledNotice, setFilledNotice] = React.useState({ text: '', tone: 'is-ok' });
-      const [arenaWidth, setArenaWidth] = React.useState(380);
-      const arenaRef = React.useRef(null);
-      const inputRef = React.useRef(null);
-      const cometPathIdRef = React.useRef(`iprs-live-${Math.random().toString(36).slice(2, 8)}`);
-      const svgUidRef = React.useRef(`iprs-svg-${Math.random().toString(36).slice(2, 8)}`);
-      const svgUid = svgUidRef.current;
+    }),
 
-      const isCollapsed = collapsedPref !== null ? collapsedPref : activeView === 'report';
-
-      React.useEffect(() => {
-        if (isCollapsed) return undefined;
-        const el = arenaRef.current;
-        if (!el) return undefined;
-        const measure = () => {
-          const w = el.clientWidth || el.getBoundingClientRect?.().width;
-          if (w) setArenaWidth(prev => (Math.abs(w - prev) > 2 ? Math.round(w) : prev));
-        };
-        measure();
-        if (typeof ResizeObserver === 'undefined') return undefined;
-        const ro = new ResizeObserver(measure);
-        ro.observe(el);
-        return () => ro.disconnect();
-      }, [isCollapsed]);
-      const roundNums = rounds.map(r => r.round);
-      const liveRoundNum = isLiveActive ? (effectiveLive?.round || (roundNums.at(-1) || 0) + 1) : null;
-      const latestAvailableRound = liveRoundNum || roundNums.at(-1) || 1;
-      const displayRound = selectedRound !== null && (roundNums.includes(selectedRound) || selectedRound === liveRoundNum)
-        ? selectedRound
-        : latestAvailableRound;
-      const isViewingLive = Boolean(isLiveActive && displayRound === liveRoundNum);
-      const roundObj = rounds.find(r => r.round === displayRound) || null;
-
-      const stmtList = isViewingLive
-        ? (Array.isArray(effectiveLive?.statements) ? effectiveLive.statements : [])
-        : (Array.isArray(roundObj?.statements) ? roundObj.statements : []);
-      const stmtById = new Map(stmtList.map(s => [s.id, s]));
-
-      const rawSeats = isViewingLive && Array.isArray(effectiveLive?.roster) && effectiveLive.roster.length > 0
-        ? effectiveLive.roster
-        : (Array.isArray(roundObj?.panel) && roundObj.panel.length > 0
-            ? roundObj.panel
-            : (Array.isArray(roster) && roster.length > 0
-                ? roster
-                : stmtList));
-      const seats = rawSeats.slice(0, 5).map((item, idx) => {
-        const stmt = stmtById.get(item.id);
-        const resolvedModel = item.actualModel
-          || item.model
-          || (item.assignedProvider && item.assignedModel ? `${item.assignedProvider}/${item.assignedModel}` : '')
-          || stmt?.model
-          || (stmt?.assignedProvider && stmt?.assignedModel ? `${stmt.assignedProvider}/${stmt.assignedModel}` : '');
-        return {
-          id: item.id,
-          name: item.name || speakerNameById.get(item.id) || item.id,
-          stance: item.stance || '',
-          model: resolvedModel,
-          seatIndex: typeof item.seatIndex === 'number' ? item.seatIndex : idx,
-        };
-      });
-
-      const chords = deriveStageChords({
-        roundObj,
-        liveObj: effectiveLive,
-        isLiveTarget: isViewingLive,
-        seats,
-        ledger,
-        accentMap,
-        t,
-      });
-
-      const shiftedIds = new Set();
-      for (const c of ledger?.cruxes || []) {
-        for (const hStep of c.history || []) {
-          if (hStep.round !== displayRound) continue;
-          for (const pos of hStep.positions || []) {
-            if (pos.move === 'shifted' || pos.move === 'conceded') shiftedIds.add(pos.speakerId);
-          }
-        }
-      }
-
-      const repliedToUserCount = chords.filter(c => c.toId === 'user').length;
-      const userLine = `${t('youLabel')} · ${t('stageViewerRole')}`;
-      const layout = solveStageLayout(arenaWidth, seats, userLine);
-
-      const chordList = spotlightId
-        ? chords.filter(c => c.fromId === spotlightId || c.toId === spotlightId)
-        : chords;
-      const activeChord = chordList.find(c => c.key === selectedChordKey)
-        || chordList[chordList.length - 1]
-        || null;
-      const activeChordIdx = activeChord ? chordList.findIndex(c => c.key === activeChord.key) : -1;
-
-      const pairKeySet = new Set(chords.map(c => `${c.fromId}->${c.toId}`));
-      const dimLimit = layout.isNarrow ? 6 : 8;
-      const showDimChords = !pairMode && chordList.length <= dimLimit;
-
-      const leadCrux = (ledger?.cruxes || []).find(c => c.status === 'open' || c.status === 'converging') || (ledger?.cruxes || [])[0] || null;
-      const activeSpeakerId = isViewingLive ? (effectiveLive?.activeSpeakerId || '') : '';
-      const hostCoordinating = Boolean(isViewingLive && !activeSpeakerId);
-
-      let liveArc = null;
-      if (isViewingLive && activeSpeakerId) {
-        const doneList = Array.isArray(effectiveLive?.statements) ? effectiveLive.statements : [];
-        const prevId = doneList.length > 0 ? doneList[doneList.length - 1].id : 'host';
-        const fromPt = prevId === 'host' ? { x: layout.cx, y: layout.cy } : layout.beacons[prevId];
-        const toPt = layout.beacons[activeSpeakerId];
-        if (fromPt && toPt && prevId !== activeSpeakerId) {
-          liveArc = { fromPt, toPt, accent: seatAccentFor(accentMap, activeSpeakerId, 0) };
-        }
-      }
-
-      const spotlightSeat = spotlightId ? seats.find(s => s.id === spotlightId) || null : null;
-      const spotlightStmt = spotlightId
-        ? (isViewingLive
-            ? (effectiveLive?.statements || []).find(s => s.id === spotlightId)
-            : (roundObj?.statements || []).find(s => s.id === spotlightId))
-        : null;
-      const spotlightLiveState = spotlightId && isViewingLive ? effectiveLive?.speakerStates?.[spotlightId] : null;
-      const spotlightChords = spotlightId ? chords.filter(c => c.fromId === spotlightId) : [];
-
-      const buildModeSuffix = () => {
-        if (selectedMode === 'free') return '';
-        return t('stageModeSuffix', { mode: t(`mode.${selectedMode}`) });
-      };
-
-      const composePrompt = () => {
-        const note = steerText.trim();
-        if (pairMode && pairIds.length === 2) {
-          const s1 = seats.find(s => s.id === pairIds[0]);
-          const s2 = seats.find(s => s.id === pairIds[1]);
-          if (!s1 || !s2) return '';
-          const focusTitle = leadCrux?.question || projection?.topic || '';
-          return note
-            ? t('stagePromptPairNote', { a: s1.name, b: s2.name, focus: focusTitle, note, modeSuffix: buildModeSuffix() })
-            : t('stagePromptPair', { a: s1.name, b: s2.name, focus: focusTitle, modeSuffix: buildModeSuffix() });
-        }
-        if (spotlightSeat) {
-          return note
-            ? t('stagePromptPassMicNote', { who: spotlightSeat.name, note, modeSuffix: buildModeSuffix() })
-            : t('stagePromptPassMic', { who: spotlightSeat.name, modeSuffix: buildModeSuffix() });
-        }
-        if (note) return `${note}${buildModeSuffix()}`;
-        if (selectedMode !== 'free') return t('stagePromptModeOnly', { mode: t(`mode.${selectedMode}`) });
-        return '';
-      };
-
-      const dispatchStagePrompt = (text) => {
-        if (!text || !text.trim()) return;
-        dispatchSteerText(inputActions, text.trim(), ({ prefilled, copied }) => {
-          setFilledNotice({
-            text: prefilled
-              ? t('stageFilledNotice')
-              : (copied ? t('stageCopiedNotice') : t('stageCopyFailedNotice')),
-            tone: prefilled ? 'is-ok' : (copied ? 'is-info' : 'is-warn'),
-          });
-          onToast?.(prefilled ? t('toastPrefilled') : (copied ? t('toastCopiedPrompt') : t('copyFailed')));
-        });
-      };
-
-      const handleSendQuickSteer = (e) => {
-        e?.preventDefault?.();
-        const prompt = composePrompt();
-        if (!prompt) return;
-        dispatchStagePrompt(prompt);
-        if (pairMode && pairIds.length === 2) {
-          setPairMode(false);
-          setPairIds([]);
-        }
-      };
-
-      const onSeatClick = (seatId) => {
-        setFilledNotice({ text: '', tone: 'is-ok' });
-        if (seatId === 'user') {
-          setSpotlightId('');
-          setPairMode(false);
-          setPairIds([]);
-          inputRef.current?.focus?.();
-          return;
-        }
-        if (pairMode) {
-          setSpotlightId('');
-          setPairIds((prev) => {
-            if (prev.includes(seatId)) return prev.filter(x => x !== seatId);
-            if (prev.length >= 2) return [prev[1], seatId];
-            return [...prev, seatId];
-          });
-          return;
-        }
-        setSpotlightId(prev => (prev === seatId ? '' : seatId));
-        setSelectedChordKey('');
-      };
-
-      const miniStageSummary = isLiveActive
-        ? t('stageMiniLive', {
-            round: liveRoundNum,
-            who: effectiveLive?.activeSpeakerName || effectiveLive?.activeSpeakerId || t('stageHostLabel'),
+    activeView === 'ledger'
+      ? h(LedgerView, {
+          inputActions: props.inputActions,
+          sessionId,
+          projection,
+          ledger,
+          phaseInfo,
+          focusSnap,
+          accentMap,
+          speakerNameById,
+          roster,
+          metrics,
+          showCollapsedMetaDefault: navParams?.tab === 'checks',
+          onOpenSpeech: handleOpenSpeech,
+          onOpenReportView: () => switchManualView('report'),
+          onOpenGraph: () => setActiveSheet('graph'),
+          onToast: showToast,
+          t,
+        })
+      : activeView === 'timeline'
+        ? h(TimelineView, {
+            sessionId,
+            projection,
+            ledger,
+            isLiveActive,
+            effectiveLive,
+            roundFilter,
+            setRoundFilter,
+            focusSnap,
+            accentMap,
+            speakerNameById,
+            onOpenSpeech: handleOpenSpeech,
+            onJumpToCrux: handleJumpToCrux,
+            onOpenDossiers: () => setActiveSheet('dossiers'),
+            onUserScrollCollapse: setScrollCollapsed,
+            t,
           })
-        : t('stageMiniIdle', {
-            seats: seats.length,
-            round: displayRound,
-          });
-
-      // Collapsed 40px Mini Strip
-      if (isCollapsed) {
-        return h('section', { className: 'iprs-stage is-collapsed', 'aria-label': t('stageLabel') },
-          h('div', { className: 'iprs-stage-minibar' },
-            h('div', { className: 'iprs-stage-minidots', 'aria-hidden': 'true' },
-              seats.map((seat, idx) => {
-                const acc = seatAccentFor(accentMap, seat.id, idx);
-                const isSpeak = activeSpeakerId === seat.id;
-                const badgeChar = Array.from(shortSeatName(seat.name))[0] || '?';
-                return h('span', {
-                  key: `md-${seat.id}`,
-                  className: `iprs-mini-chip${isSpeak ? ' is-active' : ''}`,
-                  style: { '--iprs-accent': acc },
-                }, badgeChar);
-              })),
-            h('span', { className: 'iprs-stage-mini-txt' }, miniStageSummary),
-            h('button', {
-              type: 'button',
-              className: 'iprs-stage-toggle',
-              'aria-expanded': 'false',
-              onClick: () => setCollapsedPref(false),
-            }, t('stageExpand'))));
-      }
-
-      const roundTabs = [...roundNums];
-      if (liveRoundNum && !roundTabs.includes(liveRoundNum)) roundTabs.push(liveRoundNum);
-
-      // Compute compact seat subline & status class
-      const describeSeatState = (seat) => {
-        const liveSt = isViewingLive ? effectiveLive?.speakerStates?.[seat.id] : null;
-        const isSpeaking = activeSpeakerId === seat.id;
-        const isFallbackLive = Boolean(liveSt?.phase === 'fallback');
-        const usedFallback = Boolean(liveSt?.usedFallback || (roundObj?.statements || []).some(s => s.id === seat.id && s.usedFallback));
-        const outChords = chords.filter(c => c.fromId === seat.id);
-        const latestOut = outChords[outChords.length - 1] || null;
-        const isWaiting = Boolean(isViewingLive && !isSpeaking && !liveSt?.phase && !(effectiveLive?.statements || []).some(s => s.id === seat.id));
-
-        if (isSpeaking) return { text: t('stageStatusSpeaking'), cls: 'is-speaking', isSpeaking: true, isFallback: isFallbackLive || usedFallback };
-        if (isFallbackLive) return { text: t('stageStatusFallback'), cls: 'is-fallback', isSpeaking: false, isFallback: true };
-        if (latestOut?.kind === 'oppose') return { text: t('stageStatusOppose'), cls: 'is-oppose', isSpeaking: false, isFallback: usedFallback };
-        if (latestOut?.kind === 'concede') return { text: t('stageStatusConcede'), cls: 'is-concede', isSpeaking: false, isFallback: usedFallback };
-        if (latestOut?.toId === 'user') return { text: t('stageStatusReplyUser'), cls: 'is-reply-user', isSpeaking: false, isFallback: usedFallback };
-        if (usedFallback) return { text: t('stageStatusUsedFallback'), cls: 'is-fallback', isSpeaking: false, isFallback: true };
-        if (isWaiting) return { text: t('stageStatusWaiting'), cls: 'is-waiting', isSpeaking: false, isFallback: false };
-        if (seat.model) return { text: compactSeatModel(seat.model), cls: 'is-model', isSpeaking: false, isFallback: false };
-        if (stmtById.get(seat.id)?.status === 'ok') return { text: t('stageStatusDone'), cls: 'is-model', isSpeaking: false, isFallback: false };
-        return { text: '', cls: '', isSpeaking: false, isFallback: false };
-      };
-
-      const activeModeObj = STAGE_MODES.find(m => m.id === selectedMode) || STAGE_MODES[0];
-      const previewPrompt = composePrompt();
-      const canFill = Boolean(previewPrompt);
-      const fallbackActiveSeat = isViewingLive
-        ? seats.find(s => effectiveLive?.speakerStates?.[s.id]?.phase === 'fallback')
-        : null;
-
-      return h('section', { className: 'iprs-stage', 'aria-label': t('stageLabel') },
-        // 1. Header: round replay switcher + duel mode + collapse
-        h('div', { className: 'iprs-stage-head' },
-          h('div', { className: 'iprs-stage-rounds', role: 'group', 'aria-label': t('stageReplayLabel') },
-            roundTabs.map((rn) => {
-              const isLiveTab = rn === liveRoundNum;
-              const isSelected = rn === displayRound;
-              return h('button', {
-                key: `sr-${rn}`,
-                type: 'button',
-                className: `iprs-stage-rbtn${isSelected ? ' is-active' : ''}${isLiveTab ? ' is-live' : ''}`,
-                'aria-pressed': String(isSelected),
-                onClick: () => {
-                  setSelectedRound(rn);
-                  setSelectedChordKey('');
-                  setSpotlightId('');
-                },
-              },
-              isLiveTab ? h('span', { className: 'iprs-live-pip', 'aria-hidden': 'true' }) : null,
-              isLiveTab ? `${t('roundShort', { n: rn })} · ${t('liveBadge')}` : t('roundShort', { n: rn }));
-            })),
-          h('div', { className: 'iprs-stage-head-acts' },
-            seats.length >= 2
-              ? h('button', {
-                  type: 'button',
-                  className: `iprs-stage-pairbtn${pairMode ? ' is-on' : ''}`,
-                  'aria-pressed': String(pairMode),
-                  onClick: () => {
-                    setSpotlightId('');
-                    setPairMode(prev => !prev);
-                    setPairIds([]);
-                    setFilledNotice({ text: '', tone: 'is-ok' });
-                  },
-                },
-                stageIcon('duel'),
-                h('span', null, pairMode ? `${pairIds.length}/2` : t('stagePairBtn')))
-              : null,
-            h('button', {
-              type: 'button',
-              className: 'iprs-stage-toggle',
-              'aria-expanded': 'true',
-              onClick: () => setCollapsedPref(true),
-            }, t('stageCollapse')))),
-
-        // 2. Pixel-Solved Architectural Roundtable + Nameplate Arena (SVG + HTML share exact canvas box)
-        h('div', {
-          ref: arenaRef,
-          className: `iprs-stage-arena${layout.isNarrow ? ' is-narrow' : ''}`,
-        },
-        h('div', {
-          className: 'iprs-stage-canvas',
-          style: { width: `${layout.width}px`, height: `${layout.height}px` },
-        },
-        h('svg', {
-          viewBox: `0 0 ${layout.width} ${layout.height}`,
-          className: 'iprs-stage-svg',
-          'aria-hidden': 'true',
-        },
-        h('defs', null,
-          h('radialGradient', { id: `${svgUid}-tbl-grad`, cx: '50%', cy: '40%', r: '64%' },
-            h('stop', { offset: '0%', stopColor: 'var(--dsw-alias-bg-layer-1, var(--dsw-alias-bg-base))' }),
-            h('stop', { offset: '100%', stopColor: 'var(--dsw-alias-bg-layer-2, var(--dsw-alias-bg-base))' })),
-          h('marker', { id: `${svgUid}-term-oppose`, viewBox: '0 0 8 10', refX: '5', refY: '5', markerWidth: '6', markerHeight: '7', orient: 'auto' },
-            h('path', { d: 'M5 1.5v7', stroke: 'var(--dsw-alias-state-error-primary)', strokeWidth: 2, strokeLinecap: 'round' })),
-          h('marker', { id: `${svgUid}-term-concede`, viewBox: '0 0 8 8', refX: '4', refY: '4', markerWidth: '5.5', markerHeight: '5.5', orient: 'auto' },
-            h('circle', { cx: 4, cy: 4, r: 2.8, fill: 'var(--dsw-alias-state-success-primary)' })),
-          h('marker', { id: `${svgUid}-term-respond`, viewBox: '0 0 10 10', refX: '7', refY: '5', markerWidth: '5.5', markerHeight: '5.5', orient: 'auto' },
-            h('path', { d: 'M1.5 2L8 5L1.5 8Z', fill: 'var(--dsw-alias-brand-primary, var(--dsw-alias-state-business-primary))' })),
-          h('marker', { id: `${svgUid}-term-pair`, viewBox: '0 0 10 10', refX: '7', refY: '5', markerWidth: '5.5', markerHeight: '5.5', orient: 'auto-start-reverse' },
-            h('path', { d: 'M1.5 2L8 5L1.5 8Z', fill: 'var(--dsw-alias-state-warn-primary)' }))),
-
-        // Four-layer beveled architectural table
-        h('ellipse', { cx: layout.cx, cy: layout.cy + 12, rx: layout.rx + 4, ry: layout.ry + 2, className: 'iprs-tbl-shadow' }),
-        h('ellipse', { cx: layout.cx, cy: layout.cy + 6, rx: layout.rx, ry: layout.ry, className: 'iprs-tbl-bevel' }),
-        h('ellipse', { cx: layout.cx, cy: layout.cy, rx: layout.rx, ry: layout.ry, className: 'iprs-tbl-top', style: { fill: `url(#${svgUid}-tbl-grad)` } }),
-        h('ellipse', { cx: layout.cx, cy: layout.cy, rx: Math.max(40, layout.rx - 14), ry: Math.max(22, layout.ry - 9), className: 'iprs-tbl-inlay' }),
-
-        // Dim background chords rendered behind the center Host Hub
-        !pairMode
-          ? chordList.map((chord) => {
-              const b1 = layout.beacons[chord.fromId];
-              const b2 = layout.beacons[chord.toId];
-              if (!b1 || !b2) return null;
-              const isFocus = activeChord && chord.key === activeChord.key;
-              if (isFocus || !showDimChords) return null;
-              const spec = chordVisualSpec(chord, t);
-              const hasReverse = pairKeySet.has(`${chord.toId}->${chord.fromId}`);
-              const bias = hasReverse ? (chord.fromId < chord.toId ? 7 : -7) : 0;
-              const d = stageChordPath(b1, b2, layout.cx, layout.cy, layout.ry, bias);
-              return h('path', {
-                key: chord.key,
-                d,
-                fill: 'none',
-                stroke: spec.stroke,
-                strokeWidth: 1.1,
-                strokeDasharray: spec.dashed ? '5 3.5' : undefined,
-                opacity: 0.25,
-                className: 'iprs-chord-path',
-              });
-            })
-          : null,
-
-        // Plan A Center Host Coordinating Hub (sits cleanly over dim lines)
-        h('g', { className: `iprs-host-hub${hostCoordinating ? ' is-host-active' : ''}` },
-          h('circle', { cx: layout.cx, cy: layout.cy, r: layout.isNarrow ? 15 : 17, className: 'iprs-host-ring' }),
-          h('text', { x: layout.cx, y: layout.cy - 4, className: 'iprs-host-label' }, t('stageHostLabel')),
-          h('text', { x: layout.cx, y: layout.cy + 7, className: 'iprs-host-round' }, `R${displayRound}`)),
-
-        // Live handoff arc + comet
-        liveArc
-          ? h('g', { className: 'iprs-live-handoff' },
-              h('path', {
-                id: cometPathIdRef.current,
-                d: stageChordPath(liveArc.fromPt, liveArc.toPt, layout.cx, layout.cy, layout.ry, 4),
-                fill: 'none',
-                stroke: liveArc.accent,
-                strokeWidth: 1.8,
-                strokeDasharray: '4 4',
-              }),
-              h('circle', { r: 3.5, fill: liveArc.accent, className: 'iprs-live-comet' },
-                h('animateMotion', { dur: '0.8s', repeatCount: '1', fill: 'freeze' },
-                  h('mpath', { href: `#${cometPathIdRef.current}` }))))
-          : null,
-
-        // Duel rope when 2 seats selected in pairMode
-        pairMode && pairIds.length === 2 && layout.beacons[pairIds[0]] && layout.beacons[pairIds[1]]
-          ? (() => {
-              const p1 = layout.beacons[pairIds[0]];
-              const p2 = layout.beacons[pairIds[1]];
-              return h('path', {
-                d: stageChordPath(p1, p2, layout.cx, layout.cy, layout.ry, 2),
-                fill: 'none',
-                stroke: 'var(--dsw-alias-state-warn-primary)',
-                strokeWidth: 2.2,
-                strokeDasharray: '5 3.5',
-                markerStart: `url(#${svgUid}-term-pair)`,
-                markerEnd: `url(#${svgUid}-term-pair)`,
-              });
-            })()
-          : null,
-
-        // Active focused chord raised with halo
-        !pairMode && activeChord
-          ? (() => {
-              const b1 = layout.beacons[activeChord.fromId];
-              const b2 = layout.beacons[activeChord.toId];
-              if (!b1 || !b2) return null;
-              const spec = chordVisualSpec(activeChord, t);
-              const markerId = spec.tone === 'error' ? `${svgUid}-term-oppose` : (spec.tone === 'success' ? `${svgUid}-term-concede` : `${svgUid}-term-respond`);
-              const hasReverse = pairKeySet.has(`${activeChord.toId}->${activeChord.fromId}`);
-              const bias = hasReverse ? (activeChord.fromId < activeChord.toId ? 7 : -7) : 0;
-              const d = stageChordPath(b1, b2, layout.cx, layout.cy, layout.ry, bias);
-
-              return h('g', { key: `${activeChord.key}-focus` },
-                h('path', {
-                  d,
-                  fill: 'none',
-                  stroke: 'var(--dsw-alias-bg-layer-1, var(--dsw-alias-bg-base))',
-                  strokeWidth: 5.5,
-                  strokeLinecap: 'round',
-                  opacity: 0.78,
-                }),
-                h('path', {
-                  d,
-                  fill: 'none',
-                  stroke: spec.stroke,
-                  strokeWidth: 2.2,
-                  strokeDasharray: spec.dashed ? '5 3.5' : undefined,
-                  markerEnd: `url(#${markerId})`,
-                  className: `iprs-chord-path is-focus${spec.dashed ? ' is-flowing' : ''}`,
-                }));
-            })()
-          : null,
-
-        // Felt edge mic beacons
-        layout.cards.map((card) => {
-          const seat = seats[card.idx];
-          const b = layout.beacons[seat.id];
-          if (!b) return null;
-          const acc = seatAccentFor(accentMap, seat.id, card.idx);
-          const isSpeak = activeSpeakerId === seat.id;
-          const isSpot = spotlightId === seat.id;
-          const isRel = activeChord && (activeChord.fromId === seat.id || activeChord.toId === seat.id);
-          const ledFill = isSpeak
-            ? 'var(--dsw-alias-state-success-primary)'
-            : (isSpot || isRel ? acc : 'var(--dsw-alias-label-tertiary)');
-          return h('g', { key: `bc-${seat.id}` },
-            isSpeak
-              ? h('circle', { cx: b.x, cy: b.y, r: 6.5, className: 'iprs-beacon-pulse', style: { stroke: ledFill } })
-              : null,
-            h('circle', { cx: b.x, cy: b.y, r: 4.5, className: 'iprs-beacon-housing' }),
-            h('circle', { cx: b.x, cy: b.y, r: isSpeak ? 3.2 : (isSpot ? 3.0 : 2.2), fill: ledFill }));
-        }),
-        h('g', null,
-          h('circle', { cx: layout.beacons.user.x, cy: layout.beacons.user.y, r: 4.3, className: 'iprs-beacon-housing' }),
-          h('circle', { cx: layout.beacons.user.x, cy: layout.beacons.user.y, r: repliedToUserCount > 0 ? 2.9 : 2.2, fill: 'var(--dsw-alias-brand-primary, var(--dsw-alias-state-business-primary))' }))),
-
-        // Guest Two-Line Nameplate Cards
-        layout.cards.map((card) => {
-          const seat = seats[card.idx];
-          const acc = seatAccentFor(accentMap, seat.id, card.idx);
-          const st = describeSeatState(seat);
-          const isSpotlit = spotlightId === seat.id;
-          const isPaired = pairIds.includes(seat.id);
-          const pairRank = pairIds.indexOf(seat.id);
-          const isShifted = shiftedIds.has(seat.id);
-          const isDim = (spotlightId && !isSpotlit) || (pairMode && pairIds.length === 2 && !isPaired);
-
-          const cls = [
-            'iprs-seat-card',
-            st.isSpeaking ? 'is-speaking' : '',
-            st.isFallback ? 'is-fallback' : '',
-            isSpotlit ? 'is-spotlit' : '',
-            isPaired ? 'is-paired' : '',
-            isDim ? 'is-dim' : '',
-          ].filter(Boolean).join(' ');
-
-          return h('button', {
-            key: `seat-${seat.id}`,
-            type: 'button',
-            className: cls,
-            'aria-pressed': String(isSpotlit || isPaired),
-            'aria-label': `${seat.name}${st.text ? ` · ${st.text}` : ''}${seat.stance ? ` · ${seat.stance}` : ''}`,
-            title: seat.model ? `${seat.name} · ${shortModelName(seat.model)}` : seat.name,
-            style: {
-              left: `${card.x}px`,
-              top: `${card.y}px`,
-              width: `${card.w}px`,
-              height: `${card.h}px`,
-              '--iprs-accent': acc,
+        : h(ReportView, {
+            inputActions: props.inputActions,
+            projection,
+            ledger,
+            accentMap,
+            speakerNameById,
+            onBackToLedger: () => switchManualView('ledger'),
+            onOpenSpeech: handleOpenSpeech,
+            onJumpToCrux: handleJumpToCrux,
+            onExportAction: () => {
+              doExport(combinedHtmlName, () => combinedHtmlReport(reportProjection, t), 'text/html;charset=utf-8');
             },
-            onClick: () => onSeatClick(seat.id),
-          },
-          h('span', { className: 'iprs-card-bar', 'aria-hidden': 'true' }),
-          h('span', { className: 'iprs-card-body' },
-            h('span', { className: 'iprs-card-top' },
-              h('span', { className: 'iprs-card-name' }, shortSeatName(seat.name)),
-              st.isSpeaking
-                ? h('span', { className: 'iprs-eq', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'))
-                : null),
-            st.text
-              ? h('span', { className: `iprs-card-sub ${st.cls}` }, st.text)
-              : null),
-          isShifted
-            ? h('span', { className: 'iprs-seat-pin is-shift', title: t('stageShiftHint') }, '↻')
-            : null,
-          st.isFallback
-            ? h('span', { className: 'iprs-seat-pin is-fallback', title: t('modelFallback') }, '⇄')
-            : null,
-          isPaired
-            ? h('span', { className: 'iprs-seat-pin is-pair' }, String(pairRank + 1))
-            : null);
-        }),
+            onExportMarkdown: () => {
+              doExport(combinedMdName, () => combinedMarkdownReport(reportProjection, t), 'text/markdown;charset=utf-8');
+            },
+            onExportWorksheet: !projection.report && canExportWorksheet ? handleExportWorksheet : undefined,
+            worksheetExportLabel: activeTemplatePack?.exportShortLabel || t('exportWorksheetShort'),
+            onToast: showToast,
+            t,
+          }),
 
-        // 6 o'clock Viewer Seat (You)
-        h('button', {
-          type: 'button',
-          className: `iprs-seat-card is-user${repliedToUserCount > 0 ? ' has-replies' : ''}`,
-          title: t('stageYouTitle'),
-          style: {
-            left: `${layout.userCard.x}px`,
-            top: `${layout.userCard.y}px`,
-            width: `${layout.userCard.w}px`,
-            height: `${layout.userCard.h}px`,
-          },
-          onClick: () => onSeatClick('user'),
-        },
-        h('span', { className: 'iprs-user-led', 'aria-hidden': 'true' }),
-        h('span', { className: 'iprs-card-body' },
-          h('span', { className: 'iprs-card-top' },
-            h('span', { className: 'iprs-card-name' }, userLine)),
-          h('span', { className: `iprs-card-sub${repliedToUserCount > 0 ? ' is-reply-user' : ''}` },
-            repliedToUserCount > 0 ? t('stageYouReplied', { n: repliedToUserCount }) : t('stageYouPrompt')))))),
+    toastMsg ? h('div', { className: 'iprs-toast', role: 'status' }, toastMsg) : null,
 
-        // 3. Apron Region Below Table: Pair Hint / Spotlight Card / Exchange Caption
-        pairMode
-          ? h('div', { className: 'iprs-apron is-pair' },
-              h('div', { className: 'iprs-apron-row' },
-                h('div', { className: 'iprs-apron-main' },
-                  h('span', { className: 'iprs-apron-pair' }, t('stagePairHeader')),
-                  h('span', { className: 'iprs-apron-quote' }, t('stagePairHint', { count: pairIds.length }))),
-                h('button', {
-                  type: 'button',
-                  className: 'iprs-apron-btn',
-                  onClick: () => { setPairMode(false); setPairIds([]); },
-                }, t('stageCancel'))))
-          : spotlightSeat
-            ? h('div', { className: 'iprs-apron is-spot', style: { '--iprs-accent': seatAccentFor(accentMap, spotlightSeat.id, 0) } },
-                h('div', { className: 'iprs-apron-row' },
-                  h('div', { className: 'iprs-apron-main' },
-                    h('div', { className: 'iprs-apron-meta' },
-                      h('span', { className: 'iprs-spot-dot' }),
-                      h('strong', { className: 'iprs-apron-pair' }, spotlightSeat.name),
-                      spotlightSeat.model
-                        ? h('span', { className: 'iprs-apron-model' }, shortModelName(spotlightSeat.model))
-                        : null,
-                      spotlightLiveState?.usedFallback || spotlightStmt?.usedFallback
-                        ? h('span', { className: 'iprs-rel-pill is-warn' }, t('stageStatusUsedFallback'))
-                        : null),
-                    h('p', { className: 'iprs-apron-quote' },
-                      spotlightStmt?.tldr || spotlightSeat.stance || spotlightChords[0]?.snippet || '')),
-                  h('button', {
-                    type: 'button',
-                    className: 'iprs-apron-btn',
-                    onClick: () => setSpotlightId(''),
-                  }, t('stageBackLive'))),
-                h('div', { className: 'iprs-spot-actions' },
-                  h('button', {
-                    type: 'button',
-                    className: 'iprs-mini-btn is-primary',
-                    onClick: () => {
-                      const prompt = composePrompt();
-                      if (prompt) dispatchStagePrompt(prompt);
-                      inputRef.current?.focus?.();
-                    },
-                  }, stageIcon('mic'), h('span', null, t('stagePassMic'))),
-                  seats.length >= 2
-                    ? h('button', {
-                        type: 'button',
-                        className: 'iprs-mini-btn',
-                        onClick: () => {
-                          setSpotlightId('');
-                          setPairMode(true);
-                          setPairIds([spotlightSeat.id]);
-                        },
-                      }, stageIcon('duel'), h('span', null, t('stagePullPair')))
-                    : null,
-                  h('button', {
-                    type: 'button',
-                    className: 'iprs-mini-btn',
-                    onClick: () => onOpenSpeech?.(displayRound, spotlightSeat.id, ''),
-                  }, t('stageViewSpeech'))))
-            : h('div', { className: 'iprs-apron', 'aria-live': 'polite' },
-                activeChord
-                  ? (() => {
-                      const fromName = shortSeatName(speakerNameById.get(activeChord.fromId) || activeChord.fromId);
-                      const toName = activeChord.toId === 'user'
-                        ? t('youLabel')
-                        : shortSeatName(speakerNameById.get(activeChord.toId) || activeChord.toId);
-                      const spec = chordVisualSpec(activeChord, t);
-                      return h('div', { className: 'iprs-apron-row' },
-                        h('div', { className: 'iprs-apron-main' },
-                          h('div', { className: 'iprs-apron-meta' },
-                            h('span', { className: `iprs-rel-pill is-${spec.tone}` },
-                              stageIcon(activeChord.kind === 'oppose' ? 'oppose' : (activeChord.kind === 'concede' ? 'concede' : 'respond')),
-                              h('span', null, spec.badge)),
-                            h('span', { className: 'iprs-apron-pair' }, `${fromName} → ${toName}`)),
-                          activeChord.snippet
-                            ? h('p', { className: 'iprs-apron-quote' }, activeChord.snippet)
-                            : null),
-                        h('div', { className: 'iprs-apron-side' },
-                          chordList.length > 1
-                            ? h('button', {
-                                type: 'button',
-                                className: 'iprs-apron-btn',
-                                title: t('stageNextClash'),
-                                onClick: () => {
-                                  const next = chordList[(activeChordIdx + 1) % chordList.length];
-                                  if (next) setSelectedChordKey(next.key);
-                                },
-                              },
-                              stageIcon('cycle'),
-                              h('span', null, `${activeChordIdx + 1}/${chordList.length}`))
-                            : null,
-                          h('button', {
-                            type: 'button',
-                            className: 'iprs-apron-link',
-                            onClick: () => onOpenSpeech?.(activeChord.round, activeChord.fromId, activeChord.cruxId || ''),
-                          }, t('stageViewSpeech'))));
-                    })()
-                  : h('div', { className: 'iprs-apron-empty' },
-                      fallbackActiveSeat
-                        ? t('stageCapFallback', { who: fallbackActiveSeat.name })
-                        : (activeSpeakerId
-                            ? t('stageCapSpeaking', { who: speakerNameById.get(activeSpeakerId) || effectiveLive?.activeSpeakerName || activeSpeakerId })
-                            : t('stageCapEmpty')))),
-
-        // 4. Bottom Console: Explicit Section Label + Single-Row 5-Equal-Key Rail + Target Tag + Input + Honest Preview
-        h('div', { className: `iprs-console${layout.isNarrow ? ' is-narrow' : ''}` },
-          h('div', { className: 'iprs-console-head' }, t('stageModesLabel')),
-          h('div', { className: 'iprs-mode-rail', role: 'group', 'aria-label': t('stageModesLabel') },
-            STAGE_MODES.map(m => h('button', {
-              key: m.id,
-              type: 'button',
-              className: `iprs-mode-key${selectedMode === m.id ? ' is-active' : ''}`,
-              'aria-pressed': String(selectedMode === m.id),
-              title: t(m.descKey),
-              onClick: () => {
-                setSelectedMode(m.id);
-                setFilledNotice({ text: '', tone: 'is-ok' });
-              },
-            }, t(m.shortKey)))),
-          h('div', { className: 'iprs-mode-desc' }, t(activeModeObj.descKey)),
-
-          h('form', { className: 'iprs-console-form', onSubmit: handleSendQuickSteer },
-            pairMode && pairIds.length === 2
-              ? h('span', { className: 'iprs-target-chip is-pair' },
-                  `${shortSeatName(speakerNameById.get(pairIds[0]) || pairIds[0])} ⇄ ${shortSeatName(speakerNameById.get(pairIds[1]) || pairIds[1])}`)
-              : spotlightSeat
-                ? h('span', { className: 'iprs-target-chip' }, `@${shortSeatName(spotlightSeat.name)}`)
-                : null,
-            h('input', {
-              ref: inputRef,
-              type: 'text',
-              className: 'iprs-console-input',
-              value: steerText,
-              placeholder: pairMode
-                ? (pairIds.length === 2 ? t('stagePairInputReady') : t('stagePairInputPick'))
-                : (spotlightSeat ? t('stageInputSpot', { who: spotlightSeat.name }) : t('stageInputDefault')),
-              onChange: (e) => {
-                setSteerText(e.target.value);
-                setFilledNotice({ text: '', tone: 'is-ok' });
-              },
-            }),
-            h('button', {
-              type: 'submit',
-              className: 'iprs-console-send',
-              disabled: !canFill,
-            }, t('stageInsertBtn'))),
-
-          filledNotice.text
-            ? h('div', { className: `iprs-console-feedback ${filledNotice.tone}` }, filledNotice.text)
-            : previewPrompt
-              ? h('div', { className: 'iprs-console-feedback' },
-                  h('span', { className: 'iprs-preview-lead' }, t('stagePreviewLead')),
-                  previewPrompt)
-              : null));
-    }
-
-    // --- view-report.js ---
-    function joinReportClauses(head, tail) {
-      const hStr = String(head || '').trim();
-      const tStr = String(tail || '').trim();
-      if (!hStr) return tStr;
-      if (!tStr) return hStr;
-      if (/[？。！；：:,.;!?]$/u.test(hStr)) {
-        return /[\u4e00-\u9fff]/u.test(hStr + tStr) ? `${hStr}${tStr}` : `${hStr} ${tStr}`;
-      }
-      return /[\u4e00-\u9fff]/u.test(hStr + tStr) ? `${hStr}：${tStr}` : `${hStr} ${tStr}`;
-    }
-
-    function synthesizeReportPreview(projection, ledger) {
-      const isExplore = projection?.questionType !== 'execute';
-      const cruxes = Array.isArray(ledger?.cruxes) ? ledger.cruxes : [];
-      const active = cruxes.filter(c => c.status === 'open' || c.status === 'converging');
-      const settled = cruxes.filter(c => c.status === 'settled');
-      const evidenceById = new Map((ledger?.evidence || []).map(ev => [ev.id || ev.key, ev]));
-
-      const refsForCrux = (c) => {
-        const refs = (c.positions || [])
-          .filter(p => p.speakerId !== 'user' && Number.isInteger(p.round))
-          .map(p => `r${p.round}-${p.speakerId}`);
-        for (const eid of c.evidence || []) {
-          const ev = evidenceById.get(normalizeClientCheckId(eid));
-          if (ev?.anchor) refs.push(ev.anchor);
-        }
-        return [...new Set([`crux:${c.id}`, ...refs])];
-      };
-
-      if (isExplore) {
-        return {
-          status: 'preview',
-          questionType: 'explore',
-          sections: {
-            agreements: settled.map(c => ({
-              text: joinReportClauses(c.question, c.resolution),
-              refs: refsForCrux(c),
-            })),
-            mechanisms: active.map(c => ({
-              text: `${c.question}${(c.positions || []).length ? `（${c.positions.map(p => `${p.text}`).slice(0, 2).join('；')}）` : ''}`,
-              refs: refsForCrux(c),
-            })),
-            discriminators: active.filter(c => c.settleBy).map(c => ({
-              text: c.settleBy,
-              refs: refsForCrux(c),
-            })),
-            openQuestions: [
-              ...(ledger?.blindSpots || []).map(b => ({ text: b.text, refs: [] })),
-              ...active.map(c => ({ text: c.question, refs: [`crux:${c.id}`] })),
-            ],
-          },
-        };
-      }
-      const latestBoard = projection?.boards?.at(-1);
-      return {
-        status: 'preview',
-        questionType: 'execute',
-        sections: {
-          recommendation: settled.length > 0
-            ? settled.map(c => ({ text: joinReportClauses(c.question, c.resolution), refs: refsForCrux(c) }))
-            : (latestBoard?.synthesis ? [{ text: latestBoard.synthesis, refs: [] }] : []),
-          actions: active.filter(c => c.settleBy).map(c => ({ text: c.settleBy, refs: refsForCrux(c) })),
-          disagreements: active.map(c => ({ text: c.question, refs: refsForCrux(c) })),
-        },
-      };
-    }
-
-    function ReportView({
-      inputActions,
+    h(SpeechSheet, {
+      target: speechTarget,
       projection,
       ledger,
       accentMap,
       speakerNameById,
-      onBackToLedger,
-      onOpenSpeech,
-      onJumpToCrux,
-      onExportAction,
-      onExportMarkdown,
-      onExportWorksheet,
-      worksheetExportLabel,
-      onToast,
+      onSelectTarget: next => setSpeechTarget(next),
+      onJumpToCrux: handleJumpToCrux,
+      onClose: () => setSpeechTarget(null),
       t,
-    }) {
-      const [reportMode, setReportMode] = React.useState('deep');
-      const saved = projection?.report;
-      const report = saved || synthesizeReportPreview(projection, ledger);
-      const isExplore = (report.questionType || projection?.questionType) !== 'execute';
-      const sectionOrder = isExplore
-        ? ['agreements', 'mechanisms', 'discriminators', 'openQuestions']
-        : ['recommendation', 'actions', 'risks', 'conditions', 'agreements', 'disagreements', 'validation'];
-
-      const rounds = Array.isArray(projection?.rounds) ? projection.rounds : [];
-      const boards = Array.isArray(projection?.boards) ? projection.boards : [];
-      const speechCount = rounds.reduce((n, r) => n + (r.statements || []).filter(s => s.status === 'ok').length, 0);
-      const evidenceList = Array.isArray(ledger?.evidence) ? ledger.evidence : [];
-      const coverage = resolveMetrics(projection).factCheckCoverage;
-      const authors = resolveReportAuthors(projection, report, t);
-      const suppressCoAuthors = resolveSuppressCoAuthors(projection, report);
-      const isEnReport = t('reportLang') === 'en';
-      const decision = saved && scenarioDecision({ ...projection, ledger }, saved, isEnReport);
-      const deepMd = resolveDeepReportMarkdown(projection, report, authors, t);
-      const cruxById = new Map((ledger?.cruxes || []).map(c => [c.id, c]));
-      const checkByRef = new Map();
-      for (const b of boards) {
-        (b.factChecks || []).forEach((fc, idx) => {
-          const anchor = `check-r${b.round}-${idx + 1}`;
-          const entry = { ...fc, round: b.round, anchor };
-          checkByRef.set(anchor, entry);
-          const rawId = typeof fc.id === 'string' ? fc.id.trim() : '';
-          if (rawId) checkByRef.set(rawId, entry);
-          const nid = normalizeClientCheckId(rawId);
-          if (nid) {
-            checkByRef.set(nid, entry);
-            checkByRef.set(`check:${nid}`, entry);
-          }
-        });
-      }
-
-      const renderRefChip = (ref, idx) => {
-        const spMatch = /^r(\d+)-([a-z0-9_-]+)$/iu.exec(ref);
-        if (spMatch) {
-          const rNum = Number(spMatch[1]);
-          const spId = spMatch[2];
-          const spName = speakerNameById.get(spId) || spId;
-          return h('button', {
-            key: `ref-${idx}`,
-            type: 'button',
-            className: 'iprs-ref-chip',
-            onClick: () => onOpenSpeech?.(rNum, spId),
-          }, `${spName} · ${t('roundShort', { n: rNum })}`);
-        }
-        if (ref.startsWith('crux:')) {
-          const cid = ref.slice(5);
-          const crux = cruxById.get(cid);
-          return h('button', {
-            key: `ref-${idx}`,
-            type: 'button',
-            className: 'iprs-ref-chip',
-            onClick: () => onJumpToCrux?.(cid),
-          }, crux ? t('cruxBadge', { code: crux.code || '?' }) : cid);
-        }
-        const fc = checkByRef.get(ref) || checkByRef.get(normalizeClientCheckId(ref.replace(/^check:/u, '')));
-        if (fc) {
-          const chip = sourceChip(fc.source);
-          const hasExtrap = hasEvidenceExtrapolationWarning(fc);
-          const prefix = fc.status === 'verified' ? (hasExtrap ? '⚠ ' : '✓ ') : '';
-          return h('button', {
-            key: `ref-${idx}`,
-            type: 'button',
-            className: `iprs-ref-chip ${fc.status === 'verified' && !hasExtrap ? 'is-ok' : ''}`,
-            onClick: () => onJumpToCrux?.('', normalizeClientCheckId(fc.id || '') || fc.anchor || ref),
-          }, `${prefix}${chip.label || ref}`);
-        }
-        return h('span', { key: `ref-${idx}`, className: 'iprs-ref-chip' }, ref);
-      };
-
-      const requestEditItem = (sectionTitle, itemNum, text) => {
-        const prompt = t('promptEditReportItem', { section: sectionTitle, n: itemNum, excerpt: text.slice(0, 48) });
-        dispatchSteerText(inputActions, prompt, ({ prefilled, copied }) => {
-          onToast?.(prefilled ? t('toastPrefilledEdit') : (copied ? t('toastCopiedEdit') : t('copyFailed')));
-        });
-      };
-
-      return h('div', { className: 'iprs-report-view' },
-        h('div', { className: `iprs-report-banner ${saved?.status === 'confirmed' ? 'is-confirmed' : 'is-draft'}` },
-          saved?.status === 'confirmed'
-            ? t('reportBannerConfirmed')
-            : (saved?.status === 'draft' ? t('reportBannerDraft') : t('reportBannerPreview'))),
-        report?.synthesisMode === 'deterministic_fallback' || report?.reusedDraft
-          ? h('div', { className: 'iprs-report-banner is-draft' }, reportNotice(report, t))
-          : null,
-
-        h('div', { className: 'iprs-wb-body iprs-report-body' },
-          h('header', { className: 'iprs-report-head' },
-            h('div', { className: 'iprs-report-kicker-row' },
-              h('div', { className: 'iprs-report-kicker' },
-                `${t(isExplore ? 'reportInsight' : 'reportAction')} · ${t(!saved ? 'reportPreview' : saved.status === 'confirmed' ? 'reportConfirmed' : 'reportDraft')}`),
-              h('div', { className: 'iprs-seg', role: 'group' },
-                h('button', {
-                  type: 'button',
-                  className: 'iprs-seg-btn',
-                  'aria-pressed': String(reportMode === 'deep'),
-                  onClick: () => setReportMode('deep'),
-                }, t('reportModeDeep')),
-                h('button', {
-                  type: 'button',
-                  className: 'iprs-seg-btn',
-                  'aria-pressed': String(reportMode === 'brief'),
-                  onClick: () => setReportMode('brief'),
-                }, t('reportModeBrief')))),
-            h('h1', { className: 'iprs-serif-h1' }, projection?.topic || t('tabTitle')),
-            h('div', { className: 'iprs-report-sub' },
-              t('reportMetaLine', { rounds: rounds.length, speeches: speechCount, verified: coverage.verifiedClaims, total: coverage.totalClaims, locatable: coverage.locatableVerified, sources: coverage.uniqueSources }))),
-
-          decision ? h('section', { className: 'iprs-report-sec' },
-            h('div', { className: 'iprs-sec-label' }, decision.title),
-            h('div', { className: 'iprs-audit-scope-note' }, decision.text)) : null,
-          suppressCoAuthors
-            ? h('section', { className: 'iprs-authors-card' },
-                h('div', { className: 'iprs-sec-label' }, t('reportAuditScopeTitle')),
-                h('div', { className: 'iprs-audit-scope-note' }, t('reportAuditScopeDisclaimer')))
-            : (authors.length > 0
-              ? h('section', { className: 'iprs-authors-card' },
-                  h('div', { className: 'iprs-sec-label' }, t('reportAuthorsTitle')),
-                  h('div', { className: 'iprs-authors-grid' },
-                    authors.map((a, aIdx) => {
-                      const acc = seatAccentFor(accentMap, a.id, aIdx);
-                      return h('div', { key: `auth-${a.id}-${aIdx}`, className: 'iprs-author-chip', style: { '--iprs-accent': acc } },
-                        h('span', { className: 'iprs-mini-badge' }, a.kind === 'user' ? t('youLabel') : monogramOf(a.name)),
-                        h('div', { className: 'iprs-author-meta' },
-                          h('div', { className: 'iprs-author-name' },
-                            h('b', null, a.name),
-                            a.model ? h('span', { className: 'iprs-model-txt' }, shortModelName(a.model)) : null),
-                          a.role ? h('div', { className: 'iprs-author-role' }, a.role) : null));
-                    })))
-              : null),
-
-          reportMode === 'deep' && deepMd
-            ? h('section', { className: 'iprs-report-sec iprs-deep-wrap' },
-                h('div', { className: 'iprs-sec-label' }, t('reportDeepHeading')),
-                h('div', { className: 'iprs-deep-md' },
-                  h(RichBody, { text: deepMd, t })))
-            : null,
-
-          reportMode === 'deep' && sectionOrder.some(k => Array.isArray(report.sections?.[k]) && report.sections[k].length > 0)
-            ? h('div', { className: 'iprs-report-divider-label' }, t('reportKeyPointsHeading'))
-            : null,
-
-          sectionOrder.map((secKey) => {
-            const items = report.sections?.[secKey];
-            if (!Array.isArray(items) || items.length === 0) return null;
-            const secTitle = t(`reportSection.${secKey}`);
-            return h('section', { key: secKey, className: 'iprs-report-sec' },
-              h('div', { className: 'iprs-sec-label' }, secTitle),
-              h('div', { className: 'iprs-report-items' },
-                items.map((item, idx) => h('div', { key: `${secKey}-${idx}`, className: 'iprs-report-item' },
-                  h('div', { className: 'iprs-report-num' }, String(idx + 1).padStart(2, '0')),
-                  h('div', { className: 'iprs-report-item-main' },
-                    item.revised ? h('small', null, revisionLabel(item,isEnReport)) : null,
-                    h('div', { className: 'iprs-report-item-text' }, item.text),
-                    h('div', { className: 'iprs-report-item-foot' },
-                      h('div', { className: 'iprs-report-refs' },
-                        (item.refs || []).map((r, rIdx) => renderRefChip(r, rIdx))),
-                      report.status !== 'confirmed'
-                        ? h('button', {
-                            type: 'button',
-                            className: 'iprs-edit-item-btn',
-                            onClick: () => requestEditItem(secTitle, idx + 1, item.text),
-                          }, t('editItemShort'))
-                        : null))))));
-          }),
-
-          reportMode === 'deep' && (evidenceList.length > 0 || authors.some(a => a.kind === 'panelist' && a.dossier))
-            ? h('section', { className: 'iprs-report-sec iprs-bib-sec' },
-                h('div', { className: 'iprs-sec-label' }, t('reportSourcesHeading')),
-                evidenceList.length > 0
-                  ? h('div', { className: 'iprs-bib-list' },
-                      evidenceList.map((ev, evIdx) => {
-                        const chip = sourceChip(ev.source);
-                        const hasExtrap = hasEvidenceExtrapolationWarning(ev);
-                        const qual = formatEvidenceQualification(ev, isEnReport);
-                        return h('div', { key: ev.key || `bib-${evIdx}`, className: 'iprs-bib-row' },
-                          h('span', { className: 'iprs-bib-idx' }, `[S${evIdx + 1}]`),
-                          h('div', { className: 'iprs-bib-main' },
-                            h('div', { className: 'iprs-bib-head' },
-                              h('span', { className: 'iprs-tag', 'data-tone': hasExtrap && ev.status === 'verified' ? 'warn' : factToneOf(ev.status) }, evidenceLabel(ev, isEnReport)),
-                              qual ? h('span', { className: 'iprs-tag', 'data-tone': hasExtrap ? 'warn' : 'muted' }, qual) : null,
-                              h('span', { className: 'iprs-bib-claim' }, ev.claim)),
-                            ev.note ? h('div', { className: 'iprs-bib-note' }, ev.note) : null,
-                            ev.source
-                              ? (chip.href
-                                  ? h('a', { className: 'iprs-fact-src iprs-bib-link', href: chip.href, target: '_blank', rel: 'noopener noreferrer' }, ev.source)
-                                  : h('div', { className: 'iprs-bib-note' }, ev.source))
-                              : null));
-                      }))
-                  : null,
-                authors.some(a => a.kind === 'panelist' && a.dossier)
-                  ? h('details', { className: 'iprs-ledger-meta-details' },
-                      h('summary', null, t(suppressCoAuthors ? 'reportAuditDossierHeading' : 'reportDossierBibHeading')),
-                      h('div', { className: 'iprs-ledger' },
-                        authors.filter(a => a.kind === 'panelist' && a.dossier).map((a, dIdx) =>
-                          h('div', { key: `dos-${a.id}-${dIdx}`, className: 'iprs-ledger-row' },
-                            h('div', { className: 'iprs-tldr-name' }, a.name),
-                            h('div', { className: 'iprs-roster-dossier-body' }, a.dossier)))))
-                  : null)
-            : null,
-
-          saved?.status === 'draft'
-            ? h('div', { className: 'iprs-report-confirm-bar' },
-                retryWriterControl(saved, inputActions, onToast, t),
-                h('button', {
-                  type: 'button',
-                  className: 'iprs-foot-btn is-primary',
-                  onClick: () => {
-                    dispatchSteerText(inputActions, confirmPrompt(saved, t), ({ prefilled, copied }) => {
-                      onToast?.(prefilled ? t('toastPrefilledConfirm') : (copied ? t('toastCopiedConfirm') : t('copyFailed')));
-                    });
-                  },
-                }, t('confirmReportAction')),
-                h('button', {
-                  type: 'button',
-                  className: 'iprs-foot-btn',
-                  onClick: () => onExportAction?.(),
-                }, t('exportReportHtml')),
-                onExportMarkdown
-                  ? h('button', {
-                      type: 'button',
-                      className: 'iprs-foot-btn',
-                      onClick: () => onExportMarkdown(),
-                    }, t('exportReportMd'))
-                  : null,
-                onExportWorksheet
-                  ? h('button', {
-                      type: 'button',
-                      className: 'iprs-foot-btn',
-                      onClick: () => onExportWorksheet(),
-                    }, worksheetExportLabel || t('exportWorksheetShort'))
-                  : null)
-            : (onExportAction || onExportMarkdown || onExportWorksheet
-                ? h('div', { className: 'iprs-report-confirm-bar' },
-                    onExportAction
-                      ? h('button', {
-                          type: 'button',
-                          className: 'iprs-foot-btn',
-                          onClick: () => onExportAction(),
-                        }, t('exportReportHtml'))
-                      : null,
-                    onExportMarkdown
-                      ? h('button', {
-                          type: 'button',
-                          className: 'iprs-foot-btn',
-                          onClick: () => onExportMarkdown(),
-                        }, t('exportReportMd'))
-                      : null,
-                    onExportWorksheet
-                      ? h('button', {
-                          type: 'button',
-                          className: 'iprs-foot-btn',
-                          onClick: () => onExportWorksheet(),
-                        }, worksheetExportLabel || t('exportWorksheetShort'))
-                      : null)
-                : null)));
-    }
-
-    // --- tab-insights.js ---
-    /** Exact 1:1 SVG + HTML layout supporting 1 col (<340px), 2 col (340-619px), and 3 col (>=620px). */
-    function computeGraphLayout(nodes, edges, width) {
-      const safeW = Math.max(220, width);
-      const maxCols = safeW < 340 ? 1 : (safeW < 620 ? 2 : 3);
-      const byId = new Map(nodes.map(n => [n.id, n]));
-
-      const incoming = new Map();
-      for (const n of nodes) incoming.set(n.id, []);
-      for (const e of edges) {
-        if (!byId.has(e.from) || !byId.has(e.to) || e.kind === 'clashes' || e.from === e.to) continue;
-        incoming.get(e.to).push(e.from);
-      }
-
-      const layerOf = new Map();
-      const visiting = new Set();
-      function depth(id) {
-        if (layerOf.has(id)) return layerOf.get(id);
-        if (visiting.has(id)) return 1;
-        visiting.add(id);
-        const n = byId.get(id);
-        if (n?.kind === 'question' || n?.kind === 'assumption') {
-          visiting.delete(id);
-          layerOf.set(id, 0);
-          return 0;
-        }
-        const preds = incoming.get(id) || [];
-        let d = preds.length === 0 ? 1 : Math.max(...preds.map(p => depth(p) + 1));
-        if ((n?.kind === 'synthesis' || n?.kind === 'tension') && d < 2) d = 2;
-        visiting.delete(id);
-        layerOf.set(id, d);
-        return d;
-      }
-      for (const n of nodes) depth(n.id);
-
-      const maxBaseTier = Math.max(1, ...[...layerOf.values()]);
-      for (const n of nodes) {
-        if (n.kind === 'synthesis') layerOf.set(n.id, maxBaseTier);
-      }
-
-      const rawTiers = new Map();
-      for (const n of nodes) {
-        const t = layerOf.get(n.id) ?? 0;
-        if (!rawTiers.has(t)) rawTiers.set(t, []);
-        rawTiers.get(t).push(n);
-      }
-      const rows = [];
-      for (const t of [...rawTiers.keys()].sort((a, b) => a - b)) {
-        const list = rawTiers.get(t);
-        for (let i = 0; i < list.length; i += maxCols) {
-          rows.push(list.slice(i, i + maxCols));
-        }
-      }
-
-      const tempRowOf = new Map();
-      rows.forEach((row, rIdx) => row.forEach((n, cIdx) => tempRowOf.set(n.id, { rIdx, cIdx })));
-      const hasSameRowSkipClash = edges.some((e) => {
-        if (e.kind !== 'clashes') return false;
-        const a = tempRowOf.get(e.from);
-        const b = tempRowOf.get(e.to);
-        return a && b && a.rIdx === b.rIdx && Math.abs(a.cIdx - b.cIdx) >= 2;
-      });
-      const hasMultiRowSkipEdge = edges.some((e) => {
-        const a = tempRowOf.get(e.from);
-        const b = tempRowOf.get(e.to);
-        return a && b && Math.abs(a.rIdx - b.rIdx) >= 2;
-      });
-
-      const padLeft = hasMultiRowSkipEdge ? 30 : (safeW >= 620 ? 28 : (safeW < 340 ? 12 : 16));
-      const padRight = safeW >= 620 ? 28 : (safeW < 340 ? 12 : 16);
-      const padYTop = hasSameRowSkipClash ? 42 : 20;
-      const padYBot = 22;
-      const gapX = safeW >= 620 ? 24 : 14;
-      const gapY = safeW < 340 ? 38 : 44;
-      const nodeH = 74;
-      const availW = safeW - padLeft - padRight;
-      const positions = new Map();
-
-      let curY = padYTop;
-      rows.forEach((row, rowIdx) => {
-        const count = row.length;
-        const maxSingleW = maxCols === 1
-          ? availW
-          : (count === 1
-            ? Math.min(safeW >= 620 ? 290 : 252, availW)
-            : Math.max(120, Math.floor((availW - gapX * (count - 1)) / count)));
-        const nodeW = count === 1 ? Math.min(safeW >= 620 ? 290 : availW, availW) : Math.min(maxSingleW, safeW >= 620 ? 245 : 196);
-        const totalRowW = count * nodeW + Math.max(0, count - 1) * gapX;
-        const startX = padLeft + (availW - totalRowW) / 2;
-        const cy = curY + nodeH / 2;
-        row.forEach((n, colIdx) => {
-          const cx = startX + colIdx * (nodeW + gapX) + nodeW / 2;
-          positions.set(n.id, { cx, cy, w: nodeW, h: nodeH, rowIdx, colIdx, rowLen: count });
-        });
-        curY += nodeH + gapY;
-      });
-
-      const totalH = Math.max(170, curY - gapY + padYBot);
-      return { width: safeW, height: totalH, positions, gutterLeft: Math.max(12, Math.floor(padLeft / 2)), gapY };
-    }
-
-    function boxesIntersectCorridor(positions, fromBox, toBox, minY, maxY, x1, x2) {
-      const bandMin = Math.min(x1, x2) - 18;
-      const bandMax = Math.max(x1, x2) + 18;
-      for (const box of positions.values()) {
-        if (box === fromBox || box === toBox) continue;
-        if (box.cy <= minY || box.cy >= maxY) continue;
-        const bLeft = box.cx - box.w / 2;
-        const bRight = box.cx + box.w / 2;
-        if (bRight >= bandMin && bLeft <= bandMax) return true;
-      }
-      return false;
-    }
-
-    /** Obstacle-avoiding spline routing + overhead arches for non-adjacent same-row clashes. */
-    function edgePathInfo(fromBox, toBox, edgeKind, layout) {
-      if (edgeKind === 'clashes' && fromBox.rowIdx === toBox.rowIdx) {
-        const left = fromBox.cx <= toBox.cx ? fromBox : toBox;
-        const right = fromBox.cx <= toBox.cx ? toBox : fromBox;
-        if (Math.abs(left.colIdx - right.colIdx) >= 2) {
-          const yTop = left.cy - left.h / 2;
-          const archY = Math.max(8, yTop - 30);
-          return {
-            d: `M ${left.cx} ${yTop} C ${left.cx} ${archY}, ${right.cx} ${archY}, ${right.cx} ${yTop}`,
-            midX: (left.cx + right.cx) / 2,
-            midY: archY + 8,
-          };
-        }
-        const x1 = left.cx + left.w / 2;
-        const x2 = right.cx - right.w / 2;
-        const y = left.cy;
-        const midX = (x1 + x2) / 2;
-        return {
-          d: `M ${x1} ${y} C ${midX} ${y - 12}, ${midX} ${y - 12}, ${x2} ${y}`,
-          midX,
-          midY: y - 14,
-        };
-      }
-
-      const goingDown = toBox.cy >= fromBox.cy;
-      const x1 = fromBox.cx;
-      const y1 = goingDown ? fromBox.cy + fromBox.h / 2 : fromBox.cy - fromBox.h / 2;
-      const x2 = toBox.cx;
-      const y2 = goingDown ? toBox.cy - toBox.h / 2 : toBox.cy + toBox.h / 2;
-      const minY = Math.min(fromBox.cy, toBox.cy);
-      const maxY = Math.max(fromBox.cy, toBox.cy);
-
-      const blocked = Math.abs(fromBox.rowIdx - toBox.rowIdx) >= 2
-        || boxesIntersectCorridor(layout.positions, fromBox, toBox, minY, maxY, x1, x2);
-
-      if (blocked) {
-        const gx = layout.gutterLeft || 14;
-        const entryGapY = goingDown ? (y2 - (layout.gapY || 40) * 0.45) : (y2 + (layout.gapY || 40) * 0.45);
-        const labelX = Math.max(48, Math.min(layout.width - 48, (gx + x2) / 2));
-        return {
-          d: `M ${x1} ${y1} C ${gx} ${y1 + (goingDown ? 18 : -18)}, ${gx} ${entryGapY}, ${x2} ${y2}`,
-          midX: labelX,
-          midY: entryGapY,
-        };
-      }
-
-      const dy = Math.max(22, Math.abs(y2 - y1) * 0.52);
-      const c1y = goingDown ? y1 + dy : y1 - dy;
-      const c2y = goingDown ? y2 - dy : y2 + dy;
-      return {
-        d: `M ${x1} ${y1} C ${x1} ${c1y}, ${x2} ${c2y}, ${x2} ${y2}`,
-        midX: (x1 + x2) / 2,
-        midY: (y1 + y2) / 2,
-      };
-    }
-
-    function edgeStrokeColor(kind) {
-      if (kind === 'clashes') return 'var(--dsw-alias-state-warn-primary)';
-      if (kind === 'shifts') return 'var(--dsw-alias-state-done-primary,var(--dsw-alias-state-success-primary))';
-      if (kind === 'supports') return 'var(--dsw-alias-state-success-primary)';
-      return 'color-mix(in srgb, var(--dsw-alias-label-secondary) 72%, transparent)';
-    }
-
-    function placeEdgeLabels(edges, paths, layout) {
-      const occupied = [...layout.positions.values()].map(({ cx, cy, w, h }) => ({
-        left: cx - w / 2 - 3, right: cx + w / 2 + 3, top: cy - h / 2 - 3, bottom: cy + h / 2 + 3,
-      }));
-      const placements = new Map();
-      const order = edges.map((edge, index) => ({ edge, index }))
-        .sort((a, b) => Number(b.edge.kind === 'clashes') - Number(a.edge.kind === 'clashes'));
-      for (const { edge, index } of order) {
-        const path = paths[index];
-        if (!path || !edge.label) continue;
-        const width = Math.min(154, Array.from(edge.label).length * 10 + 14);
-        const halfWidth = width / 2;
-        const offsets = [0, -21, 21, -42, 42, -63, 63];
-        const clampX = x => Math.max(halfWidth + 4, Math.min(layout.width - halfWidth - 4, x));
-        const xs = [path.midX, path.midX - halfWidth - 8, path.midX + halfWidth + 8].map(clampX);
-        const candidates = offsets.flatMap(offset => xs.map(x => ({ x, y: path.midY + offset })));
-        const fit = candidates.find(({ x, y }) => {
-          if (y < 12 || y > layout.height - 12) return false;
-          return !occupied.some(box => x + halfWidth + 2 > box.left && x - halfWidth - 2 < box.right
-            && y + 11 > box.top && y - 11 < box.bottom);
-        });
-        // The inspector still exposes every relationship when the canvas has no space for its label.
-        if (!fit) continue;
-        placements.set(index, { ...fit, width });
-        occupied.push({ left: fit.x - halfWidth, right: fit.x + halfWidth, top: fit.y - 9, bottom: fit.y + 9 });
-      }
-      return placements;
-    }
-
-    function graphViewport(frame, { zoom, width, height, viewportRef, dragRef, t }) {
-      return h('div', {
-        ref: viewportRef,
-        className: 'iprs-graph-viewport',
-        tabIndex: 0,
-        role: 'region',
-        'aria-label': t('knowledgeGraph'),
-        onPointerDown: (ev) => {
-          if (ev.pointerType !== 'mouse' || ev.button !== 0 || ev.target.closest('button')) return;
-          const el = ev.currentTarget;
-          if (el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight) return;
-          dragRef.current = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, left: el.scrollLeft, top: el.scrollTop };
-        },
-        onPointerMove: (ev) => {
-          const drag = dragRef.current;
-          if (!drag || drag.id !== ev.pointerId || ev.buttons !== 1) return;
-          const dx = ev.clientX - drag.x;
-          const dy = ev.clientY - drag.y;
-          if (Math.abs(dx) + Math.abs(dy) < 4) return;
-          const el = ev.currentTarget;
-          if (!el.hasPointerCapture(ev.pointerId)) el.setPointerCapture(ev.pointerId);
-          el.scrollLeft = drag.left - dx;
-          el.scrollTop = drag.top - dy;
-        },
-        onPointerUp: () => { dragRef.current = null; },
-        onPointerCancel: () => { dragRef.current = null; },
-      }, h('div', { className: 'iprs-graph-stage', style: { width: width * zoom + 'px', height: height * zoom + 'px' } }, frame));
-    }
-
-    function DialecticalGraph({ nodes, edges, accentMap, speakerNameById, onFilterSpeaker, t, wide }) {
-      const containerRef = React.useRef(null);
-      const viewportRef = React.useRef(null);
-      const dragRef = React.useRef(null);
-      const svgUidRef = React.useRef(`iprs-g-${Math.random().toString(36).slice(2, 8)}`);
-      const [zoomPercent, setZoomPercent] = React.useState(100);
-      const [width, setWidth] = React.useState(wide ? 860 : 396);
-      const [hoveredId, setHoveredId] = React.useState('');
-      const [selectedId, setSelectedId] = React.useState('');
-
-      React.useEffect(() => {
-        if (selectedId && !nodes.some(n => n.id === selectedId)) setSelectedId('');
-        if (hoveredId && !nodes.some(n => n.id === hoveredId)) setHoveredId('');
-      }, [nodes, selectedId, hoveredId]);
-
-      React.useEffect(() => {
-        const el = wide ? viewportRef.current : containerRef.current;
-        if (!el || typeof ResizeObserver !== 'function') return undefined;
-        const measure = () => {
-          const w = el.clientWidth;
-          if (w >= 200) setWidth(w);
-        };
-        measure();
-        const ro = new ResizeObserver(measure);
-        ro.observe(el);
-        return () => ro.disconnect();
-      }, [wide]);
-
-      const defaultFocusId = React.useMemo(() => {
-        const target = nodes.find(n => n.kind === 'synthesis') || nodes.find(n => n.kind === 'tension') || nodes[0];
-        return target ? target.id : '';
-      }, [nodes]);
-
-      const activeId = hoveredId || selectedId;
-      const inspectedNode = nodes.find(n => n.id === (selectedId || hoveredId || defaultFocusId)) || null;
-      const nodeById = React.useMemo(() => new Map(nodes.map(n => [n.id, n])), [nodes]);
-
-      const connectedSet = React.useMemo(() => {
-        if (!activeId) return null;
-        const set = new Set([activeId]);
-        for (const e of edges) {
-          if (e.from === activeId) set.add(e.to);
-          if (e.to === activeId) set.add(e.from);
-        }
-        return set;
-      }, [activeId, edges]);
-
-      const layout = React.useMemo(
-        () => computeGraphLayout(nodes, edges, width),
-        [nodes, edges, width],
-      );
-      const paths = React.useMemo(() => edges.map(edge => {
-        const from = layout.positions.get(edge.from);
-        const to = layout.positions.get(edge.to);
-        return from && to ? edgePathInfo(from, to, edge.kind, layout) : null;
-      }), [edges, layout]);
-      const edgeLabels = React.useMemo(() => placeEdgeLabels(edges, paths, layout), [edges, paths, layout]);
-
-      const inspectedEdges = React.useMemo(() => {
-        if (!inspectedNode) return [];
-        return edges.filter(e => e.from === inspectedNode.id || e.to === inspectedNode.id);
-      }, [inspectedNode, edges]);
-
-      const markerSuffix = svgUidRef.current;
-
-      const zoom = zoomPercent / 100;
-      const frame = h('div', {
-          ref: containerRef,
-          className: 'iprs-graph-frame',
-          style: wide ? { width: layout.width + 'px', height: layout.height + 'px', transform: `scale(${zoom})` } : { height: layout.height + 'px' },
-          onClick: () => setSelectedId(''),
-        },
-        h('svg', {
-          className: 'iprs-graph-svg',
-          width: layout.width,
-          height: layout.height,
-          viewBox: `0 0 ${layout.width} ${layout.height}`,
-          style: { width: layout.width + 'px', height: layout.height + 'px' },
-        },
-        h('defs', null,
-          ['shifts', 'supports', 'derives'].map(k =>
-            h('marker', {
-              key: k,
-              id: `iprs-arr-${markerSuffix}-${k}`,
-              viewBox: '0 0 10 10',
-              refX: '8.5',
-              refY: '5',
-              markerWidth: '5.5',
-              markerHeight: '5.5',
-              orient: 'auto-start-reverse',
-            }, h('path', { d: 'M 0 1.5 L 8.5 5 L 0 8.5 z', fill: edgeStrokeColor(k) }))),
-          h('marker', {
-            id: `iprs-clash-dot-${markerSuffix}`,
-            viewBox: '0 0 8 8',
-            refX: '4',
-            refY: '4',
-            markerWidth: '5',
-            markerHeight: '5',
-          }, h('circle', { cx: '4', cy: '4', r: '3', fill: edgeStrokeColor('clashes') }))),
-        edges.map((e, i) => {
-          const path = paths[i];
-          if (!path) return null;
-          const isLinked = !activeId || e.from === activeId || e.to === activeId;
-          const dash = e.kind === 'clashes' ? '5 4' : (e.kind === 'shifts' ? '3 3' : undefined);
-          const isClash = e.kind === 'clashes';
-          return h('path', {
-            key: `edge-${i}`,
-            d: path.d,
-            fill: 'none',
-            stroke: edgeStrokeColor(e.kind),
-            strokeWidth: activeId && isLinked ? 2 : 1.5,
-            strokeDasharray: dash,
-            opacity: activeId ? (isLinked ? 0.96 : 0.2) : 0.88,
-            markerStart: isClash ? `url(#iprs-clash-dot-${markerSuffix})` : undefined,
-            markerEnd: isClash ? `url(#iprs-clash-dot-${markerSuffix})` : `url(#iprs-arr-${markerSuffix}-${e.kind})`,
-          });
-        })),
-        h('div', { className: 'iprs-graph-nodes' },
-          edges.map((e, i) => {
-            const label = edgeLabels.get(i);
-            const isLinked = !activeId || e.from === activeId || e.to === activeId;
-            if (!label || !isLinked) return null;
-            return h('span', {
-              key: `elabel-${i}`,
-              className: 'iprs-edge-pill',
-              'data-kind': e.kind,
-              style: { left: label.x + 'px', top: label.y + 'px', width: label.width + 'px' },
-              title: e.label,
-            }, e.label);
-          }),
-          nodes.map((node, i) => {
-            const box = layout.positions.get(node.id);
-            if (!box) return null;
-            const primarySp = Array.isArray(node.speakers) && node.speakers.length > 0 ? node.speakers[0] : '';
-            const accent = seatAccentFor(accentMap, primarySp, i);
-            const isSelected = selectedId === node.id;
-            const isDimmed = Boolean(connectedSet && !connectedSet.has(node.id));
-            return h('button', {
-              key: node.id,
-              type: 'button',
-              className: 'iprs-gnode',
-              'data-kind': node.kind,
-              'data-selected': String(isSelected),
-              'data-dimmed': String(isDimmed),
-              style: {
-                left: box.cx + 'px',
-                top: box.cy + 'px',
-                width: box.w + 'px',
-                height: box.h + 'px',
-                '--iprs-accent': accent,
-              },
-              onMouseEnter: () => setHoveredId(node.id),
-              onMouseLeave: () => setHoveredId(''),
-              onClick: (ev) => {
-                ev.stopPropagation();
-                setSelectedId(prev => (prev === node.id ? '' : node.id));
-              },
-            },
-            h('div', { className: 'iprs-gnode-top' },
-              h('span', { className: 'iprs-gnode-kind' }, t(`nodeKind.${node.kind || 'position'}`)),
-              node.status && node.status !== 'steady'
-                ? h('span', { className: 'iprs-gnode-status', 'data-status': node.status }, t(`nodeStatus.${node.status}`))
-                : null),
-            h('div', { className: 'iprs-gnode-label', title: node.label }, node.label),
-            h('div', { className: 'iprs-gnode-foot' },
-              (node.speakers || []).slice(0, 3).map(spId => {
-                const spName = speakerNameById.get(spId) || spId;
-                const spAcc = seatAccentFor(accentMap, spId, i);
-                return h('span', {
-                  key: spId,
-                  className: 'iprs-gnode-avatar',
-                  style: { '--iprs-accent': spAcc },
-                  title: spName,
-                }, monogramOf(spName));
-              })));
-          })));
-
-      return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
-        wide ? h('div', { className: 'iprs-zoom-controls', role: 'group', 'aria-label': t('graphZoom') },
-          h('button', {
-            type: 'button', className: 'iprs-link-btn', 'aria-label': t('zoomOut'),
-            'aria-disabled': zoomPercent === 75,
-            onClick: () => setZoomPercent(percent => Math.max(75, percent - 25)),
-          }, '−'),
-          h('button', {
-            type: 'button', className: 'iprs-link-btn', title: t('zoomReset'),
-            'aria-label': `${t('zoomReset')} · ${zoomPercent}%`,
-            onClick: () => {
-              setZoomPercent(100);
-              viewportRef.current?.scrollTo(0, 0);
-            },
-          }, `${zoomPercent}%`),
-          h('button', {
-            type: 'button', className: 'iprs-link-btn', 'aria-label': t('zoomIn'),
-            'aria-disabled': zoomPercent === 200,
-            onClick: () => setZoomPercent(percent => Math.min(200, percent + 25)),
-          }, '+')) : null,
-        wide ? graphViewport(frame, { zoom, width: layout.width, height: layout.height, viewportRef, dragRef, t }) : frame,
-
-        h('div', { className: 'iprs-graph-legend' },
-          h('div', { className: 'iprs-legend-items' },
-            h('span', { className: 'iprs-legend-item' }, h('span', { className: 'iprs-legend-line', 'data-kind': 'derives' }), t('edgeKind.derives')),
-            h('span', { className: 'iprs-legend-item' }, h('span', { className: 'iprs-legend-line', 'data-kind': 'supports' }), t('edgeKind.supports')),
-            h('span', { className: 'iprs-legend-item' }, h('span', { className: 'iprs-legend-line', 'data-kind': 'clashes' }), t('edgeKind.clashes')),
-            h('span', { className: 'iprs-legend-item' }, h('span', { className: 'iprs-legend-line', 'data-kind': 'shifts' }), t('edgeKind.shifts'))),
-          !selectedId && !hoveredId ? h('span', { className: 'iprs-hint-muted' }, t('inspectorDefaultHint')) : null),
-
-        inspectedNode
-          ? h('div', { className: 'iprs-inspector' },
-              h('div', { className: 'iprs-inspector-head' },
-                h('span', { className: 'iprs-inspector-title' }, inspectedNode.label),
-                h('span', { className: 'iprs-tag', 'data-tone': inspectedNode.kind === 'tension' ? 'warn' : (inspectedNode.kind === 'synthesis' ? 'done' : 'neutral') },
-                  t(`nodeKind.${inspectedNode.kind || 'position'}`))),
-              inspectedNode.detail
-                ? h('p', { className: 'iprs-inspector-detail' }, inspectedNode.detail)
-                : null,
-              inspectedEdges.length > 0
-                ? h('div', { className: 'iprs-inspector-rels' },
-                    inspectedEdges.map((e, idx) => {
-                      const otherId = e.from === inspectedNode.id ? e.to : e.from;
-                      const otherLabel = nodeById.get(otherId)?.label || otherId;
-                      const sym = e.kind === 'clashes' ? '⇄' : (e.from === inspectedNode.id ? '→' : '←');
-                      return h('div', { key: 'rel-' + idx },
-                        `${sym} ${t(`edgeKind.${e.kind}`)}${e.label ? ` (${e.label})` : ''}: ${otherLabel}`);
-                    }))
-                : null,
-              Array.isArray(inspectedNode.speakers) && inspectedNode.speakers.length > 0
-                ? h('div', { className: 'iprs-inspector-links' },
-                    inspectedNode.speakers.map((spId, idx) => {
-                      const spName = speakerNameById.get(spId) || spId;
-                      const acc = seatAccentFor(accentMap, spId, idx);
-                      return h('button', {
-                        key: spId,
-                        type: 'button',
-                        className: 'iprs-link-btn',
-                        style: { '--iprs-accent': acc },
-                        onClick: () => onFilterSpeaker(spId),
-                      }, `${spName} · ${t('filterBySpeaker')}`);
-                    }))
-                : null)
-          : null);
-    }
-
-    // --- sheets.js ---
-    function DialogSheet({ open, title, subtitle, closeLabel, onClose, wide, footer, children }) {
-      const sheetRef = React.useRef(null);
-      const closeBtnRef = React.useRef(null);
-
-      React.useEffect(() => {
-        if (!open || typeof window === 'undefined') return undefined;
-        setTimeout(() => closeBtnRef.current?.focus(), 0);
-        const onKey = (ev) => {
-          if (ev.key === 'Escape') {
-            ev.stopPropagation();
-            onClose?.();
-            return;
-          }
-          if (ev.key === 'Tab' && sheetRef.current) {
-            const focusables = sheetRef.current.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
-            if (focusables.length === 0) return;
-            const first = focusables[0];
-            const last = focusables[focusables.length - 1];
-            if (ev.shiftKey && document.activeElement === first) {
-              ev.preventDefault();
-              last.focus();
-            } else if (!ev.shiftKey && document.activeElement === last) {
-              ev.preventDefault();
-              first.focus();
-            }
-          }
-        };
-        window.addEventListener('keydown', onKey);
-        return () => window.removeEventListener('keydown', onKey);
-      }, [open, onClose]);
-
-      if (!open) return null;
-      const node = h('div', {
-        className: 'iprs-sheet-backdrop',
-        role: 'dialog',
-        'aria-modal': 'true',
-        'aria-label': title,
-        onClick: () => onClose?.(),
-      },
-      h('div', {
-        ref: sheetRef,
-        className: `iprs-sheet-panel${wide ? ' is-wide' : ''}`,
-        onClick: ev => ev.stopPropagation(),
-      },
-      h('div', { className: 'iprs-sheet-handle', 'aria-hidden': 'true' }),
-      h('div', { className: 'iprs-sheet-head' },
-        h('div', { className: 'iprs-sheet-head-info' },
-          h('div', { className: 'iprs-sheet-title' }, title),
-          subtitle ? h('div', { className: 'iprs-sheet-sub' }, subtitle) : null),
-        h('button', {
-          ref: closeBtnRef,
-          type: 'button',
-          className: 'iprs-sheet-close',
-          'aria-label': closeLabel || 'Close',
-          onClick: () => onClose?.(),
-        }, '×')),
-      h('div', { className: 'iprs-sheet-body' }, children),
-      footer || null));
-
-      if (ReactDOM && typeof ReactDOM.createPortal === 'function' && typeof document !== 'undefined') {
-        return ReactDOM.createPortal(node, document.body);
-      }
-      return node;
-    }
-
-    function SpeechSheet({
-      target,
-      projection,
-      ledger,
+    }),
+    h(DossierSheet, {
+      open: activeSheet === 'dossiers',
+      roster,
       accentMap,
-      speakerNameById,
-      onSelectTarget,
-      onJumpToCrux,
-      onClose,
+      onClose: () => setActiveSheet(''),
       t,
-    }) {
-      if (!target) return null;
-      const rounds = Array.isArray(projection?.rounds) ? projection.rounds : [];
-      const roster = Array.isArray(projection?.roster) ? projection.roster : [];
-      const roundObj = rounds.find(r => r.round === target.round) || rounds.at(-1);
-      if (!roundObj) return null;
-      const statements = Array.isArray(roundObj.statements) ? roundObj.statements : [];
-      const spIdx = Math.max(0, statements.findIndex(s => s.id === target.speakerId));
-      const speech = statements[spIdx];
-      if (!speech) return null;
-
-      const seat = roster.find(r => r.id === speech.id);
-      const acc = seatAccentFor(accentMap, speech.id, spIdx);
-      const { thesis } = extractThesisAndPreview(speech);
-      const cruxes = Array.isArray(ledger?.cruxes) ? ledger.cruxes : [];
-      const cruxById = new Map(cruxes.map(c => [c.id, c]));
-      const roundEffects = Array.isArray(ledger?.effectsByRound?.[roundObj.round]) ? ledger.effectsByRound[roundObj.round] : [];
-      const speechEffects = roundEffects.filter(ef => ef.ref === `r${roundObj.round}-${speech.id}`);
-      const exchanges = parseExchanges(speech, roundObj, roster, speechEffects, cruxById, t);
-
-      const moveLines = [];
-      for (const ef of speechEffects) {
-        const c = cruxById.get(ef.crux);
-        if (c) moveLines.push(`${t(`effectKind.${ef.kind}`)} · ${t('cruxBadge', { code: c.code })}（${c.question}）`);
-      }
-      if (moveLines.length === 0) {
-        for (const c of cruxes) {
-          const p = (c.positions || []).find(pos => pos.speakerId === speech.id && pos.round === roundObj.round);
-          if (p) moveLines.push(`${t('cruxBadge', { code: c.code })} · ${t(`posMove.${p.move || 'new'}`)}：${p.text}`);
-        }
-      }
-
-      const prevSpeech = spIdx > 0 ? statements[spIdx - 1] : null;
-      const nextSpeech = spIdx < statements.length - 1 ? statements[spIdx + 1] : null;
-
-      const bodyText = String(speech.body || '').trim();
-      const bodyParas = bodyText.split(/\n\s*\n/u).map(p => p.trim()).filter(Boolean);
-      const hasLeadingBoldThesis = bodyParas.length > 1 && /^\*\*[^*\n]+\*\*$/u.test(bodyParas[0]);
-      const displayBody = hasLeadingBoldThesis ? bodyParas.slice(1).join('\n\n') : (speech.body || speech.tldr || t('absent'));
-
-      const pagerNode = h('div', { className: 'iprs-sheet-pager' },
-        h('button', {
-          type: 'button',
-          className: 'iprs-pill-btn',
-          disabled: !prevSpeech,
-          onClick: () => prevSpeech && onSelectTarget?.({ round: roundObj.round, speakerId: prevSpeech.id }),
-        }, `← ${prevSpeech ? prevSpeech.name : t('prevSpeaker')}`),
-        h('span', { className: 'iprs-pager-mid' }, t('sheetRoundPos', { idx: spIdx + 1, total: statements.length })),
-        h('button', {
-          type: 'button',
-          className: 'iprs-pill-btn',
-          disabled: !nextSpeech,
-          onClick: () => nextSpeech && onSelectTarget?.({ round: roundObj.round, speakerId: nextSpeech.id }),
-        }, `${nextSpeech ? nextSpeech.name : t('nextSpeaker')} →`));
-
-      return h(DialogSheet, {
-        open: true,
-        title: speech.name,
-        subtitle: `${t('round', { n: roundObj.round })}${speech.action ? ` · ${speech.action}` : ''}${seat?.stance ? ` · ${seat.stance.slice(0, 32)}${seat.stance.length > 32 ? '…' : ''}` : ''}`,
-        closeLabel: t('closeSheet'),
-        footer: pagerNode,
-        onClose,
-      },
-      h('div', { className: 'iprs-speech-sheet', style: { '--iprs-accent': acc } },
-        seat?.dossier
-          ? h('details', { className: 'iprs-roster-dossier' },
-              h('summary', null, t('speakerDossier')),
-              h('div', { className: 'iprs-roster-dossier-body' }, seat.dossier))
-          : null,
-
-        moveLines.length > 0
-          ? h('div', { className: 'iprs-impact-callout' },
-              h('div', { className: 'iprs-impact-head' }, t('speechImpactTitle')),
-              moveLines.map((line, i) => h('div', { key: i, className: 'iprs-impact-line' }, line)))
-          : null,
-
-        thesis ? h('div', { className: 'iprs-serif-h2' }, thesis) : null,
-
-        h('div', { className: 'iprs-speech' },
-          h(RichBody, { text: displayBody, t })),
-
-        exchanges.length > 0
-          ? h('div', { className: 'iprs-replying-box' },
-              h('div', { className: 'iprs-sec-label' }, t('speechRespondingTitle')),
-              h('div', { className: 'iprs-replying-chips' },
-                exchanges.map((ex, i) => {
-                  const hasSpeakerReply = Boolean(ex.targetId && ex.targetId !== 'user' && statements.some(s => s.id === ex.targetId));
-                  return hasSpeakerReply
-                    ? h('button', {
-                        key: i,
-                        type: 'button',
-                        className: 'iprs-ref-chip',
-                        onClick: () => onSelectTarget?.({ round: roundObj.round, speakerId: ex.targetId }),
-                      }, `${ex.kind} · ${ex.target}`)
-                    : h('span', { key: i, className: 'iprs-ref-chip' }, `${ex.kind} · ${ex.target}`);
-                })))
-          : null));
-    }
-
-    function DossierSheet({ open, roster, accentMap, onClose, t }) {
-      return h(DialogSheet, {
-        open,
-        title: t('rosterTitle'),
-        subtitle: t('reportSimulated'),
-        closeLabel: t('closeSheet'),
-        onClose,
-      },
-      h('div', { className: 'iprs-ledger' },
-        (roster || []).map((sp, i) => {
-          const acc = seatAccentFor(accentMap, sp.id, i);
-          const planned = sp.assignedRoute || (sp.assignedProvider ? `${sp.assignedProvider}/${sp.assignedModel}` : '');
-          const actual = sp.actualModel || sp.model || '';
-          let routeDisplay = shortModelName(actual || planned);
-          if (sp.lastStatus === 'failed') {
-            routeDisplay = `${planned ? shortModelName(planned) + ' · ' : ''}${t('rosterFailed')}`;
-          } else if (sp.usedFallback || (sp.assignedProvider && !actual)) {
-            routeDisplay = `${planned ? shortModelName(planned) + ' → ' : ''}${t('modelFallback')}`;
-          }
-          return h('div', { key: sp.id, className: 'iprs-ledger-row', style: { '--iprs-accent': acc } },
-            h('div', { className: 'iprs-ledger-top' },
-              h('div', { className: 'iprs-turn-id' },
-                h('span', { className: 'iprs-mini-badge' }, monogramOf(sp.name)),
-                h('span', { className: 'iprs-tldr-name' }, sp.name)),
-              routeDisplay ? h('span', { className: 'iprs-model-txt', title: planned || actual }, routeDisplay) : null),
-            sp.introduction ? h('div', { className: 'iprs-ledger-desc' }, sp.introduction) : null,
-            sp.stance ? h('div', { className: 'iprs-ledger-desc' }, sp.stance) : null,
-            sp.dossier
-              ? h('details', { className: 'iprs-roster-dossier', open: true },
-                  h('summary', null, t('speakerDossier')),
-                  h('div', { className: 'iprs-roster-dossier-body' }, sp.dossier))
-              : null);
-        })));
-    }
-
-    function MetricsGrid({ metrics, t }) {
-      const avgRound = formatDurationMs(metrics?.roundTiming?.avgRoundDurationMs) || t('metricNa');
-      const items = [
-        [t('metricClashRate'), formatMetricRate(metrics?.clashRate, 'clashedStatements', 'eligibleStatements', t)],
-        [t('metricUserParticipation'), formatMetricRate(metrics?.userParticipationRate, 'roundsWithUserInput', 'totalRounds', t)],
-        [t('metricUserResponse'), formatMetricRate(metrics?.userResponseRate, 'respondedRounds', 'roundsWithUserInput', t)],
-        [t('metricBoardRetry'), formatMetricRate(metrics?.boardRetryRate, 'failures', 'calls', t)],
-        [t('metricGuestFallback'), formatMetricRate(metrics?.guestFallbackRate, 'fallbackStatements', 'totalStatements', t)],
-        [t('metricRoundDuration'), avgRound],
-        [t('metricVerifiedShare'), formatMetricRate({ ...metrics?.factCheckCoverage, rate: metrics?.factCheckCoverage?.verifiedRate }, 'verifiedClaims', 'totalClaims', t)],
-        [t('metricUniqueSources'), String(metrics?.factCheckCoverage?.uniqueSources ?? 0)],
-        [t('metricFactCoverage'), formatMetricRate({
-          ...metrics?.factCheckCoverage,
-          rate: metrics?.factCheckCoverage?.locatableRate ?? null,
-        }, 'locatableVerified', 'verifiedClaims', t)],
-        [t('metricSearchGrounded'), formatMetricRate({
-          ...metrics?.factCheckCoverage,
-          rate: metrics?.factCheckCoverage?.searchGroundedRate ?? null,
-        }, 'searchGroundedVerified', 'verifiedClaims', t)],
-        [t('metricGoalInterrupt'), formatMetricRate(metrics?.goalInterruptionRate, 'goalsInterrupted', 'goalsCreated', t)],
-      ];
-      return h('div', { className: 'iprs-metrics-grid' },
-        items.map(([label, value], idx) => h('div', { key: idx, className: 'iprs-metric-card' },
-          h('span', { className: 'iprs-metric-label' }, label),
-          h('span', { className: 'iprs-metric-value' }, value))));
-    }
-
-    function MetricsSheet({ open, metrics, onClose, t }) {
-      return h(DialogSheet, {
-        open,
-        title: t('metricsTitle'),
-        closeLabel: t('closeSheet'),
-        onClose,
-      }, h(MetricsGrid, { metrics, t }));
-    }
-
-    function GraphSheet({
-      open,
+    }),
+    h(MetricsSheet, {
+      open: activeSheet === 'metrics',
+      metrics,
+      onClose: () => setActiveSheet(''),
+      t,
+    }),
+    h(GraphSheet, {
+      open: activeSheet === 'graph',
       boards,
       accentMap,
       speakerNameById,
-      onFilterSpeaker,
-      onClose,
+      onFilterSpeaker: (roundNum, spId) => {
+        setActiveSheet('');
+        setSpeechTarget({ round: roundNum, speakerId: spId });
+      },
+      onClose: () => setActiveSheet(''),
       t,
-    }) {
-      const latestRound = boards?.at(-1)?.round || 0;
-      const [selectedRound, setSelectedRound] = React.useState(latestRound);
-      const [mode, setMode] = React.useState('graph');
-      const [copyState, setCopyState] = React.useState('idle');
+    }));
+}
 
-      React.useEffect(() => {
-        if (open) setSelectedRound(boards?.at(-1)?.round || 0);
-      }, [open, latestRound]);
+return {
+  inject: ['slots', 'locale', 'sidebarRightTabs', 'sidebarRight'],
+  apply(ctx) {
+    const getConnection = () => progressConnection(ctx);
+    const getSidebarRight = () => (typeof ctx.get === 'function' ? ctx.get('sidebarRight') : ctx.sidebarRight);
+    const t = typeof ctx.locale?.bind === 'function'
+      ? ctx.locale.bind(NS)
+      : (key => zh[key] || en[key] || key);
 
-      const activeBoard = boards.find(b => b.round === selectedRound) || boards.at(-1);
-      const hasGraph = Boolean(activeBoard && Array.isArray(activeBoard.graphNodes) && activeBoard.graphNodes.length >= 2);
+    ctx.effect(() => {
+      const disposers = [ctx.locale.register(NS, 'en', en), ctx.locale.register(NS, 'zh', zh)];
+      return () => { for (const dispose of disposers) dispose(); };
+    }, 'roundtable-sidebar: dictionaries');
 
-      return h(DialogSheet, {
-        open,
-        wide: true,
-        title: t('knowledgeGraph'),
-        subtitle: activeBoard ? t('round', { n: activeBoard.round }) : undefined,
-        closeLabel: t('closeSheet'),
-        onClose,
-      },
-      activeBoard
-        ? h('div', { className: 'iprs-graph-sheet' },
-            h('div', { className: 'iprs-stepper-row' },
-              h('div', { className: 'iprs-stepper' },
-                boards.map((b, idx) => h('div', { key: b.round, className: 'iprs-step-item' },
-                  idx > 0 ? h('span', { className: 'iprs-step-line' }) : null,
-                  h('button', {
-                    type: 'button',
-                    className: 'iprs-step-btn',
-                    'aria-current': activeBoard.round === b.round ? 'step' : undefined,
-                    onClick: () => setSelectedRound(b.round),
-                  }, t('roundShort', { n: b.round }))))),
-              h('div', { className: 'iprs-toolbar' },
-                hasGraph
-                  ? h('div', { className: 'iprs-seg', role: 'group' },
-                      h('button', {
-                        type: 'button',
-                        className: 'iprs-seg-btn',
-                        'aria-pressed': String(mode === 'graph'),
-                        onClick: () => setMode('graph'),
-                      }, t('viewModeGraph')),
-                      h('button', {
-                        type: 'button',
-                        className: 'iprs-seg-btn',
-                        'aria-pressed': String(mode === 'ascii'),
-                        onClick: () => setMode('ascii'),
-                      }, t('viewModeAscii')))
-                  : null,
-                !hasGraph || mode === 'ascii'
-                  ? h('button', {
-                      type: 'button',
-                      className: 'iprs-icon-btn',
-                      onClick: () => copyText(activeBoard.graph, (ok) => {
-                        setCopyState(ok ? 'copied' : 'error');
-                        setTimeout(() => setCopyState('idle'), 1500);
-                      }),
-                    }, copyState === 'copied' ? t('copiedGraph') : t('copyGraph'))
-                  : null)),
-            hasGraph && mode === 'graph'
-              ? h(DialecticalGraph, {
-                  nodes: activeBoard.graphNodes,
-                  edges: activeBoard.graphEdges || [],
-                  accentMap,
-                  speakerNameById,
-                  onFilterSpeaker: spId => {
-                    onClose?.();
-                    onFilterSpeaker?.(activeBoard.round, spId);
-                  },
-                  t,
-                  wide: true,
-                })
-              : h('pre', { className: 'iprs-graph-pre', tabIndex: 0 }, activeBoard.graph))
-        : h('div', { className: 'iprs-empty' }, t('noBoardYet')));
+    if (ctx.sidebarRightTabs && typeof ctx.sidebarRightTabs.register === 'function') {
+      ctx.effect(() => ctx.sidebarRightTabs.register({
+        id: TAB_ID,
+        kind: TAB_KIND,
+        priority: 'extension',
+        keepMounted: true,
+        title: () => t('tabTitle'),
+        guide: [{
+          id: 'roundtable-sidebar-workbench',
+          order: 25,
+          title: () => t('guideTitle'),
+          description: () => t('guideDesc'),
+        }],
+      }), 'roundtable-sidebar: workbench tab type');
     }
 
-    // --- reports.js ---
-    const reportEscape = value => String(value ?? '').replace(/[&<>"']/gu,
-      char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+    ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({
+      name: 'sidebar.right.pane.tab',
+      key: TAB_ID,
+      locale: NS,
+      inject: () => ({ connection: getConnection(), sidebarRight: getSidebarRight() }),
+    }, WorkbenchTab));
 
-    function reportLink(label, href) {
-      return `<a href="${reportEscape(href)}">${reportEscape(label)}</a>`;
-    }
+    ctx.slots.inject('sidebar.right.pane.tab.title', () => ctx.slots.register({
+      name: 'sidebar.right.pane.tab.title',
+      key: TAB_ID,
+      locale: NS,
+    }, WorkbenchTitle));
 
-    function reportExternalLink(label, href) {
-      const url = URL.canParse(href) ? new URL(href) : null;
-      if (url?.protocol !== 'http:' && url?.protocol !== 'https:') return reportEscape(label);
-      return `<a href="${reportEscape(url.href)}" rel="noopener noreferrer" referrerpolicy="no-referrer">${reportEscape(label)}</a>`;
-    }
-
-    function sourceUrl(text) {
-      let href = text.replace(/[.,;:!?。，；！？）\]]+$/u, '');
-      while (href.endsWith(')') && href.split(')').length > href.split('(').length) {
-        href = href.slice(0, -1);
-      }
-      return href;
-    }
-
-    function reportInline(text) {
-      const token = /(`[^`\n]+`|\*\*[^*\n]+\*\*|\*[^*\n]+\*|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\)|https?:\/\/(?:(?![,;]https?:\/\/)[^\s<>，；、。])+)/gu;
-      let end = 0;
-      let html = '';
-      for (const match of text.matchAll(token)) {
-        html += reportEscape(text.slice(end, match.index));
-        const part = match[0];
-        if (part[0] === '`') html += `<code>${reportEscape(part.slice(1, -1))}</code>`;
-        else if (part.startsWith('**')) html += `<strong>${reportEscape(part.slice(2, -2))}</strong>`;
-        else if (part[0] === '*') html += `<em>${reportEscape(part.slice(1, -1))}</em>`;
-        else if (part[0] === '[') {
-          const split = part.lastIndexOf('](');
-          html += reportExternalLink(part.slice(1, split), part.slice(split + 2, -1));
-        } else {
-          const url = sourceUrl(part);
-          html += reportExternalLink(url, url) + reportEscape(part.slice(url.length));
-        }
-        end = match.index + part.length;
-      }
-      return html + reportEscape(text.slice(end));
-    }
-
-    function reportMarkdown(text) {
-      return String(text ?? '').split(/^```[^\n]*\n([\s\S]*?)^```[ \t]*(?=\r?$)/gmu)
-        .map((part, index) => {
-          if (index % 2) return `<pre><code>${reportEscape(part)}</code></pre>`;
-          return part.split(/\r?\n\s*\r?\n/u).filter(block => block.trim()).map(block => {
-            const lines = block.trim().split(/\r?\n/u);
-            const heading = lines.length === 1 && /^(#{1,6})\s+(.+)$/u.exec(lines[0]);
-            if (heading) {
-              const lvl = Math.min(heading[1].length + 1, 5);
-              return `<h${lvl}>${reportInline(heading[2])}</h${lvl}>`;
-            }
-            if (lines.length === 1 && /^[-*_]{3,}$/u.test(lines[0].trim())) {
-              return '<hr>';
-            }
-            if (lines.length >= 2 && lines[0].includes('|') && isMarkdownTableSeparator(lines[1])) {
-              const headers = splitMarkdownTableRow(lines[0]);
-              const bodyRows = lines.slice(2).filter(l => l.includes('|')).map(splitMarkdownTableRow);
-              return `<div class="table-wrap"><table><thead><tr>${headers.map(hCell => `<th>${reportInline(hCell)}</th>`).join('')}</tr></thead><tbody>${bodyRows.map(row => `<tr>${headers.map((_, ci) => `<td>${reportInline(row[ci] || '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-            }
-            if (lines.every(line => /^\s*>\s?/u.test(line))) {
-              return `<blockquote>${lines.map(l => reportInline(l.replace(/^\s*>\s?/u, ''))).join('<br>')}</blockquote>`;
-            }
-            for (const [pattern, tag] of [[/^\s*[-*+]\s+/u, 'ul'], [/^\s*\d+[.)]\s+/u, 'ol']]) {
-              if (lines.every(line => pattern.test(line))) {
-                return `<${tag}>${lines.map(line => `<li>${reportInline(line.replace(pattern, ''))}</li>`).join('')}</${tag}>`;
-              }
-            }
-            return `<p>${lines.map(reportInline).join('<br>')}</p>`;
-          }).join('');
-        }).join('');
-    }
-
-    function reportGraphSvg(board, t) {
-      const nodes = board?.graphNodes || [];
-      const edges = board?.graphEdges || [];
-      if (!nodes.length) return '';
-      const layout = computeGraphLayout(nodes, edges, 900);
-      const colors = { supports: 'seagreen', clashes: 'firebrick', derives: 'slategray', shifts: 'royalblue' };
-      const paths = edges.map(edge => {
-        const from = layout.positions.get(edge.from);
-        const to = layout.positions.get(edge.to);
-        return from && to ? edgePathInfo(from, to, edge.kind, layout) : null;
-      });
-      const labels = placeEdgeLabels(edges, paths, layout);
-      const legend = Object.keys(colors).map((kind, index) =>
-        `<text x="${28 + index * 210}" y="${layout.height + 20}" fill="${colors[kind]}">${reportEscape(t(`edgeKind.${kind}`))}</text>`).join('');
-      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${layout.width} ${layout.height + 42}" width="${layout.width}" height="${layout.height + 42}" role="img" aria-label="${reportEscape(t('knowledgeGraph'))}" font-family="system-ui, sans-serif" font-size="14">
-        <defs>${Object.entries(colors).map(([kind, color]) => `<marker id="arrow-${board.round}-${kind}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="${color}"/></marker>`).join('')}</defs>
-        <rect width="100%" height="100%" fill="white"/>
-        ${edges.map((edge, i) => paths[i] ? `<path d="${paths[i].d}" fill="none" stroke="${colors[edge.kind] || 'slategray'}" stroke-width="2"${edge.kind === 'clashes' ? ' stroke-dasharray="5 4"' : ''} marker-end="url(#arrow-${board.round}-${Object.hasOwn(colors, edge.kind) ? edge.kind : 'derives'})"><title>${reportEscape(edge.label || t(`edgeKind.${edge.kind}`))}</title></path>` : '').join('')}
-        ${nodes.map(node => {
-          const { cx, cy, w, h } = layout.positions.get(node.id);
-          const chars = Array.from(node.label);
-          const lines = [];
-          while (chars.length) lines.push(chars.splice(0, Math.floor((w - 18) / 15)).join(''));
-          return `<g><title>${reportEscape([node.label, node.detail].filter(Boolean).join(' · '))}</title><rect x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}" rx="9" fill="whitesmoke" stroke="slategray"/>
-          <text x="${cx}" y="${cy + 5 - (Math.min(3, lines.length) - 1) * 9}" text-anchor="middle" fill="black" font-weight="600">${lines.slice(0, 3).map((line, i) => `<tspan x="${cx}" dy="${i ? 18 : 0}">${reportEscape(line)}${i === 2 && lines.length > 3 ? '…' : ''}</tspan>`).join('')}</text></g>`;
-        }).join('')}
-        ${edges.map((edge, i) => {
-          const label = labels.get(i);
-          if (!label) return '';
-          const chars = Array.from(edge.label);
-          const max = Math.floor((label.width - 8) / 12);
-          const visible = chars.length > max ? chars.slice(0, max).join('') + '…' : edge.label;
-          return `<g><title>${reportEscape(edge.label)}</title><rect x="${label.x - label.width / 2}" y="${label.y - 9}" width="${label.width}" height="18" rx="8" fill="white" stroke="gainsboro"/><text x="${label.x}" y="${label.y + 4}" fill="black" text-anchor="middle" font-size="11">${reportEscape(visible)}</text></g>`;
-        }).join('')}${legend}</svg>`;
-    }
-
-    function reportDocument(title, content, t) {
-      return `<!doctype html><html lang="${reportEscape(t('reportLang'))}"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-        <title>${reportEscape(title)}</title><style>
-        body{font:16px/1.65 system-ui,sans-serif;color:black;background:white;max-width:60rem;padding:clamp(1rem,4vw,3rem);margin:auto;overflow-wrap:anywhere}
-        h1,h2,h3,h4{line-height:1.27} h2{border-bottom:1px solid gainsboro;padding-bottom:.35rem;margin-top:2rem}
-        h3{margin-top:1.35rem} .table-wrap{overflow-x:auto;margin:.9rem 0} table{border-collapse:collapse;width:100%;font-size:.93rem}
-        th,td{border:1px solid gainsboro;padding:.45rem .65rem;text-align:left;vertical-align:top} th{background:whitesmoke;font-weight:600}
-        .authors{display:grid;grid-template-columns:repeat(auto-fit,minmax(13.5rem,1fr));gap:.65rem;margin:1rem 0}
-        .author-card{padding:.65rem .8rem;border:1px solid gainsboro;border-radius:8px;background:snow}
-        .author-card h4{margin:0 0 .2rem;font-size:.98rem} .author-card small{display:block;margin-bottom:.3rem}
-        hr{border:0;border-top:1px solid gainsboro;margin:1.5rem 0}
-        p,ul,ol{margin:.65rem 0 1rem} nav,article,aside,details,.round{padding:.75rem 1rem;border:1px solid gainsboro;border-radius:8px;margin:1rem 0}
-        blockquote{white-space:pre-wrap;margin:.5rem 0;padding-inline-start:.75rem;border-inline-start:2px solid gainsboro}
-        small{color:dimgray} a{color:darkblue;text-underline-offset:.18em} summary{cursor:pointer;font-weight:600}
-        svg{display:block;max-width:100%;height:auto} pre{white-space:pre-wrap;background:whitesmoke;padding:.65rem}
-        nav a{display:inline-block;margin-inline-end:1rem} .meta{color:dimgray} :target{outline:2px solid darkblue;outline-offset:.25rem}
-        @media print{body{padding:0} h2,h3,h4,summary{break-after:avoid} svg{break-inside:avoid}}
-        </style><main><h1>${reportEscape(title)}</h1>${content}</main></html>`;
-    }
-
-    function archiveReport(projection, t) {
-      const { topic, rounds, boards } = projection;
-      const metrics = resolveMetrics(projection);
-      const boardFor = new Map(boards.map(board => [board.round, board]));
-      const latest = boards.at(-1);
-      const heading = (key, id) => `<h2 id="${id}">${reportEscape(t(key))}</h2>`;
-      const sections = [['reportPanel', 'panel'], ['reportStanceHistory', 'stances'], ['tabStream', 'rounds'], ['knowledgeGraph', 'graph'], ['factChecksTitle', 'checks']];
-      const roundsNav = rounds.map(r => reportLink(t('round', { n: r.round }), `#r${r.round}`)).join(' ');
-      const nav = `<nav>${sections.map(([key, id]) => reportLink(t(key), '#' + id)).join(' ')}<div>${roundsNav}</div></nav>`;
-      const seats = new Map();
-      for (const r of rounds) {
-        for (const s of r.panel || r.statements) if (!seats.has(s.id)) seats.set(s.id, { ...s, round: r.round });
-      }
-      const panel = heading('reportPanel', 'panel') + `<p class="meta">${reportEscape(t('reportSimulated'))}</p>` +
-        [...seats.values()].map(s => `<article><h3>${reportEscape(s.name)}</h3>${reportMarkdown(s.introduction || '')}
-        ${reportMarkdown(s.stance)}${s.dossier ? `<details><summary>${reportEscape(t('speakerDossier'))}</summary>${reportMarkdown(s.dossier)}</details>` : ''}${reportLink(t('round', { n: s.round }), `#r${s.round}-${s.id}`)}</article>`).join('');
-      const stanceHistory = heading('reportStanceHistory', 'stances') + [...seats.values()].map(seat => {
-        const entries = boards.flatMap(board => (board.stances || []).filter(s => s.id ? s.id === seat.id : s.name === seat.name)
-          .map(s => {
-            const speechRound = rounds.find(r => r.round === board.round);
-            const suffix = speechRound?.statements.some(st => st.id === seat.id) ? '-' + seat.id : '';
-            return `<li>${reportLink(t('round', { n: board.round }), `#r${board.round}${suffix}`)} · ${reportEscape(t(`shift.${s.shift || 'unchanged'}`))}
-              ${Number.isFinite(s.position) && board.tensionAxis ? `<small>(${s.position}/100 · ${reportEscape(board.tensionAxis.left)} ↔ ${reportEscape(board.tensionAxis.right)})</small>` : ''}
-              ${reportMarkdown(s.stance)}${reportMarkdown(s.delta)}</li>`;
-          }));
-        const ending = [...boards].reverse().flatMap(board => board.stances || [])
-          .find(s => s.id ? s.id === seat.id : s.name === seat.name);
-        return `<details><summary>${reportEscape(seat.name)}${ending ? ' · ' + reportEscape(ending.stance) : ''}</summary>
-          <p><strong>${reportEscape(t('reportOpeningStance'))}</strong> ${reportEscape(seat.stance)}</p>
-          ${entries.length ? `<ol>${entries.join('')}</ol>` : `<p>${reportEscape(t('reportUnavailable'))}</p>`}</details>`;
-      }).join('');
-      const speeches = heading('tabStream', 'rounds') + rounds.map(r => {
-        const board = boardFor.get(r.round);
-        const context = r.context || {};
-        return `<section class="round" id="r${r.round}"><h3>${reportEscape(t('round', { n: r.round }))} · ${reportEscape(r.question)}</h3>
-          ${context.rosterDecision ? `<h4>${reportEscape(t('reportRosterDecision'))}</h4>${reportMarkdown(context.rosterDecision)}` : ''}
-          ${context.direction ? `<h4>${reportEscape(t('reportDirection'))}</h4>${reportMarkdown(context.direction)}` : ''}
-          ${reportContribution(context.userInput) ? `<aside><strong>${reportEscape(t('reportUserInput'))}</strong><blockquote>${reportEscape(reportContribution(context.userInput))}</blockquote></aside>` : ''}
-          ${board ? `${reportMarkdown(board.synthesis)}${reportMarkdown(board.coreContradiction)}
-            ${board.blindSpots?.length ? `<h4>${reportEscape(t('blindSpots'))}</h4>${board.blindSpots.map(reportMarkdown).join('')}` : ''}
-            ${board.nextQuestion ? `<h4>${reportEscape(t('reportNextQuestion'))}</h4>${reportMarkdown(board.nextQuestion)}` : ''}
-            ${reportLink(t('knowledgeGraph'), `#graph-r${r.round}`)}` : `<p class="meta">${reportEscape(t('reportBoardPending'))}</p>`}
-          ${r.statements.map(s => {
-            const model = s.model || (s.status === 'failed' ? t('rosterFailed') : (s.assignedProvider ? t('modelFallback') : t('reportModelUnknown')));
-            return `<article id="r${r.round}-${reportEscape(s.id)}"><h4>${reportEscape(s.name)} <small>${reportEscape(s.action)}</small></h4>
-              <p class="meta">${reportEscape(model)}</p>${s.tldr ? `<strong>${reportEscape(s.tldr)}</strong>` : ''}${reportMarkdown(s.body)}
-              ${s.body ? `<details><summary>${reportEscape(t('reportOriginal'))}</summary><pre>${reportEscape(s.body)}</pre></details>` : ''}</article>`;
-          }).join('')}</section>`;
-      }).join('') + (reportContribution(projection.report?.userInput) ? `<aside><strong>${reportEscape(t('reportClosingInput'))}</strong><blockquote>${reportEscape(reportContribution(projection.report.userInput))}</blockquote></aside>` : '');
-      const graphs = heading('knowledgeGraph', 'graph') + (latest ? [latest, ...boards.slice(0, -1)].map(board => {
-        const svg = reportGraphSvg(board, t);
-        const byId = new Map((board.graphNodes || []).map(node => [node.id, node]));
-        return `<details id="graph-r${board.round}"${board === latest ? ' open' : ''}><summary>${reportEscape(t('round', { n: board.round }))}${board === latest ? ' · ' + reportEscape(t('reportLatestGraph')) : ''}</summary>
-          ${svg || `<pre>${reportEscape(board.graph)}</pre>`}
-          ${[...byId.values()].map(node => `<p><strong>${reportEscape(node.label)}</strong> ${reportEscape(node.detail)}</p>`).join('')}
-          ${(board.graphEdges || []).map(edge => `<p>${reportEscape(byId.get(edge.from)?.label || edge.from)} → ${reportEscape(byId.get(edge.to)?.label || edge.to)} · ${reportEscape(t(`edgeKind.${edge.kind}`))} ${reportEscape(edge.label)}</p>`).join('')}</details>`;
-      }).join('') : `<p>${reportEscape(t('reportUnavailable'))}</p>`);
-      const ledger = new Map();
-      for (const b of boards) {
-        (b.factChecks || []).forEach((fc, i) => {
-          const nid = normalizeClientCheckId(fc.id || '');
-          const normClaim = String(fc.claim || '').trim().toLowerCase().replace(/\s+/gu, ' ');
-          const key = nid ? `id:${nid}` : `claim:${normClaim}`;
-          if (!ledger.has(key)) ledger.set(key, { nid, revisions: [] });
-          ledger.get(key).revisions.push({ ...fc, round: b.round, anchor: `check-r${b.round}-${i + 1}` });
-        });
-      }
-      const checks = heading('factChecksTitle', 'checks') + ([...ledger.values()].map(({ nid, revisions }) => {
-        const last = revisions.at(-1);
-        const articleAttr = nid ? ` id="check-${reportEscape(nid)}"` : '';
-        const lastQual = formatEvidenceQualification(last, t('reportLang') === 'en');
-        return `<article${articleAttr}><h3>${reportEscape(last.claim)}</h3><p><strong>${reportEscape(t(`fact.${last.status}`))}</strong>${lastQual ? ` · <span>${reportEscape(lastQual)}</span>` : ''}
-          · ${reportLink(t('round', { n: last.round }), '#' + last.anchor)}</p>
-          ${revisions.map((fc) => {
-            const fcQual = formatEvidenceQualification(fc, t('reportLang') === 'en');
-            return `<section id="${fc.anchor}"><h4>${reportEscape(t('round', { n: fc.round }))} · ${reportEscape(t(`fact.${fc.status}`))}${fcQual ? ` · ${reportEscape(fcQual)}` : ''}</h4>
-            ${reportMarkdown(fc.claim)}${reportMarkdown(fc.note)}${reportMarkdown(fc.source)}</section>`;
-          }).join('')}</article>`;
-      }).join('') || `<p>${reportEscape(t('reportUnavailable'))}</p>`);
-      const metricRows = [
-        [t('metricClashRate'), formatMetricRate(metrics.clashRate, 'clashedStatements', 'eligibleStatements', t)],
-        [t('metricUserParticipation'), formatMetricRate(metrics.userParticipationRate, 'roundsWithUserInput', 'totalRounds', t)],
-        [t('metricUserResponse'), formatMetricRate(metrics.userResponseRate, 'respondedRounds', 'roundsWithUserInput', t)],
-        [t('metricBoardRetry'), formatMetricRate(metrics.boardRetryRate, 'failures', 'calls', t)],
-        [t('metricGuestFallback'), formatMetricRate(metrics.guestFallbackRate, 'fallbackStatements', 'totalStatements', t)],
-        [t('metricRoundDuration'), formatDurationMs(metrics.roundTiming?.avgRoundDurationMs) || t('metricNa')],
-        [t('metricVerifiedShare'), formatMetricRate({ ...metrics?.factCheckCoverage, rate: metrics?.factCheckCoverage?.verifiedRate }, 'verifiedClaims', 'totalClaims', t)],
-        [t('metricUniqueSources'), String(metrics?.factCheckCoverage?.uniqueSources ?? 0)],
-        [t('metricFactCoverage'), formatMetricRate({ ...metrics.factCheckCoverage, rate: metrics.factCheckCoverage?.locatableRate ?? null }, 'locatableVerified', 'verifiedClaims', t)],
-        [t('metricSearchGrounded'), formatMetricRate({ ...metrics.factCheckCoverage, rate: metrics.factCheckCoverage?.searchGroundedRate ?? null }, 'searchGroundedVerified', 'verifiedClaims', t)],
-        [t('metricGoalInterrupt'), formatMetricRate(metrics.goalInterruptionRate, 'goalsInterrupted', 'goalsCreated', t)],
-      ];
-      const metricsBox = `<details id="metrics"><summary>${reportEscape(t('metricsTitle'))}</summary><ul>${metricRows.map(([k, v]) => `<li><strong>${reportEscape(k)}</strong>: ${reportEscape(v)}</li>`).join('')}</ul></details>`;
-      const overviewType = projection.questionType ? ` · ${t(`questionType.${projection.questionType}`)}` : '';
-      const overview = heading('reportOverview', 'overview') +
-        `<p class="meta">${reportEscape(t('reportCount', {
-          rounds: rounds.length,
-          speeches: rounds.reduce((n, r) => n + r.statements.filter(s => s.status === 'ok').length, 0),
-        }) + overviewType)}</p>` + (latest ? reportMarkdown(latest.synthesis) + reportMarkdown(latest.coreContradiction) : '') + metricsBox;
-      const cruxLedger = ensureClientLedger(projection);
-      const cruxSection = cruxLedger.cruxes?.length > 0
-        ? `<h2 id="cruxes">${reportEscape(t('ledgerStillDebating'))} / ${reportEscape(t('ledgerSettled'))}</h2>` + cruxLedger.cruxes.map(c =>
-            `<article id="crux-${reportEscape(c.id)}"><h3>${reportEscape(t('cruxBadge', { code: c.code || '?' }))} · ${reportEscape(c.question)}</h3>
-              <p class="meta">${reportEscape(t(`cruxStatus.${c.status === 'converging' ? 'converging' : (c.status === 'settled' ? 'settled' : 'open')}`))} · ${reportEscape(t('roundShort', { n: c.firstRound }))}</p>
-              ${c.resolution ? reportMarkdown(c.resolution) : ''}${c.settleBy ? `<p><strong>${reportEscape(t('howToSettle'))}:</strong> ${reportEscape(c.settleBy)}</p>` : ''}</article>`).join('')
-        : '';
-      return reportDocument(`${topic} · ${t('reportArchive')}`, nav + overview + cruxSection + panel + stanceHistory + speeches + graphs + checks, t);
-    }
-
-    function resolveReportAuthors(projection, report, t) {
-      if (Array.isArray(report?.authors) && report.authors.length > 0) {
-        return report.authors.flatMap(author => {
-          if (author.kind !== 'user') return [author];
-          const dossier = reportContributorNotes(projection?.rounds, report.userInput);
-          return dossier ? [{ ...author, dossier }] : [];
-        });
-      }
-      const rounds = Array.isArray(projection?.rounds) ? projection.rounds : [];
-      const seats = new Map();
-      if (Array.isArray(projection?.roster) && projection.roster.length > 0) {
-        for (const r of projection.roster) {
-          seats.set(r.id, {
-            id: r.id,
-            name: r.name,
-            role: r.introduction || r.stance || t('reportAuthorPanelRole'),
-            model: r.actualModel || r.assignedRoute || '',
-            dossier: r.dossier || '',
-            kind: 'panelist',
-          });
-        }
-      } else {
-        for (const r of rounds) {
-          for (const st of r.panel || r.statements || []) {
-            if (!st?.id) continue;
-            const prev = seats.get(st.id);
-            seats.set(st.id, {
-              id: st.id,
-              name: st.name || prev?.name || st.id,
-              role: st.introduction || st.stance || prev?.role || t('reportAuthorPanelRole'),
-              model: st.model || prev?.model || '',
-              dossier: st.dossier || prev?.dossier || '',
-              kind: 'panelist',
-            });
-          }
-        }
-      }
-      const list = [...seats.values()];
-      const userNotes = reportContributorNotes(rounds, report?.userInput);
-      if (userNotes) {
-        list.push({
-          id: 'user',
-          name: t('youLabel'),
-          role: t('reportAuthorUserRole'),
-          model: '',
-          dossier: userNotes,
-          kind: 'user',
-        });
-      }
-      return list;
-    }
-
-    function resolveDeepReportMarkdown(projection, report, authors, t) {
-      if (typeof report?.deepMarkdown === 'string' && report.deepMarkdown.trim() !== '') {
-        return report.deepMarkdown.trim();
-      }
-      const isEn = t('reportLang') === 'en';
-      const rounds = Array.isArray(projection?.rounds) ? projection.rounds : [];
-      const boards = Array.isArray(projection?.boards) ? projection.boards : [];
-      const ledger = ensureClientLedger(projection);
-      const cruxes = Array.isArray(ledger?.cruxes) ? ledger.cruxes : [];
-      const evidence = Array.isArray(ledger?.evidence) ? ledger.evidence : [];
-      const latestBoard = boards.at(-1);
-      const isExplore = (report?.questionType || projection?.questionType) !== 'execute';
-      const speakerNameById = new Map(authors.map(a => [a.id, a.name]));
-      const tagMap = new Map();
-      evidence.forEach((ev, idx) => {
-        const tag = `[S${idx + 1}]`;
-        if (ev.id) tagMap.set(normalizeClientCheckId(ev.id), tag);
-        if (ev.key) tagMap.set(normalizeClientCheckId(ev.key), tag);
-        if (ev.anchor) tagMap.set(ev.anchor, tag);
-      });
-      const citeLabel = (ref) => {
-        const sp = /^r(\d+)-([a-z0-9_-]+)$/iu.exec(ref || '');
-        if (sp) return `${speakerNameById.get(sp[2]) || sp[2]} · ${t('roundShort', { n: Number(sp[1]) })}`;
-        const nk = normalizeClientCheckId(String(ref || '').replace(/^check:/u, ''));
-        return tagMap.get(ref) || tagMap.get(nk) || '';
-      };
-
-      const out = [];
-      out.push(isEn ? '## 1. Executive Synthesis' : '## 一、核心结论与总体判断', '');
-      const leadItems = isExplore ? report?.sections?.agreements : report?.sections?.recommendation;
-      if (Array.isArray(leadItems) && leadItems.length > 0) {
-        leadItems.forEach((item) => {
-          const tags = (item.refs || []).map(citeLabel).filter(Boolean);
-          out.push(`- ${item.text}${tags.length ? `（${tags.join('，')}）` : ''}`);
-        });
-        out.push('');
-      }
-      if (latestBoard?.synthesis) out.push(latestBoard.synthesis, '');
-      if (latestBoard?.coreContradiction) {
-        out.push(`**${t('coreContradiction')}**：${latestBoard.coreContradiction}`, '');
-      }
-
-      if (cruxes.length > 0) {
-        out.push(isEn ? '## 2. Focus-by-Focus Analysis' : '## 二、核心焦点深度研判', '');
-        cruxes.filter(c => c.status !== 'dropped').forEach((c, idx) => {
-          out.push(`### ${idx + 1}. ${c.question}`, '');
-          for (const pos of c.positions || []) {
-            const who = speakerNameById.get(pos.speakerId) || (pos.speakerId === 'user' ? t('youLabel') : pos.speakerId);
-            out.push(`- **${who}**${pos.round ? `（${t('roundShort', { n: pos.round })}）` : ''}：${pos.text}`);
-          }
-          if (c.resolution) out.push('', `**${t('cruxStatus.settled')}**：${c.resolution}`);
-          if (c.settleBy) out.push('', `**${t('howToSettle')}**：${c.settleBy}`);
-          out.push('');
-        });
-      } else if (rounds.length > 0) {
-        out.push(isEn ? '## 2. Argument Synthesis Across Rounds' : '## 二、各方核心论证梳理', '');
-        for (const r of rounds) {
-          out.push(`### ${t('round', { n: r.round })}：${r.question}`, '');
-          for (const st of (r.statements || []).filter(s => s.status === 'ok')) {
-            out.push(`- **${st.name}**：${st.tldr || st.body.split(/\n{2,}/u)[0] || ''}`);
-          }
-          out.push('');
-        }
-      }
-
-      if (cruxes.length > 0) {
-        out.push(
-          isEn ? '## 3. Comparative Evidence Matrix' : '## 三、观点、依据与验证条件对比',
-          '',
-          isEn ? '| Focus | Positions | Verified sources | Verification |' : '| 核心焦点 | 主要立场 | 核实依据 | 检验条件与结论 |',
-          '| --- | --- | --- | --- |',
-        );
-        for (const c of cruxes.filter(x => x.status !== 'dropped').slice(0, 8)) {
-          const posText = (c.positions || []).slice(0, 3).map(p => `${speakerNameById.get(p.speakerId) || p.speakerId}: ${p.text}`).join('；') || '—';
-          const evText = (c.evidence || []).map(eid => citeLabel(eid) || eid).filter(Boolean).join('、') || (isEn ? 'Pending' : '待补充');
-          const verText = c.resolution || c.settleBy || '—';
-          const clean = s => String(s || '').replace(/\|/gu, '｜').replace(/\s+/gu, ' ').trim();
-          out.push(`| ${clean(c.question)} | ${clean(posText)} | ${clean(evText)} | ${clean(verText)} |`);
-        }
-        out.push('');
-      }
-      return out.join('\n').trim();
-    }
-
-    function actionReport(projection, archiveName, t) {
-      const { report, topic } = projection;
-      const isExplore = (report.questionType || projection.questionType) === 'explore';
-      const sectionOrder = isExplore
-        ? ['agreements', 'mechanisms', 'discriminators', 'openQuestions']
-        : ['recommendation', 'actions', 'risks', 'conditions', 'agreements', 'disagreements', 'validation'];
-      const authors = resolveReportAuthors(projection, report, t);
-      const deepMd = resolveDeepReportMarkdown(projection, report, authors, t);
-      const board = Array.isArray(projection?.boards) ? projection.boards.at(-1) : undefined;
-      const nodes = (board?.graphNodes || []).filter(node => (report.graphNodeIds || []).includes(node.id));
-      const edges = (board?.graphEdges || []).filter(edge => nodes.some(node => node.id === edge.from) && nodes.some(node => node.id === edge.to));
-      const graph = nodes.length ? reportGraphSvg({ ...board, graphNodes: nodes, graphEdges: edges }, t) : '';
-      const sections = sectionOrder
-        .filter(key => Array.isArray(report.sections?.[key]) && report.sections[key].length > 0)
-        .map(key => [key, report.sections[key]]);
-      const references = [...new Set(sections.flatMap(([, items]) => items.flatMap(item => item.refs)))];
-      const evidence = new Map();
-      for (const round of projection.rounds || []) {
-        for (const speech of round.statements || []) {
-          const ref = `r${round.round}-${speech.id}`;
-          if (references.includes(ref)) {
-            evidence.set(ref, `<h3>${reportEscape(speech.name)} · ${reportEscape(t('round', { n: round.round }))}</h3>
-              ${reportMarkdown(speech.tldr || speech.body.split(/\n{2,}/u)[0])}`);
-          }
-        }
-      }
-      const ledger = ensureClientLedger(projection);
-      for (const b of projection.boards || []) {
-        (b.factChecks || []).forEach((check, index) => {
-          const ref = `check-r${b.round}-${index + 1}`;
-          const rawId = typeof check.id === 'string' ? check.id.trim() : '';
-          const nid = normalizeClientCheckId(rawId);
-          const html = `<h3>${reportEscape(check.claim)}</h3>
-              <p>${reportEscape(t('round', { n: b.round }))} · ${reportEscape(t(`fact.${check.status}`))}</p>
-              ${reportMarkdown(check.note)}${reportMarkdown(check.source)}`;
-          const entry = { html, archiveRef: ref };
-          if (references.includes(ref)) evidence.set(ref, entry);
-          if (rawId && references.includes(rawId)) evidence.set(rawId, entry);
-          if (nid && references.includes(nid)) evidence.set(nid, entry);
-          if (nid && references.includes(`check:${nid}`)) evidence.set(`check:${nid}`, entry);
-        });
-      }
-      for (const c of ledger.cruxes || []) {
-        const ref = `crux:${c.id}`;
-        if (references.includes(ref)) {
-          evidence.set(ref, {
-            html: `<h3>${reportEscape(t('cruxBadge', { code: c.code || '?' }))} · ${reportEscape(c.question)}</h3>
-              ${c.resolution ? reportMarkdown(c.resolution) : (c.settleBy ? reportMarkdown(c.settleBy) : '')}`,
-            archiveRef: `crux-${c.id}`,
-          });
-        }
-      }
-      const refToDomId = new Map();
-      const usedDomIds = new Set();
-      for (const ref of references) {
-        const base = 'evidence-' + ref.replace(/[^a-zA-Z0-9_-]/g, '-');
-        let domId = base;
-        let suffix = 2;
-        while (usedDomIds.has(domId)) {
-          domId = `${base}-${suffix}`;
-          suffix += 1;
-        }
-        usedDomIds.add(domId);
-        refToDomId.set(ref, domId);
-      }
-      const isEn = t('reportLang') === 'en';
-      const suppressCoAuthors = resolveSuppressCoAuthors(projection, report);
-      const authorsHtml = suppressCoAuthors
-        ? `<section id="audit-scope"><h2>${reportEscape(t('reportAuditScopeTitle'))}</h2><p class="meta">${reportEscape(t('reportAuditScopeDisclaimer'))}</p>${authors.length > 0 ? `<ul>${authors.map(a => `<li><strong>${reportEscape(a.name)}</strong>${a.role ? ` — ${reportEscape(String(a.role).replace(/[。.]+$/u, ''))}` : ''}${a.model ? ` <small>(${reportEscape(shortModelName(a.model))})</small>` : ''}</li>`).join('')}</ul>` : ''}</section>`
-        : (authors.length > 0
-          ? `<section id="authors"><h2>${reportEscape(t('reportAuthorsTitle'))}</h2><div class="authors">${authors.map((a) => {
-              const cleanRole = String(a.role || '').replace(/[。.]+$/u, '');
-              const metaLine = [cleanRole, a.model ? shortModelName(a.model) : ''].filter(Boolean).join(' · ');
-              return `<article class="author-card"><h4>${reportEscape(a.name)}</h4>${metaLine ? `<small>${reportEscape(metaLine)}</small>` : ''}${a.dossier ? reportMarkdown(a.dossier) : ''}</article>`;
-            }).join('')}</div></section>`
-          : '');
-      const deepSectionHtml = deepMd
-        ? `<section id="deep-research"><h2>${reportEscape(t('reportDeepHeading'))}</h2>${reportMarkdown(deepMd)}</section>`
-        : '';
-      const renderedSections = sections.map(([key, items]) =>
-        `<section><h2>${reportEscape(t(`reportSection.${key}`))}</h2><ol>${items.map(item => `<li>${item.revised ? '<small>' + reportEscape(revisionLabel(item,isEn)) + '</small>' : ''}${reportMarkdown(item.text)}
-          ${item.refs.length ? `<small>${item.refs.map(ref => reportLink(ref, '#' + refToDomId.get(ref))).join(' · ')}</small>` : ''}</li>`).join('')}</ol></section>`).join('');
-      const bibItems = ledger.evidence || [];
-      const bibHtml = bibItems.length > 0
-        ? `<section id="bibliography"><h2>${reportEscape(t('reportVerifiedBibHeading'))}</h2><ol>${bibItems.map((ev, idx) => {
-            const qual = formatEvidenceQualification(ev, isEn);
-            return `<li id="bib-s${idx + 1}"><strong>[S${idx + 1}] ${reportEscape(evidenceLabel(ev, isEn))}</strong>${qual ? ` <small>[${reportEscape(qual)}]</small>` : ''} — ${reportInline(ev.claim)}${ev.note ? `<br><small>${reportInline(ev.note)}</small>` : ''}${ev.source ? `<br><small>${reportInline(ev.source)}</small>` : ''}</li>`;
-          }).join('')}</ol></section>`
-        : '';
-      const citations = references.length ? `<h2 id="provenance">${reportEscape(t(isExplore ? 'reportEvidenceExplore' : 'reportEvidence'))}</h2>` + references.map(ref => {
-        const entry = evidence.get(ref);
-        const evHtml = typeof entry === 'string' ? entry : (entry?.html || '');
-        const archiveRef = typeof entry === 'object' && entry?.archiveRef ? entry.archiveRef : ref;
-        const evId = refToDomId.get(ref);
-        return `<article id="${reportEscape(evId)}">${evHtml}
-          ${reportLink(t('reportEvidenceArchive'), encodeURIComponent(archiveName) + '#' + archiveRef)}</article>`;
-      }).join('') : '';
-      const status = t(report.status === 'confirmed' ? 'reportConfirmed' : 'reportDraft');
-      const titleLabel = t(isExplore ? 'reportInsight' : 'reportAction');
-      const navLinks = [
-        suppressCoAuthors
-          ? reportLink(t('reportAuditScopeTitle'), '#audit-scope')
-          : (authors.length ? reportLink(t('reportAuthorsTitle'), '#authors') : ''),
-        deepMd ? reportLink(t('reportDeepHeading'), '#deep-research') : '',
-        reportLink(t('reportKeyPointsHeading'), '#keypoints'),
-        bibItems.length ? reportLink(t('reportVerifiedBibHeading'), '#bibliography') : '',
-        references.length ? reportLink(t(isExplore ? 'reportEvidenceExplore' : 'reportEvidence'), '#provenance') : '',
-      ].filter(Boolean).join(' ');
-      const decision = scenarioDecision(projection, report, t('reportLang') === 'en');
-      const fallbackNoteHtml = report.synthesisMode === 'deterministic_fallback' || report.reusedDraft
-        ? `<p class="meta">${reportEscape(reportNotice(report, t))}</p>`
-        : '';
-      return reportDocument(`${topic} · ${titleLabel}`,
-        `<p class="meta">${reportEscape(status)} · ${reportEscape(t('round', { n: report.round }))} · ${reportLink(t('reportArchive'), encodeURIComponent(archiveName))}</p>` +
-        fallbackNoteHtml +
-        (navLinks ? `<nav>${navLinks}</nav>` : '') +
-        (decision ? '<section><h2>' + reportEscape(decision.title) + '</h2>' + reportMarkdown(decision.text) + '</section>' : '') +
-        authorsHtml + deepSectionHtml +
-        `<div id="keypoints"><h2>${reportEscape(t('reportKeyPointsHeading'))}</h2>${renderedSections}</div>` +
-        (graph ? `<h2>${reportEscape(t('knowledgeGraph'))}</h2>${graph}` : '') + bibHtml + citations, t);
-    }
-
-    function researchMarkdownReport(projection, t) {
-      const report = projection?.report || {};
-      const topic = projection?.topic || t('tabTitle');
-      const isExplore = (report.questionType || projection?.questionType) !== 'execute';
-      const authors = resolveReportAuthors(projection, report, t);
-      const deepMd = resolveDeepReportMarkdown(projection, report, authors, t);
-      const ledger = ensureClientLedger(projection);
-      const sectionOrder = isExplore
-        ? ['agreements', 'mechanisms', 'discriminators', 'openQuestions']
-        : ['recommendation', 'actions', 'risks', 'conditions', 'agreements', 'disagreements', 'validation'];
-      const isEn = t('reportLang') === 'en';
-      const suppressCoAuthors = resolveSuppressCoAuthors(projection, report);
-      const lines = [`# ${topic}`, ''];
-      const decision = scenarioDecision(projection, report, isEn);
-      lines.push(`> ${t(isExplore ? 'reportInsight' : 'reportAction')} · ${t(report.status === 'confirmed' ? 'reportConfirmed' : 'reportDraft')} · ${t('round', { n: report.round || projection?.rounds?.length || 1 })}`, '');
-      if (report.synthesisMode === 'deterministic_fallback' || report.reusedDraft) {
-        lines.push(`> ${reportNotice(report, t)}`, '');
-      }
-      if (decision) lines.push('## ' + decision.title, '', decision.text, '');
-      if (suppressCoAuthors) {
-        lines.push(`## ${t('reportAuditScopeTitle')}`, '', `> ${t('reportAuditScopeDisclaimer')}`, '');
-        for (const a of authors) {
-          lines.push(`- **${a.name}** — ${a.role}${a.model ? ` (${shortModelName(a.model)})` : ''}`);
-        }
-        lines.push('');
-      } else if (authors.length > 0) {
-        lines.push(`## ${t('reportAuthorsTitle')}`, '');
-        for (const a of authors) {
-          lines.push(`- **${a.name}** — ${a.role}${a.model ? ` (${shortModelName(a.model)})` : ''}`);
-          if (a.dossier) lines.push(`  - ${a.dossier.replace(/\n+/gu, ' / ')}`);
-        }
-        lines.push('');
-      }
-      if (deepMd) {
-        lines.push(deepMd, '');
-      }
-      const populated = sectionOrder.filter(k => Array.isArray(report.sections?.[k]) && report.sections[k].length > 0);
-      if (populated.length > 0) {
-        lines.push(`## ${t('reportKeyPointsHeading')}`, '');
-        for (const k of populated) {
-          lines.push(`### ${t(`reportSection.${k}`)}`, '');
-          report.sections[k].forEach((item, i) => {
-            lines.push(`${i + 1}. ${item.revised ? '[' + revisionLabel(item,isEn) + '] ' : ''}${item.text}${item.refs?.length ? ` \`[${item.refs.join(', ')}]\`` : ''}`);
-          });
-          lines.push('');
-        }
-      }
-      if (Array.isArray(ledger?.evidence) && ledger.evidence.length > 0) {
-        lines.push(`## ${t('reportVerifiedBibHeading')}`, '');
-        ledger.evidence.forEach((ev, idx) => {
-          const qual = formatEvidenceQualification(ev, isEn);
-          lines.push(`[S${idx + 1}] [${evidenceLabel(ev, isEn)}${qual ? ` · ${qual}` : ''}] ${ev.claim}${ev.note ? ` — ${ev.note}` : ''}${ev.source ? ` (${ev.source})` : ''}`);
-        });
-        lines.push('');
-      }
-      return lines.join('\n').trim() + '\n';
-    }
-
-    function templateWorksheetReport(projection, t) {
-      const tplId = resolveEffectiveTemplateId(projection, projection?.report);
-      if (!tplId) return '';
-      return buildTemplateWorksheetMarkdown(projection, tplId, t('reportLang') === 'en');
-    }
-
-    function downloadReport(filename, contents, type) {
-      const url = URL.createObjectURL(new Blob([contents], { type }));
-      const a = document.createElement('a');
-      try {
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-      } finally {
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      }
-    }
-
-    function buildDigestMarkdown({ topicTitle, board, factChecks, t }) {
-      const lines = [`# ${topicTitle} — ${t('round', { n: board.round })}`];
-      lines.push('', `## ${t('coreContradiction')}`, board.coreContradiction);
-      if (board.synthesis) lines.push('', board.synthesis);
-      if (Array.isArray(board.stances) && board.stances.length > 0) {
-        lines.push('', `## ${t('stanceMatrix')}`);
-        for (const s of board.stances) {
-          lines.push(`- **${s.name}** (${t(`shift.${s.shift || 'unchanged'}`)}): ${s.stance}${s.delta ? ` — ${s.delta}` : ''}`);
-        }
-      }
-      if (Array.isArray(board.graphEdges) && board.graphEdges.length > 0) {
-        const byId = new Map((board.graphNodes || []).map(n => [n.id, n.label]));
-        lines.push('', `## ${t('knowledgeGraph')}`);
-        for (const e of board.graphEdges) {
-          lines.push(`- ${byId.get(e.from) || e.from} --[${t(`edgeKind.${e.kind}`)}${e.label ? ': ' + e.label : ''}]--> ${byId.get(e.to) || e.to}`);
-        }
-      }
-      if (Array.isArray(board.blindSpots) && board.blindSpots.length > 0) {
-        lines.push('', `## ${t('blindSpots')}`);
-        for (const b of board.blindSpots) lines.push(`- ${b}`);
-      }
-      if (factChecks.length > 0) {
-        lines.push('', `## ${t('factChecksTitle')}`);
-        for (const fc of factChecks) {
-          lines.push(`- [${t(`fact.${fc.status}`)}] ${fc.claim}${fc.note ? ` — ${fc.note}` : ''}${fc.source ? ` (${fc.source})` : ''}`);
-        }
-      }
-      return lines.join('\n');
-    }
-
-    // --- cards.js ---
-    function RoundAnchorCard(props) {
-      const projHook = typeof props.useProjection === 'function' ? props.useProjection : NOOP_HOOK;
-      const projection = projHook(PROJECTION_KEY) || props.projection;
-
-      const [liveUpdate, setLiveUpdate] = React.useState(null);
-      const [expandedTldr, setExpandedTldr] = React.useState(false);
-      const rpcRef = React.useRef(null);
-      rpcRef.current = props.connection && props.connection.rpc && typeof props.connection.rpc.call === 'function'
-        ? props.connection.rpc
-        : null;
-      const srRef = React.useRef(null);
-      srRef.current = props.sidebarRight || null;
-      const autoOpenedRef = React.useRef('');
-      const hasRpc = rpcRef.current !== null;
-      const sessionId = typeof props.sessionId === 'string' ? props.sessionId : '';
-      const callId = props.callId;
-      const live = liveUpdate?.sessionId === sessionId && liveUpdate.callId === callId
-        ? liveUpdate.snapshot : null;
-
-      React.useEffect(() => {
-        if (props.phase !== 'start' || !props.callId) return undefined;
-        if (autoOpenedRef.current?.sessionId !== sessionId || autoOpenedRef.current?.callId !== callId) {
-          autoOpenedRef.current = { sessionId, callId };
-          const sr = srRef.current;
+    ctx.slots.inject('conversation.session.header.utilities', () => ctx.slots.register({
+      name: 'conversation.session.header.utilities',
+      id: 'roundtable-sidebar-board',
+      order: -4,
+      locale: NS,
+      inject: () => ({
+        openBoard: (round) => {
           try {
-            if (sr && typeof sr.openTab === 'function') {
-              const mounted = sr.mounted && typeof sr.mounted.getSnapshot === 'function'
-                ? sr.mounted.getSnapshot()
-                : true;
-              if (mounted) sr.openTab(TAB_KIND, { params: { view: 'timeline', liveCallId: props.callId } });
-            }
+            getSidebarRight()?.openTab?.(TAB_KIND, { params: { round, view: 'ledger' } });
           } catch {}
-        }
-        if (!hasRpc) return undefined;
-        const controller = new AbortController();
-        let cancelled = false;
-        (async () => {
-          let revision = 0;
-          while (!cancelled && !controller.signal.aborted) {
-            const rpc = rpcRef.current;
-            if (!rpc || typeof rpc.call !== 'function') break;
-            const prevRev = revision;
-            const startedAt = Date.now();
-            try {
-              const res = await rpc.call(RPC_CHANNEL, 'watch', { sessionId, callId: props.callId, revision }, controller.signal);
-              if (cancelled || controller.signal.aborted) break;
-              if (!res || res.ok !== true) {
-                if (res?.error?.code === 'roundtable-sidebar/forbidden'
-                    || res?.error?.code === 'roundtable-sidebar/invalid-request') break;
-                await new Promise(resolve => setTimeout(resolve, 750));
-                continue;
-              }
-              const value = res.value;
-              if (value?.snapshot) setLiveUpdate({ sessionId, callId, snapshot: value.snapshot });
-              if (value && typeof value.revision === 'number') revision = value.revision;
-              if (value && (value.state === 'settled' || (value.state === undefined && value.active === false))) break;
-              if (Date.now() - startedAt < 250 && revision <= prevRev) {
-                await new Promise(resolve => setTimeout(resolve, 750));
-              }
-            } catch (error) {
-              if (cancelled || controller.signal.aborted || permanentWatchError(error)) break;
-              await new Promise(resolve => setTimeout(resolve, 750));
-            }
-          }
-        })();
-        return () => {
-          cancelled = true;
-          controller.abort();
-        };
-      }, [props.phase, props.callId, sessionId, hasRpc]);
+        },
+      }),
+    }, HeaderBoardButton));
 
-      const t = props.t;
-      const style = h('style', null, CSS);
-      const { accentMap } = React.useMemo(
-        () => buildAccentMap(projection?.roster, projection?.rounds, null),
-        [projection?.roster, projection?.rounds],
-      );
+    ctx.slots.inject('tool.call.toolview', () => ctx.slots.register({
+      name: 'tool.call.toolview',
+      key: ROUND_TOOL,
+      locale: NS,
+      inject: () => ({ connection: getConnection(), sidebarRight: getSidebarRight() }),
+    }, RoundAnchorCard));
 
-      const openWorkbench = (params) => {
-        publishFocus({
-          sessionId,
-          view: params.view || 'timeline',
-          round: params.round ?? null,
-          turnKey: params.speakerId && params.round ? `r${params.round}-${params.speakerId}` : '',
-          cruxId: '',
-          checkId: '',
-          origin: 'left-round',
-        });
-        try {
-          srRef.current?.openTab?.(TAB_KIND, { params });
-        } catch {}
-      };
+    ctx.slots.inject('tool.call.toolview', () => ctx.slots.register({
+      name: 'tool.call.toolview',
+      key: BOARD_TOOL,
+      locale: NS,
+      inject: () => ({ sidebarRight: getSidebarRight() }),
+    }, RoundDiffCard));
 
-      if (props.phase === 'preparing') {
-        return h('section', { className: 'iprs-anchor', 'data-tool': ROUND_TOOL }, style,
-          h('div', { className: 'iprs-meta-line' }, t('preparing')));
-      }
-
-      if (props.phase === 'start') {
-        const args = parseArgs(props.block?.argsRaw) ?? {};
-        const speakers = Array.isArray(args.speakers)
-          ? args.speakers.filter(s => s && typeof s.name === 'string')
-          : [];
-        const liveStatements = live && Array.isArray(live.statements) ? live.statements : [];
-        const byId = new Map(liveStatements.map(s => [s.id, s]));
-        const activeId = live && typeof live.activeSpeakerId === 'string' ? live.activeSpeakerId : '';
-        const mode = (live && live.mode) || args.mode || 'free';
-        const roundLabel = live && typeof live.round === 'number'
-          ? t('round', { n: live.round })
-          : t('roundPending');
-
-        return h('section', { className: 'iprs-anchor', 'data-tool': ROUND_TOOL }, style,
-          h('div', { className: 'iprs-anchor-head' },
-            h('div', { className: 'iprs-meta-line' },
-              h('span', { className: 'iprs-live-dot' }),
-              h('span', null, `${t('liveBadge')} · ${roundLabel} · ${t(`mode.${mode}`)}${speakers.length > 0 ? ` · ${t('progressCount', { done: liveStatements.length, total: speakers.length })}` : ''}`)),
-            h('button', {
-              type: 'button',
-              className: 'iprs-link-btn',
-              onClick: () => openWorkbench({ view: 'timeline', round: live?.round }),
-            }, t('openLiveSidebar'))),
-          (live?.question || args.question)
-            ? h('div', { className: 'iprs-question-sm' }, live?.question || args.question)
-            : null,
-          speakers.length > 0
-            ? h('div', { className: 'iprs-tldr-list' },
-                speakers.map((s, i) => {
-                  const st = byId.get(s.id);
-                  const accent = seatAccentFor(accentMap, s.id, i);
-                  const speaking = !st && activeId !== '' && s.id === activeId;
-                  return h('button', {
-                    key: (s.id || 's') + ':' + i,
-                    type: 'button',
-                    className: 'iprs-tldr-row',
-                    style: { '--iprs-accent': accent },
-                    onClick: () => openWorkbench({ view: 'timeline', round: live?.round, speakerId: s.id }),
-                  },
-                  h('span', { className: 'iprs-mini-badge', 'data-speaking': speaking ? 'true' : undefined }, monogramOf(s.name)),
-                  h('div', { className: 'iprs-tldr-text' },
-                    h('span', { className: 'iprs-tldr-name' }, s.name),
-                    st && st.action ? h('span', { className: 'iprs-tag', 'data-tone': actionToneOf(st.action) }, st.action) : null,
-                    st
-                      ? (st.status === 'ok' ? snippetTldr(st) : t('absent'))
-                      : (speaking ? h(ShimmerLabel, { text: t('thinking') }) : s.stance)));
-                }))
-            : h('div', { className: 'iprs-tldr-text' }, h(ShimmerLabel, { text: t('gathering') })));
-      }
-
-      const meta = extractMeta(props.block, ROUND_META_KIND);
-      if (meta === null) {
-        const args = parseArgs(props.block?.call?.argsRaw) ?? {};
-        return h('section', { className: 'iprs-anchor', 'data-tool': ROUND_TOOL }, style,
-          h('div', { className: 'iprs-meta-line' },
-            `${props.block?.isError ? t('failed') : t('roundPending')}${args.mode ? ` · ${t(`mode.${args.mode}`)}` : ''}`),
-          h('div', { className: 'iprs-tldr-text' }, resultText(props.block)));
-      }
-
-      const boardSyncedForRound = Boolean(projection?.boards?.some(b => b.round === meta.round));
-      const compactView = boardSyncedForRound && !expandedTldr;
-
-      return h('section', { className: `iprs-anchor${compactView ? ' is-compact' : ''}`, 'data-tool': ROUND_TOOL }, style,
-        h('div', { className: 'iprs-anchor-head' },
-          h('div', { className: 'iprs-meta-line' },
-            `${t('round', { n: meta.round })} · ${t(`mode.${meta.mode}`)} · ${t('speakersCount', { n: meta.statements.length })}`),
-          h('div', { className: 'iprs-toolbar' },
-            boardSyncedForRound
-              ? h('button', {
-                  type: 'button',
-                  className: 'iprs-icon-btn',
-                  onClick: () => setExpandedTldr(v => !v),
-                }, expandedTldr ? t('collapseTurn') : t('expandTurn'))
-              : null,
-            h('button', {
-              type: 'button',
-              className: 'iprs-link-btn',
-              onClick: () => openWorkbench({ round: meta.round, view: 'timeline' }),
-            }, t('openSidebar')))),
-        !compactView && meta.question ? h('div', { className: 'iprs-question-sm' }, meta.question) : null,
-        !compactView
-          ? h('div', { className: 'iprs-tldr-list' },
-              meta.statements.map((st, i) => {
-                const accent = seatAccentFor(accentMap, st.id, i);
-                return h('button', {
-                  key: (st.id || 's') + ':' + i,
-                  type: 'button',
-                  className: 'iprs-tldr-row',
-                  style: { '--iprs-accent': accent },
-                  onClick: () => openWorkbench({ round: meta.round, view: 'timeline', speakerId: st.id }),
-                },
-                h('span', { className: 'iprs-mini-badge' }, monogramOf(st.name)),
-                h('div', { className: 'iprs-tldr-text' },
-                  h('span', { className: 'iprs-tldr-name' }, st.name),
-                  st.action ? h('span', { className: 'iprs-tag', 'data-tone': actionToneOf(st.action) }, st.action) : null,
-                  st.status === 'ok' ? snippetTldr(st) : t('absent')));
-              }))
-          : null);
-    }
-
-    function RoundDiffCard(props) {
-      const projHook = typeof props.useProjection === 'function' ? props.useProjection : NOOP_HOOK;
-      const projection = projHook(PROJECTION_KEY) || props.projection;
-      const focusSnap = useFocusStore();
-      const srRef = React.useRef(null);
-      srRef.current = props.sidebarRight || null;
-      const sessionId = typeof props.sessionId === 'string' ? props.sessionId : '';
-      const t = props.t;
-      const style = h('style', null, CSS);
-
-      if (props.phase === 'preparing' || props.phase === 'start') {
-        return h('section', { className: 'iprs-board-strip', 'data-tool': BOARD_TOOL }, style,
-          h('span', { className: 'iprs-board-strip-title' }, t('preparing')));
-      }
-      const meta = extractMeta(props.block, BOARD_META_KIND);
-      if (meta === null) {
-        return h('section', { className: 'iprs-board-strip', 'data-tool': BOARD_TOOL, 'data-tone': 'error' }, style,
-          h('div', { className: 'iprs-board-strip-info' },
-            h('span', { className: 'iprs-board-strip-title' }, t('boardFailed')),
-            resultText(props.block)
-              ? h('span', { className: 'iprs-board-strip-sub' }, resultText(props.block))
-              : null));
-      }
-
-      const ledger = ensureClientLedger(projection);
-      const cruxById = new Map((ledger.cruxes || []).map(c => [c.id, c]));
-      const evByKey = new Map((ledger.evidence || []).map(e => [e.id || e.key, e]));
-      const roundDiff = (ledger.roundDiffs || []).find(d => d.round === meta.round);
-      const speakerNameById = new Map((projection?.roster || []).map(r => [r.id, r.name]));
-
-      const rows = [];
-      if (roundDiff) {
-        const pushCruxRows = (ids, labelKey) => {
-          for (const id of ids || []) {
-            const c = cruxById.get(id);
-            if (!c) continue;
-            const latestPos = (c.positions || []).slice(-1)[0];
-            const summary = c.resolution
-              ? c.resolution
-              : (latestPos ? `${speakerNameById.get(latestPos.speakerId) || t('youLabel')}：${latestPos.text}` : c.question);
-            rows.push({
-              kind: t(labelKey),
-              cruxId: c.id,
-              checkId: '',
-              badge: t('cruxBadge', { code: c.code || '?' }),
-              text: summary,
-              tone: labelKey === 'diffSettled' ? 'ok' : '',
-            });
-          }
-        };
-        pushCruxRows(roundDiff.settled, 'diffSettled');
-        pushCruxRows(roundDiff.converged, 'diffConverged');
-        pushCruxRows(roundDiff.moved, 'diffMoved');
-        pushCruxRows(roundDiff.raised, 'diffRaised');
-        for (const evKey of roundDiff.newEvidence || []) {
-          const ev = evByKey.get(evKey);
-          if (!ev) continue;
-          rows.push({
-            kind: t('diffNewEvidence'),
-            cruxId: '',
-            checkId: ev.id || ev.key,
-            badge: ev.status === 'verified' ? t('fact.verified') : t('fact.unverified'),
-            text: ev.claim,
-            tone: ev.status === 'verified' ? 'ok' : 'warn',
-          });
-        }
-      }
-
-      const jumpToLedger = (cruxId = '', checkId = '') => {
-        publishFocus({
-          sessionId,
-          view: 'ledger',
-          round: meta.round,
-          turnKey: '',
-          cruxId,
-          checkId,
-          origin: 'left-diff',
-        });
-        try {
-          srRef.current?.openTab?.(TAB_KIND, { params: { view: 'ledger', round: meta.round, cruxId, checkId } });
-        } catch {}
-      };
-
-      const sameFocusSession = !focusSnap.sessionId || !sessionId || focusSnap.sessionId === sessionId;
-      const isWatchingThisRound = sameFocusSession && focusSnap.view !== '' && (focusSnap.round === meta.round || (!focusSnap.round && projection?.rounds?.at(-1)?.round === meta.round));
-
-      if (rows.length === 0) {
-        return h('section', { className: 'iprs-diff-card', 'data-tool': BOARD_TOOL }, style,
-          h('div', { className: 'iprs-diff-head' },
-            h('span', { className: 'iprs-diff-title' }, t('boardSynced', { n: meta.round })),
-            h('span', { className: 'iprs-flex-spacer' }),
-            h('button', {
-              type: 'button',
-              className: 'iprs-link-btn',
-              onClick: () => jumpToLedger('', ''),
-            }, t('openLedgerBtn'))),
-          meta.coreContradiction ? h('div', { className: 'iprs-diff-legacy' }, meta.coreContradiction) : null);
-      }
-
-      return h('section', { className: 'iprs-diff-card', 'data-tool': BOARD_TOOL }, style,
-        h('div', { className: 'iprs-diff-head' },
-          h('span', { className: 'iprs-diff-title' }, t('diffCardTitle', { n: meta.round, count: rows.length })),
-          h('span', { className: 'iprs-flex-spacer' }),
-          isWatchingThisRound
-            ? h('span', { className: 'iprs-diff-watching' },
-                h('span', { className: 'iprs-diff-watch-dot' }),
-                t('sidebarWatching'))
-            : h('button', {
-                type: 'button',
-                className: 'iprs-link-btn',
-                onClick: () => jumpToLedger(rows[0]?.cruxId || '', rows[0]?.checkId || ''),
-              }, t('openLedgerBtn'))),
-        h('div', { className: 'iprs-diff-rows' },
-          rows.slice(0, 5).map((r, i) => h('button', {
-            key: `drow-${i}`,
-            type: 'button',
-            className: 'iprs-diff-row',
-            onClick: () => jumpToLedger(r.cruxId, r.checkId),
-          },
-          h('span', { className: 'iprs-diff-kind' }, r.kind),
-          h('span', { className: 'iprs-diff-body' },
-            h('b', { className: `iprs-diff-badge${r.tone ? ` is-${r.tone}` : ''}` }, r.badge),
-            ' ',
-            r.text)))));
-    }
-
-    function ReportCard(props) {
-      const projHook = typeof props.useProjection === 'function' ? props.useProjection : NOOP_HOOK;
-      const projection = projHook(PROJECTION_KEY) || props.projection;
-      const srRef = React.useRef(null);
-      srRef.current = props.sidebarRight || null;
-      const rpcRef = React.useRef(null);
-      rpcRef.current = props.connection && props.connection.rpc && typeof props.connection.rpc.call === 'function'
-        ? props.connection.rpc
-        : null;
-      const hasRpc = rpcRef.current !== null;
-      const sessionId = typeof props.sessionId === 'string' ? props.sessionId : '';
-      const callId = props.callId;
-      const t = props.t;
-      const style = h('style', null, CSS);
-      const [toastMsg, setToastMsg] = React.useState('');
-      const [reportLiveUpdate, setReportLiveUpdate] = React.useState(null);
-      const isRunning = props.phase === 'preparing' || props.phase === 'start';
-
-      React.useEffect(() => {
-        if (props.phase !== 'start' || !callId || !hasRpc) return undefined;
-        const controller = new AbortController();
-        let cancelled = false;
-        (async () => {
-          let revision = 0;
-          while (!cancelled && !controller.signal.aborted) {
-            const rpc = rpcRef.current;
-            if (!rpc || typeof rpc.call !== 'function') break;
-            const prevRev = revision;
-            const startedAt = Date.now();
-            try {
-              const res = await rpc.call(RPC_CHANNEL, 'watch', { sessionId, callId, revision }, controller.signal);
-              if (cancelled || controller.signal.aborted) break;
-              if (!res || res.ok !== true) {
-                if (res?.error?.code === 'roundtable-sidebar/forbidden'
-                    || res?.error?.code === 'roundtable-sidebar/invalid-request') break;
-                await new Promise(resolve => setTimeout(resolve, 750));
-                continue;
-              }
-              const value = res.value;
-              if (value?.snapshot?.kind === 'report') {
-                setReportLiveUpdate({ sessionId, callId, snapshot: value.snapshot });
-              }
-              if (value && typeof value.revision === 'number') revision = value.revision;
-              if (value && (value.state === 'settled' || (value.state === undefined && value.active === false))) break;
-              if (Date.now() - startedAt < 250 && revision <= prevRev) {
-                await new Promise(resolve => setTimeout(resolve, 750));
-              }
-            } catch (error) {
-              if (cancelled || controller.signal.aborted || permanentWatchError(error)) break;
-              await new Promise(resolve => setTimeout(resolve, 750));
-            }
-          }
-        })();
-        return () => {
-          cancelled = true;
-          controller.abort();
-        };
-      }, [props.phase, callId, sessionId, hasRpc]);
-
-      const reportLive = reportLiveUpdate?.sessionId === sessionId && reportLiveUpdate.callId === callId
-        ? reportLiveUpdate.snapshot
-        : null;
-      const elapsedSec = useElapsedSeconds(isRunning, reportLive?.startedAt);
-
-      if (isRunning) {
-        const statusText = reportLive?.stage === 'finalizing'
-          ? t('reportFinalizing')
-          : (elapsedSec > 0 ? t('reportSynthesizingElapsed', { sec: elapsedSec }) : t('reportSynthesizing'));
-        return h('section', { className: 'iprs-report-card', 'data-tool': REPORT_TOOL }, style,
-          h('span', { className: 'iprs-meta-line' }, statusText));
-      }
-      const meta = props.block?.isError ? null : (extractMeta(props.block, REPORT_META_KIND) || projection?.report);
-      if (!meta) {
-        return h('section', { className: 'iprs-report-card', 'data-tool': REPORT_TOOL }, style,
-          h('div', { className: 'iprs-meta-line' }, resultText(props.block) || t('reportUnavailable')));
-      }
-
-      const ledger = ensureClientLedger(projection);
-      const isExplore = (meta.questionType || projection?.questionType) !== 'execute';
-      const settledCount = (ledger.cruxes || []).filter(c => c.status === 'settled').length;
-      const activeCount = (ledger.cruxes || []).filter(c => c.status === 'open' || c.status === 'converging').length;
-      const blindCount = (ledger.blindSpots || []).length;
-      const actionsCount = Array.isArray(meta.sections?.actions) ? meta.sections.actions.length : 0;
-      const risksCount = Array.isArray(meta.sections?.risks) ? meta.sections.risks.length : 0;
-      const recCount = Array.isArray(meta.sections?.recommendation) ? meta.sections.recommendation.length : 0;
-      const isConfirmed = meta.status === 'confirmed';
-      const historical = !isConfirmed && (meta.reviewVersion || projection?.report?.reviewVersion) &&
-        (projection?.report?.status !== 'draft' || projection.report.reviewVersion !== meta.reviewVersion || projection.report.round !== meta.round);
-
-      const openReportInSidebar = () => {
-        publishFocus({
-          sessionId,
-          view: 'report',
-          round: meta.round,
-          turnKey: '',
-          cruxId: '',
-          checkId: '',
-          origin: 'left-report',
-        });
-        try {
-          srRef.current?.openTab?.(TAB_KIND, { params: { view: 'report', round: meta.round } });
-        } catch {}
-      };
-
-      const downloadReportHtml = () => {
-        try {
-          const topic = projection?.topic || 'roundtable';
-          const safeTopic = topic.toWellFormed().replace(/[<>:"/\\|?*%#\p{Cc}\p{Cf}]/gu, '_').replace(/^[.\s]+|[.\s]+$/gu, '') || 'roundtable';
-          const fileBase = Array.from(safeTopic).slice(0, 48).join('');
-          const archiveName = `${fileBase}-archive.html`;
-          const reportProj = { ...(projection || {}), boards: Array.isArray(projection?.boards) ? projection.boards : [], topic, report: meta };
-          downloadReport(`${fileBase}-${isExplore ? 'insight' : 'action'}.html`, actionReport(reportProj, archiveName, t), 'text/html;charset=utf-8');
-        } catch {
-          setToastMsg(t('reportDownloadFailed'));
-        }
-      };
-
-      return h('section', { className: 'iprs-report-card', 'data-tool': REPORT_TOOL }, style,
-        h('div', { className: 'iprs-report-card-head' },
-          iconSvg('doc', 15),
-          h('span', null, `${t(isExplore ? 'reportInsight' : 'reportAction')} · ${t('generatedFromLedger')}`),
-          h('span', { className: 'iprs-flex-spacer' }),
-          h('span', { className: `iprs-report-status ${isConfirmed ? 'is-ok' : 'is-warn'}` },
-            t(isConfirmed ? 'reportConfirmed' : historical ? 'oldDraft' : 'pendingConfirm'))),
-        h('div', { className: 'iprs-serif-h2' }, projection?.topic || t('tabTitle')),
-        isExplore
-          ? h('div', { className: 'iprs-report-stats' },
-              h('div', { className: 'iprs-stat-cell' }, h('b', null, String(settledCount)), h('span', null, t('statSettled'))),
-              h('div', { className: 'iprs-stat-cell' }, h('b', null, String(activeCount)), h('span', null, t('statActiveDisc'))),
-              h('div', { className: 'iprs-stat-cell' }, h('b', null, String(blindCount)), h('span', null, t('statBlindSpots'))))
-          : h('div', { className: 'iprs-report-stats' },
-              h('div', { className: 'iprs-stat-cell' }, h('b', null, String(recCount)), h('span', null, t('reportSection.recommendation'))),
-              h('div', { className: 'iprs-stat-cell' }, h('b', null, String(actionsCount)), h('span', null, t('reportSection.actions'))),
-              h('div', { className: 'iprs-stat-cell' }, h('b', null, String(risksCount)), h('span', null, t('reportSection.risks')))),
-        h('div', { className: 'iprs-report-card-sub' }, t(historical ? 'reportHistory' : 'reportCardSyncHint')),
-        meta.synthesisMode === 'deterministic_fallback' || meta.reusedDraft
-          ? h('div', { className: 'iprs-report-card-sub' }, reportNotice(meta, t))
-          : null,
-        h('div', { className: 'iprs-report-card-btns' },
-          h('button', {
-            type: 'button',
-            className: 'iprs-foot-btn is-primary',
-            onClick: openReportInSidebar,
-          }, t('readReportSidebar')),
-          historical ? null : retryWriterControl(meta, props.inputActions, msg => {
-            setToastMsg(msg);
-            setTimeout(() => setToastMsg(''), 2000);
-          }, t),
-          historical ? null : !isConfirmed
-            ? h('button', {
-                type: 'button',
-                className: 'iprs-foot-btn',
-                onClick: () => dispatchSteerText(props.inputActions, confirmPrompt(meta, t), ({ prefilled, copied }) => {
-                  setToastMsg(prefilled ? t('toastPrefilledConfirm') : (copied ? t('toastCopiedConfirm') : t('copyFailed')));
-                  setTimeout(() => setToastMsg(''), 2000);
-                }),
-              }, t('confirmReportDirect'))
-            : h('button', {
-                type: 'button',
-                className: 'iprs-foot-btn',
-                onClick: downloadReportHtml,
-              }, t('exportReportHtml')),
-          h('button', {
-            type: 'button',
-            className: 'iprs-foot-btn',
-            onClick: () => {
-              try {
-                const topic = projection?.topic || 'roundtable';
-                const safeTopic = topic.toWellFormed().replace(/[<>:"/\\|?*%#\p{Cc}\p{Cf}]/gu, '_').replace(/^[.\s]+|[.\s]+$/gu, '') || 'roundtable';
-                const fileBase = Array.from(safeTopic).slice(0, 48).join('');
-                downloadReport(`${fileBase}-research.md`, researchMarkdownReport({ ...(projection || {}), topic, report: meta }, t), 'text/markdown;charset=utf-8');
-              } catch {
-                setToastMsg(t('reportDownloadFailed'));
-              }
-            },
-          }, t('exportReportMd'))),
-        toastMsg ? h('div', { className: 'iprs-meta-line' }, toastMsg) : null);
-    }
-
-    function HeaderBoardButton(props) {
-      const projHook = typeof props.useProjection === 'function' ? props.useProjection : NOOP_HOOK;
-      const projection = projHook(PROJECTION_KEY) || props.projection;
-      const rounds = projection && Array.isArray(projection.rounds) ? projection.rounds : [];
-      if (rounds.length === 0) return null;
-      const latestRound = rounds[rounds.length - 1]?.round || rounds.length;
-      const style = h('style', null, CSS);
-      return h(React.Fragment, null,
-        style,
-        h('button', {
-          type: 'button',
-          className: 'iprs-header-pill',
-          onClick: () => props.openBoard?.(latestRound),
-        }, props.t('headerPill', { n: latestRound })));
-    }
-
-    function WorkbenchTitle(props) {
-      const projHook = typeof props.useProjection === 'function' ? props.useProjection : NOOP_HOOK;
-      const projection = projHook(PROJECTION_KEY) || props.projection;
-      const rounds = projection && Array.isArray(projection.rounds) ? projection.rounds : [];
-      const latestRound = rounds.length > 0 ? (rounds[rounds.length - 1]?.round || rounds.length) : 0;
-      return h('span', null, latestRound > 0 ? props.t('tabTitleRound', { n: latestRound }) : props.t('tabTitle'));
-    }
-
-    // --- workbench.js ---
-    function ScenarioStarter({ inputActions, sessionId, en, t, onToast }) {
-      const [selected, select] = React.useState('');
-      const [drafts, setDrafts] = React.useState({});
-      const template = getScientificTemplate(selected);
-      const brief = scenarioBrief(selected, en);
-      const draft = drafts[selected] || {};
-      const edit = (key, value) => setDrafts(prev => ({ ...prev, [selected]: { ...prev[selected], [key]: value } }));
-      const field = (key, label, rows) => h('label', { className: 'iprs-scenario-field' }, label,
-        h('textarea', { rows, value: draft[key] || '', placeholder: en ? 'Unknown is OK' : '不确定的地方可以留空',
-          onChange: event => edit(key, event.target.value) }));
-      return h('div', { className: 'iprs-tpl-section' },
-        h('div', { className: 'iprs-tpl-heading' }, t('emptyTemplatesHeading')),
-        SCIENTIFIC_TEMPLATES.map(tpl => {
-          const pack = en ? tpl.en : tpl.zh;
-          return h('button', {
-            key: tpl.id, type: 'button', className: 'iprs-tpl-btn',
-            'aria-pressed': selected === tpl.id,
-            onClick: () => select(selected === tpl.id ? '' : tpl.id),
-          }, h('span', { className: 'iprs-tpl-btn-title' }, pack.name),
-          !selected || tpl.id === selected ? h('span', { className: 'iprs-tpl-btn-desc' }, pack.summary) : null);
-        }),
-        !template ? null : h('div', { className: 'iprs-scenario' },
-          field('material', brief.material, 3), field('limit', brief.limit, 2),
-          !draft.material?.trim() || !draft.limit?.trim() ? h('div', { className: 'iprs-tpl-btn-desc', role:'status' },
-            (en ? 'Still missing · ' : '尚未提供 · ') + [!draft.material?.trim() && brief.material, !draft.limit?.trim() && brief.limit].filter(Boolean).join(' / '),
-            en ? '. Supply at least one field.' : '。至少填写一项，其余按未知处理。') : null,
-          h('label', { className: 'iprs-tpl-btn-desc' },
-            h('input', { type: 'checkbox', checked: !!draft.search, onChange: e => edit('search', e.target.checked) }),
-            en ? 'Allow public searches' : '允许检索公开资料'),
-          h('div', { className: 'iprs-tpl-btn-desc' }, en ?
-            'Your host model will see this material. All four AI seats read it unless scoped. Shared conclusions can quote it. Review before sending.' :
-            '材料会交给宿主模型，默认四席都能看到。可以在发送前指定哪些席位看原文，讨论结论仍可能引用材料。'),
-          h('details', null, h('summary', null, en ? 'Preview four AI seats' : '查看默认接收材料的四个 AI 席位'),
-            (en ? template.en : template.zh).speakers.map(s => h('p', { key:s.id }, h('b', null, s.name), ' · ', s.stance))),
-          h('button', { className: 'iprs-foot-btn', type: 'button', disabled: !draft.material?.trim() && !draft.limit?.trim(), onClick: () =>
-            dispatchSteerText(inputActions, scenarioPrompt(selected, draft, en),
-              ({ prefilled, copied }) => onToast(prefilled ? t('toastPrefilled') : copied ? t('toastCopiedPrompt') : t('copyFailed'))) },
-            en ? 'Insert into chat for review' : '填入对话框，发送前可修改')));
-    }
-
-    function WorkbenchTab(props) {
-      const t = props.t;
-      const projHook = typeof props.useProjection === 'function' ? props.useProjection : NOOP_HOOK;
-      const tabInfoHook = typeof props.useTabInfo === 'function' ? props.useTabInfo : NOOP_HOOK;
-      const projection = projHook(PROJECTION_KEY) || props.projection || { topic: '', roster: [], rounds: [], boards: [] };
-      const tabInfo = tabInfoHook();
-
-      const navParams = tabInfo?.tab?.navigation?.params;
-      const navRevision = tabInfo?.tab?.navigation?.revision;
-      const tabVisible = tabInfo?.tab?.visible !== false;
-      const sessionId = typeof props.sessionId === 'string' ? props.sessionId : '';
-
-      const focusSnap = useFocusStore();
-      const [liveState, setLiveState] = React.useState(null);
-      const [activeView, setActiveView] = React.useState(() => {
-        if (navParams?.view) return navParams.view;
-        if (navParams?.tab === 'stream') return 'timeline';
-        if (navParams?.tab === 'insights' || navParams?.tab === 'checks') return 'ledger';
-        return derivePhase(projection, Boolean(props.liveSnapshot)).defaultView;
-      });
-      const [userPinned, setUserPinned] = React.useState(Boolean(navParams?.view || navParams?.tab));
-      const [roundFilter, setRoundFilter] = React.useState(
-        typeof navParams?.round === 'number' ? navParams.round : 'all',
-      );
-      const [speechTarget, setSpeechTarget] = React.useState(null);
-      const [activeSheet, setActiveSheet] = React.useState('');
-      const [toastMsg, setToastMsg] = React.useState('');
-
-      const rpcRef = React.useRef(null);
-      const toastTimerRef = React.useRef(null);
-      const moreMenuRef = React.useRef(null);
-      React.useEffect(() => () => {
-        if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-      }, []);
-      React.useEffect(() => {
-        if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') return undefined;
-        const onPointerDown = (ev) => {
-          const el = moreMenuRef.current;
-          if (el?.open && ev?.target && !el.contains(ev.target)) el.open = false;
-        };
-        const onKeyDown = (ev) => {
-          const el = moreMenuRef.current;
-          if (el?.open && ev?.key === 'Escape') el.open = false;
-        };
-        document.addEventListener('pointerdown', onPointerDown);
-        document.addEventListener('keydown', onKeyDown);
-        return () => {
-          document.removeEventListener('pointerdown', onPointerDown);
-          document.removeEventListener('keydown', onKeyDown);
-        };
-      }, []);
-      rpcRef.current = props.connection && props.connection.rpc && typeof props.connection.rpc.call === 'function'
-        ? props.connection.rpc
-        : null;
-      const hasRpc = rpcRef.current !== null;
-
-      React.useEffect(() => {
-        setLiveState(null);
-        if (!hasRpc || !sessionId || !tabVisible) return undefined;
-        const controller = new AbortController();
-        let cancelled = false;
-        const abortNow = () => {
-          cancelled = true;
-          controller.abort();
-        };
-        if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-          window.addEventListener('pagehide', abortNow);
-          window.addEventListener('beforeunload', abortNow);
-        }
-        (async () => {
-          let revision = 0;
-          while (!cancelled && !controller.signal.aborted) {
-            const rpc = rpcRef.current;
-            if (!rpc || typeof rpc.call !== 'function') break;
-            const prevRev = revision;
-            const startedAt = Date.now();
-            try {
-              const res = await rpc.call(RPC_CHANNEL, 'watch', { sessionId, revision }, controller.signal);
-              if (cancelled || controller.signal.aborted) break;
-              if (!res || res.ok !== true) {
-                if (res?.error?.code === 'roundtable-sidebar/forbidden'
-                    || res?.error?.code === 'roundtable-sidebar/invalid-request') break;
-                await new Promise(resolve => setTimeout(resolve, 900));
-                continue;
-              }
-              const value = res.value;
-              if (value) {
-                const active = value.state === 'active' || (value.state === undefined && value.active);
-                setLiveState(active && value.snapshot ? { sessionId, snapshot: value.snapshot } : null);
-                if (typeof value.revision === 'number') revision = value.revision;
-              }
-              if (Date.now() - startedAt < 250 && revision <= prevRev) {
-                await new Promise(resolve => setTimeout(resolve, 900));
-              }
-            } catch (error) {
-              if (cancelled || controller.signal.aborted || permanentWatchError(error)) break;
-              await new Promise(resolve => setTimeout(resolve, 900));
-            }
-          }
-        })();
-        return () => {
-          cancelled = true;
-          controller.abort();
-          if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
-            window.removeEventListener('pagehide', abortNow);
-            window.removeEventListener('beforeunload', abortNow);
-          }
-        };
-      }, [sessionId, hasRpc, tabVisible]);
-
-      const rounds = Array.isArray(projection.rounds) ? projection.rounds : EMPTY_LIST;
-      const boards = Array.isArray(projection.boards) ? projection.boards : EMPTY_LIST;
-      const roster = Array.isArray(projection.roster) ? projection.roster : [];
-      const ledger = React.useMemo(() => ensureClientLedger(projection), [projection]);
-
-      const sessionLive = liveState?.sessionId === sessionId ? liveState.snapshot : null;
-      const effectiveLive = props.liveSnapshot || sessionLive;
-      const roundNumbers = rounds.map(r => r.round);
-      const isLiveActive = Boolean(effectiveLive && !roundNumbers.includes(effectiveLive.round)
-        && (effectiveLive.activeSpeakerId || (Array.isArray(effectiveLive.statements) && effectiveLive.statements.length > 0)));
-
-      const phaseInfo = React.useMemo(
-        () => derivePhase(projection, isLiveActive),
-        [projection, isLiveActive],
-      );
-      const prevPhaseRef = React.useRef(phaseInfo.phase);
-
-      React.useEffect(() => {
-        if (phaseInfo.phase !== prevPhaseRef.current) {
-          prevPhaseRef.current = phaseInfo.phase;
-          setUserPinned(false);
-          setActiveView(phaseInfo.defaultView);
-        } else if (!userPinned && activeView !== phaseInfo.defaultView) {
-          setActiveView(phaseInfo.defaultView);
-        }
-      }, [phaseInfo.phase, phaseInfo.defaultView, userPinned]);
-
-      React.useEffect(() => {
-        if (!navParams) return;
-        if (navParams.view) {
-          setActiveView(navParams.view);
-          setUserPinned(true);
-        } else if (navParams.tab === 'stream') {
-          setActiveView('timeline');
-          setUserPinned(true);
-        } else if (navParams.tab === 'insights' || navParams.tab === 'checks') {
-          setActiveView('ledger');
-          setUserPinned(true);
-        }
-        if (typeof navParams.round === 'number') setRoundFilter(navParams.round);
-        else if (navParams.tab === 'stream' && navParams.round === undefined) setRoundFilter('all');
-        if (navParams.expandGraph) setActiveSheet('graph');
-      }, [navRevision, navParams?.view, navParams?.tab, navParams?.round, navParams?.speakerId, navParams?.cruxId, navParams?.expandGraph]);
-
-      React.useEffect(() => {
-        if (!focusSnap?.ts || (focusSnap.sessionId && sessionId && focusSnap.sessionId !== sessionId)) return;
-        if (focusSnap.view && focusSnap.origin?.startsWith('left-')) {
-          setActiveView(focusSnap.view);
-          setUserPinned(true);
-        }
-      }, [focusSnap?.ts, focusSnap?.view, focusSnap?.origin, focusSnap?.sessionId, sessionId]);
-
-      const { accentMap, speakerNameById } = React.useMemo(
-        () => buildAccentMap(roster, rounds, effectiveLive?.statements),
-        [roster, rounds, effectiveLive?.statements],
-      );
-
-      const showToast = (msg) => {
-        if (!msg) return;
-        if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-        setToastMsg(msg);
-        toastTimerRef.current = setTimeout(() => {
-          toastTimerRef.current = null;
-          setToastMsg(prev => (prev === msg ? '' : prev));
-        }, 2400);
-      };
-
-      const topicTitle = projection.topic || effectiveLive?.topic || t('tabTitle');
-      const style = h('style', null, CSS);
-
-      const [guestSeat, setGuestSeat] = React.useState(1);
-      const [guestRoute, setGuestRoute] = React.useState('');
-      const choices = projection.gates?.scixModels || [];
-      const isEnUi = t('reportLang') === 'en';
-      if (rounds.length === 0 && !isLiveActive) {
-        return h('aside', { className: 'iprs-wb' }, style,
-          h('div', { className: 'iprs-empty' },
-            h('div', { className: 'iprs-empty-title' }, t('emptyTitle')),
-            h('div', { className: 'iprs-empty-desc' }, t('emptyDesc')),
-            h(ScenarioStarter, { key: sessionId, sessionId, inputActions: props.inputActions, en: isEnUi, t, onToast: showToast }),
-            choices.length ? h('div', { className: 'iprs-report-confirm-bar' },
-              h('select', { value: guestSeat, onChange: e => setGuestSeat(Number(e.target.value)), 'aria-label': t('chooseSeat', { n: guestSeat }) },
-                [1, 2, 3, 4, 5].map(n => h('option', { key: n, value: n }, t('chooseSeat', { n })))),
-              h('select', { value: choices.includes(guestRoute) ? guestRoute : '', onChange: e => setGuestRoute(e.target.value), 'aria-label': t('chooseModel'), style: { maxWidth: '100%' } },
-                h('option', { value: '' }, t('chooseModel')),
-                choices.map(m => h('option', { key: m, value: m }, m))),
-              h('button', { type: 'button', className: 'iprs-foot-btn', disabled: !choices.includes(guestRoute),
-                onClick: () => dispatchSteerText(props.inputActions, t('pinSeat', { n: guestSeat, model: guestRoute }),
-                  ({ prefilled, copied }) => showToast(prefilled ? t('toastPrefilled') : copied ? t('toastCopiedPrompt') : t('copyFailed')))
-              }, t('chooseModel')),
-              h('div', { className: 'iprs-empty-desc' }, t('pinHint'))) : null),
-          toastMsg ? h('div', { className: 'iprs-toast', role: 'status' }, toastMsg) : null);
-      }
-
-      const metrics = resolveMetrics({ ...projection, topic: topicTitle, rounds, boards });
-      const reportProjection = { ...projection, topic: topicTitle, rounds, boards };
-      const safeTopic = topicTitle.toWellFormed().replace(/[<>:"/\\|?*%#\p{Cc}\p{Cf}]/gu, '_')
-        .replace(/^[.\s]+|[.\s]+$/gu, '');
-      const nameBase = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/iu.test(safeTopic) ? '_' + safeTopic : safeTopic;
-      const fileBase = Array.from(nameBase || 'roundtable').slice(0, 48).join('');
-      const archiveName = `${fileBase}-archive.html`;
-      const isExploreReport = (projection.report?.questionType || projection.questionType) === 'explore';
-      const reportFileSuffix = isExploreReport ? 'insight' : 'action';
-      const latestGraph = boards.at(-1);
-
-      const closeMoreMenu = () => {
-        if (moreMenuRef.current) moreMenuRef.current.open = false;
-      };
-      const doExport = (filename, contentsOrBuilder, type) => {
-        closeMoreMenu();
-        try {
-          const contents = typeof contentsOrBuilder === 'function' ? contentsOrBuilder() : contentsOrBuilder;
-          downloadReport(filename, contents, type);
-        } catch {
-          showToast(t('reportDownloadFailed'));
-        }
-      };
-      const activeTemplateId = resolveEffectiveTemplateId(reportProjection, projection.report);
-      const activeTemplate = getScientificTemplate(activeTemplateId);
-      const activeTemplatePack = activeTemplate ? (isEnUi ? activeTemplate.en : activeTemplate.zh) : null;
-      const canExportWorksheet = Boolean(activeTemplate && hasTemplateWorksheetData(reportProjection, projection.report));
-      const handleExportWorksheet = () => {
-        if (!activeTemplate || !canExportWorksheet) return;
-        doExport(
-          `${fileBase}-${activeTemplate.worksheetSuffix}.md`,
-          () => templateWorksheetReport(reportProjection, t),
-          'text/markdown;charset=utf-8',
-        );
-      };
-
-      const switchManualView = (view) => {
-        setActiveView(view);
-        setUserPinned(true);
-        publishFocus({
-          sessionId,
-          view,
-          round: rounds.at(-1)?.round || null,
-          turnKey: '',
-          cruxId: '',
-          checkId: '',
-          origin: 'topbar',
-        });
-      };
-
-      const goalProgress = projection.goalProgress && Number.isInteger(projection.goalProgress.maxGoalRounds) && projection.goalProgress.maxGoalRounds >= 1
-        ? projection.goalProgress
-        : null;
-      const latestRoundNum = rounds.at(-1)?.round || 0;
-      const liveDone = Array.isArray(effectiveLive?.statements) ? effectiveLive.statements.length : 0;
-      const liveTotal = effectiveLive?.roster?.length || roster.length || Math.max(liveDone + (effectiveLive?.activeSpeakerId ? 1 : 0), 3);
-
-      const handleOpenSpeech = (roundNum, speakerId, cruxId = '') => {
-        setSpeechTarget({ round: roundNum, speakerId, cruxId });
-      };
-
-      const handleJumpToCrux = (cruxId, checkId = '') => {
-        setActiveView('ledger');
-        setUserPinned(true);
-        setSpeechTarget(null);
-        publishFocus({
-          sessionId,
-          view: 'ledger',
-          round: latestRoundNum || null,
-          turnKey: '',
-          cruxId: cruxId || '',
-          checkId: checkId || '',
-          origin: 'right-jump',
-        });
-      };
-
-      const exportMenuItems = [
-        h('button', {
-          key: 'exp-arch',
-          type: 'button',
-          className: 'iprs-menu-item',
-          onClick: () => doExport(archiveName, archiveReport(reportProjection, t), 'text/html;charset=utf-8'),
-        }, t('reportArchiveDownload')),
-        projection.report
-          ? h('button', {
-              key: 'exp-rep',
-              type: 'button',
-              className: 'iprs-menu-item',
-              onClick: () => doExport(`${fileBase}-${reportFileSuffix}.html`, actionReport(reportProjection, archiveName, t), 'text/html;charset=utf-8'),
-            }, `${t(isExploreReport ? 'reportInsightDownload' : 'reportActionDownload')} · ${t(projection.report.status === 'confirmed' ? 'reportConfirmed' : 'reportDraft')}`)
-          : null,
-        rounds.length > 0
-          ? h('button', {
-              key: 'exp-md',
-              type: 'button',
-              className: 'iprs-menu-item',
-              onClick: () => doExport(`${fileBase}-research.md`, researchMarkdownReport(reportProjection, t), 'text/markdown;charset=utf-8'),
-            }, t('reportMdDownload'))
-          : null,
-        latestGraph?.graphNodes?.length
-          ? h('button', {
-              key: 'exp-svg',
-              type: 'button',
-              className: 'iprs-menu-item',
-              onClick: () => doExport(`${fileBase}-graph.svg`, reportGraphSvg(latestGraph, t), 'image/svg+xml'),
-            }, t('reportSvgDownload'))
-          : null,
-        latestGraph
-          ? h('button', {
-              key: 'exp-json',
-              type: 'button',
-              className: 'iprs-menu-item',
-              onClick: () => doExport(`${fileBase}-graph.json`, JSON.stringify({
-                schemaVersion: 1, topic: topicTitle, archive: archiveName, metrics,
-                rounds: boards.map(board => ({
-                  round: board.round, graph: board.graph, nodes: board.graphNodes, edges: board.graphEdges,
-                  refs: Object.fromEntries((board.graphNodes || []).map(node => [node.id,
-                    rounds.filter(r => r.round <= board.round).flatMap(r => r.statements
-                      .filter(s => s.status === 'ok' && node.speakers?.includes(s.id))
-                      .map(s => `r${r.round}-${s.id}`))])),
-                })),
-              }, null, 2), 'application/json'),
-            }, t('reportJsonDownload'))
-          : null,
-        canExportWorksheet && activeTemplatePack
-          ? h('button', {
-              key: 'exp-worksheet',
-              type: 'button',
-              className: 'iprs-menu-item',
-              onClick: handleExportWorksheet,
-            }, activeTemplatePack.exportLabel)
-          : null,
-      ];
-
-      return h('aside', { className: 'iprs-wb' }, style,
-        h('header', { className: 'iprs-topbar' },
-          h('div', { className: 'iprs-topbar-status' },
-            isLiveActive
-              ? h(React.Fragment, null,
-                  h('span', { className: 'iprs-live-dot' }),
-                  h('span', { className: 'iprs-phase-txt is-live' },
-                    t('liveHeaderStatus', { round: effectiveLive?.round || latestRoundNum + 1, done: liveDone, total: liveTotal })))
-              : h(React.Fragment, null,
-                  rounds.length > 0
-                    ? h('div', { className: 'iprs-round-ticks', 'aria-label': t('round', { n: latestRoundNum }) },
-                        rounds.slice(-6).map(r => h('span', { key: r.round, className: 'iprs-round-tick' })))
-                    : null,
-                  h('span', { className: 'iprs-phase-txt' },
-                    phaseInfo.phase === 'replay'
-                      ? t('phaseReplay', { n: latestRoundNum })
-                      : (boards.length > 0
-                          ? t('phaseBetween', { n: latestRoundNum })
-                          : t('round', { n: latestRoundNum }))),
-                  phaseInfo.phase === 'between' && boards.length > 0 && !goalProgress && boards.at(-1)?.round === latestRoundNum && !(projection.gates?.scixThrough > latestRoundNum)
-                    ? h('span', { className: 'iprs-phase-att' }, `· ${t('waitingDecision')}`)
-                    : null),
-            projection.questionType === 'explore' || projection.questionType === 'execute'
-              ? h('span', { className: 'iprs-tag', 'data-tone': projection.questionType === 'explore' ? 'business' : 'done' }, t(`questionType.${projection.questionType}`))
-              : null,
-            goalProgress
-              ? h('span', {
-                  className: 'iprs-tag',
-                  'data-goal-progress': `${goalProgress.currentRound}/${goalProgress.maxGoalRounds}`,
-                  'data-tone': goalProgress.phase === 'blocked' ? 'error' : (goalProgress.phase === 'paused' ? 'warn' : (goalProgress.phase === 'complete' ? 'success' : 'business')),
-                  title: goalProgress.objective || undefined,
-                }, t(`goalProgress.${goalProgress.phase || 'active'}`, { current: goalProgress.currentRound, max: goalProgress.maxGoalRounds }))
-              : null),
-          h('div', { className: 'iprs-view-seg', role: 'tablist', 'aria-label': t('viewSwitchLabel') },
-            h('button', {
-              type: 'button',
-              role: 'tab',
-              'aria-selected': String(activeView === 'ledger'),
-              className: 'iprs-view-btn',
-              onClick: () => switchManualView('ledger'),
-            }, t('viewLedger')),
-            h('button', {
-              type: 'button',
-              role: 'tab',
-              'aria-selected': String(activeView === 'timeline'),
-              className: 'iprs-view-btn',
-              onClick: () => switchManualView('timeline'),
-            }, t('viewTimeline')),
-            h('button', {
-              type: 'button',
-              role: 'tab',
-              'aria-selected': String(activeView === 'report'),
-              className: 'iprs-view-btn',
-              onClick: () => switchManualView('report'),
-            },
-            t('viewReport'),
-            projection.report?.status === 'draft' ? h('span', { className: 'iprs-tab-dot', 'aria-hidden': 'true' }) : null)),
-          h('div', { className: 'iprs-topbar-more' },
-            h('details', { className: 'iprs-more-details', ref: moreMenuRef },
-              h('summary', {
-                className: 'iprs-more-btn',
-                'aria-label': t('moreMenuLabel'),
-              }, iconSvg('more', 16)),
-              h('div', { className: 'iprs-popover-menu' },
-                h('button', {
-                  type: 'button',
-                  className: 'iprs-menu-item',
-                  onClick: () => { closeMoreMenu(); setActiveSheet('graph'); },
-                }, t('knowledgeGraph')),
-                h('button', {
-                  type: 'button',
-                  className: 'iprs-menu-item',
-                  onClick: () => { closeMoreMenu(); setActiveSheet('dossiers'); },
-                }, t('rosterTitle')),
-                h('button', {
-                  type: 'button',
-                  className: 'iprs-menu-item',
-                  onClick: () => { closeMoreMenu(); setActiveSheet('metrics'); },
-                }, t('metricsTitle')),
-                h('div', { className: 'iprs-menu-sep' }),
-                exportMenuItems)))),
-
-        h(RoundtableStage, {
-          inputActions: props.inputActions,
-          projection,
-          ledger,
-          roster,
-          rounds,
-          boards,
-          isLiveActive,
-          effectiveLive,
-          activeView,
-          accentMap,
-          speakerNameById,
-          onOpenSpeech: handleOpenSpeech,
-          onJumpToCrux: handleJumpToCrux,
-          onToast: showToast,
-          t,
-        }),
-
-        activeView === 'ledger'
-          ? h(LedgerView, {
-              inputActions: props.inputActions,
-              sessionId,
-              projection,
-              ledger,
-              phaseInfo,
-              focusSnap,
-              accentMap,
-              speakerNameById,
-              roster,
-              metrics,
-              showCollapsedMetaDefault: navParams?.tab === 'checks',
-              onOpenSpeech: handleOpenSpeech,
-              onOpenReportView: () => switchManualView('report'),
-              onOpenGraph: () => setActiveSheet('graph'),
-              onToast: showToast,
-              t,
-            })
-          : activeView === 'timeline'
-            ? h(TimelineView, {
-                sessionId,
-                projection,
-                ledger,
-                isLiveActive,
-                effectiveLive,
-                roundFilter,
-                setRoundFilter,
-                focusSnap,
-                accentMap,
-                speakerNameById,
-                onOpenSpeech: handleOpenSpeech,
-                onJumpToCrux: handleJumpToCrux,
-                onOpenDossiers: () => setActiveSheet('dossiers'),
-                t,
-              })
-            : h(ReportView, {
-                inputActions: props.inputActions,
-                projection,
-                ledger,
-                accentMap,
-                speakerNameById,
-                onBackToLedger: () => switchManualView('ledger'),
-                onOpenSpeech: handleOpenSpeech,
-                onJumpToCrux: handleJumpToCrux,
-                onExportAction: () => {
-                  if (projection.report) {
-                    doExport(`${fileBase}-${reportFileSuffix}.html`, actionReport(reportProjection, archiveName, t), 'text/html;charset=utf-8');
-                  } else {
-                    doExport(archiveName, archiveReport(reportProjection, t), 'text/html;charset=utf-8');
-                  }
-                },
-                onExportMarkdown: () => {
-                  doExport(`${fileBase}-research.md`, () => researchMarkdownReport(reportProjection, t), 'text/markdown;charset=utf-8');
-                },
-                onExportWorksheet: canExportWorksheet ? handleExportWorksheet : undefined,
-                worksheetExportLabel: activeTemplatePack?.exportShortLabel || t('exportWorksheetShort'),
-                onToast: showToast,
-                t,
-              }),
-
-        toastMsg ? h('div', { className: 'iprs-toast', role: 'status' }, toastMsg) : null,
-
-        h(SpeechSheet, {
-          target: speechTarget,
-          projection,
-          ledger,
-          accentMap,
-          speakerNameById,
-          onSelectTarget: next => setSpeechTarget(next),
-          onJumpToCrux: handleJumpToCrux,
-          onClose: () => setSpeechTarget(null),
-          t,
-        }),
-        h(DossierSheet, {
-          open: activeSheet === 'dossiers',
-          roster,
-          accentMap,
-          onClose: () => setActiveSheet(''),
-          t,
-        }),
-        h(MetricsSheet, {
-          open: activeSheet === 'metrics',
-          metrics,
-          onClose: () => setActiveSheet(''),
-          t,
-        }),
-        h(GraphSheet, {
-          open: activeSheet === 'graph',
-          boards,
-          accentMap,
-          speakerNameById,
-          onFilterSpeaker: (roundNum, spId) => {
-            setActiveSheet('');
-            setSpeechTarget({ round: roundNum, speakerId: spId });
-          },
-          onClose: () => setActiveSheet(''),
-          t,
-        }));
-    }
-
-    return {
-      inject: ['slots', 'locale', 'sidebarRightTabs', 'sidebarRight'],
-      apply(ctx) {
-        const getConnection = () => progressConnection(ctx);
-        const getSidebarRight = () => (typeof ctx.get === 'function' ? ctx.get('sidebarRight') : ctx.sidebarRight);
-        const t = typeof ctx.locale?.bind === 'function'
-          ? ctx.locale.bind(NS)
-          : (key => zh[key] || en[key] || key);
-
-        ctx.effect(() => {
-          const disposers = [ctx.locale.register(NS, 'en', en), ctx.locale.register(NS, 'zh', zh)];
-          return () => { for (const dispose of disposers) dispose(); };
-        }, 'roundtable-sidebar: dictionaries');
-
-        if (ctx.sidebarRightTabs && typeof ctx.sidebarRightTabs.register === 'function') {
-          ctx.effect(() => ctx.sidebarRightTabs.register({
-            id: TAB_ID,
-            kind: TAB_KIND,
-            priority: 'extension',
-            keepMounted: true,
-            title: () => t('tabTitle'),
-            guide: [{
-              id: 'roundtable-sidebar-workbench',
-              order: 25,
-              title: () => t('guideTitle'),
-              description: () => t('guideDesc'),
-            }],
-          }), 'roundtable-sidebar: workbench tab type');
-        }
-
-        ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({
-          name: 'sidebar.right.pane.tab',
-          key: TAB_ID,
-          locale: NS,
-          inject: () => ({ connection: getConnection(), sidebarRight: getSidebarRight() }),
-        }, WorkbenchTab));
-
-        ctx.slots.inject('sidebar.right.pane.tab.title', () => ctx.slots.register({
-          name: 'sidebar.right.pane.tab.title',
-          key: TAB_ID,
-          locale: NS,
-        }, WorkbenchTitle));
-
-        ctx.slots.inject('conversation.session.header.utilities', () => ctx.slots.register({
-          name: 'conversation.session.header.utilities',
-          id: 'roundtable-sidebar-board',
-          order: -4,
-          locale: NS,
-          inject: () => ({
-            openBoard: (round) => {
-              try {
-                getSidebarRight()?.openTab?.(TAB_KIND, { params: { round, view: 'ledger' } });
-              } catch {}
-            },
-          }),
-        }, HeaderBoardButton));
-
-        ctx.slots.inject('tool.call.toolview', () => ctx.slots.register({
-          name: 'tool.call.toolview',
-          key: ROUND_TOOL,
-          locale: NS,
-          inject: () => ({ connection: getConnection(), sidebarRight: getSidebarRight() }),
-        }, RoundAnchorCard));
-
-        ctx.slots.inject('tool.call.toolview', () => ctx.slots.register({
-          name: 'tool.call.toolview',
-          key: BOARD_TOOL,
-          locale: NS,
-          inject: () => ({ sidebarRight: getSidebarRight() }),
-        }, RoundDiffCard));
-
-        ctx.slots.inject('tool.call.toolview', () => ctx.slots.register({
-          name: 'tool.call.toolview',
-          key: REPORT_TOOL,
-          locale: NS,
-          inject: () => ({ connection: getConnection(), sidebarRight: getSidebarRight() }),
-        }, ReportCard));
-      },
-    };
+    ctx.slots.inject('tool.call.toolview', () => ctx.slots.register({
+      name: 'tool.call.toolview',
+      key: REPORT_TOOL,
+      locale: NS,
+      inject: () => ({ connection: getConnection(), sidebarRight: getSidebarRight() }),
+    }, ReportCard));
+  },
+};
 
   },
 });

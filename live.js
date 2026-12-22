@@ -194,7 +194,7 @@ function currentState(key, afterRevision) {
  * Long-poll live progress by `{ sessionId, callId }`.
  * Returns `{ state: 'pending' | 'active' | 'settled', active, revision, snapshot }`.
  */
-export function watchRoundProgress(target, afterRevision = 0, signal, timeoutMs = 12_000) {
+export function watchRoundProgress(target, afterRevision = 0, signal, timeoutMs = 25_000) {
   const { key, isSession } = resolveWatchTarget(target)
   if (key === '') {
     return Promise.resolve({ state: 'settled', active: false, revision: 0, snapshot: null })

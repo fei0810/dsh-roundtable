@@ -8,25 +8,25 @@
 
 ### DeepSeek Harness（DSH）通过 npm 安装
 
-在终端只运行与你使用的客户端对应的一条命令，即可从 [npm](https://www.npmjs.com/package/@insightpaper/dsh-roundtable-sidebar) 安装圆桌 0.11.3。
+在终端只运行与你使用的客户端对应的一条命令，即可从 [npm](https://www.npmjs.com/package/@insightpaper/dsh-roundtable-sidebar) 安装圆桌 0.12.1。
 
 **DSH 桌面端**　首次使用请先打开一次 DSH。完全退出桌面应用后运行以下命令，再重新打开 DSH。
 
 ```sh
-dsh plugin --profile desktop add @insightpaper/dsh-roundtable-sidebar@0.11.3
+dsh plugin --profile desktop add @insightpaper/dsh-roundtable-sidebar@0.12.1
 ```
 
 **DSH 网页端**　在运行 DSH 的机器上执行以下命令，然后重启 DSH 网页服务。
 
 ```sh
-dsh plugin --profile web add @insightpaper/dsh-roundtable-sidebar@0.11.3
+dsh plugin --profile web add @insightpaper/dsh-roundtable-sidebar@0.12.1
 ```
 
 在「插件」中确认已启用「圆桌讨论 @熊言熊语」，新建会话后从模式菜单选择它。
 
 ### 玻尔科学空间从 GitHub 下载
 
-[下载玻尔科学空间安装包 0.11.3](https://github.com/fei0810/dsh-roundtable/releases/download/v0.11.3/roundtable-bohrium-0.11.3.tgz)
+[下载玻尔科学空间安装包 0.12.1](https://github.com/fei0810/dsh-roundtable/releases/download/v0.12.1/roundtable-bohrium-0.12.1.tgz)
 
 在「智能体广场」的「插件」页选择「添加插件」里的「安装本地插件」，直接导入下载的 `.tgz` 文件并启用。升级时选择「覆盖安装」。如提示重启 Brain，等任务结束后再应用。回到「智能体广场」，选择「圆桌讨论 @熊言熊语」开始讨论。
 

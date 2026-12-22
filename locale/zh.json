@@ -389,6 +389,15 @@
     "reportAuditScopeDisclaimer": "以下为 AI 职能审计视角与本会话留痕证据整理，不构成真实人类专家联合署名，亦不替代一手实验、临床或投资决策签字。",
     "reportAuditDossierHeading": "各审计席位核查清单与边界",
     "exportWorksheetShort": "导出工作表",
-    "emptyTemplatesHeading": "选择场景，再填写材料与限制"
+    "emptyTemplatesHeading": "选择场景，再填写材料与限制",
+    "reportCombinedDownload": "导出完整报告 (.html)",
+    "reportCombinedMdDownload": "导出研究底稿 (.md)",
+    "reportPreviewHtmlBtn": "应用内预览",
+    "reportPreviewCloseBtn": "收起预览",
+    "reportPreviewTitle": "圆桌完整报告预览",
+    "reportFullAppendixHeading": "讨论全记录与核查附录",
+    "spectrumAxisChanged": "本轮轴定义更新",
+    "spectrumUnpositioned": "未标定：",
+    "stageParallelWave": "并行发言中"
   }
 }

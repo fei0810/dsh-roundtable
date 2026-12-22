@@ -71,7 +71,7 @@
       const padYBot = 22;
       const gapX = safeW >= 620 ? 24 : 14;
       const gapY = safeW < 340 ? 38 : 44;
-      const nodeH = 74;
+      const nodeH = 84;
       const availW = safeW - padLeft - padRight;
       const positions = new Map();
 
@@ -177,7 +177,7 @@
 
     function placeEdgeLabels(edges, paths, layout) {
       const occupied = [...layout.positions.values()].map(({ cx, cy, w, h }) => ({
-        left: cx - w / 2 - 3, right: cx + w / 2 + 3, top: cy - h / 2 - 3, bottom: cy + h / 2 + 3,
+        left: cx - w / 2 - 5, right: cx + w / 2 + 5, top: cy - h / 2 - 5, bottom: cy + h / 2 + 5,
       }));
       const placements = new Map();
       const order = edges.map((edge, index) => ({ edge, index }))

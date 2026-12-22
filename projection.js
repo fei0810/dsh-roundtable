@@ -66,6 +66,8 @@ function transitionAllowed(prev, next, reopenReason) {
   return false
 }
 
+export const LEAN_POSITIONS = Object.freeze({ '-2': 12, '-1': 31, '0': 50, '1': 69, '2': 88 })
+
 function mergeCrux(prev, patch) {
   if (!prev) return { ...patch, positions: [...(patch.positions || [])] }
   const positions = new Map((prev.positions || []).map(p => [p.speakerId, p]))
@@ -73,10 +75,16 @@ function mergeCrux(prev, patch) {
   const evidence = patch.evidence !== undefined
     ? [...new Set([...(prev.evidence || []), ...patch.evidence])]
     : (prev.evidence ? [...prev.evidence] : undefined)
+  const axisChanged = Boolean(
+    prev.axis && patch.axis
+    && (normalizeClaimKey(prev.axis.left) !== normalizeClaimKey(patch.axis.left)
+      || normalizeClaimKey(prev.axis.right) !== normalizeClaimKey(patch.axis.right)),
+  )
   const merged = {
     ...prev,
     ...Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined)),
     ...evidence !== undefined ? { evidence } : {},
+    ...axisChanged ? { axisChanged: true } : {},
     positions: [...positions.values()],
   }
   if (merged.status !== 'settled') {
@@ -176,7 +184,11 @@ export function validateCruxPatch(raw, ctx) {
           if (typeof p.text !== 'string' || !p.text.trim() || textLen(p.text.trim()) > 80) { fail(`${pat}.text must be 1-80 characters.`); return }
           if (!POSITION_MOVES.includes(p.move)) { fail(`${pat}.move must be one of ${POSITION_MOVES.join(', ')}.`); return }
           const out = { speakerId: p.speakerId, text: p.text.trim(), move: p.move, round: ctx.round }
-          if (p.position !== undefined) {
+          if (p.lean !== undefined) {
+            if (!Number.isInteger(p.lean) || p.lean < -2 || p.lean > 2) { fail(`${pat}.lean must be an integer between -2 and 2.`); return }
+            out.lean = p.lean
+            out.position = LEAN_POSITIONS[String(p.lean)]
+          } else if (p.position !== undefined) {
             if (!Number.isInteger(p.position) || p.position < 0 || p.position > 100) { fail(`${pat}.position must be an integer 0-100.`); return }
             out.position = p.position
           }
@@ -247,7 +259,12 @@ export function foldLedger(patches) {
         delete next.resolution
       }
       const moved = (p.positions || []).some(x => x.move === 'shifted' || x.move === 'conceded')
-      next.history = [...(prev?.history || []), { round, status: next.status, positions: (p.positions || []).map(x => ({ ...x })) }]
+      const axisFlipped = Boolean(
+        prev?.axis && p.axis
+        && (normalizeClaimKey(prev.axis.left) !== normalizeClaimKey(p.axis.left)
+          || normalizeClaimKey(prev.axis.right) !== normalizeClaimKey(p.axis.right)),
+      )
+      next.history = [...(prev?.history || []), { round, status: next.status, ...axisFlipped ? { axisChanged: true } : {}, positions: (p.positions || []).map(x => ({ ...x })) }]
       next.firstRound = prev?.firstRound ?? round
       next.lastMovedRound = moved || !prev || prev.status !== next.status ? round : prev.lastMovedRound
       if (!prev) diff.raised.push(p.id)
@@ -478,6 +495,177 @@ function graphLabel(text) {
 }
 
 /** Lay out one branch per relation. Shared targets and cycles refer back to numbered nodes. */
+export function projectGraphFromLedger(boardsPrefix = [], boardMeta = {}, rounds = []) {
+  const list = Array.isArray(boardsPrefix) ? boardsPrefix : []
+  const roundNum = Number.isInteger(boardMeta?.round) ? boardMeta.round : (list.at(-1)?.round ?? 1)
+  const scopedBoards = list.filter(b => isRecord(b) && Number.isInteger(b.round) && b.round <= roundNum)
+  const ledger = deriveSessionLedger(scopedBoards)
+  const speakerNames = new Map()
+  for (const r of Array.isArray(rounds) ? rounds : []) {
+    for (const s of r?.statements || []) {
+      if (s?.id && s?.name) speakerNames.set(s.id, String(s.name))
+    }
+    for (const p of r?.panel || []) {
+      if (p?.id && p?.name && !speakerNames.has(p.id)) speakerNames.set(p.id, String(p.name))
+    }
+  }
+  const clip = (s, n) => {
+    const chars = Array.from(String(s || '').replace(/[\r\n]+/gu, ' ').trim())
+    return chars.length > n ? chars.slice(0, Math.max(1, n - 1)).join('') + '…' : chars.join('')
+  }
+  const nodes = []
+  const nodeIds = new Set()
+  const edges = []
+  const edgeKeys = new Set()
+  const addNode = (node) => {
+    if (!node?.id || nodeIds.has(node.id) || nodes.length >= 32) return false
+    nodeIds.add(node.id)
+    nodes.push({
+      id: String(node.id).slice(0, 64),
+      label: clip(node.label || node.id, 32) || String(node.id).slice(0, 24),
+      detail: clip(node.detail || '', 480),
+      kind: ['question', 'position', 'tension', 'synthesis', 'assumption'].includes(node.kind) ? node.kind : 'position',
+      status: ['steady', 'new', 'shifted'].includes(node.status) ? node.status : 'steady',
+      speakers: [...new Set((node.speakers || []).filter(s => typeof s === 'string' && s && s !== 'moderator'))].slice(0, 5),
+    })
+    return true
+  }
+  const addEdge = (from, to, kind, label = '') => {
+    if (!from || !to || from === to || !nodeIds.has(from) || !nodeIds.has(to)) return
+    if (!['clashes', 'supports', 'derives', 'shifts'].includes(kind)) return
+    const key = kind === 'clashes' ? [from, to].sort().join('<>') + ':clashes' : `${from}->${to}:${kind}`
+    if (edgeKeys.has(key) || edges.length >= 48) return
+    edgeKeys.add(key)
+    edges.push({ from, to, kind, label: clip(label, 24) })
+  }
+
+  const activeCruxes = (ledger.cruxes || []).filter(c => c.status !== 'dropped').slice(0, 5)
+  const evById = new Map((ledger.evidence || []).map(e => [e.key, e]))
+  for (const e of ledger.evidence || []) {
+    if (e.id && !evById.has(e.id)) evById.set(e.id, e)
+  }
+
+  for (const c of activeCruxes) {
+    const hubId = `crux-${c.id}`
+    const posList = Array.isArray(c.positions) ? c.positions.slice(0, 4) : []
+    const hasOpposing = posList.some(a => posList.some(b => {
+      if (a.speakerId === b.speakerId) return false
+      if (Number.isInteger(a.lean) && Number.isInteger(b.lean)) return a.lean * b.lean < 0
+      if (typeof a.position === 'number' && typeof b.position === 'number') return (a.position <= 38 && b.position >= 62) || (b.position <= 38 && a.position >= 62)
+      return false
+    }))
+    const hubKind = c.status === 'settled' ? 'synthesis' : (hasOpposing ? 'tension' : 'question')
+    const hubStatus = c.firstRound === roundNum ? 'new' : (c.lastMovedRound === roundNum ? 'shifted' : 'steady')
+    const hubDetail = c.resolution ? `${c.question} → ${c.resolution}` : (c.settleBy ? `${c.question}（${c.settleBy}）` : c.question)
+    addNode({
+      id: hubId,
+      label: c.question,
+      detail: hubDetail,
+      kind: hubKind,
+      status: hubStatus,
+      speakers: posList.map(p => p.speakerId),
+    })
+
+    const leftIds = []
+    const rightIds = []
+    for (const p of posList) {
+      const pid = `pos-${c.id}-${p.speakerId}`
+      const spName = speakerNames.get(p.speakerId) || (p.speakerId === USER_ID ? '你' : p.speakerId)
+      const pStatus = p.move === 'shifted' || p.move === 'conceded' ? 'shifted' : (p.round === roundNum && p.move === 'new' ? 'new' : 'steady')
+      if (addNode({
+        id: pid,
+        label: `${spName}: ${clip(p.text, 16)}`,
+        detail: p.text,
+        kind: 'position',
+        status: pStatus,
+        speakers: [p.speakerId],
+      })) {
+        if (p.move === 'shifted' || p.move === 'conceded') {
+          addEdge(hubId, pid, 'shifts', p.move === 'conceded' ? '采纳修正' : '调整')
+        } else if (c.status === 'settled') {
+          addEdge(pid, hubId, 'supports', '')
+        } else {
+          addEdge(hubId, pid, 'derives', '')
+        }
+        const side = Number.isInteger(p.lean)
+          ? (p.lean < 0 ? -1 : (p.lean > 0 ? 1 : 0))
+          : (typeof p.position === 'number' ? (p.position <= 38 ? -1 : (p.position >= 62 ? 1 : 0)) : 0)
+        if (side < 0) leftIds.push(pid)
+        else if (side > 0) rightIds.push(pid)
+      }
+    }
+    if (leftIds.length > 0 && rightIds.length > 0) {
+      addEdge(leftIds[0], rightIds[0], 'clashes', '分歧')
+    }
+
+    for (const evId of (c.evidence || []).slice(0, 2)) {
+      const ev = evById.get(evId)
+      if (!ev) continue
+      const evNodeId = `ev-${ev.key}`
+      const evTag = ev.status === 'verified' ? '已核实' : (ev.status === 'disputed' ? '有争议' : '待核实')
+      addNode({
+        id: evNodeId,
+        label: ev.claim,
+        detail: `${evTag}${ev.source ? ' · ' + ev.source : ''}`,
+        kind: 'assumption',
+        status: 'steady',
+        speakers: [],
+      })
+      addEdge(evNodeId, hubId, 'supports', evTag)
+    }
+  }
+
+  if (nodes.length === 0 && (boardMeta?.coreContradiction || boardMeta?.synthesis)) {
+    addNode({
+      id: `r${roundNum}-topic`,
+      label: boardMeta.topic || `第 ${roundNum} 轮焦点`,
+      detail: boardMeta.coreContradiction || boardMeta.synthesis || '',
+      kind: 'question',
+      status: 'new',
+      speakers: [],
+    })
+    addNode({
+      id: `r${roundNum}-synthesis`,
+      label: boardMeta.synthesis || boardMeta.coreContradiction || '本轮小结',
+      detail: boardMeta.synthesis || '',
+      kind: 'synthesis',
+      status: 'steady',
+      speakers: [],
+    })
+    addEdge(`r${roundNum}-topic`, `r${roundNum}-synthesis`, 'derives', '')
+  } else if (nodes.length === 1) {
+    const synthId = `r${roundNum}-synthesis`
+    addNode({
+      id: synthId,
+      label: boardMeta.synthesis || boardMeta.topic || '本轮小结',
+      detail: boardMeta.synthesis || '',
+      kind: 'synthesis',
+      status: 'steady',
+      speakers: [],
+    })
+    addEdge(nodes[0].id, synthId, 'derives', '')
+  }
+  return { graphNodes: nodes, graphEdges: edges }
+}
+
+export function computeConvergenceHint(state, latestBoard = undefined, latestRound = undefined) {
+  const boards = Array.isArray(state?.boards) ? state.boards : []
+  const b = latestBoard || boards.at(-1)
+  const r = latestRound || (Array.isArray(state?.rounds) ? state.rounds.at(-1) : undefined)
+  if (!b || !r || b.round < 2) return { converged: false, reasons: [] }
+  if (Array.isArray(r.statements) && r.statements.some(s => s?.status !== 'ok')) return { converged: false, reasons: ['failed_seat'] }
+  if (Array.isArray(state?.gates?.pendingUserInputs) && state.gates.pendingUserInputs.length > 0) return { converged: false, reasons: ['pending_user_input'] }
+  const ledger = deriveSessionLedger(boards)
+  const diff = (ledger.roundDiffs || []).find(d => d.round === b.round) || { raised: [], moved: [], settled: [], reopened: [] }
+  if (diff.raised.length > 0 || diff.reopened.length > 0 || diff.moved.length > 0 || diff.settled.length > 0) return { converged: false, reasons: ['crux_active_change'] }
+  if ((ledger.evidence || []).some(e => e.status === 'disputed')) return { converged: false, reasons: ['disputed_evidence'] }
+  const openCount = (ledger.cruxes || []).filter(c => isCruxActive(c.status)).length
+  if (openCount === 0 && (ledger.cruxes || []).some(c => c.status === 'settled')) {
+    return { converged: true, reasons: ['all_cruxes_settled'] }
+  }
+  return { converged: false, reasons: ['open_cruxes_remain'] }
+}
+
 export function renderAsciiGraph(nodes, edges) {
   const outgoing = new Map(nodes.map((node, index) => [node.id, { node, index: index + 1, edges: [] }]))
   const incoming = new Set()
@@ -886,7 +1074,7 @@ export function isReportMeta(meta) {
   if (meta.templateId !== undefined && typeof meta.templateId !== 'string') return false
   if (meta.suppressCoAuthors !== undefined && typeof meta.suppressCoAuthors !== 'boolean') return false
   if (meta.autonomousGoalDraft !== undefined && typeof meta.autonomousGoalDraft !== 'boolean') return false
-  if (meta.synthesisMode !== undefined && !['writer', 'deterministic_fallback'].includes(meta.synthesisMode)) return false
+  if (meta.synthesisMode !== undefined && !['writer', 'moderator', 'deterministic_fallback'].includes(meta.synthesisMode)) return false
   if (meta.fallbackReason !== undefined && typeof meta.fallbackReason !== 'string') return false
   if (typeof meta.userInput !== 'string') return false
   if (meta.deepMarkdown !== undefined && typeof meta.deepMarkdown !== 'string') return false
@@ -1303,6 +1491,8 @@ const stateSchema = {
   },
 }
 
+const wireViewCache = new WeakMap()
+
 export const projectionDefinition = {
   key: PROJECTION_KEY,
   stateVersion: 3,
@@ -1716,6 +1906,13 @@ export const projectionDefinition = {
     summary: false,
     viewSchema: stateSchema,
     view(state) {
+      if (state && typeof state === 'object') {
+        const cached = wireViewCache.get(state)
+        if (cached !== undefined) return cached
+        const normalized = normalizeState(state)
+        wireViewCache.set(state, normalized)
+        return normalized
+      }
       return normalizeState(state)
     },
   },

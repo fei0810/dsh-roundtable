@@ -31,46 +31,24 @@
             }
           } catch {}
         }
-        if (!hasRpc) return undefined;
-        const controller = new AbortController();
-        let cancelled = false;
-        (async () => {
-          let revision = 0;
-          while (!cancelled && !controller.signal.aborted) {
-            const rpc = rpcRef.current;
-            if (!rpc || typeof rpc.call !== 'function') break;
-            const prevRev = revision;
-            const startedAt = Date.now();
-            try {
-              const res = await rpc.call(RPC_CHANNEL, 'watch', { sessionId, callId: props.callId, revision }, controller.signal);
-              if (cancelled || controller.signal.aborted) break;
-              if (!res || res.ok !== true) {
-                if (res?.error?.code === 'roundtable-sidebar/forbidden'
-                    || res?.error?.code === 'roundtable-sidebar/invalid-request') break;
-                await new Promise(resolve => setTimeout(resolve, 750));
-                continue;
-              }
-              const value = res.value;
-              if (value?.snapshot) setLiveUpdate({ sessionId, callId, snapshot: value.snapshot });
-              if (value && typeof value.revision === 'number') revision = value.revision;
-              if (value && (value.state === 'settled' || (value.state === undefined && value.active === false))) break;
-              if (Date.now() - startedAt < 250 && revision <= prevRev) {
-                await new Promise(resolve => setTimeout(resolve, 750));
-              }
-            } catch (error) {
-              if (cancelled || controller.signal.aborted || permanentWatchError(error)) break;
-              await new Promise(resolve => setTimeout(resolve, 750));
-            }
-          }
-        })();
-        return () => {
-          cancelled = true;
-          controller.abort();
-        };
-      }, [props.phase, props.callId, sessionId, hasRpc]);
+        return undefined;
+      }, [props.phase, props.callId, sessionId]);
+
+      useWatchPoller({
+        enabled: Boolean(props.phase === 'start' && props.callId && hasRpc),
+        rpcRef,
+        payload: { sessionId, callId: props.callId },
+        intervalMs: 750,
+        stopWhenSettled: true,
+        deps: [props.phase, props.callId, sessionId, hasRpc],
+        onSnapshot: (value) => {
+          if (value?.snapshot) setLiveUpdate({ sessionId, callId, snapshot: value.snapshot });
+        },
+      });
 
       const t = props.t;
-      const style = h('style', null, CSS);
+      const rootRef = React.useRef(null);
+      const style = useRootStyle(rootRef);
       const { accentMap } = React.useMemo(
         () => buildAccentMap(projection?.roster, projection?.rounds, null),
         [projection?.roster, projection?.rounds],
@@ -92,7 +70,7 @@
       };
 
       if (props.phase === 'preparing') {
-        return h('section', { className: 'iprs-anchor', 'data-tool': ROUND_TOOL }, style,
+        return h('section', { ref: rootRef, className: 'iprs-anchor', 'data-tool': ROUND_TOOL }, style,
           h('div', { className: 'iprs-meta-line' }, t('preparing')));
       }
 
@@ -109,7 +87,7 @@
           ? t('round', { n: live.round })
           : t('roundPending');
 
-        return h('section', { className: 'iprs-anchor', 'data-tool': ROUND_TOOL }, style,
+        return h('section', { ref: rootRef, className: 'iprs-anchor', 'data-tool': ROUND_TOOL }, style,
           h('div', { className: 'iprs-anchor-head' },
             h('div', { className: 'iprs-meta-line' },
               h('span', { className: 'iprs-live-dot' }),
@@ -127,7 +105,8 @@
                 speakers.map((s, i) => {
                   const st = byId.get(s.id);
                   const accent = seatAccentFor(accentMap, s.id, i);
-                  const speaking = !st && activeId !== '' && s.id === activeId;
+                  const phase = live?.speakerStates?.[s.id]?.phase;
+                  const speaking = !st && (phase === 'speaking' || phase === 'fallback' || (activeId !== '' && s.id === activeId));
                   return h('button', {
                     key: (s.id || 's') + ':' + i,
                     type: 'button',
@@ -204,15 +183,16 @@
       srRef.current = props.sidebarRight || null;
       const sessionId = typeof props.sessionId === 'string' ? props.sessionId : '';
       const t = props.t;
-      const style = h('style', null, CSS);
+      const rootRef = React.useRef(null);
+      const style = useRootStyle(rootRef);
 
       if (props.phase === 'preparing' || props.phase === 'start') {
-        return h('section', { className: 'iprs-board-strip', 'data-tool': BOARD_TOOL }, style,
+        return h('section', { ref: rootRef, className: 'iprs-board-strip', 'data-tool': BOARD_TOOL }, style,
           h('span', { className: 'iprs-board-strip-title' }, t('preparing')));
       }
       const meta = extractMeta(props.block, BOARD_META_KIND);
       if (meta === null) {
-        return h('section', { className: 'iprs-board-strip', 'data-tool': BOARD_TOOL, 'data-tone': 'error' }, style,
+        return h('section', { ref: rootRef, className: 'iprs-board-strip', 'data-tool': BOARD_TOOL, 'data-tone': 'error' }, style,
           h('div', { className: 'iprs-board-strip-info' },
             h('span', { className: 'iprs-board-strip-title' }, t('boardFailed')),
             resultText(props.block)
@@ -335,67 +315,45 @@
       const sessionId = typeof props.sessionId === 'string' ? props.sessionId : '';
       const callId = props.callId;
       const t = props.t;
-      const style = h('style', null, CSS);
+      const rootRef = React.useRef(null);
+      const style = useRootStyle(rootRef);
       const [toastMsg, setToastMsg] = React.useState('');
       const [reportLiveUpdate, setReportLiveUpdate] = React.useState(null);
       const isRunning = props.phase === 'preparing' || props.phase === 'start';
 
-      React.useEffect(() => {
-        if (props.phase !== 'start' || !callId || !hasRpc) return undefined;
-        const controller = new AbortController();
-        let cancelled = false;
-        (async () => {
-          let revision = 0;
-          while (!cancelled && !controller.signal.aborted) {
-            const rpc = rpcRef.current;
-            if (!rpc || typeof rpc.call !== 'function') break;
-            const prevRev = revision;
-            const startedAt = Date.now();
-            try {
-              const res = await rpc.call(RPC_CHANNEL, 'watch', { sessionId, callId, revision }, controller.signal);
-              if (cancelled || controller.signal.aborted) break;
-              if (!res || res.ok !== true) {
-                if (res?.error?.code === 'roundtable-sidebar/forbidden'
-                    || res?.error?.code === 'roundtable-sidebar/invalid-request') break;
-                await new Promise(resolve => setTimeout(resolve, 750));
-                continue;
-              }
-              const value = res.value;
-              if (value?.snapshot?.kind === 'report') {
-                setReportLiveUpdate({ sessionId, callId, snapshot: value.snapshot });
-              }
-              if (value && typeof value.revision === 'number') revision = value.revision;
-              if (value && (value.state === 'settled' || (value.state === undefined && value.active === false))) break;
-              if (Date.now() - startedAt < 250 && revision <= prevRev) {
-                await new Promise(resolve => setTimeout(resolve, 750));
-              }
-            } catch (error) {
-              if (cancelled || controller.signal.aborted || permanentWatchError(error)) break;
-              await new Promise(resolve => setTimeout(resolve, 750));
-            }
+      useWatchPoller({
+        enabled: Boolean(props.phase === 'start' && callId && hasRpc),
+        rpcRef,
+        payload: { sessionId, callId },
+        intervalMs: 750,
+        stopWhenSettled: true,
+        acceptSnapshot: snap => snap?.kind === 'report',
+        deps: [props.phase, callId, sessionId, hasRpc],
+        onSnapshot: (value) => {
+          if (value?.snapshot?.kind === 'report') {
+            setReportLiveUpdate({ sessionId, callId, snapshot: value.snapshot });
           }
-        })();
-        return () => {
-          cancelled = true;
-          controller.abort();
-        };
-      }, [props.phase, callId, sessionId, hasRpc]);
+        },
+      });
 
       const reportLive = reportLiveUpdate?.sessionId === sessionId && reportLiveUpdate.callId === callId
         ? reportLiveUpdate.snapshot
         : null;
-      const elapsedSec = useElapsedSeconds(isRunning, reportLive?.startedAt);
 
       if (isRunning) {
-        const statusText = reportLive?.stage === 'finalizing'
-          ? t('reportFinalizing')
-          : (elapsedSec > 0 ? t('reportSynthesizingElapsed', { sec: elapsedSec }) : t('reportSynthesizing'));
-        return h('section', { className: 'iprs-report-card', 'data-tool': REPORT_TOOL }, style,
-          h('span', { className: 'iprs-meta-line' }, statusText));
+        return h('section', { ref: rootRef, className: 'iprs-report-card', 'data-tool': REPORT_TOOL }, style,
+          reportLive?.stage === 'finalizing'
+            ? h('span', { className: 'iprs-meta-line' }, t('reportFinalizing'))
+            : h(ElapsedBadge, {
+                active: isRunning,
+                startedAt: reportLive?.startedAt,
+                format: sec => h('span', { className: 'iprs-meta-line' },
+                  sec > 0 ? t('reportSynthesizingElapsed', { sec }) : t('reportSynthesizing')),
+              }));
       }
       const meta = props.block?.isError ? null : (extractMeta(props.block, REPORT_META_KIND) || projection?.report);
       if (!meta) {
-        return h('section', { className: 'iprs-report-card', 'data-tool': REPORT_TOOL }, style,
+        return h('section', { ref: rootRef, className: 'iprs-report-card', 'data-tool': REPORT_TOOL }, style,
           h('div', { className: 'iprs-meta-line' }, resultText(props.block) || t('reportUnavailable')));
       }
 
@@ -431,15 +389,14 @@
           const topic = projection?.topic || 'roundtable';
           const safeTopic = topic.toWellFormed().replace(/[<>:"/\\|?*%#\p{Cc}\p{Cf}]/gu, '_').replace(/^[.\s]+|[.\s]+$/gu, '') || 'roundtable';
           const fileBase = Array.from(safeTopic).slice(0, 48).join('');
-          const archiveName = `${fileBase}-archive.html`;
           const reportProj = { ...(projection || {}), boards: Array.isArray(projection?.boards) ? projection.boards : [], topic, report: meta };
-          downloadReport(`${fileBase}-${isExplore ? 'insight' : 'action'}.html`, actionReport(reportProj, archiveName, t), 'text/html;charset=utf-8');
+          downloadReport(`${fileBase}-roundtable.html`, combinedHtmlReport(reportProj, t), 'text/html;charset=utf-8');
         } catch {
           setToastMsg(t('reportDownloadFailed'));
         }
       };
 
-      return h('section', { className: 'iprs-report-card', 'data-tool': REPORT_TOOL }, style,
+      return h('section', { ref: rootRef, className: 'iprs-report-card', 'data-tool': REPORT_TOOL }, style,
         h('div', { className: 'iprs-report-card-head' },
           iconSvg('doc', 15),
           h('span', null, `${t(isExplore ? 'reportInsight' : 'reportAction')} · ${t('generatedFromLedger')}`),
@@ -483,7 +440,7 @@
                 type: 'button',
                 className: 'iprs-foot-btn',
                 onClick: downloadReportHtml,
-              }, t('exportReportHtml')),
+              }, t('reportCombinedDownload')),
           h('button', {
             type: 'button',
             className: 'iprs-foot-btn',
@@ -492,12 +449,12 @@
                 const topic = projection?.topic || 'roundtable';
                 const safeTopic = topic.toWellFormed().replace(/[<>:"/\\|?*%#\p{Cc}\p{Cf}]/gu, '_').replace(/^[.\s]+|[.\s]+$/gu, '') || 'roundtable';
                 const fileBase = Array.from(safeTopic).slice(0, 48).join('');
-                downloadReport(`${fileBase}-research.md`, researchMarkdownReport({ ...(projection || {}), topic, report: meta }, t), 'text/markdown;charset=utf-8');
+                downloadReport(`${fileBase}-roundtable.md`, combinedMarkdownReport({ ...(projection || {}), topic, report: meta }, t), 'text/markdown;charset=utf-8');
               } catch {
                 setToastMsg(t('reportDownloadFailed'));
               }
             },
-          }, t('exportReportMd'))),
+          }, t('reportCombinedMdDownload'))),
         toastMsg ? h('div', { className: 'iprs-meta-line' }, toastMsg) : null);
     }
 
@@ -505,12 +462,14 @@
       const projHook = typeof props.useProjection === 'function' ? props.useProjection : NOOP_HOOK;
       const projection = projHook(PROJECTION_KEY) || props.projection;
       const rounds = projection && Array.isArray(projection.rounds) ? projection.rounds : [];
+      const btnRef = React.useRef(null);
+      const style = useRootStyle(btnRef);
       if (rounds.length === 0) return null;
       const latestRound = rounds[rounds.length - 1]?.round || rounds.length;
-      const style = h('style', null, CSS);
       return h(React.Fragment, null,
         style,
         h('button', {
+          ref: btnRef,
           type: 'button',
           className: 'iprs-header-pill',
           onClick: () => props.openBoard?.(latestRound),

@@ -1,12 +1,14 @@
     function CruxAxisTrack({ crux, latestRound, speakerNameById, accentMap, t }) {
       if (!crux.axis || !Array.isArray(crux.positions)) return null;
       const positioned = crux.positions.filter(p => typeof p.position === 'number' && Number.isFinite(p.position));
-      if (positioned.length === 0) return null;
+      const unpositioned = crux.positions.filter(p => !(typeof p.position === 'number' && Number.isFinite(p.position)));
+      const history = Array.isArray(crux.history) ? crux.history : [];
+      const axisChanged = Boolean(crux.axisChanged || history.some(hStep => hStep && hStep.axisChanged));
+      if (positioned.length === 0 && !axisChanged) return null;
 
       // Collect earliest prior-round coordinate per speaker for readable drift comparison.
       const prevPosBySpeaker = new Map();
-      const history = Array.isArray(crux.history) ? crux.history : [];
-      if (history.length > 1) {
+      if (!axisChanged && history.length > 1) {
         const latestHistoryRound = history[history.length - 1]?.round;
         for (const hStep of history) {
           if (hStep.round >= latestHistoryRound) continue;
@@ -31,12 +33,15 @@
           h('span', { className: 'iprs-spectrum-pole' }, `← ${crux.axis.left}`),
           h('span', { className: 'iprs-spectrum-midlabel' }, t('spectrumMid')),
           h('span', { className: 'iprs-spectrum-pole is-right' }, `${crux.axis.right} →`)),
+        axisChanged
+          ? h('div', { className: 'iprs-spectrum-axis-note' }, t('spectrumAxisChanged'))
+          : null,
         h('div', { className: 'iprs-spectrum-lanes' },
           positioned.map((pos, idx) => {
             const cur = clampPct(pos.position);
             const curRound = pos.round || crux.lastMovedRound || maxRoundSeen;
-            const prevInfo = prevPosBySpeaker.get(pos.speakerId);
-            const hasShift = Boolean(prevInfo && Math.abs(prevInfo.position - pos.position) >= 4);
+            const prevInfo = axisChanged ? null : prevPosBySpeaker.get(pos.speakerId);
+            const hasShift = Boolean(!axisChanged && prevInfo && Math.abs(prevInfo.position - pos.position) >= 4);
             const prev = prevInfo ? clampPct(prevInfo.position) : cur;
             const acc = seatAccentFor(accentMap, pos.speakerId, idx);
             const spName = nameOf(pos.speakerId);
@@ -93,7 +98,11 @@
                 style: { left: `${cur}%` },
                 title: `${spName} · ${t('roundShort', { n: curRound })}: ${pos.text}`,
               })));
-          })));
+          })),
+        unpositioned.length > 0
+          ? h('div', { className: 'iprs-spectrum-unpositioned' },
+              `${t('spectrumUnpositioned')}${unpositioned.map(p => nameOf(p.speakerId)).join(' / ')}`)
+          : null);
     }
 
     function LedgerView({

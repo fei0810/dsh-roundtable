@@ -70,11 +70,11 @@ export function buildClientBundle(pkgDir = DEFAULT_PKG_DIR) {
   const contributionsSource = readSharedInlineModule(pkgDir, 'contributions.js')
 
   const partContents = SOURCE_PARTS.map((name) => {
-    const src = readFileSync(join(pkgDir, 'src/client', name), 'utf8').trimEnd()
+    const src = readFileSync(join(pkgDir, 'src/client', name), 'utf8').replace(/^ {4}/gmu, '').trimEnd()
     if (HEX_COLOR_RE.test(src)) {
       throw new Error(`src/client/${name} must not hardcode hex color literals`)
     }
-    return `    // --- ${name} ---\n${src}`
+    return `// --- ${name} ---\n${src}`
   })
 
   const bundle = [
@@ -85,17 +85,17 @@ export function buildClientBundle(pkgDir = DEFAULT_PKG_DIR) {
     "window.__ModuleLoader__.load({",
     "  id: '@insightpaper/dsh-roundtable-sidebar',",
     '  factory(require) {',
-    `    const en = ${indentBlock(JSON.stringify(enLocale.ui, null, 2), 4).trimStart()};`,
-    `    const zh = ${indentBlock(JSON.stringify(zhLocale.ui, null, 2), 4).trimStart()};`,
+    `    const en = ${JSON.stringify(enLocale.ui)};`,
+    `    const zh = ${JSON.stringify(zhLocale.ui)};`,
     `    const CSS = ${JSON.stringify(css)};`,
     '',
     '    // --- metrics.js ---',
-    indentBlock(metricsSource, 4),
+    metricsSource,
     '',
     '    // --- templates.js ---',
-    indentBlock(templatesSource, 4),
+    templatesSource,
     '',
-    indentBlock(contributionsSource, 4),
+    contributionsSource,
     '',
     ...partContents.flatMap(part => [part, '']),
     '  },',

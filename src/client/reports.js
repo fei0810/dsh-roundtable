@@ -11,12 +11,47 @@
       return `<a href="${reportEscape(url.href)}" rel="noopener noreferrer" referrerpolicy="no-referrer">${reportEscape(label)}</a>`;
     }
 
-    function sourceUrl(text) {
-      let href = text.replace(/[.,;:!?。，；！？）\]]+$/u, '');
-      while (href.endsWith(')') && href.split(')').length > href.split('(').length) {
-        href = href.slice(0, -1);
-      }
-      return href;
+    function buildBibliographyModel(projection) {
+      const ledger = ensureClientLedger(projection);
+      const items = Array.isArray(ledger?.evidence) ? ledger.evidence : [];
+      const tagMap = new Map();
+      const byRef = new Map();
+      items.forEach((ev, idx) => {
+        const tag = `[S${idx + 1}]`;
+        const domId = `bib-s${idx + 1}`;
+        const entry = { ev, index: idx + 1, tag, domId };
+        if (ev.id) {
+          const nid = normalizeClientCheckId(ev.id);
+          if (nid) {
+            tagMap.set(nid, tag);
+            tagMap.set(`check:${nid}`, tag);
+            byRef.set(nid, entry);
+            byRef.set(`check:${nid}`, entry);
+          }
+          tagMap.set(ev.id, tag);
+          byRef.set(ev.id, entry);
+        }
+        if (ev.key) {
+          const nk = normalizeClientCheckId(ev.key);
+          if (nk) {
+            tagMap.set(nk, tag);
+            byRef.set(nk, entry);
+          }
+          tagMap.set(ev.key, tag);
+          byRef.set(ev.key, entry);
+        }
+        if (ev.anchor) {
+          tagMap.set(ev.anchor, tag);
+          byRef.set(ev.anchor, entry);
+        }
+        for (const hStep of ev.history || []) {
+          if (hStep?.anchor) {
+            tagMap.set(hStep.anchor, tag);
+            byRef.set(hStep.anchor, entry);
+          }
+        }
+      });
+      return { ledger, items, tagMap, byRef };
     }
 
     function reportInline(text) {
@@ -73,7 +108,7 @@
         }).join('');
     }
 
-    function reportGraphSvg(board, t) {
+    function reportGraphSvg(board, t, idPrefix = '') {
       const nodes = board?.graphNodes || [];
       const edges = board?.graphEdges || [];
       if (!nodes.length) return '';
@@ -87,10 +122,11 @@
       const labels = placeEdgeLabels(edges, paths, layout);
       const legend = Object.keys(colors).map((kind, index) =>
         `<text x="${28 + index * 210}" y="${layout.height + 20}" fill="${colors[kind]}">${reportEscape(t(`edgeKind.${kind}`))}</text>`).join('');
+      const markerBase = `${idPrefix}arrow-${board.round}`;
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${layout.width} ${layout.height + 42}" width="${layout.width}" height="${layout.height + 42}" role="img" aria-label="${reportEscape(t('knowledgeGraph'))}" font-family="system-ui, sans-serif" font-size="14">
-        <defs>${Object.entries(colors).map(([kind, color]) => `<marker id="arrow-${board.round}-${kind}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="${color}"/></marker>`).join('')}</defs>
+        <defs>${Object.entries(colors).map(([kind, color]) => `<marker id="${markerBase}-${kind}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="${color}"/></marker>`).join('')}</defs>
         <rect width="100%" height="100%" fill="white"/>
-        ${edges.map((edge, i) => paths[i] ? `<path d="${paths[i].d}" fill="none" stroke="${colors[edge.kind] || 'slategray'}" stroke-width="2"${edge.kind === 'clashes' ? ' stroke-dasharray="5 4"' : ''} marker-end="url(#arrow-${board.round}-${Object.hasOwn(colors, edge.kind) ? edge.kind : 'derives'})"><title>${reportEscape(edge.label || t(`edgeKind.${edge.kind}`))}</title></path>` : '').join('')}
+        ${edges.map((edge, i) => paths[i] ? `<path d="${paths[i].d}" fill="none" stroke="${colors[edge.kind] || 'slategray'}" stroke-width="2"${edge.kind === 'clashes' ? ' stroke-dasharray="5 4"' : ''} marker-end="url(#${markerBase}-${Object.hasOwn(colors, edge.kind) ? edge.kind : 'derives'})"><title>${reportEscape(edge.label || t(`edgeKind.${edge.kind}`))}</title></path>` : '').join('')}
         ${nodes.map(node => {
           const { cx, cy, w, h } = layout.positions.get(node.id);
           const chars = Array.from(node.label);
@@ -126,6 +162,7 @@
         small{color:dimgray} a{color:darkblue;text-underline-offset:.18em} summary{cursor:pointer;font-weight:600}
         svg{display:block;max-width:100%;height:auto} pre{white-space:pre-wrap;background:whitesmoke;padding:.65rem}
         nav a{display:inline-block;margin-inline-end:1rem} .meta{color:dimgray} :target{outline:2px solid darkblue;outline-offset:.25rem}
+        .appendix-fold{margin-top:2rem;border:1px solid gainsboro;border-radius:10px;padding:.75rem 1rem} .appendix-fold>summary{font-size:1.1rem}
         @media print{body{padding:0} h2,h3,h4,summary{break-after:avoid} svg{break-inside:avoid}}
         </style><main><h1>${reportEscape(title)}</h1>${content}</main></html>`;
     }
@@ -375,7 +412,282 @@
       return out.join('\n').trim();
     }
 
+    function combinedHtmlReport(projection, t) {
+      const rounds = Array.isArray(projection?.rounds) ? projection.rounds : [];
+      const boards = Array.isArray(projection?.boards) ? projection.boards : [];
+      const report = projection?.report || null;
+      const topic = projection?.topic || t('tabTitle');
+      const isEn = t('reportLang') === 'en';
+      const isExplore = ((report?.questionType || projection?.questionType) !== 'execute');
+      const bib = buildBibliographyModel(projection);
+      const ledger = bib.ledger;
+      const metrics = resolveMetrics(projection);
+      const boardFor = new Map(boards.map(b => [b.round, b]));
+      const latest = boards.at(-1);
+      const usedIds = new Set();
+      const claimId = (raw) => {
+        const clean = String(raw || '').replace(/[^a-zA-Z0-9_-]/g, '-');
+        if (!clean || usedIds.has(clean)) return '';
+        usedIds.add(clean);
+        return clean;
+      };
+      const idAttr = (raw) => {
+        const id = claimId(raw);
+        return id ? ` id="${reportEscape(id)}"` : '';
+      };
+
+      const sectionOrder = isExplore
+        ? ['agreements', 'mechanisms', 'discriminators', 'openQuestions']
+        : ['recommendation', 'actions', 'risks', 'conditions', 'agreements', 'disagreements', 'validation'];
+      const authors = resolveReportAuthors(projection, report, t);
+      const suppressCoAuthors = resolveSuppressCoAuthors(projection, report);
+      const deepMd = report ? resolveDeepReportMarkdown(projection, report, authors, t) : '';
+      const decision = report ? scenarioDecision(projection, report, isEn) : null;
+
+      let topGraphSvg = '';
+      if (latest?.graphNodes?.length) {
+        const filterIds = Array.isArray(report?.graphNodeIds) ? report.graphNodeIds : [];
+        const picked = filterIds.length > 0
+          ? latest.graphNodes.filter(n => filterIds.includes(n.id))
+          : [];
+        const gNodes = picked.length >= 2 ? picked : latest.graphNodes;
+        const gNodeIds = new Set(gNodes.map(n => n.id));
+        const gEdges = (latest.graphEdges || []).filter(e => gNodeIds.has(e.from) && gNodeIds.has(e.to));
+        topGraphSvg = reportGraphSvg({ ...latest, graphNodes: gNodes, graphEdges: gEdges }, t, 'top-');
+      }
+
+      const topParts = [];
+      const navEntries = [];
+      if (report) {
+        const status = t(report.status === 'confirmed' ? 'reportConfirmed' : 'reportDraft');
+        const fallbackNote = report.synthesisMode === 'deterministic_fallback'
+          ? `<p class="meta">${reportEscape(reportNotice(report, t))}</p>`
+          : '';
+        topParts.push(`<p class="meta">${reportEscape(status)} · ${reportEscape(t('round', { n: report.round || rounds.length || 1 }))} · ${reportEscape(t('reportMetaLine', {
+          rounds: rounds.length,
+          speeches: rounds.reduce((n, r) => n + (r.statements || []).filter(s => s.status === 'ok').length, 0),
+          verified: metrics.factCheckCoverage.verifiedClaims,
+          total: metrics.factCheckCoverage.totalClaims,
+          locatable: metrics.factCheckCoverage.locatableVerified,
+          sources: metrics.factCheckCoverage.uniqueSources,
+        }))}</p>${fallbackNote}`);
+      }
+      if (decision) {
+        topParts.push(`<section><h2>${reportEscape(decision.title)}</h2>${reportMarkdown(decision.text)}</section>`);
+      }
+      if (suppressCoAuthors) {
+        const secId = claimId('audit-scope');
+        if (secId) navEntries.push([t('reportAuditScopeTitle'), `#${secId}`]);
+        topParts.push(`<section${secId ? ` id="${secId}"` : ''}><h2>${reportEscape(t('reportAuditScopeTitle'))}</h2><p class="meta">${reportEscape(t('reportAuditScopeDisclaimer'))}</p>${authors.length > 0 ? `<ul>${authors.map(a => `<li><strong>${reportEscape(a.name)}</strong>${a.role ? ` — ${reportEscape(String(a.role).replace(/[。.]+$/u, ''))}` : ''}${a.model ? ` <small>(${reportEscape(shortModelName(a.model))})</small>` : ''}</li>`).join('')}</ul>` : ''}</section>`);
+      } else if (authors.length > 0) {
+        const secId = claimId('authors');
+        if (secId) navEntries.push([t('reportAuthorsTitle'), `#${secId}`]);
+        topParts.push(`<section${secId ? ` id="${secId}"` : ''}><h2>${reportEscape(t('reportAuthorsTitle'))}</h2><div class="authors">${authors.map((a) => {
+          const cleanRole = String(a.role || '').replace(/[。.]+$/u, '');
+          const metaLine = [cleanRole, a.model ? shortModelName(a.model) : ''].filter(Boolean).join(' · ');
+          return `<article class="author-card"><h4>${reportEscape(a.name)}</h4>${metaLine ? `<small>${reportEscape(metaLine)}</small>` : ''}${a.dossier ? reportMarkdown(a.dossier) : ''}</article>`;
+        }).join('')}</div></section>`);
+      }
+      if (deepMd) {
+        const secId = claimId('deep-research');
+        if (secId) navEntries.push([t('reportDeepHeading'), `#${secId}`]);
+        topParts.push(`<section${secId ? ` id="${secId}"` : ''}><h2>${reportEscape(t('reportDeepHeading'))}</h2>${reportMarkdown(deepMd)}</section>`);
+      }
+
+      const sections = report
+        ? sectionOrder.filter(k => Array.isArray(report.sections?.[k]) && report.sections[k].length > 0).map(k => [k, report.sections[k]])
+        : [];
+      const refTargetMap = new Map();
+      const checkLedger = new Map();
+      for (const b of boards) {
+        (b.factChecks || []).forEach((fc, i) => {
+          const rawId = typeof fc.id === 'string' ? fc.id.trim() : '';
+          const nid = normalizeClientCheckId(rawId);
+          const normClaim = String(fc.claim || '').trim().toLowerCase().replace(/\s+/gu, ' ');
+          const key = nid ? `id:${nid}` : `claim:${normClaim}`;
+          if (!checkLedger.has(key)) checkLedger.set(key, { nid, revisions: [] });
+          const anchor = `check-r${b.round}-${i + 1}`;
+          checkLedger.get(key).revisions.push({ ...fc, round: b.round, anchor });
+        });
+      }
+      const checkDomByKey = new Map();
+      const checkRevIdMap = new Map();
+      const preReserved = new Set();
+      const reserveRefId = (raw) => {
+        const clean = String(raw || '').replace(/[^a-zA-Z0-9_-]/g, '-');
+        if (!clean || usedIds.has(clean) || preReserved.has(clean)) return '';
+        preReserved.add(clean);
+        return clean;
+      };
+      // Pre-build deterministic anchor map so section links point straight into the single-file appendix.
+      const cruxDomById = new Map();
+      for (const c of ledger.cruxes || []) {
+        const id = reserveRefId(`crux-${c.id}`);
+        if (id) {
+          cruxDomById.set(c.id, id);
+          refTargetMap.set(`crux:${c.id}`, id);
+        }
+      }
+      for (const r of rounds) {
+        for (const s of r.statements || []) {
+          const spDom = reserveRefId(`r${r.round}-${s.id}`);
+          if (spDom) refTargetMap.set(`r${r.round}-${s.id}`, spDom);
+        }
+      }
+      for (const [key, { nid, revisions }] of checkLedger.entries()) {
+        const artId = nid ? reserveRefId(`check-${nid}`) : '';
+        if (artId) checkDomByKey.set(key, artId);
+        for (const rev of revisions) {
+          const revId = reserveRefId(rev.anchor);
+          if (revId) {
+            checkRevIdMap.set(rev.anchor, revId);
+            refTargetMap.set(rev.anchor, revId);
+          }
+          const rawId = typeof rev.id === 'string' ? rev.id.trim() : '';
+          const fallbackTarget = artId || revId;
+          if (fallbackTarget) {
+            if (rawId && !refTargetMap.has(rawId)) refTargetMap.set(rawId, fallbackTarget);
+            if (nid) {
+              if (!refTargetMap.has(nid)) refTargetMap.set(nid, fallbackTarget);
+              if (!refTargetMap.has(`check:${nid}`)) refTargetMap.set(`check:${nid}`, fallbackTarget);
+            }
+          }
+        }
+      }
+      // Mark pre-reserved IDs as used once appendix emits them.
+      for (const pid of preReserved) usedIds.add(pid);
+
+      if (sections.length > 0) {
+        const secId = claimId('keypoints');
+        if (secId) navEntries.push([t('reportKeyPointsHeading'), `#${secId}`]);
+        const renderedSections = sections.map(([key, items]) =>
+          `<section><h3>${reportEscape(t(`reportSection.${key}`))}</h3><ol>${items.map(item => `<li>${item.revised ? `<small>${reportEscape(revisionLabel(item, isEn))}</small> ` : ''}${reportMarkdown(item.text)}${Array.isArray(item.refs) && item.refs.length ? `<small>${item.refs.map((ref) => {
+            const targetId = refTargetMap.get(ref) || refTargetMap.get(normalizeClientCheckId(String(ref || '').replace(/^check:/u, '')));
+            const bibTag = bib.tagMap.get(ref) || bib.tagMap.get(normalizeClientCheckId(String(ref || '').replace(/^check:/u, '')));
+            const label = bibTag ? `${bibTag} ${ref}` : ref;
+            return targetId ? reportLink(label, `#${targetId}`) : reportEscape(label);
+          }).join(' · ')}</small>` : ''}</li>`).join('')}</ol></section>`).join('');
+        topParts.push(`<div${secId ? ` id="${secId}"` : ''}><h2>${reportEscape(t('reportKeyPointsHeading'))}</h2>${renderedSections}</div>`);
+      }
+
+      if (topGraphSvg) {
+        const secId = claimId('graph');
+        if (secId) navEntries.push([t('knowledgeGraph'), `#${secId}`]);
+        topParts.push(`<section${secId ? ` id="${secId}"` : ''}><h2>${reportEscape(t('knowledgeGraph'))}</h2>${topGraphSvg}</section>`);
+      }
+
+      if (bib.items.length > 0) {
+        const secId = claimId('bibliography');
+        if (secId) navEntries.push([t('reportVerifiedBibHeading'), `#${secId}`]);
+        topParts.push(`<section${secId ? ` id="${secId}"` : ''}><h2>${reportEscape(t('reportVerifiedBibHeading'))}</h2><ol>${bib.items.map((ev, idx) => {
+          const qual = formatEvidenceQualification(ev, isEn);
+          const checkRef = refTargetMap.get(ev.id) || refTargetMap.get(ev.anchor) || (ev.history?.[0]?.anchor ? refTargetMap.get(ev.history[0].anchor) : '');
+          return `<li${idAttr(`bib-s${idx + 1}`)}><strong>[S${idx + 1}] ${reportEscape(evidenceLabel(ev, isEn))}</strong>${qual ? ` <small>[${reportEscape(qual)}]</small>` : ''} — ${reportInline(ev.claim)}${ev.note ? `<br><small>${reportInline(ev.note)}</small>` : ''}${ev.source ? `<br><small>${reportInline(ev.source)}</small>` : ''}${checkRef ? ` · ${reportLink(t('round', { n: ev.latestRound || ev.firstRound || 1 }), `#${checkRef}`)}` : ''}</li>`;
+        }).join('')}</ol></section>`);
+      }
+
+      const appId = claimId('appendix');
+      if (appId) navEntries.push([t('reportFullAppendixHeading'), `#${appId}`]);
+
+      const metricRows = [
+        [t('metricClashRate'), formatMetricRate(metrics.clashRate, 'clashedStatements', 'eligibleStatements', t)],
+        [t('metricUserParticipation'), formatMetricRate(metrics.userParticipationRate, 'roundsWithUserInput', 'totalRounds', t)],
+        [t('metricUserResponse'), formatMetricRate(metrics.userResponseRate, 'respondedRounds', 'roundsWithUserInput', t)],
+        [t('metricBoardRetry'), formatMetricRate(metrics.boardRetryRate, 'failures', 'calls', t)],
+        [t('metricGuestFallback'), formatMetricRate(metrics.guestFallbackRate, 'fallbackStatements', 'totalStatements', t)],
+        [t('metricRoundDuration'), formatDurationMs(metrics.roundTiming?.avgRoundDurationMs) || t('metricNa')],
+        [t('metricVerifiedShare'), formatMetricRate({ ...metrics?.factCheckCoverage, rate: metrics?.factCheckCoverage?.verifiedRate }, 'verifiedClaims', 'totalClaims', t)],
+        [t('metricUniqueSources'), String(metrics?.factCheckCoverage?.uniqueSources ?? 0)],
+        [t('metricFactCoverage'), formatMetricRate({ ...metrics.factCheckCoverage, rate: metrics.factCheckCoverage?.locatableRate ?? null }, 'locatableVerified', 'verifiedClaims', t)],
+        [t('metricSearchGrounded'), formatMetricRate({ ...metrics.factCheckCoverage, rate: metrics.factCheckCoverage?.searchGroundedRate ?? null }, 'searchGroundedVerified', 'verifiedClaims', t)],
+        [t('metricGoalInterrupt'), formatMetricRate(metrics.goalInterruptionRate, 'goalsInterrupted', 'goalsCreated', t)],
+      ];
+      const overviewType = projection.questionType ? ` · ${t(`questionType.${projection.questionType}`)}` : '';
+      const appOverview = `<h2${idAttr('overview')}>${reportEscape(t('reportOverview'))}</h2>` +
+        `<p class="meta">${reportEscape(t('reportCount', {
+          rounds: rounds.length,
+          speeches: rounds.reduce((n, r) => n + (r.statements || []).filter(s => s.status === 'ok').length, 0),
+        }) + overviewType)}</p>` +
+        (latest ? reportMarkdown(latest.synthesis) + reportMarkdown(latest.coreContradiction) : '') +
+        `<details${idAttr('metrics')}><summary>${reportEscape(t('metricsTitle'))}</summary><ul>${metricRows.map(([k, v]) => `<li><strong>${reportEscape(k)}</strong>: ${reportEscape(v)}</li>`).join('')}</ul></details>`;
+
+      const cruxSection = ledger.cruxes?.length > 0
+        ? `<h2${idAttr('cruxes')}>${reportEscape(t('ledgerStillDebating'))} / ${reportEscape(t('ledgerSettled'))}</h2>` + ledger.cruxes.map(c => {
+            const cId = cruxDomById.get(c.id);
+            return `<article${cId ? ` id="${reportEscape(cId)}"` : ''}><h3>${reportEscape(t('cruxBadge', { code: c.code || '?' }))} · ${reportEscape(c.question)}</h3><p class="meta">${reportEscape(t(`cruxStatus.${c.status === 'converging' ? 'converging' : (c.status === 'settled' ? 'settled' : 'open')}`))} · ${reportEscape(t('roundShort', { n: c.firstRound }))}</p>${c.resolution ? reportMarkdown(c.resolution) : ''}${c.settleBy ? `<p><strong>${reportEscape(t('howToSettle'))}:</strong> ${reportEscape(c.settleBy)}</p>` : ''}</article>`;
+          }).join('')
+        : '';
+
+      const seats = new Map();
+      for (const r of rounds) {
+        for (const s of r.panel || r.statements || []) if (!seats.has(s.id)) seats.set(s.id, { ...s, round: r.round });
+      }
+      const panelHtml = `<h2${idAttr('panel')}>${reportEscape(t('reportPanel'))}</h2><p class="meta">${reportEscape(t('reportSimulated'))}</p>` +
+        [...seats.values()].map(s => {
+          const spTarget = refTargetMap.get(`r${s.round}-${s.id}`);
+          return `<article><h3>${reportEscape(s.name)}</h3>${reportMarkdown(s.introduction || '')}${reportMarkdown(s.stance)}${s.dossier ? `<details><summary>${reportEscape(t('speakerDossier'))}</summary>${reportMarkdown(s.dossier)}</details>` : ''}${spTarget ? reportLink(t('round', { n: s.round }), `#${spTarget}`) : ''}</article>`;
+        }).join('');
+
+      const stanceHtml = `<h2${idAttr('stances')}>${reportEscape(t('reportStanceHistory'))}</h2>` + [...seats.values()].map(seat => {
+        const entries = boards.flatMap(board => (board.stances || []).filter(s => s.id ? s.id === seat.id : s.name === seat.name)
+          .map(s => {
+            const spTarget = refTargetMap.get(`r${board.round}-${seat.id}`);
+            const rLink = spTarget ? reportLink(t('round', { n: board.round }), `#${spTarget}`) : reportEscape(t('round', { n: board.round }));
+            return `<li>${rLink} · ${reportEscape(t(`shift.${s.shift || 'unchanged'}`))}${Number.isFinite(s.position) && board.tensionAxis ? ` <small>(${s.position}/100 · ${reportEscape(board.tensionAxis.left)} ↔ ${reportEscape(board.tensionAxis.right)})</small>` : ''}${reportMarkdown(s.stance)}${reportMarkdown(s.delta)}</li>`;
+          }));
+        const ending = [...boards].reverse().flatMap(board => board.stances || []).find(s => s.id ? s.id === seat.id : s.name === seat.name);
+        return `<details><summary>${reportEscape(seat.name)}${ending ? ' · ' + reportEscape(ending.stance) : ''}</summary><p><strong>${reportEscape(t('reportOpeningStance'))}</strong> ${reportEscape(seat.stance)}</p>${entries.length ? `<ol>${entries.join('')}</ol>` : `<p>${reportEscape(t('reportUnavailable'))}</p>`}</details>`;
+      }).join('');
+
+      const priorGraphIds = new Map();
+      const priorBoards = boards.slice(0, -1);
+      for (const b of priorBoards) {
+        const gid = claimId(`graph-r${b.round}`);
+        if (gid) priorGraphIds.set(b.round, gid);
+      }
+
+      const speechesHtml = `<h2${idAttr('rounds')}>${reportEscape(t('tabStream'))}</h2>` + rounds.map(r => {
+        const board = boardFor.get(r.round);
+        const context = r.context || {};
+        const graphRef = priorGraphIds.get(r.round) || (board && board === latest && topGraphSvg ? 'graph' : '');
+        return `<section class="round"${idAttr(`r${r.round}`)}><h3>${reportEscape(t('round', { n: r.round }))} · ${reportEscape(r.question)}</h3>${context.rosterDecision ? `<h4>${reportEscape(t('reportRosterDecision'))}</h4>${reportMarkdown(context.rosterDecision)}` : ''}${context.direction ? `<h4>${reportEscape(t('reportDirection'))}</h4>${reportMarkdown(context.direction)}` : ''}${reportContribution(context.userInput) ? `<aside><strong>${reportEscape(t('reportUserInput'))}</strong><blockquote>${reportEscape(reportContribution(context.userInput))}</blockquote></aside>` : ''}${board ? `${reportMarkdown(board.synthesis)}${reportMarkdown(board.coreContradiction)}${board.blindSpots?.length ? `<h4>${reportEscape(t('blindSpots'))}</h4>${board.blindSpots.map(reportMarkdown).join('')}` : ''}${board.nextQuestion ? `<h4>${reportEscape(t('reportNextQuestion'))}</h4>${reportMarkdown(board.nextQuestion)}` : ''}${graphRef ? reportLink(t('knowledgeGraph'), `#${graphRef}`) : ''}` : `<p class="meta">${reportEscape(t('reportBoardPending'))}</p>`}${(r.statements || []).map(s => {
+          const model = s.model || (s.status === 'failed' ? t('rosterFailed') : (s.assignedProvider ? t('modelFallback') : t('reportModelUnknown')));
+          const spId = refTargetMap.get(`r${r.round}-${s.id}`);
+          return `<article${spId ? ` id="${reportEscape(spId)}"` : ''}><h4>${reportEscape(s.name)} <small>${reportEscape(s.action)}</small></h4><p class="meta">${reportEscape(model)}</p>${s.tldr ? `<strong>${reportEscape(s.tldr)}</strong>` : ''}${reportMarkdown(s.body)}${s.body ? `<details><summary>${reportEscape(t('reportOriginal'))}</summary><pre>${reportEscape(s.body)}</pre></details>` : ''}</article>`;
+        }).join('')}</section>`;
+      }).join('') + (reportContribution(report?.userInput) ? `<aside><strong>${reportEscape(t('reportClosingInput'))}</strong><blockquote>${reportEscape(reportContribution(report.userInput))}</blockquote></aside>` : '');
+
+      const graphHistHtml = priorBoards.length > 0
+        ? `<h2${idAttr('graph-history')}>${reportEscape(t('knowledgeGraph'))} · ${reportEscape(t('reportStanceHistory'))}</h2>` + priorBoards.map(b => {
+            const gid = priorGraphIds.get(b.round);
+            const svg = reportGraphSvg(b, t, `hist-${b.round}-`);
+            return `<details${gid ? ` id="${reportEscape(gid)}"` : ''}><summary>${reportEscape(t('round', { n: b.round }))}</summary>${svg || `<pre>${reportEscape(b.graph || '')}</pre>`}</details>`;
+          }).join('')
+        : '';
+
+      const checksHtml = `<h2${idAttr('checks')}>${reportEscape(t('factChecksTitle'))}</h2>` + ([...checkLedger.entries()].map(([key, { nid, revisions }]) => {
+        const last = revisions.at(-1);
+        const artId = checkDomByKey.get(key) || '';
+        const lastRevId = checkRevIdMap.get(last.anchor) || '';
+        const lastQual = formatEvidenceQualification(last, isEn);
+        const bibEntry = bib.byRef.get(nid) || bib.byRef.get(last.anchor);
+        return `<article${artId ? ` id="${reportEscape(artId)}"` : ''}><h3>${bibEntry ? `${reportEscape(bibEntry.tag)} ` : ''}${reportEscape(last.claim)}</h3><p><strong>${reportEscape(t(`fact.${last.status}`))}</strong>${lastQual ? ` · <span>${reportEscape(lastQual)}</span>` : ''}${lastRevId ? ` · ${reportLink(t('round', { n: last.round }), `#${lastRevId}`)}` : ''}</p>${revisions.map((fc) => {
+          const fcQual = formatEvidenceQualification(fc, isEn);
+          const revId = checkRevIdMap.get(fc.anchor) || '';
+          return `<section${revId ? ` id="${reportEscape(revId)}"` : ''}><h4>${reportEscape(t('round', { n: fc.round }))} · ${reportEscape(t(`fact.${fc.status}`))}${fcQual ? ` · ${reportEscape(fcQual)}` : ''}</h4>${reportMarkdown(fc.claim)}${reportMarkdown(fc.note)}${reportMarkdown(fc.source)}</section>`;
+        }).join('')}</article>`;
+      }).join('') || `<p>${reportEscape(t('reportUnavailable'))}</p>`);
+
+      const navHtml = navEntries.length > 0
+        ? `<nav>${navEntries.map(([lbl, href]) => reportLink(lbl, href)).join(' ')}</nav>`
+        : '';
+      const appendixHtml = `<details open${appId ? ` id="${appId}"` : ''} class="appendix-fold"><summary>${reportEscape(t('reportFullAppendixHeading'))}</summary>${appOverview}${cruxSection}${panelHtml}${stanceHtml}${speechesHtml}${graphHistHtml}${checksHtml}</details>`;
+      const titleSuffix = report ? t(isExplore ? 'reportInsight' : 'reportAction') : t('reportArchive');
+      return reportDocument(`${topic} · ${titleSuffix}`, navHtml + topParts.join('') + appendixHtml, t);
+    }
+
     function actionReport(projection, archiveName, t) {
+      if (!archiveName) return combinedHtmlReport(projection, t);
       const { report, topic } = projection;
       const isExplore = (report.questionType || projection.questionType) === 'explore';
       const sectionOrder = isExplore
@@ -484,7 +796,7 @@
         references.length ? reportLink(t(isExplore ? 'reportEvidenceExplore' : 'reportEvidence'), '#provenance') : '',
       ].filter(Boolean).join(' ');
       const decision = scenarioDecision(projection, report, t('reportLang') === 'en');
-      const fallbackNoteHtml = report.synthesisMode === 'deterministic_fallback' || report.reusedDraft
+      const fallbackNoteHtml = report.synthesisMode === 'deterministic_fallback'
         ? `<p class="meta">${reportEscape(reportNotice(report, t))}</p>`
         : '';
       return reportDocument(`${topic} · ${titleLabel}`,
@@ -512,7 +824,7 @@
       const lines = [`# ${topic}`, ''];
       const decision = scenarioDecision(projection, report, isEn);
       lines.push(`> ${t(isExplore ? 'reportInsight' : 'reportAction')} · ${t(report.status === 'confirmed' ? 'reportConfirmed' : 'reportDraft')} · ${t('round', { n: report.round || projection?.rounds?.length || 1 })}`, '');
-      if (report.synthesisMode === 'deterministic_fallback' || report.reusedDraft) {
+      if (report.synthesisMode === 'deterministic_fallback') {
         lines.push(`> ${reportNotice(report, t)}`, '');
       }
       if (decision) lines.push('## ' + decision.title, '', decision.text, '');
@@ -561,6 +873,15 @@
       return buildTemplateWorksheetMarkdown(projection, tplId, t('reportLang') === 'en');
     }
 
+    function combinedMarkdownReport(projection, t) {
+      const base = researchMarkdownReport(projection, t).trimEnd();
+      const wsRaw = templateWorksheetReport(projection, t).trim();
+      if (!wsRaw) return base + '\n';
+      const wsClean = wsRaw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n+/u, '').trim();
+      if (!wsClean) return base + '\n';
+      return `${base}\n\n---\n\n${wsClean}\n`;
+    }
+
     function downloadReport(filename, contents, type) {
       const url = URL.createObjectURL(new Blob([contents], { type }));
       const a = document.createElement('a');
@@ -573,34 +894,4 @@
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
-    }
-
-    function buildDigestMarkdown({ topicTitle, board, factChecks, t }) {
-      const lines = [`# ${topicTitle} — ${t('round', { n: board.round })}`];
-      lines.push('', `## ${t('coreContradiction')}`, board.coreContradiction);
-      if (board.synthesis) lines.push('', board.synthesis);
-      if (Array.isArray(board.stances) && board.stances.length > 0) {
-        lines.push('', `## ${t('stanceMatrix')}`);
-        for (const s of board.stances) {
-          lines.push(`- **${s.name}** (${t(`shift.${s.shift || 'unchanged'}`)}): ${s.stance}${s.delta ? ` — ${s.delta}` : ''}`);
-        }
-      }
-      if (Array.isArray(board.graphEdges) && board.graphEdges.length > 0) {
-        const byId = new Map((board.graphNodes || []).map(n => [n.id, n.label]));
-        lines.push('', `## ${t('knowledgeGraph')}`);
-        for (const e of board.graphEdges) {
-          lines.push(`- ${byId.get(e.from) || e.from} --[${t(`edgeKind.${e.kind}`)}${e.label ? ': ' + e.label : ''}]--> ${byId.get(e.to) || e.to}`);
-        }
-      }
-      if (Array.isArray(board.blindSpots) && board.blindSpots.length > 0) {
-        lines.push('', `## ${t('blindSpots')}`);
-        for (const b of board.blindSpots) lines.push(`- ${b}`);
-      }
-      if (factChecks.length > 0) {
-        lines.push('', `## ${t('factChecksTitle')}`);
-        for (const fc of factChecks) {
-          lines.push(`- [${t(`fact.${fc.status}`)}] ${fc.claim}${fc.note ? ` — ${fc.note}` : ''}${fc.source ? ` (${fc.source})` : ''}`);
-        }
-      }
-      return lines.join('\n');
     }

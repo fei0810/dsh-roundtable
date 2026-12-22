@@ -65,7 +65,9 @@
       const [speechTarget, setSpeechTarget] = React.useState(null);
       const [activeSheet, setActiveSheet] = React.useState('');
       const [toastMsg, setToastMsg] = React.useState('');
+      const [scrollCollapsed, setScrollCollapsed] = React.useState(false);
 
+      const rootRef = React.useRef(null);
       const rpcRef = React.useRef(null);
       const toastTimerRef = React.useRef(null);
       const moreMenuRef = React.useRef(null);
@@ -94,70 +96,61 @@
         : null;
       const hasRpc = rpcRef.current !== null;
 
-      React.useEffect(() => {
-        setLiveState(null);
-        if (!hasRpc || !sessionId || !tabVisible) return undefined;
-        const controller = new AbortController();
-        let cancelled = false;
-        const abortNow = () => {
-          cancelled = true;
-          controller.abort();
-        };
-        if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-          window.addEventListener('pagehide', abortNow);
-          window.addEventListener('beforeunload', abortNow);
-        }
-        (async () => {
-          let revision = 0;
-          while (!cancelled && !controller.signal.aborted) {
-            const rpc = rpcRef.current;
-            if (!rpc || typeof rpc.call !== 'function') break;
-            const prevRev = revision;
-            const startedAt = Date.now();
-            try {
-              const res = await rpc.call(RPC_CHANNEL, 'watch', { sessionId, revision }, controller.signal);
-              if (cancelled || controller.signal.aborted) break;
-              if (!res || res.ok !== true) {
-                if (res?.error?.code === 'roundtable-sidebar/forbidden'
-                    || res?.error?.code === 'roundtable-sidebar/invalid-request') break;
-                await new Promise(resolve => setTimeout(resolve, 900));
-                continue;
-              }
-              const value = res.value;
-              if (value) {
-                const active = value.state === 'active' || (value.state === undefined && value.active);
-                setLiveState(active && value.snapshot ? { sessionId, snapshot: value.snapshot } : null);
-                if (typeof value.revision === 'number') revision = value.revision;
-              }
-              if (Date.now() - startedAt < 250 && revision <= prevRev) {
-                await new Promise(resolve => setTimeout(resolve, 900));
-              }
-            } catch (error) {
-              if (cancelled || controller.signal.aborted || permanentWatchError(error)) break;
-              await new Promise(resolve => setTimeout(resolve, 900));
-            }
-          }
-        })();
-        return () => {
-          cancelled = true;
-          controller.abort();
-          if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
-            window.removeEventListener('pagehide', abortNow);
-            window.removeEventListener('beforeunload', abortNow);
-          }
-        };
-      }, [sessionId, hasRpc, tabVisible]);
-
       const rounds = Array.isArray(projection.rounds) ? projection.rounds : EMPTY_LIST;
       const boards = Array.isArray(projection.boards) ? projection.boards : EMPTY_LIST;
       const roster = Array.isArray(projection.roster) ? projection.roster : [];
       const ledger = React.useMemo(() => ensureClientLedger(projection), [projection]);
 
+      const navLiveCallId = typeof navParams?.liveCallId === 'string' ? navParams.liveCallId : '';
+      const confirmedAtNavRef = React.useRef(null);
+      const settledLiveCallIdsRef = React.useRef(new Set());
+      const [, forcePollTick] = React.useState(0);
+      const isReportConfirmed = rounds.length > 0 && projection?.report?.status === 'confirmed' && !props.liveSnapshot;
+      if (isReportConfirmed && confirmedAtNavRef.current === null) {
+        confirmedAtNavRef.current = { callId: navLiveCallId, navRev: navRevision };
+      } else if (!isReportConfirmed && confirmedAtNavRef.current !== null) {
+        confirmedAtNavRef.current = null;
+      }
+      const isStaleConfirmedNav = Boolean(
+        isReportConfirmed && confirmedAtNavRef.current !== null
+        && navLiveCallId === confirmedAtNavRef.current.callId
+        && navRevision === confirmedAtNavRef.current.navRev,
+      );
+      const hasUnsettledNewCall = Boolean(
+        navLiveCallId && !settledLiveCallIdsRef.current.has(navLiveCallId) && !isStaleConfirmedNav,
+      );
+      const shouldPollSession = Boolean(
+        hasRpc && sessionId && tabVisible
+        && !(isReportConfirmed && !hasUnsettledNewCall),
+      );
+
+      useWatchPoller({
+        enabled: shouldPollSession,
+        rpcRef,
+        payload: { sessionId },
+        intervalMs: 900,
+        listenUnload: true,
+        acceptSnapshot: snap => snap?.kind !== 'report',
+        deps: [sessionId, shouldPollSession, navLiveCallId, rounds.length],
+        onReset: () => setLiveState(null),
+        onSnapshot: (value) => {
+          const active = value.state === 'active' || (value.state === undefined && value.active);
+          setLiveState(active && value.snapshot ? { sessionId, snapshot: value.snapshot } : null);
+          if (value.state === 'settled' && navLiveCallId && value.snapshot?.callId === navLiveCallId
+              && !settledLiveCallIdsRef.current.has(navLiveCallId)) {
+            settledLiveCallIdsRef.current.add(navLiveCallId);
+            forcePollTick(n => n + 1);
+          }
+        },
+      });
+
       const sessionLive = liveState?.sessionId === sessionId ? liveState.snapshot : null;
       const effectiveLive = props.liveSnapshot || sessionLive;
       const roundNumbers = rounds.map(r => r.round);
+      const hasActiveSpeakerState = Boolean(effectiveLive?.speakerStates && typeof effectiveLive.speakerStates === 'object'
+        && Object.values(effectiveLive.speakerStates).some(s => s?.phase === 'speaking' || s?.phase === 'fallback'));
       const isLiveActive = Boolean(effectiveLive && !roundNumbers.includes(effectiveLive.round)
-        && (effectiveLive.activeSpeakerId || (Array.isArray(effectiveLive.statements) && effectiveLive.statements.length > 0)));
+        && (effectiveLive.activeSpeakerId || hasActiveSpeakerState || (Array.isArray(effectiveLive.statements) && effectiveLive.statements.length > 0)));
 
       const phaseInfo = React.useMemo(
         () => derivePhase(projection, isLiveActive),
@@ -216,14 +209,14 @@
       };
 
       const topicTitle = projection.topic || effectiveLive?.topic || t('tabTitle');
-      const style = h('style', null, CSS);
+      const style = useRootStyle(rootRef);
 
       const [guestSeat, setGuestSeat] = React.useState(1);
       const [guestRoute, setGuestRoute] = React.useState('');
       const choices = projection.gates?.scixModels || [];
       const isEnUi = t('reportLang') === 'en';
       if (rounds.length === 0 && !isLiveActive) {
-        return h('aside', { className: 'iprs-wb' }, style,
+        return h('aside', { ref: rootRef, className: 'iprs-wb' }, style,
           h('div', { className: 'iprs-empty' },
             h('div', { className: 'iprs-empty-title' }, t('emptyTitle')),
             h('div', { className: 'iprs-empty-desc' }, t('emptyDesc')),
@@ -248,9 +241,8 @@
         .replace(/^[.\s]+|[.\s]+$/gu, '');
       const nameBase = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/iu.test(safeTopic) ? '_' + safeTopic : safeTopic;
       const fileBase = Array.from(nameBase || 'roundtable').slice(0, 48).join('');
-      const archiveName = `${fileBase}-archive.html`;
-      const isExploreReport = (projection.report?.questionType || projection.questionType) === 'explore';
-      const reportFileSuffix = isExploreReport ? 'insight' : 'action';
+      const combinedHtmlName = `${fileBase}-roundtable.html`;
+      const combinedMdName = `${fileBase}-roundtable.md`;
       const latestGraph = boards.at(-1);
 
       const closeMoreMenu = () => {
@@ -320,26 +312,26 @@
 
       const exportMenuItems = [
         h('button', {
-          key: 'exp-arch',
+          key: 'exp-html',
           type: 'button',
           className: 'iprs-menu-item',
-          onClick: () => doExport(archiveName, archiveReport(reportProjection, t), 'text/html;charset=utf-8'),
-        }, t('reportArchiveDownload')),
-        projection.report
-          ? h('button', {
-              key: 'exp-rep',
-              type: 'button',
-              className: 'iprs-menu-item',
-              onClick: () => doExport(`${fileBase}-${reportFileSuffix}.html`, actionReport(reportProjection, archiveName, t), 'text/html;charset=utf-8'),
-            }, `${t(isExploreReport ? 'reportInsightDownload' : 'reportActionDownload')} · ${t(projection.report.status === 'confirmed' ? 'reportConfirmed' : 'reportDraft')}`)
-          : null,
-        rounds.length > 0
+          onClick: () => doExport(combinedHtmlName, () => combinedHtmlReport(reportProjection, t), 'text/html;charset=utf-8'),
+        }, projection.report ? `${t('reportCombinedDownload')} · ${t(projection.report.status === 'confirmed' ? 'reportConfirmed' : 'reportDraft')}` : t('reportCombinedDownload')),
+        rounds.length > 0 && projection.report
           ? h('button', {
               key: 'exp-md',
               type: 'button',
               className: 'iprs-menu-item',
-              onClick: () => doExport(`${fileBase}-research.md`, researchMarkdownReport(reportProjection, t), 'text/markdown;charset=utf-8'),
-            }, t('reportMdDownload'))
+              onClick: () => doExport(combinedMdName, () => combinedMarkdownReport(reportProjection, t), 'text/markdown;charset=utf-8'),
+            }, t('reportCombinedMdDownload'))
+          : null,
+        !projection.report && canExportWorksheet && activeTemplatePack
+          ? h('button', {
+              key: 'exp-worksheet',
+              type: 'button',
+              className: 'iprs-menu-item',
+              onClick: handleExportWorksheet,
+            }, activeTemplatePack.exportLabel)
           : null,
         latestGraph?.graphNodes?.length
           ? h('button', {
@@ -355,7 +347,7 @@
               type: 'button',
               className: 'iprs-menu-item',
               onClick: () => doExport(`${fileBase}-graph.json`, JSON.stringify({
-                schemaVersion: 1, topic: topicTitle, archive: archiveName, metrics,
+                schemaVersion: 1, topic: topicTitle, report: combinedHtmlName, metrics,
                 rounds: boards.map(board => ({
                   round: board.round, graph: board.graph, nodes: board.graphNodes, edges: board.graphEdges,
                   refs: Object.fromEntries((board.graphNodes || []).map(node => [node.id,
@@ -366,17 +358,9 @@
               }, null, 2), 'application/json'),
             }, t('reportJsonDownload'))
           : null,
-        canExportWorksheet && activeTemplatePack
-          ? h('button', {
-              key: 'exp-worksheet',
-              type: 'button',
-              className: 'iprs-menu-item',
-              onClick: handleExportWorksheet,
-            }, activeTemplatePack.exportLabel)
-          : null,
       ];
 
-      return h('aside', { className: 'iprs-wb' }, style,
+      return h('aside', { ref: rootRef, className: 'iprs-wb' }, style,
         h('header', { className: 'iprs-topbar' },
           h('div', { className: 'iprs-topbar-status' },
             isLiveActive
@@ -468,6 +452,7 @@
           isLiveActive,
           effectiveLive,
           activeView,
+          autoCollapsed: scrollCollapsed && activeView === 'timeline',
           accentMap,
           speakerNameById,
           onOpenSpeech: handleOpenSpeech,
@@ -510,6 +495,7 @@
                 onOpenSpeech: handleOpenSpeech,
                 onJumpToCrux: handleJumpToCrux,
                 onOpenDossiers: () => setActiveSheet('dossiers'),
+                onUserScrollCollapse: setScrollCollapsed,
                 t,
               })
             : h(ReportView, {
@@ -522,16 +508,12 @@
                 onOpenSpeech: handleOpenSpeech,
                 onJumpToCrux: handleJumpToCrux,
                 onExportAction: () => {
-                  if (projection.report) {
-                    doExport(`${fileBase}-${reportFileSuffix}.html`, actionReport(reportProjection, archiveName, t), 'text/html;charset=utf-8');
-                  } else {
-                    doExport(archiveName, archiveReport(reportProjection, t), 'text/html;charset=utf-8');
-                  }
+                  doExport(combinedHtmlName, () => combinedHtmlReport(reportProjection, t), 'text/html;charset=utf-8');
                 },
                 onExportMarkdown: () => {
-                  doExport(`${fileBase}-research.md`, () => researchMarkdownReport(reportProjection, t), 'text/markdown;charset=utf-8');
+                  doExport(combinedMdName, () => combinedMarkdownReport(reportProjection, t), 'text/markdown;charset=utf-8');
                 },
-                onExportWorksheet: canExportWorksheet ? handleExportWorksheet : undefined,
+                onExportWorksheet: !projection.report && canExportWorksheet ? handleExportWorksheet : undefined,
                 worksheetExportLabel: activeTemplatePack?.exportShortLabel || t('exportWorksheetShort'),
                 onToast: showToast,
                 t,
