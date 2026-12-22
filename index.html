@@ -503,7 +503,7 @@ dialog::backdrop{background:rgba(246,247,249,.72);backdrop-filter:blur(6px)}
 
 <dialog class="install" id="install" aria-labelledby="i-title">
   <button class="x" data-close aria-label="关闭"><i class="ic" data-i="X"></i></button>
-  <div class="eyebrow">圆桌讨论 · 0.11.3</div>
+  <div class="eyebrow">圆桌讨论 · 0.12.1</div>
   <h2 id="i-title">安装插件</h2>
   <div class="hosts" role="group" aria-label="选择你使用的应用">
     <button data-host="dsh" aria-pressed="true" aria-controls="dsh-install" autofocus>DeepSeek Harness<small>通过 npm 安装</small></button>
@@ -523,7 +523,7 @@ dialog::backdrop{background:rgba(246,247,249,.72);backdrop-filter:blur(6px)}
     <p class="steps" id="steps"></p>
   </section>
   <section id="bohrium-install" aria-label="玻尔科学空间安装说明" hidden>
-    <a class="btn dark" href="https://github.com/fei0810/dsh-roundtable/releases/download/v0.11.3/roundtable-bohrium-0.11.3.tgz"><i class="ic" data-i="GithubLogo"></i>从 GitHub 下载玻尔版</a>
+    <a class="btn dark" href="https://github.com/fei0810/dsh-roundtable/releases/download/v0.12.1/roundtable-bohrium-0.12.1.tgz"><i class="ic" data-i="GithubLogo"></i>从 GitHub 下载玻尔版</a>
     <ol class="steps">
       <li>打开「智能体广场」的「插件」页，点击「添加插件」，选择「安装本地插件」。</li>
       <li>直接导入下载的 <code>.tgz</code> 文件并启用。升级时点「覆盖安装」。如需重启 Brain，请等任务结束后再操作。</li>
@@ -684,7 +684,7 @@ $('#copy-case').onclick=async()=>{
   catch{const field=$('#case-text');field.hidden=false;field.value=text;field.select();$('#copy-case').textContent='请选中后复制'}
 };
 /* ---------- install ---------- */
-const PKG='@insightpaper/dsh-roundtable-sidebar@0.11.3',install=$('#install');
+const PKG='@insightpaper/dsh-roundtable-sidebar@0.12.1',install=$('#install');
 function env(profile){
   const desktop=profile==='desktop';
   $$('[data-env]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.env===profile));
