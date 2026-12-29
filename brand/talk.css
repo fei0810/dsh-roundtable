@@ -1,0 +1,19 @@
+.kb.talk .wrap{width:var(--kb-width)}
+.kb.talk #discussion{padding-top:18px;padding-bottom:52px}
+.kb.talk #discussion .stage{max-width:420px;margin:auto}
+.kb.talk #discussion h2{margin-bottom:20px}
+.kb.talk #discussion .bubble blockquote{font:500 16px/1.7 var(--kb-font)}
+.kb.talk .stage-ctl button,.kb.talk .screen .ctl button{width:44px;height:44px}
+.kb.talk .screen .ctl .rate{width:auto;height:44px}
+.kb.talk .stage-ctl{bottom:-18px}
+.kb.talk .btn.dark,.kb.talk .switcher button[aria-pressed=true]{background:var(--kb-action);color:white;border-color:var(--kb-action);border-radius:6px}
+.kb.talk .block,.kb.talk .science{background:white;padding-block:50px}
+.kb.talk .block>.wrap{border-top:1px solid var(--kb-rule);padding-top:34px}
+.kb.talk .screen{border-radius:8px;padding:8px}
+.kb.talk .screen video{aspect-ratio:16/9}
+.kb.talk .chap[aria-pressed=true]{border-color:#3866a5;background:var(--kb-wash)}
+.kb.talk #watch small{font:400 14px/1.5 ui-monospace,monospace}
+.kb.talk .closing{background:var(--kb-wash);color:var(--kb-ink);padding-block:48px}
+.kb.talk .closing :is(h2,p){color:var(--kb-ink)}
+.kb.talk .seat{min-height:44px}
+@media(max-width:800px){.kb.talk #discussion{gap:24px}.kb.talk #discussion .bubble blockquote{font-size:14px;line-height:1.55}.kb.talk #discussion .stage{margin-bottom:14px}.kb.talk .screen .ctl{gap:5px;padding-inline:0}.kb.talk .screen .ctl button{flex:none}.kb.talk .seat{font-size:12px}.kb.talk .stage-ctl{bottom:-32px}}

@@ -8,8 +8,8 @@
 <meta name="description" content="圆桌讨论支持 DeepSeek Harness 和玻尔科学空间。邀请多位 AI 嘉宾同桌讨论，你可以随时插话，看清谁改变了立场，从报告点回嘉宾原话。">
 <title>圆桌讨论 · 和 AI 一起，把分歧聊透</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='9.4' cy='9' r='2.8' fill='%233B5BDB'/%3E%3Ccircle cx='26.6' cy='9' r='2.8' fill='%233B5BDB'/%3E%3Ccircle cx='18' cy='17.6' r='5.8' fill='none' stroke='%233B5BDB' stroke-width='3.6'/%3E%3Ccircle cx='18' cy='17.6' r='1.65' fill='%233B5BDB'/%3E%3Ccircle cx='18' cy='29.1' r='2.7' fill='%23F08C00'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5/600.css">
+
+
 <style>
 :root{
   color-scheme:light;
@@ -330,36 +330,17 @@ dialog::backdrop{background:rgba(246,247,249,.72);backdrop-filter:blur(6px)}
 </style>
 <script defer src="assets/glyphs.js"></script>
 <script defer src="assets/session.js"></script>
-</head>
-<body>
-<header>
-  <div class="wrap bar">
-    <a class="brand" href="#top" aria-label="圆桌讨论首页">
-      <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="9.4" cy="9" r="2.8" fill="#3B5BDB"/><circle cx="26.6" cy="9" r="2.8" fill="#3B5BDB"/><circle cx="18" cy="17.6" r="5.8" fill="none" stroke="#3B5BDB" stroke-width="3.6"/><circle cx="18" cy="17.6" r="1.65" fill="#3B5BDB"/><circle cx="18" cy="29.1" r="2.7" fill="#F08C00"/></svg>
-      圆桌讨论
-    </a>
-    <nav aria-label="主导航"><a href="#science">科研场景</a><a href="#transcript">讨论实录</a><a href="#films">功能演示</a><a href="#faq">常见问题</a></nav>
-    <div class="bar-r">
-      <a class="gh" href="https://github.com/fei0810/dsh-roundtable" target="_blank" rel="noopener" aria-label="GitHub"><i class="ic" data-i="GithubLogo"></i><span>GitHub</span></a>
-      <button class="btn dark" data-install>安装插件</button>
-    </div>
-  </div>
-</header>
+<link rel="stylesheet" href="brand/tokens.css"><link rel="stylesheet" href="brand/brand.css"><link rel="stylesheet" href="brand/talk.css">
+ <noscript><style>body.kb button:not(#toggle-word-inline),.kb [role=tablist],.kb .kb-js{display:none!important}.kb #toggle-word-inline{pointer-events:none;display:inline;padding:0;border:0}.kb .prompt-pre.is-collapsed{max-height:none}.kb .kb-fallback{display:block}</style></noscript>
+ <script defer src="brand/reader.js"></script></head>
+<body class="kb talk">
+<header class="kb-header" id="kb-home"><div class="kb-nav"><a class="kb-sign" href="#top"><span>圆桌讨论</span></a><nav aria-label="页面导航"><a href="#science">科研场景</a><a href="#transcript">发言原文</a><a href="#films">演示</a><a href="#faq">问答</a></nav><a class="kb-git" href="https://github.com/fei0810/dsh-roundtable">GitHub <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg></a></div></header>
 
 <main id="top">
-  <section class="wrap hero" aria-labelledby="h1">
-    <div>
-      <div class="eyebrow">DeepSeek Harness · 玻尔科学空间</div>
-      <h1 id="h1">和 AI 一起，<br>把分歧<span class="mark">聊透</span>。</h1>
-      <p class="lead">把审稿意见、异常读数或立项材料带上桌。四席独立审阅，你随时补充限制、追问反例，再把有依据的判断写进报告。</p>
-      <div class="acts">
-        <button class="btn dark" data-install>安装插件<i class="ic up" data-i="ArrowUpRight"></i></button>
-        <button class="btn line" id="watch"><i class="ic" data-i="Play"></i>观看演示<small>0:36</small></button>
-      </div>
-      <div class="meta"><span>MIT 开源免费</span><span>每席可指定不同模型</span><span>报告可溯源</span></div>
-    </div>
-
-    <div class="stage" id="stage" role="group" aria-label="圆桌演示：选择席位阅读发言">
+  <section class="kb-mast"><p class="kb-id">圆桌讨论<small>DSH 与玻尔插件</small></p>
+ <h1 id="h1">交换答案顺序，<br>AI 评委就<em>改判</em>了？</h1><p class="kb-lead">同一对答案，换个顺序就换了赢家。看看三位 AI 嘉宾怎么解释，再插一句“如果只能多评一次，该怎么做？”</p>
+ <div class="kb-actions"><a href="#discussion" class="kb-go">看这场讨论<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v15M4 11l6 6 6-6"/></svg></a><button class="kb-second kb-install" data-install>安装插件</button></div>
+ <img src="brand/podcast.webp" width="314" height="289" class="kb-mascot" alt=""></section><section class="kb-rule kb-unit kb-split" id="discussion"><div><p class="kb-kicker"><b>两轮发言</b>公开会话节选</p><h2>只多评一次，<br>你会怎么用？</h2><p>评测研究员关心顺序，统计学家关心偶然性，产品经理要决定结果能不能用。点名字读原话，点「你」插入追问。</p><div class="kb-actions"><button id="watch" class="kb-button">看完整回放 <small>0:24</small></button><a class="kb-second" href="#transcript">读完整发言</a></div><p class="kb-caption">三位嘉宾由同一模型扮演。此处回放已有对话。</p><noscript><div class="kb-fallback">插话后的原话可在<a href="assets/session.js">公开会话记录</a>中查阅。<a href="https://github.com/fei0810/dsh-roundtable#readme">查看两种安装方式</a>。</div></noscript></div><div class="stage kb-js" id="stage" role="group" aria-label="圆桌演示：选择席位阅读发言">
       <svg class="rings" viewBox="0 0 100 100" aria-hidden="true">
         <circle cx="50" cy="50" r="31" fill="#f6f7f9" stroke="#e4e7ec" stroke-width=".3"/>
         <circle cx="50" cy="50" r="27" fill="none" stroke="#e4e7ec" stroke-width=".25" stroke-dasharray=".6 1.2"/>
@@ -435,7 +416,7 @@ dialog::backdrop{background:rgba(246,247,249,.72);backdrop-filter:blur(6px)}
     <div class="wrap">
       <div class="sec-head">
         <div><div class="eyebrow">功能演示</div><h2 id="f-title">这场讨论，由你主持。</h2></div>
-        <p>从一句追问到一份报告。四段短片，看圆桌讨论在 DSH 里实际怎么用。</p>
+        <p>在本地插件界面回放公开讨论。没有连接宿主或调用模型。</p>
       </div>
       <div class="films-grid">
         <div class="chapters" id="chapters" role="group" aria-label="选择功能短片"></div>
@@ -443,8 +424,8 @@ dialog::backdrop{background:rgba(246,247,249,.72);backdrop-filter:blur(6px)}
           <video id="film" muted playsinline preload="none"></video>
           <div class="ctl">
             <button id="toggle" aria-label="播放"><i class="ic" data-i="Play"></i></button>
-            <span id="elapsed">0:00</span><span class="track"><i id="bar"></i></span><span id="length">0:14</span>
-            <button id="rate" class="rate" aria-label="播放速度">1.5×</button>
+            <span id="elapsed">0:00</span><span class="track"><i id="bar"></i></span><span id="length">0:15</span>
+            <button id="rate" class="rate" aria-label="播放速度">1×</button>
             <button id="expand" aria-label="放大观看"><i class="ic" data-i="ArrowsOutSimple"></i></button>
           </div>
           <p class="failure" hidden>视频暂时无法播放。<a download>下载 MP4</a></p>
@@ -453,7 +434,7 @@ dialog::backdrop{background:rgba(246,247,249,.72);backdrop-filter:blur(6px)}
     </div>
   </section>
 
-  <section class="block" id="faq" style="padding-top:40px" aria-labelledby="q-title">
+  <div class="kb-unit"><noscript><div class="kb-fallback"><a href="clips/01-research.mp4">讨论回放</a>　<a href="clips/02-interject.mp4">现场插话</a>　<a href="clips/03-duet.mp4">双人对辩</a>　<a href="clips/04-positions.mp4">立场变化</a>　<a href="clips/05-sources.mp4">报告溯源</a></div></noscript><details class="kb-archive"><summary>早期演示（需联网）</summary><a href="https://kaopubear.top/dsh-roundtable/media/01-research.mp4" target="_blank" rel="noopener">三个科研场景</a><a href="https://kaopubear.top/dsh-roundtable/media/02-interject.mp4" target="_blank" rel="noopener">现场插话</a><a href="https://kaopubear.top/dsh-roundtable/media/03-duet.mp4" target="_blank" rel="noopener">双人对辩</a><a href="https://kaopubear.top/dsh-roundtable/media/04-positions.mp4" target="_blank" rel="noopener">立场变化</a><a href="https://kaopubear.top/dsh-roundtable/media/05-sources.mp4" target="_blank" rel="noopener">报告溯源</a></details></div><section class="block" id="faq" style="padding-top:40px" aria-labelledby="q-title">
     <div class="wrap faq">
       <div>
         <div class="eyebrow">常见问题</div>
@@ -490,7 +471,7 @@ dialog::backdrop{background:rgba(246,247,249,.72);backdrop-filter:blur(6px)}
   </section>
 </main>
 
-<footer>
+<footer><div class="kb-unit"><a href="https://kaopubear.top/">思考问题的熊</a></div>
   <div class="wrap">
     <a class="brand" href="#top"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="9.4" cy="9" r="2.8" fill="#3B5BDB"/><circle cx="26.6" cy="9" r="2.8" fill="#3B5BDB"/><circle cx="18" cy="17.6" r="5.8" fill="none" stroke="#3B5BDB" stroke-width="3.6"/><circle cx="18" cy="17.6" r="1.65" fill="#3B5BDB"/><circle cx="18" cy="29.1" r="2.7" fill="#F08C00"/></svg>圆桌讨论</a>
     <span>© 2026 熊言熊语</span>
@@ -541,7 +522,7 @@ dialog::backdrop{background:rgba(246,247,249,.72);backdrop-filter:blur(6px)}
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
 'use strict';
-const MEDIA=document.body.dataset.media||'media/';
+const MEDIA='clips/';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const icon=n=>`<svg viewBox="0 0 256 256" aria-hidden="true"><path d="${glyphs[n]}"/></svg>`;
 const paint=root=>root.querySelectorAll('[data-i]').forEach(n=>n.innerHTML=icon(n.dataset.i));
@@ -572,7 +553,7 @@ let cur=0,timer=0,paused=false;
 function go(i){
   cur=(i+seq.length)%seq.length;
   const {s,r}=seq[cur];
-  $$('.seat').forEach((b,k)=>b.classList.toggle('on',k===s));
+  $$('.seat').forEach((b,k)=>{b.classList.toggle('on',k===s);b.setAttribute('aria-pressed',String(k===s))});
   $$('#pips i').forEach((p,k)=>p.classList.toggle('on',k<=cur));
   $('#roundLabel').textContent=s===3?'你插话':roundName[r];
   const bub=$('#bubble');
@@ -625,20 +606,20 @@ $$('.ref').forEach(b=>b.onclick=()=>{
 
 /* ---------- films ---------- */
 const films=[
-  ['01-research','圆桌讨论 · 三个科研场景',54],
-  ['02-interject','现场插话',14,'第一轮结束时，加一句「如果只能多评一次，该怎么做？」，看嘉宾怎样回应这个新限制。'],
-  ['03-duet','双人对辩',13,'点选评测研究员和统计学家，让双方先复述对方的立场，再提出反驳。发送前可以查看对辩指令。'],
-  ['04-positions','立场变化',12,'沿着同一条分歧，比较产品经理两轮的说法：哪些判断保留了，哪些条件是后来补上的。'],
+  ['01-research','交换答案顺序后，评委改判了',24],
+  ['02-interject','现场插话',15,'第一轮结束时，加一句「如果只能多评一次，该怎么做？」，发送前核对插话指令。'],
+  ['03-duet','双人对辩',14,'点选评测研究员和统计学家，让双方先复述对方的立场，再提出反驳。发送前可以查看对辩指令。'],
+  ['04-positions','立场变化',13,'沿着同一条分歧，比较产品经理两轮的说法：哪些判断保留了，哪些条件是后来补上的。'],
   ['05-sources','报告溯源',15,'在报告里选「仅看要点」，点开共识下的引用，直接回到统计学家第二轮的完整发言。']
 ];
 const t=n=>'0:'+String(Math.floor(n)).padStart(2,'0');
 const film=$('#film'),big=$('#big');
-let sel=1,inView=false,want=!reduce;
-const BASE=1.5,RATES=[1,1.5,2];let rate=1.5; // files are pre-encoded at 1.5×
+let sel=1,inView=false,want=false;
+const BASE=1,RATES=[1,1.5,2];let rate=1;
 const speed=v=>{v.defaultPlaybackRate=rate/BASE;v.playbackRate=rate/BASE};
 const dur=i=>t(Math.round(films[i][2]/rate));
 $('#chapters').innerHTML=films.slice(1).map((f,i)=>`<button class="chap" data-f="${i+1}" aria-pressed="false"><span class="t"><b>${f[1]}</b><time>${dur(i+1)}</time></span><span class="d"><span>${f[3]}</span></span><i class="prog"></i></button>`).join('');
-function load(v,i){const src=MEDIA+films[i][0];v.poster=src+'.webp';v.src=src+'.mp4?v=3';v.muted=true;speed(v);
+function load(v,i){const src=MEDIA+films[i][0];v.poster=src+'.webp';v.src=src+'.mp4?v=4';v.muted=true;speed(v);
   const fb=v.parentElement.querySelector('.failure');if(fb){fb.hidden=true;fb.querySelector('a').href=v.src;v.onerror=()=>fb.hidden=false}}
 function pick(i,manual){
   sel=i;$$('.chap').forEach((c,k)=>{c.setAttribute('aria-pressed',k===i-1);c.querySelector('.prog').style.width='0'});
@@ -658,7 +639,7 @@ $$('.chap').forEach((c,k)=>c.onclick=()=>pick(k+1,true));
 $('#rate').onclick=()=>{rate=RATES[(RATES.indexOf(rate)+1)%RATES.length];$('#rate').textContent=rate+'×';speed(film);speed(big);$('#length').textContent=dur(sel);$$('.chap time').forEach((n,k)=>n.textContent=dur(k+1));$('#watch small').textContent=dur(0)};
 film.onclick=toggle;$('#toggle').onclick=toggle;film.onplay=film.onpause=state;
 film.ontimeupdate=()=>{const p=film.duration?film.currentTime/film.duration*100:0;$('#elapsed').textContent=t(film.currentTime*BASE/rate);$('#bar').style.width=p+'%';const pr=$(`.chap[data-f="${sel}"] .prog`);if(pr)pr.style.width=p+'%'};
-film.onended=()=>pick(sel%4+1,false);
+film.onended=()=>{want=false;pick(sel%4+1,false)};
 new IntersectionObserver(([e])=>{inView=e.isIntersecting&&e.intersectionRatio>.4;
   if(inView&&want&&!$('dialog[open]')){if(!film.getAttribute('src'))load(film,sel);film.play().catch(()=>{})}else film.pause()},{threshold:[0,.4]}).observe(film);
 pick(1,false);$('#watch small').textContent=dur(0);
@@ -705,7 +686,7 @@ $$('[data-env]').forEach(b=>b.onclick=()=>env(b.dataset.env));
 $$('[data-install]').forEach(b=>b.onclick=()=>{selectHost('dsh');env('desktop');film.pause();install.showModal();install.scrollTop=0});
 $('#copy').onclick=async()=>{const s=$('#cmd').textContent;let ok=false;
   try{await navigator.clipboard.writeText(s);ok=true}catch{const r=document.createRange();r.selectNodeContents($('#cmd'));getSelection().removeAllRanges();getSelection().addRange(r)}
-  $('.copied').textContent=ok?'已复制':'已选中，请手动复制';if(ok)$('#copy').innerHTML=`<i class="ic">${icon('Check')}</i>`};
+  $('.copied').textContent=ok?'已复制':'已选中，请手动复制';if(!ok)$('#copy').innerHTML='<i class=ic>'+icon('Copy')+'</i>';if(ok)$('#copy').innerHTML=`<i class="ic">${icon('Check')}</i>`};
 $$('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
 
