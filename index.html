@@ -478,7 +478,7 @@ body.kb.talk #discussion{border:0;display:grid;grid-template-columns:minmax(0,1.
         <details><summary>怎样核对报告里的结论和出处？<i class="ic" data-i="Plus"></i></summary>
           <p>在「报告」里切换到「仅看要点」，点击引用就能回到对应发言。在「概览」里可以查看联网核对过的资料。未查到出处的条目会标为「待核实」。找到出处只说明能查到原文，结论仍值得对照原文判断。</p></details>
         <details><summary>讨论结束后，可以导出什么？<i class="ic" data-i="Plus"></i></summary>
-          <p>可以导出完整记录与洞察或行动报告的 HTML 文件、深度报告的 Markdown 文件，以及观点关系图的 SVG 和 JSON 数据。科研场景还可以单独导出工作表。将报告和完整记录放在同一文件夹，便可从本地报告跳回原始发言。</p></details>
+          <p>完整报告是一个独立的 HTML 文件，点击引用就能在文件内回看发言和核查记录。需要继续编辑时，可导出 Markdown 研究底稿，科研场景的工作表也会收在其中。已有观点关系图时，还可导出 SVG 图片和 JSON 数据。</p></details>
         <details><summary>需要单独为插件付费吗？<i class="ic" data-i="Plus"></i></summary>
           <p>圆桌讨论采用 MIT 许可，插件本身免费开源。请在 DeepSeek Harness 或玻尔科学空间中使用。模型用量与费用按所选服务计算。</p></details>
       </div>
@@ -510,7 +510,7 @@ body.kb.talk #discussion{border:0;display:grid;grid-template-columns:minmax(0,1.
 
 <dialog class="install" id="install" aria-labelledby="i-title">
   <button class="x" data-close aria-label="关闭"><i class="ic" data-i="X"></i></button>
-  <div class="eyebrow">圆桌讨论 · 0.12.1</div>
+  <div class="eyebrow">圆桌讨论 · 0.13.0</div>
   <h2 id="i-title">安装插件</h2>
   <div class="hosts" role="group" aria-label="选择你使用的应用">
     <button data-host="dsh" aria-pressed="true" aria-controls="dsh-install" autofocus>DeepSeek Harness<small>通过 npm 安装</small></button>
@@ -530,7 +530,7 @@ body.kb.talk #discussion{border:0;display:grid;grid-template-columns:minmax(0,1.
     <p class="steps" id="steps"></p>
   </section>
   <section id="bohrium-install" aria-label="玻尔科学空间安装说明" hidden>
-    <a class="btn dark" href="https://github.com/fei0810/dsh-roundtable/releases/download/v0.12.1/roundtable-bohrium-0.12.1.tgz"><i class="ic" data-i="GithubLogo"></i>从 GitHub 下载玻尔版</a>
+    <a class="btn dark" href="https://github.com/fei0810/dsh-roundtable/releases/download/v0.13.0/roundtable-bohrium-0.13.0.tgz"><i class="ic" data-i="GithubLogo"></i>从 GitHub 下载玻尔版</a>
     <ol class="steps">
       <li>打开「智能体广场」的「插件」页，点击「添加插件」，选择「安装本地插件」。</li>
       <li>直接导入下载的 <code>.tgz</code> 文件并启用。升级时点「覆盖安装」。如需重启 Brain，请等任务结束后再操作。</li>
@@ -691,7 +691,7 @@ $('#copy-case').onclick=async()=>{
   catch{const field=$('#case-text');field.hidden=false;field.value=text;field.select();$('#copy-case').textContent='请选中后复制'}
 };
 /* ---------- install ---------- */
-const PKG='@insightpaper/dsh-roundtable-sidebar@0.12.1',install=$('#install');
+const PKG='@insightpaper/dsh-roundtable-sidebar@0.13.0',install=$('#install');
 function env(profile){
   const desktop=profile==='desktop';
   $$('[data-env]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.env===profile));
