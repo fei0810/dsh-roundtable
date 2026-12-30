@@ -6,6 +6,7 @@ const DEFAULT_PKG_DIR = dirname(dirname(fileURLToPath(import.meta.url)))
 const HEX_COLOR_RE = /#[0-9a-fA-F]{3,8}\b/u
 const SOURCE_PARTS = [
   'shared.js',
+  'compose.js',
   'view-ledger.js',
   'view-timeline.js',
   'stage.js',

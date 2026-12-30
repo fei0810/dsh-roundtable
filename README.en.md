@@ -8,67 +8,55 @@ Select the Roundtable preset in DeepSeek Harness or Bohrium. The sidebar offers 
 
 ### DeepSeek Harness (DSH) via npm
 
-Run the command for your DSH client to install Roundtable 0.12.1 from [npm](https://www.npmjs.com/package/@insightpaper/dsh-roundtable-sidebar).
+Run the command for your DSH client to install Roundtable 0.13.0 from [npm](https://www.npmjs.com/package/@insightpaper/dsh-roundtable-sidebar).
 
 **DSH Desktop**. Open the app once to initialize its profile. Quit it completely, run the command in a terminal, then reopen the app.
 
 ```sh
-dsh plugin --profile desktop add @insightpaper/dsh-roundtable-sidebar@0.12.1
+dsh plugin --profile desktop add @insightpaper/dsh-roundtable-sidebar@0.13.0
 ```
 
 **DSH Web**. Run this command on the machine that hosts DSH, then restart the web service.
 
 ```sh
-dsh plugin --profile web add @insightpaper/dsh-roundtable-sidebar@0.12.1
+dsh plugin --profile web add @insightpaper/dsh-roundtable-sidebar@0.13.0
 ```
 
 Check that **圆桌讨论 @熊言熊语** is enabled in Plugins. Start a new session and select it from the mode menu.
 
 ### Bohrium (玻尔科学空间) via GitHub
 
-[Download Roundtable 0.12.1 for Bohrium](https://github.com/fei0810/dsh-roundtable/releases/download/v0.12.1/roundtable-bohrium-0.12.1.tgz)
+[Download Roundtable 0.13.0 for Bohrium](https://github.com/fei0810/dsh-roundtable/releases/download/v0.13.0/roundtable-bohrium-0.13.0.tgz)
 
 In Agent Plaza (智能体广场), open Plugins (插件), choose Add plugin (添加插件) and select Install local plugin (安装本地插件). Import the downloaded `.tgz` file and enable the plugin. To update an existing copy, choose 覆盖安装. If prompted, restart Brain when your tasks have finished. Select **圆桌讨论 @熊言熊语** in Agent Plaza to start a discussion.
 
-## Discussion and report review
+## Participate from the sidebar
 
-In Bohrium, guests inherit the session model. To change a seat, choose a built-in model before the first round, send the proposed change and approve the roster. After the first execution board you may approve up to four further rounds in the current turn. Send the prefilled command to proceed. Interruption requires fresh approval. Exploratory discussions remain interactive. Drafts use a 300 second writer limit and show the reason for any fallback. Confirm the current version via the report view. DSH retains the native Goal components and question cards. Both hosts have independent `writerTimeoutMs` (300000) and `guestTimeoutMs` (180000) defaults. Only the latest draft can be approved.
+On hosts that expose a sender for the current session, write a comment under the table, check the preview and select **Send**. Choose one seat for a follow-up or two for a debate. The host queues the message. Check the transcript to see when the moderator addressed it.
+
+Review the outgoing text in the sidebar before submitting a scenario, taking a side, authorizing rounds or confirming a draft. For an edit, add your instructions. For approval, check the version. A direct send leaves the chat draft and its attachments alone. Choose **Fill into chat** to add attachments or edit there. Where session delivery is unavailable, fill or copy the text and send it from chat. Check the conversation before retrying an unconfirmed send.
+
+Version 0.13.0 adds direct delivery on supported hosts. On older versions, send the message from chat.
+
+Bohrium guests inherit the session model. Before the first round, choose a permitted model for a seat and confirm the updated roster. After the first execution round, approve up to four more rounds in the current turn. An interruption requires fresh approval. DSH retains native questions and Goal plans. Exploratory discussions pause after each round.
+
+## Review and confirm
+
+The moderator can compile a report from referenced paragraphs. If a separate writer is needed, the default time limit is 300 seconds. A fallback draft states the reason and allows a writer retry. Confirming the latest version reuses its content. Both hosts support `writerTimeoutMs` and `guestTimeoutMs`, with defaults of 300000 and 180000 milliseconds.
 
 Scientific templates cover rebuttal review, anomaly triage and target diligence. Omit `seats` to distribute a source excerpt to the full panel. Otherwise specify a nonempty list of valid seat IDs. This controls raw prompt distribution only. Moderator context, local history and subsequent debate may contain related conclusions. Public worksheets hide local source paths. Mark pivotal evidence with `decisionCritical` and document missing evidence as unverified.
 
 ## What Makes This Different
 
-Typical "multi-agent roundtable" prompts run one model under a few generic titles, let personas invent background claims, agree politely in parallel monologues, and dump long summaries into chat. This plugin works differently across three stages:
+When search is permitted, the moderator can find representative perspectives for an open discussion. Scientific scenarios use four functional AI roles. Each sees the supplied material assigned to it and works independently in the first round. Simulated panelists do not speak for real people.
 
-### 1. Choosing the right panelists: web-search casting & multi-model seats
-- **Choosing the panel**. Where permitted, search can guide panel selection. Scientific templates have four predefined review roles and can operate on the supplied material alone.
-- **Assign different models to different seats**: Different seats can run on different models (such as DeepSeek, Claude, or GPT) configured in DSH, surfacing genuine reasoning differences instead of one model talking to itself.
-
-### 2. Running deep discussions: direct clashes, user steering & live source checks
-- **You steer the discussion at any point**: Confirm or swap panelists before Round 1; between rounds, lean toward a side, drop a counterexample, or redirect the next question from the sidebar. Even during multi-round auto-advance, any message you send in the chat window is passed verbatim to every panelist before the next round starts.
-- **No empty politeness; track who shifted where**: Panelists must engage specific claims and name where mechanisms diverge. The sidebar Overview plots per-panelist stance shifts across rounds.
-- **Evidence scope**. When permitted, the moderator checks pivotal claims. The report distinguishes supplied material, abstracts and public sources. Trial registration alone cannot establish outcomes.
-
-### 3. Reading outcomes: a clean chat window & a DeepResearch report
-- **Chat window for steering, sidebar for full depth**: The chat window stays uncluttered with compact progress and summary cards, while full speeches, relationship graphs, source checks, and closing reports live in the sidebar.
-- **DeepResearch reports crediting every participant**: Instead of a brief chat recap, wrap-up compiles a multi-section DeepResearch report with executive synthesis, theme-by-theme analysis, comparative evidence tables, numbered verified bibliography, and an explicit contributor list naming every participating panelist (plus your steering role). Every key takeaway links back to exact speeches and sources, and exports cleanly to standalone HTML or Markdown.
-
-## Exploratory vs. Execution Discussions
-
-The moderator selects the workflow that best fits your question, and you can switch it in the opening confirmation card:
-
-- **Exploratory discussions**: Built for scientific mechanisms, conceptual debates, or competing approaches. Pauses after every round so you can pick the next focus, supply a counterexample, or wrap up into an **Insight report** covering shared agreements, underlying reasons and assumptions, deciding tests, and unexplored questions.
-- **Execution discussions**: Built for experimental plans, engineering designs, release criteria, and concrete decisions. After Round 1, you can approve multi-round auto-advance in the confirmation card so the remaining planned rounds run automatically and produce a draft **Action report** (recommendation, action steps, potential risks and limitations, prerequisites and stop conditions, shared agreements, open disagreements, and next validation steps). Any note you send mid-run is delivered verbatim to the panelists before the next round starts.
+Exploratory discussions identify competing explanations and evidence that could resolve them. Execution discussions produce recommendations with constraints and stopping conditions. Bring in a counterexample, ask a panelist to reconsider or preserve a minority view. The report distinguishes checks of supplied material, abstracts and external sources.
 
 ## Sidebar & Exports
 
-Switch across three views at the top of the sidebar:
+**Overview** shows open issues, position changes and evidence. **Transcript** lets you filter statements by round or speaker. **Report** links key points to their sources and lets you request changes.
 
-- **Overview**: Summarizes active focuses, per-panelist position shifts across rounds, agreed points, unexplored questions, verified sources, and a shortcut button to open the **Relationship graph**.
-- **Transcript**: Displays each round's prompt, your interjections, panelist backgrounds, and full speeches, with filters by round, speaker, or key points only.
-- **Report**: Defaults to the **Full research** reader (with panelist attribution, multi-section synthesis, comparison tables, and verified bibliography) alongside a **Key takeaways** toggle for item-by-item provenance and inline revision prompts.
-
-From the top-right menu in the sidebar, export five standalone files: **Complete archive (HTML)**, **Insight / Action report (HTML)**, **Research report (Markdown)**, white-background **Relationship graph (SVG)**, and **Graph data (JSON)**. Keep both HTML files in the same folder so citations in the report jump directly to the matching entry in the complete archive.
+In the sidebar menu, **Export full report (.html)** saves the report, statements and checks in one file. Citations work offline. Check the included discussion before sharing. Once a draft exists, **Export research dossier (.md)** includes the scientific worksheet when applicable. Before the draft, a worksheet with data can be exported separately. When a graph is available, export it as SVG or JSON.
 
 ## Assigning Different Models to Panelists
 
@@ -78,7 +66,7 @@ By default, panelists inherit the active session model. To let contrasting model
 2. Enable **Allow agents to choose models for Subagents**, select the models to allow, and click **Save**.
 3. Start a new roundtable session. The opening card shows each seat's planned model, and you can reassign individual seats before Round 1 begins.
 
-Each guest turn has a 180-second timeout by default; if an assigned model times out or is unavailable, that turn retries once on the session model so the round completes cleanly.
+Guest turns have a default limit of 180 seconds. A failed assignment can retry once on the session model. Check the transcript for actual routing and failures.
 
 ### Why there is no settings form on the plugin page
 

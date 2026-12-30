@@ -66,7 +66,7 @@
     }
 
     function ReportView({
-      inputActions,
+      messages,
       projection,
       ledger,
       accentMap,
@@ -78,7 +78,6 @@
       onExportMarkdown,
       onExportWorksheet,
       worksheetExportLabel,
-      onToast,
       t,
     }) {
       const [reportMode, setReportMode] = React.useState('deep');
@@ -161,9 +160,7 @@
 
       const requestEditItem = (sectionTitle, itemNum, text) => {
         const prompt = t('promptEditReportItem', { section: sectionTitle, n: itemNum, excerpt: text.slice(0, 48) });
-        dispatchSteerText(inputActions, prompt, ({ prefilled, copied }) => {
-          onToast?.(prefilled ? t('toastPrefilledEdit') : (copied ? t('toastCopiedEdit') : t('copyFailed')));
-        });
+        messages.review(prompt, 'edit');
       };
 
       return h('div', { className: 'iprs-report-view' },
@@ -292,15 +289,11 @@
 
           saved?.status === 'draft'
             ? h('div', { className: 'iprs-report-confirm-bar' },
-                retryWriterControl(saved, inputActions, onToast, t),
+                retryWriterControl(saved, messages, t),
                 h('button', {
                   type: 'button',
                   className: 'iprs-foot-btn is-primary',
-                  onClick: () => {
-                    dispatchSteerText(inputActions, confirmPrompt(saved, t), ({ prefilled, copied }) => {
-                      onToast?.(prefilled ? t('toastPrefilledConfirm') : (copied ? t('toastCopiedConfirm') : t('copyFailed')));
-                    });
-                  },
+                  onClick: () => messages.review(confirmPrompt(saved, t), 'confirm'),
                 }, t('confirmReportAction')),
                 h('button', {
                   type: 'button',

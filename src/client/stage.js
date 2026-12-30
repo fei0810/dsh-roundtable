@@ -322,7 +322,7 @@
     }
 
     function RoundtableStage({
-      inputActions,
+      inputActions, messages,
       projection,
       ledger,
       roster,
@@ -522,11 +522,21 @@
         });
       };
 
-      const handleSendQuickSteer = (e) => {
+      const handleSendQuickSteer = async (e) => {
         e?.preventDefault?.();
         const prompt = composePrompt();
-        if (!prompt) return;
-        dispatchStagePrompt(prompt);
+        if (!prompt || messages?.pending) return;
+        if (messages?.send) {
+          const status = await messages.send(prompt);
+          if (status !== 'sent') {
+            setFilledNotice({ text: t('sideFailed'), tone: 'is-warn' });
+            return;
+          }
+          setSteerText('');
+          setSelectedMode('free');
+          setSpotlightId('');
+          setFilledNotice({ text: t('sideSent'), tone: 'is-ok' });
+        } else dispatchStagePrompt(prompt);
         if (pairMode && pairIds.length === 2) {
           setPairMode(false);
           setPairIds([]);
@@ -938,7 +948,7 @@
                     className: 'iprs-mini-btn is-primary',
                     onClick: () => {
                       const prompt = composePrompt();
-                      if (prompt) dispatchStagePrompt(prompt);
+                      if (prompt) messages?.send ? messages.review(prompt) : dispatchStagePrompt(prompt);
                       inputRef.current?.focus?.();
                     },
                   }, stageIcon('mic'), h('span', null, t('stagePassMic'))),
@@ -1034,6 +1044,7 @@
               type: 'text',
               className: 'iprs-console-input',
               value: steerText,
+              disabled: messages?.pending,
               placeholder: pairMode
                 ? (pairIds.length === 2 ? t('stagePairInputReady') : t('stagePairInputPick'))
                 : (spotlightSeat ? t('stageInputSpot', { who: spotlightSeat.name }) : t('stageInputDefault')),
@@ -1045,14 +1056,18 @@
             h('button', {
               type: 'submit',
               className: 'iprs-console-send',
-              disabled: !canFill,
-            }, t('stageInsertBtn'))),
+              disabled: !canFill || messages?.pending,
+            }, t(messages?.pending ? 'sideSending' : messages?.send ? 'sideSend' : 'stageInsertBtn'))),
 
+          messages?.send && previewPrompt ? h('button', {
+            type: 'button', className: 'iprs-stage-insert', disabled: messages.pending,
+            onClick: () => dispatchStagePrompt(previewPrompt),
+          }, t('stageInsertBtn')) : null,
           filledNotice.text
             ? h('div', { className: `iprs-console-feedback ${filledNotice.tone}` }, filledNotice.text)
             : previewPrompt
               ? h('div', { className: 'iprs-console-feedback' },
-                  h('span', { className: 'iprs-preview-lead' }, t('stagePreviewLead')),
+                  h('span', { className: 'iprs-preview-lead' }, t(messages?.send ? 'sidePreview' : 'stagePreviewLead')),
                   previewPrompt)
               : null));
     }

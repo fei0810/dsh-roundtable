@@ -16,12 +16,11 @@
       return parts.join(' ');
     }
 
-    function retryWriterControl(report, inputActions, toast, t) {
+    function retryWriterControl(report, messages, t) {
       if (report?.status !== 'draft' || report.synthesisMode !== 'deterministic_fallback') return null;
       return h('button', {
         type:'button', className:'iprs-foot-btn',
-        onClick: () => dispatchSteerText(inputActions, t('retryWriterPrompt', { n: report.reviewVersion || 1 }),
-          ({ prefilled, copied }) => toast?.(t(prefilled ? 'toastPrefilled' : copied ? 'toastCopiedPrompt' : 'copyFailed'))),
+        onClick: () => messages.review(t('retryWriterPrompt', { n: report.reviewVersion || 1 }), 'retry'),
       }, t('retryWriter'));
     }
 
@@ -681,6 +680,7 @@
         return false;
       };
       const finish = (prefilled) => {
+        if (prefilled) { onFeedback?.({ prefilled: true, copied: false }); return; }
         copyText(cleanText, (copied) => {
           onFeedback?.({ prefilled: Boolean(prefilled), copied });
         });
@@ -697,16 +697,16 @@
         return;
       }
       const isVisibleTarget = (el) => {
-        if (!el || el.closest?.('.iprs-wb')) return false;
+        if (!el || el.closest?.('.iprs-wb, .iprs-sheet-backdrop')) return false;
         const rect = el.getBoundingClientRect?.();
         return Boolean(rect && rect.width > 120 && rect.height > 20);
       };
       try {
         if (typeof document !== 'undefined' && cleanText) {
           const dshComposer = [...document.querySelectorAll('[data-composer-input]')].filter(isVisibleTarget);
-          const textareas = [...document.querySelectorAll('textarea')].filter(el => !el.disabled && !el.readOnly && isVisibleTarget(el));
-          const genericEditables = [...document.querySelectorAll('[contenteditable="true"], [contenteditable=""], [role="textbox"][contenteditable]')].filter(isVisibleTarget);
-          const ta = dshComposer.find(el => el.tagName === 'TEXTAREA') || (dshComposer.length === 0 ? textareas[0] : null);
+          // Older clients may lack inputActions. Never select an unrelated text field.
+          if (dshComposer.length !== 1) { finish(false); return; }
+          const ta = dshComposer.find(el => el.tagName === 'TEXTAREA');
           if (ta && !ta.disabled && !ta.readOnly) {
             const existing = String(ta.value || '').trim();
             if (hasTargetText(existing)) {
@@ -723,7 +723,7 @@
             finish(hasTargetText(ta.value));
             return;
           }
-          const ce = dshComposer.find(el => el.isContentEditable || el.getAttribute?.('contenteditable') !== null) || genericEditables[0];
+          const ce = dshComposer.find(el => el.isContentEditable || el.getAttribute?.('contenteditable') !== null);
           if (ce) {
             const existing = String(ce.textContent || '').trim();
             if (hasTargetText(existing)) {

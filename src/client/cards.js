@@ -318,6 +318,10 @@
       const rootRef = React.useRef(null);
       const style = useRootStyle(rootRef);
       const [toastMsg, setToastMsg] = React.useState('');
+      const messages = useSideMessages(props, projection, msg => {
+        setToastMsg(msg);
+        setTimeout(() => setToastMsg(''), 2400);
+      });
       const [reportLiveUpdate, setReportLiveUpdate] = React.useState(null);
       const isRunning = props.phase === 'preparing' || props.phase === 'start';
 
@@ -423,18 +427,12 @@
             className: 'iprs-foot-btn is-primary',
             onClick: openReportInSidebar,
           }, t('readReportSidebar')),
-          historical ? null : retryWriterControl(meta, props.inputActions, msg => {
-            setToastMsg(msg);
-            setTimeout(() => setToastMsg(''), 2000);
-          }, t),
+          historical ? null : retryWriterControl(meta, messages, t),
           historical ? null : !isConfirmed
             ? h('button', {
                 type: 'button',
                 className: 'iprs-foot-btn',
-                onClick: () => dispatchSteerText(props.inputActions, confirmPrompt(meta, t), ({ prefilled, copied }) => {
-                  setToastMsg(prefilled ? t('toastPrefilledConfirm') : (copied ? t('toastCopiedConfirm') : t('copyFailed')));
-                  setTimeout(() => setToastMsg(''), 2000);
-                }),
+                onClick: () => messages.review(confirmPrompt(meta, t), 'confirm'),
               }, t('confirmReportDirect'))
             : h('button', {
                 type: 'button',
@@ -455,6 +453,7 @@
               }
             },
           }, t('reportCombinedMdDownload'))),
+        !historical && !isConfirmed ? messages.sheet : null,
         toastMsg ? h('div', { className: 'iprs-meta-line' }, toastMsg) : null);
     }
 

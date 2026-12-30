@@ -106,7 +106,7 @@
     }
 
     function LedgerView({
-      inputActions,
+      messages,
       sessionId,
       projection,
       ledger,
@@ -120,7 +120,6 @@
       onOpenSpeech,
       onOpenReportView,
       onOpenGraph,
-      onToast,
       t,
     }) {
       const [steerOpenCrux, setSteerOpenCrux] = React.useState('');
@@ -168,11 +167,7 @@
         el?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
       }, [focusSnap?.ts, focusedCruxId, focusedCheckId]);
 
-      const triggerSteer = (promptText) => {
-        dispatchSteerText(inputActions, promptText, ({ prefilled, copied }) => {
-          onToast?.(prefilled ? t('toastPrefilled') : (copied ? t('toastCopiedPrompt') : t('copyFailed')));
-        });
-      };
+      const triggerSteer = messages.review;
 
       const renderFactSources = (source) => {
         const children = [];
@@ -258,7 +253,7 @@
               : h('div', { className: 'iprs-report-confirm-bar' },
                   [1, 2, 3, 4].map(extra => h('button', {
                     type: 'button', key: extra, className: 'iprs-foot-btn',
-                    onClick: () => triggerSteer(t('planApprove', { n: latestRound + extra })),
+                    onClick: () => triggerSteer(t('planApprove', { n: latestRound + extra }), 'plan'),
                   }, t('planLabel', { n: latestRound + extra }))))
             : null,
           cruxes.length > 0 || hasVisualGraph
@@ -393,13 +388,12 @@
                               h('button', {
                                 type: 'button',
                                 className: 'iprs-pill-btn is-primary',
-                                onClick: () => {
-                                  const txt = counterDraft.trim() || t('promptCounterFallback', { code: crux.code, question: crux.question });
-                                  triggerSteer(t('promptSubmitCounter', { code: crux.code, text: txt }));
+                                disabled: !counterDraft.trim(),
+                                onClick: () => triggerSteer(t('promptSubmitCounter', { code: crux.code, text: counterDraft.trim() }), '', () => {
                                   setSteerOpenCrux('');
                                   setCounterDraft('');
-                                },
-                              }, t('sendOrCopy')),
+                                }),
+                              }, t(messages.send ? 'sideReview' : 'sendOrCopy')),
                               h('button', {
                                 type: 'button',
                                 className: 'iprs-pill-btn',

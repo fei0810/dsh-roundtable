@@ -1,4 +1,4 @@
-    function ScenarioStarter({ inputActions, sessionId, en, t, onToast }) {
+    function ScenarioStarter({ messages, en, t }) {
       const [selected, select] = React.useState('');
       const [drafts, setDrafts] = React.useState({});
       const template = getScientificTemplate(selected);
@@ -33,9 +33,8 @@
           h('details', null, h('summary', null, en ? 'Preview four AI seats' : '查看默认接收材料的四个 AI 席位'),
             (en ? template.en : template.zh).speakers.map(s => h('p', { key:s.id }, h('b', null, s.name), ' · ', s.stance))),
           h('button', { className: 'iprs-foot-btn', type: 'button', disabled: !draft.material?.trim() && !draft.limit?.trim(), onClick: () =>
-            dispatchSteerText(inputActions, scenarioPrompt(selected, draft, en),
-              ({ prefilled, copied }) => onToast(prefilled ? t('toastPrefilled') : copied ? t('toastCopiedPrompt') : t('copyFailed'))) },
-            en ? 'Insert into chat for review' : '填入对话框，发送前可修改')));
+            messages.review(scenarioPrompt(selected, draft, en)) },
+            messages.send ? t('sideReview') : (en ? 'Insert into chat for review' : '填入对话框，发送前可修改'))));
     }
 
     function WorkbenchTab(props) {
@@ -213,6 +212,7 @@
 
       const [guestSeat, setGuestSeat] = React.useState(1);
       const [guestRoute, setGuestRoute] = React.useState('');
+      const messages = useSideMessages(props, projection, showToast);
       const choices = projection.gates?.scixModels || [];
       const isEnUi = t('reportLang') === 'en';
       if (rounds.length === 0 && !isLiveActive) {
@@ -220,7 +220,7 @@
           h('div', { className: 'iprs-empty' },
             h('div', { className: 'iprs-empty-title' }, t('emptyTitle')),
             h('div', { className: 'iprs-empty-desc' }, t('emptyDesc')),
-            h(ScenarioStarter, { key: sessionId, sessionId, inputActions: props.inputActions, en: isEnUi, t, onToast: showToast }),
+            h(ScenarioStarter, { key: sessionId, messages, en: isEnUi, t }),
             choices.length ? h('div', { className: 'iprs-report-confirm-bar' },
               h('select', { value: guestSeat, onChange: e => setGuestSeat(Number(e.target.value)), 'aria-label': t('chooseSeat', { n: guestSeat }) },
                 [1, 2, 3, 4, 5].map(n => h('option', { key: n, value: n }, t('chooseSeat', { n })))),
@@ -228,10 +228,10 @@
                 h('option', { value: '' }, t('chooseModel')),
                 choices.map(m => h('option', { key: m, value: m }, m))),
               h('button', { type: 'button', className: 'iprs-foot-btn', disabled: !choices.includes(guestRoute),
-                onClick: () => dispatchSteerText(props.inputActions, t('pinSeat', { n: guestSeat, model: guestRoute }),
-                  ({ prefilled, copied }) => showToast(prefilled ? t('toastPrefilled') : copied ? t('toastCopiedPrompt') : t('copyFailed')))
+                onClick: () => messages.review(t('pinSeat', { n: guestSeat, model: guestRoute })),
               }, t('chooseModel')),
               h('div', { className: 'iprs-empty-desc' }, t('pinHint'))) : null),
+          messages.sheet,
           toastMsg ? h('div', { className: 'iprs-toast', role: 'status' }, toastMsg) : null);
       }
 
@@ -443,7 +443,7 @@
                 exportMenuItems)))),
 
         h(RoundtableStage, {
-          inputActions: props.inputActions,
+          key: 'stage:' + sessionId, inputActions: props.inputActions, messages,
           projection,
           ledger,
           roster,
@@ -463,7 +463,7 @@
 
         activeView === 'ledger'
           ? h(LedgerView, {
-              inputActions: props.inputActions,
+              key: 'ledger:' + sessionId, messages,
               sessionId,
               projection,
               ledger,
@@ -477,7 +477,6 @@
               onOpenSpeech: handleOpenSpeech,
               onOpenReportView: () => switchManualView('report'),
               onOpenGraph: () => setActiveSheet('graph'),
-              onToast: showToast,
               t,
             })
           : activeView === 'timeline'
@@ -499,7 +498,7 @@
                 t,
               })
             : h(ReportView, {
-                inputActions: props.inputActions,
+                messages,
                 projection,
                 ledger,
                 accentMap,
@@ -515,10 +514,10 @@
                 },
                 onExportWorksheet: !projection.report && canExportWorksheet ? handleExportWorksheet : undefined,
                 worksheetExportLabel: activeTemplatePack?.exportShortLabel || t('exportWorksheetShort'),
-                onToast: showToast,
                 t,
               }),
 
+        messages.sheet,
         toastMsg ? h('div', { className: 'iprs-toast', role: 'status' }, toastMsg) : null,
 
         h(SpeechSheet, {
@@ -563,6 +562,7 @@
       inject: ['slots', 'locale', 'sidebarRightTabs', 'sidebarRight'],
       apply(ctx) {
         const getConnection = () => progressConnection(ctx);
+        const senderFor = id => sessionSender(ctx, id);
         const getSidebarRight = () => (typeof ctx.get === 'function' ? ctx.get('sidebarRight') : ctx.sidebarRight);
         const t = typeof ctx.locale?.bind === 'function'
           ? ctx.locale.bind(NS)
@@ -593,7 +593,7 @@
           name: 'sidebar.right.pane.tab',
           key: TAB_ID,
           locale: NS,
-          inject: () => ({ connection: getConnection(), sidebarRight: getSidebarRight() }),
+          inject: () => ({ connection: getConnection(), sidebarRight: getSidebarRight(), senderFor }),
         }, WorkbenchTab));
 
         ctx.slots.inject('sidebar.right.pane.tab.title', () => ctx.slots.register({
@@ -634,7 +634,7 @@
           name: 'tool.call.toolview',
           key: REPORT_TOOL,
           locale: NS,
-          inject: () => ({ connection: getConnection(), sidebarRight: getSidebarRight() }),
+          inject: () => ({ connection: getConnection(), sidebarRight: getSidebarRight(), senderFor }),
         }, ReportCard));
       },
     };
